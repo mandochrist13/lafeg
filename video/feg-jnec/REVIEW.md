@@ -31,6 +31,20 @@ Le film a été vu en images fixes, puis en gros plan aux moments clés.
 | Fin | Une ligne de texte quittait l'écran trop tôt. | Ligne raccourcie, gardée plus longtemps. |
 | Boucle | L'accent du « É » de « DÉCEMBRE » était rogné à la fin du film, mais pas au début. | Les volets des textes laissent de la marge aux accents. La première et la dernière image sont identiques. |
 
+## Rendu
+
+| Fichier | Contenu |
+| --- | --- |
+| `renders/FEG-JNEC-2026-stand-boucle-60s.mp4` | Le film pour l'écran du stand : 1920 × 1080, 30 i/s, H.264 + AAC, 60,0 s, 17,4 Mo, rendu en 2 min. |
+| `renders/FEG-JNEC-2026-stand-boucle-60s-whatsapp.mp4` | La copie pour WhatsApp : 1920 × 1080, 6,4 Mo. |
+
+Vérifications sur le fichier rendu :
+
+- **Durée :** 1 800 images, 60,0 s.
+- **Images noires :** aucune.
+- **Son :** −15,5 LUFS, crête vraie −3,7 dBFS.
+- **Boucle :** la dernière image et la première ne diffèrent que par le bruit de compression. Aucun pixel ne s'écarte de plus de 60 niveaux sur 255, et seuls 343 pixels s'écartent de plus de 24.
+
 ## À valider
 
 1. **Le chiffre.** « 1 000 tonnes de déchets, chaque jour, Grand Libreville » vient du teaser officiel des JNEC. Le film le cite sans autre source.
