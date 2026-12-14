@@ -180,6 +180,19 @@
     #e-kick {
       padding-left: 24px;
     }
+    /* le point d'appui des pièces de texte (pour la pose et le léger mouvement image par image) : le même du début à la fin */
+    .kick,
+    .title,
+    .line,
+    .lab,
+    #e-theme,
+    #e-min,
+    #e-tags {
+      transform-origin: 0% 55%;
+    }
+    #e-proto {
+      transform-origin: 50% 50%;
+    }
     #e-theme {
       position: absolute;
       left: 120px;
@@ -1005,12 +1018,14 @@
         });
         BOILH.push({ el: el, r: TILT[s] || 0, j: j });
       });
-      Array.prototype.forEach.call(document.querySelectorAll("#pile use, #props use, #hero use, #recy use, #em-recy use, #hills path"), function (el, i) {
+      // les symboles du recyclage bougent par leur groupe parent : la boîte de la pièce animée ne change pas, son point d'appui non plus
+      var BASE = { recy: "translate(1340,560) ", "em-recy": "translate(1450,560) " };
+      Array.prototype.forEach.call(document.querySelectorAll("#pile use, #props use, #hero use, #recy, #em-recy, #hills path"), function (el, i) {
         var hill = el.tagName.toLowerCase() === "path";
         var j = [0, 1, 2].map(function (p) {
           return [hsh(i * 17.3 + p * 41.7 + 3.1) * (hill ? 0.8 : 1.3), hsh(i * 23.9 + p * 9.3 + 5.7) * (hill ? 0.8 : 1.3), hill ? 0 : hsh(i * 5.1 + p * 61.3 + 1.9) * 1.4];
         });
-        BOILS.push({ el: el, j: j });
+        BOILS.push({ el: el, j: j, base: BASE[el.id] || "" });
       });
       function boil(pose) {
         BOILH.forEach(function (b) {
@@ -1020,10 +1035,12 @@
         });
         BOILS.forEach(function (b) {
           var j = b.j[pose];
-          b.el.setAttribute("transform", "translate(" + j[0].toFixed(2) + "," + j[1].toFixed(2) + ") rotate(" + j[2].toFixed(2) + ")");
+          b.el.setAttribute("transform", b.base + "translate(" + j[0].toFixed(2) + "," + j[1].toFixed(2) + ") rotate(" + j[2].toFixed(2) + ")");
         });
       }
       boil(0);
+      // la carte de fin du début est exactement celle de la fin : mêmes valeurs de pose
+      gsap.set(ENDT, { scale: 1, rotation: 0 });
       var FPS = 15;
       var film = gsap.timeline({
         paused: true,
