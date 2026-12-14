@@ -1,0 +1,841 @@
+<template>
+  <!-- JNEC 2026 · film du stand de la FEG : « La boucle ». Une seule prise sur le vert des JNEC.
+       0 s : la carte JNEC (identique à la dernière image : le film tourne en boucle) se défait ; ses objets tombent.
+       1 000 tonnes de déchets par jour (Grand Libreville, chiffre du teaser officiel) → et si c'était une ressource ?
+       → une bouteille fait le tour de la boucle : collecter, trier, transformer, produire, réutiliser
+       → la boucle se change en carte du Gabon (les points du logo de la FEG) : matière, activité, emplois ; les filières
+       → la FEG s'engage → carte JNEC 2026. Tout se lit sans le son. -->
+  <style>
+    @font-face {
+      font-family: "Anton";
+      src: url("assets/fonts/anton-latin-400-normal.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Anton";
+      src: url("assets/fonts/anton-latin-ext-400-normal.woff2") format("woff2");
+      unicode-range: U+0100-02AF, U+0152-0153, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      font-weight: 600;
+      src: url("assets/fonts/Montserrat-600.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Montserrat";
+      font-weight: 700;
+      src: url("assets/fonts/Montserrat-700.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Montserrat";
+      font-weight: 800;
+      src: url("assets/fonts/Montserrat-800.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Montserrat", sans-serif;
+      color: #ffffff;
+      background: radial-gradient(ellipse 85% 95% at 62% 46%, #0b7c2b 0%, #066a22 38%, #04561a 70%, #023b10 100%);
+    }
+    #grain {
+      position: absolute;
+      inset: 0;
+      background: url("assets/img/grain.jpg") center / 1920px 1080px;
+      mix-blend-mode: overlay;
+      opacity: 0.08;
+    }
+    .abs {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .kick {
+      position: absolute;
+      left: 120px;
+      top: 132px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .kick b {
+      color: #f7c31e;
+      font-weight: 800;
+    }
+    .kick i {
+      display: inline-block;
+      width: 64px;
+      height: 4px;
+      background: #f7c31e;
+    }
+    .title {
+      position: absolute;
+      left: 116px;
+      font-family: "Anton", sans-serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 0.98;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+    }
+    .title em {
+      font-style: normal;
+      color: #f7c31e;
+    }
+    .line {
+      position: absolute;
+      left: 120px;
+      width: 760px;
+      font-weight: 600;
+      font-size: 36px;
+      line-height: 1.32;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    #n1000 {
+      display: inline-block;
+      width: 640px;
+      text-align: right;
+    }
+    .lab {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      font-size: 30px;
+      white-space: nowrap;
+    }
+    .lab i {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+    }
+    #e-proto {
+      position: absolute;
+      left: 0;
+      top: 34px;
+      width: 1920px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.38;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    #e-proto b {
+      font-weight: 800;
+      color: #ffffff;
+    }
+    #e-theme {
+      position: absolute;
+      left: 120px;
+      top: 612px;
+      width: 860px;
+      font-weight: 600;
+      font-size: 34px;
+      line-height: 1.32;
+    }
+    #e-min {
+      position: absolute;
+      left: 352px;
+      top: 872px;
+      width: 420px;
+      padding-left: 30px;
+      border-left: 3px solid rgba(255, 255, 255, 0.85);
+      font-weight: 700;
+      font-size: 26px;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    #e-tags {
+      position: absolute;
+      left: 120px;
+      top: 772px;
+      font-weight: 700;
+      font-size: 28px;
+      color: #f7c31e;
+      letter-spacing: 0.02em;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1920" data-height="1080">
+    <svg id="stage" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="overflow: visible">
+      <defs id="defs"></defs>
+      <!-- la boucle : le cercle pointillé jaune de l'emblème, puis la piste de la bouteille -->
+      <g id="ringwrap">
+        <circle id="ring" cx="1340" cy="560" r="360" fill="none" stroke="#F7C31E" stroke-width="8" stroke-dasharray="26 18" stroke-linecap="round" />
+        <circle id="prog" cx="1340" cy="560" r="360" fill="none" stroke="#F7C31E" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90 1340 560)" />
+        <g id="stations"></g>
+        <g id="recy" transform="translate(1340,560)"></g>
+      </g>
+      <g id="props"></g>
+      <!-- la carte du Gabon en points, qui devient le logo de la FEG -->
+      <g id="mapwrap">
+        <image id="logo-arcs" href="assets/img/feg-logo-white-sans-points.png" x="0" y="0" width="866" height="800" />
+        <g id="dots"></g>
+      </g>
+      <!-- l'emblème de la carte de fin : un cercle d'objets recyclables autour du symbole du recyclage -->
+      <g id="emblem">
+        <circle id="em-ring" cx="1450" cy="560" r="370" fill="none" stroke="#F7C31E" stroke-width="7" stroke-dasharray="24 16" stroke-linecap="round" />
+        <g id="em-recy" transform="translate(1450,560)"></g>
+      </g>
+      <g id="pilewrap">
+        <g id="pile"></g>
+        <rect id="pile-dim" x="-100" y="560" width="2120" height="600" fill="#034A15" opacity="0" />
+      </g>
+      <g id="hero"></g>
+    </svg>
+    <div id="grain"></div>
+
+    <!-- 1 : le constat -->
+    <div id="k1" class="kick"><b>01</b><i></i><span>Chaque jour · Grand Libreville</span></div>
+    <div id="t1" class="title" style="top: 190px; font-size: 300px"><span id="n1000">0</span><span style="font-size: 150px; margin-left: 26px">tonnes</span></div>
+    <div id="t1b" class="title" style="top: 486px; font-size: 150px">de <em>déchets</em></div>
+    <!-- 2 : la question -->
+    <div id="t2" class="title" style="top: 196px; font-size: 132px">Et si nos déchets<br />étaient une<br /><em>ressource&nbsp;?</em></div>
+    <!-- 3 : la boucle -->
+    <div id="k2" class="kick"><b>02</b><i></i><span>L'économie circulaire</span></div>
+    <div id="t3" class="title" style="top: 196px; font-size: 112px">Rien ne se perd,<br />tout se<br /><em>transforme</em></div>
+    <div id="v1" class="title" style="top: 300px; font-size: 156px">Collecter</div>
+    <div id="l1" class="line" style="top: 486px">Rassembler les déchets, quartier après quartier.</div>
+    <div id="v2" class="title" style="top: 300px; font-size: 156px">Trier</div>
+    <div id="l2" class="line" style="top: 486px">Plastiques, métaux, papiers, verre&nbsp;: chaque matière à sa place.</div>
+    <div id="v3" class="title" style="top: 300px; font-size: 156px">Transformer</div>
+    <div id="l3" class="line" style="top: 486px">Broyée, lavée, refondue&nbsp;: la bouteille redevient matière.</div>
+    <div id="v4" class="title" style="top: 300px; font-size: 156px">Produire</div>
+    <div id="l4" class="line" style="top: 486px">Des pavés, du mobilier, de nouveaux objets.</div>
+    <div id="v5" class="title" style="top: 300px; font-size: 156px">Réutiliser</div>
+    <div id="l5" class="line" style="top: 486px">Et la matière reprend sa place dans nos vies.</div>
+    <!-- 4 : la valeur -->
+    <div id="k3" class="kick"><b>03</b><i></i><span>La valeur</span></div>
+    <div id="t5" class="title" style="top: 196px; font-size: 120px">Ce qui était jeté<br />devient</div>
+    <div id="w1" class="title" style="top: 436px; font-size: 132px"><em>une matière<br />première</em></div>
+    <div id="w2" class="title" style="top: 436px; font-size: 132px"><em>une activité</em></div>
+    <div id="w3" class="title" style="top: 436px; font-size: 132px"><em>des emplois</em></div>
+    <!-- 5 : les filières, la FEG -->
+    <div id="k4" class="kick"><b>04</b><i></i><span>Les filières</span></div>
+    <div id="t6a" class="title" style="top: 196px; font-size: 120px">Structurer<br />les filières de<br /><em>recyclage</em></div>
+    <div id="f1" class="lab" style="left: 1560px; top: 236px"><i style="background: #2196f3"></i>Plastiques</div>
+    <div id="f2" class="lab" style="left: 1560px; top: 306px"><i style="background: #cfd8dc"></i>Métaux</div>
+    <div id="f3" class="lab" style="left: 1560px; top: 376px"><i style="background: #d7a35b"></i>Papiers et cartons</div>
+    <div id="f4" class="lab" style="left: 1560px; top: 446px"><i style="background: #4dd0e1"></i>Verre</div>
+    <div id="f5" class="lab" style="left: 1560px; top: 516px"><i style="background: #263238"></i>Pneus</div>
+    <div id="f6" class="lab" style="left: 1560px; top: 586px"><i style="background: #ff8a3d"></i>Déchets électroniques</div>
+    <div id="t6b" class="title" style="top: 196px; font-size: 150px">La FEG<br /><em>s'engage</em></div>
+    <div id="l6" class="line" style="top: 520px">Avec les entreprises, pour des filières créatrices de valeur.</div>
+    <!-- carte de fin : JNEC 2026 -->
+    <div id="e-proto">Sous le très haut patronage du Président de la République,<br />Chef de l'État, Chef du Gouvernement, <b>S.E. Brice Clotaire Oligui Nguema</b></div>
+    <div id="e-kick" class="kick" style="top: 196px"><span>Journées nationales de l'économie circulaire</span></div>
+    <div id="e-title" class="title" style="top: 246px; font-size: 220px">JNEC <em>2026</em></div>
+    <div id="e-date" class="title" style="top: 482px; font-size: 76px">15–17 décembre 2026<span style="font-size: 50px; margin-left: 22px">· Libreville</span></div>
+    <div id="e-theme">« De la gestion des déchets à la création de valeur&nbsp;: structurer les filières de recyclage au Gabon&nbsp;»</div>
+    <div id="e-min">Ministère de l'Environnement et du Climat</div>
+    <div id="e-tags">#JNEC2026&nbsp;&nbsp;#ÉconomieCirculaire</div>
+  </div>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var Y = "#F7C31E";
+      // aléatoire déterministe (graine fixe)
+      var seed = 15122026;
+      function rnd() {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        var r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      }
+      function rr(a, b) {
+        return a + (b - a) * rnd();
+      }
+
+      // ------------------------------------------------------------------ les autocollants (objets découpés, bord blanc, ombre)
+      // chaque objet : silhouette S (ombre décalée, découpe blanche), puis ses couleurs ; centré en (0,0), environ 100 × 100
+      function sticker(id, S, art) {
+        return (
+          '<g id="sym-' + id + '">' +
+          '<path d="' + S + '" fill="rgba(0,0,0,0.26)" transform="translate(3,8)"/>' +
+          '<path d="' + S + '" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>' +
+          art +
+          "</g>"
+        );
+      }
+      var BOT = "M -10,-57 H 10 V -45 C 10,-40 12,-36 16,-30 C 20,-24 21,-18 21,-12 V 44 C 21,49 18,52 13,52 H -13 C -18,52 -21,49 -21,44 V -12 C -21,-18 -20,-24 -16,-30 C -12,-36 -10,-40 -10,-45 Z";
+      var CAN = "M -19,-36 C -19,-40 -16,-42 -12,-42 H 12 C 16,-42 19,-40 19,-36 V 36 C 19,40 16,42 12,42 H -12 C -16,42 -19,40 -19,36 Z";
+      var BOX = "M -36,-14 L -21,-31 L 37,-31 L 37,22 L 22,39 L -36,39 Z";
+      var GLS = "M -7,-58 H 7 V -31 C 7,-24 16,-18 16,-6 V 46 C 16,50 13,53 9,53 H -9 C -13,53 -16,50 -16,46 V -6 C -16,-18 -7,-24 -7,-31 Z";
+      var TIR = "M 0,-42 A 42,42 0 1,1 0,42 A 42,42 0 1,1 0,-42 Z";
+      var NEWS = "M -38,-28 L 35,-35 L 39,30 L -33,37 Z";
+      var JER = "M -30,-24 L -6,-40 H 22 C 27,-40 30,-37 30,-32 V 38 C 30,42 27,45 23,45 H -24 C -28,45 -30,42 -30,38 Z";
+      var BAG = "M -26,-16 C -31,-37 -17,-44 -11,-30 L -8,-22 H 8 L 11,-30 C 17,-44 31,-37 26,-16 L 31,37 C 31,43 27,46 21,46 H -21 C -27,46 -31,43 -31,37 Z";
+      var BIN = "M -38,-48 H 38 V -34 H 32 L 27,46 C 27,50 24,53 20,53 H -20 C -24,53 -27,50 -27,46 L -32,-34 H -38 Z";
+      var CRATE = "M -34,-24 H 34 V 24 H -34 Z";
+      var SHRED = "M -44,-52 H 44 L 28,-24 H 38 V 44 H -38 V -24 H -28 Z";
+      var PAVE = "M -38,-22 H -12 L -5,-15 H 5 L 12,-22 H 38 V 22 H 12 L 5,15 H -5 L -12,22 H -38 Z";
+      var BENCH = "M -52,-40 H 52 V -26 H -52 Z M -54,-16 H 54 V 0 H 44 V 34 H 34 V 0 H -34 V 34 H -44 V 0 H -54 Z";
+      var TREE = "M 0,-58 C 26,-58 40,-38 40,-16 C 40,4 26,16 8,18 V 52 H -8 V 18 C -26,16 -40,4 -40,-16 C -40,-38 -26,-58 0,-58 Z";
+      var FLK = "M -36,8 C -40,-14 -20,-30 0,-30 C 22,-30 40,-16 38,6 C 36,24 18,34 -2,34 C -22,34 -34,26 -36,8 Z";
+      var defs = "";
+      defs += sticker(
+        "bottle",
+        BOT,
+        '<path d="' + BOT + '" fill="#AEE0F8"/>' +
+          '<rect x="-21" y="-2" width="42" height="21" fill="#1E88E5"/><rect x="-21" y="6" width="42" height="3" fill="#fff" opacity=".85"/>' +
+          '<path d="M -12,-27 C -16,-18 -16,-7 -16,4" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".85"/>' +
+          '<path d="M -21,31 H 21" stroke="#82C7EC" stroke-width="3"/><rect x="-11" y="-58" width="22" height="11" rx="2.5" fill="#1565C0"/>',
+      );
+      defs += sticker(
+        "can",
+        CAN,
+        '<path d="' + CAN + '" fill="#D5DDE1"/><rect x="-19" y="-15" width="38" height="32" fill="#E53935"/>' +
+          '<path d="M -19,-2 C -8,-10 6,6 19,-4" stroke="#fff" stroke-width="3.5" fill="none"/>' +
+          '<rect x="-19" y="-42" width="38" height="8" rx="3" fill="#9AA9B1"/><rect x="-19" y="35" width="38" height="7" rx="3" fill="#9AA9B1"/>' +
+          '<path d="M -10,-30 V 30" stroke="#fff" stroke-width="4" opacity=".7" stroke-linecap="round"/>',
+      );
+      defs += sticker(
+        "box",
+        BOX,
+        '<path d="M -36,-14 H 22 V 39 H -36 Z" fill="#C98B4B"/><path d="M -36,-14 L -21,-31 L 37,-31 L 22,-14 Z" fill="#E2AA6A"/>' +
+          '<path d="M 22,-14 L 37,-31 V 22 L 22,39 Z" fill="#A86F37"/><path d="M -2,-14 L 13,-31 H 21 L 6,-14 Z" fill="#F2D49C"/>' +
+          '<path d="M -26,6 H 8 M -26,14 H 0" stroke="#8E5A2B" stroke-width="3" stroke-linecap="round"/>',
+      );
+      defs += sticker(
+        "glass",
+        GLS,
+        '<path d="' + GLS + '" fill="#4FC38A"/><rect x="-16" y="8" width="32" height="18" fill="#F3E9D2"/>' +
+          '<path d="M -9,-6 C -11,10 -11,28 -10,40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>' +
+          '<rect x="-8" y="-60" width="16" height="9" rx="2" fill="#2E7D52"/>',
+      );
+      var tread = "";
+      for (var k = 0; k < 14; k++) {
+        var a = (k / 14) * Math.PI * 2;
+        tread += '<rect x="-4" y="-42" width="8" height="9" fill="#151515" transform="rotate(' + ((a * 180) / Math.PI).toFixed(1) + ')"/>';
+      }
+      defs += sticker("tire", TIR, '<path d="' + TIR + '" fill="#2B2B2B"/>' + tread + '<circle r="24" fill="#3E3E3E"/><circle r="15" fill="#A7A7A7"/><circle r="6" fill="#5E5E5E"/>');
+      defs += sticker(
+        "news",
+        NEWS,
+        '<path d="' + NEWS + '" fill="#F1EBDD"/><path d="M -28,-20 L 26,-25 L 27,-14 L -27,-9 Z" fill="#37474F"/>' +
+          '<path d="M -26,0 L 2,-3 M -26,9 L 2,6 M -25,18 L 3,15 M -24,27 L 4,24 M 10,-4 L 30,-6 M 11,5 L 31,3 M 12,14 L 32,12 M 13,23 L 32,21" stroke="#B3AB9C" stroke-width="3" stroke-linecap="round"/>',
+      );
+      defs += sticker(
+        "jerry",
+        JER,
+        '<path d="' + JER + '" fill="#E9A500"/><path d="M -2,-30 H 18 C 21,-30 22,-28 22,-25 V -14 H -6 Z" fill="#B98200"/>' +
+          '<rect x="-22" y="-10" width="44" height="48" rx="5" fill="#F4B714"/><path d="M -14,0 V 30" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>' +
+          '<rect x="-30" y="-36" width="14" height="10" rx="2" fill="#D84315" transform="rotate(-32 -23 -31)"/>',
+      );
+      defs += sticker(
+        "bag",
+        BAG,
+        '<path d="' + BAG + '" fill="#F4F6F7"/><path d="M -14,4 C -6,10 6,10 14,4" stroke="#CFD8DC" stroke-width="3.5" fill="none"/>' +
+          '<path d="M -18,22 L -6,32 M 6,20 L 18,30" stroke="#CFD8DC" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="16" r="9" fill="#42A5F5"/>',
+      );
+      defs += sticker(
+        "bin",
+        BIN,
+        '<path d="M -32,-34 H 32 L 27,46 C 27,50 24,53 20,53 H -20 C -24,53 -27,50 -27,46 Z" fill="#37474F"/><rect x="-38" y="-48" width="76" height="15" rx="4" fill="#263238"/>' +
+          '<circle cx="-18" cy="52" r="7" fill="#111"/><circle cx="18" cy="52" r="7" fill="#111"/><path id="binmark" d="M 0,-14 L 10,4 H -10 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>',
+      );
+      [
+        ["crate-p", "#1E88E5"],
+        ["crate-m", "#B0BEC5"],
+        ["crate-c", "#D7A35B"],
+        ["crate-v", "#4DD0E1"],
+      ].forEach(function (c) {
+        defs += sticker(
+          c[0],
+          CRATE,
+          '<path d="' + CRATE + '" fill="' + c[1] + '"/><path d="M -34,-8 H 34 M -34,8 H 34" stroke="rgba(0,0,0,.18)" stroke-width="4"/><rect x="-12" y="-20" width="24" height="7" rx="3" fill="rgba(0,0,0,.28)"/>',
+        );
+      });
+      defs += sticker(
+        "shred",
+        SHRED,
+        '<path d="M -44,-52 H 44 L 28,-24 H -28 Z" fill="#90A4AE"/><rect x="-38" y="-24" width="76" height="68" fill="#607D8B"/>' +
+          '<rect x="-38" y="-6" width="76" height="13" fill="#F7C31E"/><path d="M -30,7 L -20,-6 M -14,7 L -4,-6 M 2,7 L 12,-6 M 18,7 L 28,-6" stroke="#263238" stroke-width="5"/>' +
+          '<rect x="-16" y="36" width="32" height="10" fill="#37474F"/><circle cx="24" cy="24" r="6" fill="#E53935"/>',
+      );
+      var fl = "";
+      var fcols = ["#2196F3", "#90CAF9", "#4DD0E1", "#1565C0", "#E3F2FD"];
+      for (var q = 0; q < 16; q++) {
+        var fx = rr(-24, 24),
+          fy = rr(-18, 22),
+          fa = rr(0, 180);
+        fl += '<rect x="-7" y="-5" width="14" height="10" rx="2" fill="' + fcols[q % 5] + '" transform="translate(' + fx.toFixed(1) + "," + fy.toFixed(1) + ") rotate(" + fa.toFixed(0) + ')"/>';
+      }
+      defs += sticker("flakes", FLK, '<path d="' + FLK + '" fill="#DCEFFB"/>' + fl);
+      defs += sticker("pave", PAVE, '<path d="' + PAVE + '" fill="#5F7C96"/><path d="M -38,-22 H -12 L -5,-15 H 5 L 12,-22 H 38 V -14 H -38 Z" fill="#7C98B1"/><path d="M -38,14 H 38 V 22 H -38 Z" fill="#46617A"/>');
+      defs += sticker("bench", BENCH, '<path d="' + BENCH + '" fill="#546E7A"/><path d="M -52,-35 H 52 M -54,-9 H 54" stroke="#78909C" stroke-width="4"/>');
+      defs += sticker("tree", TREE, '<rect x="-8" y="10" width="16" height="42" fill="#6D4C41"/><path d="M 0,-58 C 26,-58 40,-38 40,-16 C 40,4 26,16 0,16 C -26,16 -40,4 -40,-16 C -40,-38 -26,-58 0,-58 Z" fill="#9CCC65"/><path d="M 12,-48 C 28,-40 32,-24 30,-10" stroke="#7CB342" stroke-width="7" fill="none" stroke-linecap="round"/>');
+      // symbole du recyclage : trois flèches qui se suivent sur un cercle
+      function recycle(r0, r1, col) {
+        var s = "";
+        for (var k = 0; k < 3; k++) {
+          var a0 = (-90 + k * 120 + 14) * (Math.PI / 180),
+            a1 = (-90 + k * 120 + 92) * (Math.PI / 180),
+            ah = (-90 + k * 120 + 112) * (Math.PI / 180);
+          var rm = (r0 + r1) / 2;
+          function P(r, a) {
+            return (Math.cos(a) * r).toFixed(1) + "," + (Math.sin(a) * r).toFixed(1);
+          }
+          s +=
+            '<path d="M ' + P(r1, a0) + " A " + r1 + "," + r1 + " 0 0,1 " + P(r1, a1) + " L " + P(r1 + 14, a1) + " L " + P(rm, ah) + " L " + P(r0 - 14, a1) + " L " + P(r0, a1) + " A " + r0 + "," + r0 + " 0 0,0 " + P(r0, a0) + ' Z" fill="' + col + '"/>';
+        }
+        return s;
+      }
+      defs += '<g id="sym-recy">' + recycle(52, 82, "#FFFFFF") + "</g>";
+      document.getElementById("defs").innerHTML = defs;
+      document.getElementById("recy").innerHTML = '<g id="recy-in"><use href="#sym-recy"/></g>';
+      document.getElementById("em-recy").innerHTML = '<g id="em-recy-in"><use href="#sym-recy"/></g>';
+
+      function mk(parent, id, sym) {
+        var g = document.createElementNS(NS, "g");
+        g.setAttribute("id", id);
+        g.innerHTML = '<g class="sr"><use href="#sym-' + sym + '"/></g>';
+        document.getElementById(parent).appendChild(g);
+        return g;
+      }
+      function inner(id) {
+        return "#" + id + " .sr";
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      function wipeIn(sel, t, d) {
+        tl.fromTo(sel, { opacity: 1, clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.42, ease: "power3.out", immediateRender: false }, t);
+      }
+      function wipeOut(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(-10% 0% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 100%)", duration: d || 0.32, ease: "power2.in", immediateRender: false }, t).set(sel, { opacity: 0 }, t + (d || 0.32));
+      }
+      function kickIn(sel, t) {
+        tl.fromTo(sel + " i", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, t);
+        wipeIn(sel, t, 0.5);
+      }
+      // tous les textes sont cachés au départ, sauf la carte de fin (identique à la dernière image)
+      var TEXTS = ["#k1", "#t1", "#t1b", "#t2", "#k2", "#t3", "#v1", "#l1", "#v2", "#l2", "#v3", "#l3", "#v4", "#l4", "#v5", "#l5", "#k3", "#t5", "#w1", "#w2", "#w3", "#k4", "#t6a", "#f1", "#f2", "#f3", "#f4", "#f5", "#f6", "#t6b", "#l6"];
+      gsap.set(TEXTS, { opacity: 0 });
+      var ENDT = ["#e-proto", "#e-kick", "#e-title", "#e-date", "#e-theme", "#e-min", "#e-tags"];
+
+      // ------------------------------------------------------------------ la pile : 12 objets de l'emblème + 84 qui tombent
+      var TYPES = ["bottle", "can", "bag", "box", "jerry", "news", "glass", "tire"];
+      var WEIGHTS = [0.22, 0.16, 0.14, 0.12, 0.1, 0.1, 0.08, 0.08];
+      function pickType() {
+        var u = rnd(),
+          acc = 0;
+        for (var i = 0; i < TYPES.length; i++) {
+          acc += WEIGHTS[i];
+          if (u < acc) return TYPES[i];
+        }
+        return "bottle";
+      }
+      var EC = [1450, 560],
+        ER = 320;
+      var EMB = ["bottle", "can", "box", "glass", "tire", "news", "jerry", "bag", "pave", "bench", "flakes", "tree"];
+      var N = 96;
+      var pile = [];
+      function mound(x) {
+        return 300 * (0.5 + 0.5 * Math.cos(Math.max(-1, Math.min(1, (x - 1000) / 1250)) * Math.PI)) + 60;
+      }
+      for (var i = 0; i < N; i++) {
+        var isEm = i < EMB.length;
+        var type = isEm ? EMB[i] : pickType();
+        var tLand = isEm ? 0.95 + i * 0.05 + rr(0, 0.15) : 1.2 + Math.pow(i / N, 0.85) * 4.9 + rr(-0.12, 0.12);
+        var x = rr(-30, 1950);
+        var ord = i / N;
+        var yRest = 1080 - mound(x) * (0.3 + 0.7 * ord) + rr(-18, 18);
+        var o = { id: "p" + i, type: type, isEm: isEm, tLand: tLand, x: x, y: yRest, rot: rr(-50, 50), sc: rr(0.9, 1.28) };
+        if (isEm) {
+          var ang = (-90 + i * 30) * (Math.PI / 180);
+          o.ex = EC[0] + Math.cos(ang) * (ER - 40);
+          o.ey = EC[1] + Math.sin(ang) * (ER - 40);
+          o.erot = rr(-16, 16);
+          o.esc = type === "bench" ? 0.95 : 1.05;
+        }
+        pile.push(o);
+      }
+      pile.forEach(function (o) {
+        mk("pile", o.id, o.type);
+        if (o.isEm) {
+          gsap.set("#" + o.id, { x: o.ex, y: o.ey });
+          gsap.set(inner(o.id), { rotation: o.erot, scale: o.esc, transformOrigin: "50% 50%" });
+        } else {
+          gsap.set("#" + o.id, { x: o.x + rr(-60, 60), y: -170 - rr(0, 160) });
+          gsap.set(inner(o.id), { rotation: rr(-90, 90), scale: o.sc, transformOrigin: "50% 50%" });
+        }
+      });
+      // la bouteille héroïne : elle tombe la dernière, sur le haut de la pile
+      mk("hero", "hb", "bottle");
+      var HB = { x: 1330, y: 1080 - mound(1330) - 10 };
+      gsap.set("#hb", { x: 1330, y: -200 });
+      gsap.set(inner("hb"), { rotation: -40, scale: 1.25, transformOrigin: "50% 50%" });
+
+      // ------------------------------------------------------------------ 0 → 2 s : la carte JNEC se défait (le film tourne en boucle)
+      ENDT.forEach(function (s, k) {
+        wipeOut(s, 0.35 + k * 0.05, 0.3);
+      });
+      tl.to("#mapwrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 0.35);
+      tl.to("#em-ring", { attr: { r: 300 }, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.45);
+      tl.to("#em-recy-in", { scale: 0, rotation: -120, transformOrigin: "50% 50%", duration: 0.5, ease: "back.in(1.6)" }, 0.5);
+      // chute : chaque objet tombe en accélérant, rebondit à peine et se pose
+      var pops = [];
+      pile.forEach(function (o) {
+        var d = o.isEm ? 0.7 : rr(0.75, 1.05);
+        var t0 = o.tLand - d;
+        tl.to("#" + o.id, { x: o.x, y: o.y - 8, duration: d, ease: "power2.in" }, t0);
+        tl.to(inner(o.id), { rotation: o.rot, scale: o.sc, duration: d, ease: "power1.inOut" }, t0);
+        tl.to("#" + o.id, { y: o.y, duration: 0.18, ease: "power1.out" }, o.tLand);
+        pops.push(o.tLand);
+      });
+      // la bouteille héroïne arrive en dernier
+      tl.to("#hb", { y: HB.y - 8, duration: 0.85, ease: "power2.in" }, 5.55);
+      tl.to(inner("hb"), { rotation: 28, duration: 0.85, ease: "power1.inOut" }, 5.55);
+      tl.to("#hb", { y: HB.y, duration: 0.18, ease: "power1.out" }, 6.4);
+
+      // ------------------------------------------------------------------ 1,2 → 7 s : 1 000 tonnes de déchets, chaque jour
+      kickIn("#k1", 1.2);
+      wipeIn("#t1", 1.5, 0.45);
+      var cnt = { v: 0 };
+      tl.fromTo(
+        cnt,
+        { v: 0 },
+        {
+          v: 1000,
+          duration: 2.4,
+          ease: "power2.out",
+          immediateRender: false,
+          onUpdate: function () {
+            var n = Math.round(cnt.v);
+            document.getElementById("n1000").textContent = n >= 1000 ? "1 000" : String(n);
+          },
+        },
+        1.6,
+      );
+      wipeIn("#t1b", 2.6, 0.45);
+      tl.fromTo("#t1b em", { scale: 1.25, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 2.75);
+      wipeOut("#k1", 6.85, 0.3);
+      wipeOut("#t1", 6.9, 0.3);
+      wipeOut("#t1b", 6.95, 0.3);
+
+      // ------------------------------------------------------------------ 7 → 11 s : et si nos déchets étaient une ressource ?
+      wipeIn("#t2", 7.3, 0.5);
+      tl.fromTo("#t2 em", { scale: 1.2, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 7.75);
+      tl.to("#pile-dim", { opacity: 0.62, duration: 0.8, ease: "power2.inOut" }, 7.4);
+      // la bouteille sort de la pile, se redresse ; un cercle jaune la désigne
+      tl.to("#hb", { x: 1340, y: 420, duration: 1.3, ease: "power3.inOut" }, 7.6);
+      tl.to(inner("hb"), { rotation: 0, scale: 1.75, duration: 1.3, ease: "power3.inOut" }, 7.6);
+      gsap.set("#ring", { attr: { cy: 420, r: 130 }, strokeDasharray: "18 14", opacity: 0 });
+      gsap.set("#prog", { opacity: 0 });
+      tl.fromTo("#ring", { opacity: 0, rotation: -60, svgOrigin: "1340 420" }, { opacity: 1, rotation: 0, svgOrigin: "1340 420", duration: 0.8, ease: "power2.out", immediateRender: false }, 8.6);
+
+      // ------------------------------------------------------------------ 11 → 15 s : rien ne se perd, tout se transforme
+      wipeOut("#t2", 10.85, 0.32);
+      tl.to("#pilewrap", { y: 560, duration: 0.95, ease: "power2.in" }, 10.9);
+      tl.set("#pile > g", { opacity: 0 }, 12.0);
+      tl.set("#pilewrap", { y: 0 }, 12.0);
+      tl.set("#pile-dim", { opacity: 0 }, 12.0);
+      tl.to("#ring", { attr: { cy: 560, r: 360 }, strokeDasharray: "26 18", duration: 1.1, ease: "power3.inOut" }, 11.0);
+      tl.set("#prog", { opacity: 1 }, 12.0);
+      // la bouteille prend sa place en haut de la boucle (station 1)
+      var C = [1340, 560],
+        R = 360;
+      var ST = [-90, -18, 54, 126, 198];
+      function onRing(deg) {
+        var a = (deg * Math.PI) / 180;
+        return [C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R];
+      }
+      var p0 = onRing(-90);
+      tl.to("#hb", { x: p0[0], y: p0[1] - 6, duration: 1.1, ease: "power3.inOut" }, 11.2);
+      tl.to(inner("hb"), { scale: 1.15, duration: 1.1, ease: "power3.inOut" }, 11.2);
+      kickIn("#k2", 11.4);
+      wipeIn("#t3", 11.7, 0.5);
+      tl.fromTo("#t3 em", { scale: 1.2, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 12.15);
+      // le symbole du recyclage au centre de la boucle, et les cinq stations
+      gsap.set("#recy-in", { scale: 0, transformOrigin: "50% 50%" });
+      tl.to("#recy-in", { scale: 1, duration: 0.6, ease: "back.out(1.8)" }, 12.2);
+      tl.to("#recy-in", { rotation: 360, duration: 34.5 - 12.2, ease: "none" }, 12.2);
+      var sh = "";
+      ST.forEach(function (deg, k) {
+        var p = onRing(deg);
+        sh += '<circle id="st' + k + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" fill="#FFFFFF" stroke="#F7C31E" stroke-width="5"/>';
+      });
+      document.getElementById("stations").innerHTML = sh;
+      ST.forEach(function (deg, k) {
+        gsap.set("#st" + k, { scale: 0, transformOrigin: "50% 50%" });
+        tl.to("#st" + k, { scale: 1, duration: 0.35, ease: "back.out(2)" }, 12.5 + k * 0.1);
+      });
+      wipeOut("#t3", 14.7, 0.3);
+
+      // ------------------------------------------------------------------ 15 → 35 s : la boucle, station par station
+      // le porteur avance sur le cercle (angle animé), la piste jaune se remplit derrière lui
+      var car = { deg: -90 };
+      var carrier = "#hb";
+      function placeCar() {
+        var p = onRing(car.deg);
+        gsap.set(carrier, { x: p[0], y: p[1] - 6 });
+        var f = (car.deg + 90) / 360;
+        document.getElementById("prog").setAttribute("stroke-dasharray", Math.max(0, f).toFixed(4) + " 1");
+      }
+      function travel(toDeg, t, d) {
+        tl.to(car, { deg: toDeg, duration: d || 1.0, ease: "power2.inOut", onUpdate: placeCar }, t);
+      }
+      function prop(id, sym, x, y, sc, t, rot) {
+        mk("props", id, sym);
+        gsap.set("#" + id, { x: x, y: y });
+        gsap.set(inner(id), { scale: 0, rotation: rot || 0, transformOrigin: "50% 50%" });
+        tl.to(inner(id), { scale: sc, duration: 0.45, ease: "back.out(1.9)" }, t);
+      }
+      function verb(k, t) {
+        wipeIn("#v" + k, t, 0.45);
+        wipeIn("#l" + k, t + 0.3, 0.5);
+        wipeOut("#v" + k, t + 3.7, 0.28);
+        wipeOut("#l" + k, t + 3.72, 0.28);
+      }
+      // station 1 : collecter
+      var s1 = onRing(-90);
+      verb(1, 15.0);
+      prop("bin", "bin", s1[0] + 112, s1[1] - 4, 1.15, 15.0);
+      tl.to("#hb", { x: s1[0] + 112, y: s1[1] - 70, duration: 0.55, ease: "power2.out" }, 15.6);
+      tl.to(inner("hb"), { rotation: 160, scale: 0.85, duration: 0.55, ease: "power2.out" }, 15.6);
+      tl.to("#hb", { y: s1[1] - 22, duration: 0.35, ease: "power2.in" }, 16.15);
+      tl.to(inner("hb"), { scale: 0.4, duration: 0.35, ease: "power2.in" }, 16.15);
+      // une canette et un carton rejoignent la poubelle
+      [
+        ["jc", "can", -260, 1.0],
+        ["jx", "box", 330, 0.9],
+      ].forEach(function (j, k) {
+        mk("props", j[0], j[1]);
+        gsap.set("#" + j[0], { x: s1[0] + 112 + j[2], y: s1[1] + 120 });
+        gsap.set(inner(j[0]), { scale: 0, transformOrigin: "50% 50%" });
+        var t0 = 16.3 + k * 0.35;
+        tl.to(inner(j[0]), { scale: j[3], duration: 0.3, ease: "back.out(2)" }, t0);
+        tl.to("#" + j[0], { x: s1[0] + 112, y: s1[1] - 22, duration: 0.7, ease: "power2.in" }, t0 + 0.15);
+        tl.to(inner(j[0]), { rotation: 200, scale: 0.35, duration: 0.7, ease: "power2.in" }, t0 + 0.15);
+        tl.to(inner(j[0]), { scale: 0, duration: 0.12 }, t0 + 0.85);
+      });
+      tl.to(inner("bin"), { y: -6, duration: 0.12, yoyo: true, repeat: 3, ease: "power1.inOut" }, 17.2);
+      // la bouteille ressort de la poubelle et file vers le tri
+      tl.to("#hb", { x: s1[0], y: s1[1] - 6, duration: 0.5, ease: "power2.out" }, 18.15);
+      tl.to(inner("hb"), { rotation: 0, scale: 1.1, duration: 0.5, ease: "power2.out" }, 18.15);
+      travel(-18, 18.8, 1.0);
+      // station 2 : trier
+      var s2 = onRing(-18);
+      verb(2, 19.0);
+      var crates = [
+        ["cp", "crate-p", 150, -110],
+        ["cm", "crate-m", 182, -20],
+        ["cc", "crate-c", 182, 70],
+        ["cv", "crate-v", 150, 160],
+      ];
+      crates.forEach(function (c, k) {
+        prop(c[0], c[1], s2[0] + c[2], s2[1] + c[3], 1.05, 19.2 + k * 0.1);
+      });
+      tl.to("#hb", { x: s2[0] + 150, y: s2[1] - 128, duration: 0.6, ease: "power2.inOut" }, 20.0);
+      tl.to(inner("hb"), { rotation: 90, scale: 0.75, duration: 0.6, ease: "power2.inOut" }, 20.0);
+      // les autres matières rejoignent leur bac
+      [
+        ["sm", "can", "cm"],
+        ["sc", "box", "cc"],
+        ["sv", "glass", "cv"],
+      ].forEach(function (s, k) {
+        var tgt = crates.find(function (c) {
+          return c[0] === s[2];
+        });
+        mk("props", s[0], s[1]);
+        gsap.set("#" + s[0], { x: s2[0] - 30, y: s2[1] + 10 });
+        gsap.set(inner(s[0]), { scale: 0, transformOrigin: "50% 50%" });
+        var t0 = 20.3 + k * 0.28;
+        tl.to(inner(s[0]), { scale: 0.8, duration: 0.25, ease: "back.out(2)" }, t0);
+        tl.to("#" + s[0], { x: s2[0] + tgt[2], y: s2[1] + tgt[3] - 18, duration: 0.55, ease: "power2.inOut" }, t0 + 0.12);
+        tl.to(inner(s[0]), { rotation: 90, scale: 0.62, duration: 0.55, ease: "power2.inOut" }, t0 + 0.12);
+      });
+      tl.to("#hb", { x: s2[0], y: s2[1] - 6, duration: 0.5, ease: "power2.inOut" }, 22.1);
+      tl.to(inner("hb"), { rotation: 0, scale: 1.1, duration: 0.5, ease: "power2.inOut" }, 22.1);
+      travel(54, 22.75, 1.0);
+      // station 3 : transformer (la bouteille entre dans le broyeur, elle en sort en paillettes)
+      var s3 = onRing(54);
+      verb(3, 23.0);
+      prop("shr", "shred", s3[0] + 140, s3[1] + 40, 1.2, 23.15);
+      tl.to("#hb", { x: s3[0] + 140, y: s3[1] - 60, duration: 0.55, ease: "power2.out" }, 23.8);
+      tl.to(inner("hb"), { rotation: 180, scale: 0.8, duration: 0.55, ease: "power2.out" }, 23.8);
+      tl.to("#hb", { y: s3[1] - 10, duration: 0.3, ease: "power2.in" }, 24.35);
+      tl.to(inner("hb"), { scale: 0, duration: 0.3, ease: "power2.in" }, 24.35);
+      tl.to(inner("shr"), { x: 3, duration: 0.05, yoyo: true, repeat: 9, ease: "none" }, 24.6);
+      // les paillettes sortent du broyeur et deviennent le porteur
+      mk("hero", "fk", "flakes");
+      gsap.set("#fk", { x: s3[0] + 140, y: s3[1] + 120 });
+      gsap.set(inner("fk"), { scale: 0, transformOrigin: "50% 50%" });
+      tl.to(inner("fk"), { scale: 1.0, duration: 0.45, ease: "back.out(2)" }, 25.15);
+      var bits = "";
+      for (var b = 0; b < 14; b++) bits += '<rect id="bit' + b + '" x="-7" y="-5" width="14" height="10" rx="2" fill="' + fcols[b % 5] + '"/>';
+      var gb = document.createElementNS(NS, "g");
+      gb.setAttribute("id", "bits");
+      gb.innerHTML = bits;
+      document.getElementById("hero").appendChild(gb);
+      for (b = 0; b < 14; b++) {
+        var bx = s3[0] + 140,
+          by = s3[1] + 86;
+        gsap.set("#bit" + b, { x: bx, y: by, opacity: 0 });
+        var ang2 = rr(40, 140) * (Math.PI / 180),
+          dist = rr(50, 110);
+        tl.fromTo(
+          "#bit" + b,
+          { x: bx, y: by, opacity: 1, rotation: 0 },
+          { x: bx + Math.cos(ang2) * dist, y: by + Math.sin(ang2) * dist * 0.7, rotation: rr(-200, 200), duration: 0.6, ease: "power2.out", immediateRender: false },
+          24.75 + b * 0.02,
+        );
+        tl.to("#bit" + b, { x: bx, y: s3[1] + 120, opacity: 0, duration: 0.4, ease: "power2.in" }, 25.4 + b * 0.01);
+      }
+      tl.to("#fk", { x: s3[0], y: s3[1] - 6, duration: 0.5, ease: "power2.inOut" }, 26.2);
+      // le porteur est désormais le tas de paillettes
+      var car2 = { deg: 54 };
+      function placeCar2() {
+        var p = onRing(car2.deg);
+        gsap.set("#fk", { x: p[0], y: p[1] - 6 });
+        document.getElementById("prog").setAttribute("stroke-dasharray", ((car2.deg + 90) / 360).toFixed(4) + " 1");
+      }
+      tl.to(car2, { deg: 126, duration: 1.0, ease: "power2.inOut", onUpdate: placeCar2 }, 26.75);
+      // station 4 : produire (les paillettes sont pressées en pavés ; un banc apparaît)
+      var s4 = onRing(126);
+      verb(4, 27.0);
+      prop("pv1", "pave", s4[0] + 130, s4[1] - 40, 1.05, 27.9);
+      prop("pv2", "pave", s4[0] + 130, s4[1] - 88, 1.05, 28.15);
+      prop("pv3", "pave", s4[0] + 130, s4[1] - 136, 1.05, 28.4);
+      prop("bch", "bench", s4[0] - 60, s4[1] + 140, 1.0, 28.75);
+      tl.to(inner("fk"), { scale: 0, duration: 0.3, ease: "back.in(1.6)" }, 27.75);
+      mk("hero", "pvc", "pave");
+      gsap.set("#pvc", { x: s4[0], y: s4[1] - 6 });
+      gsap.set(inner("pvc"), { scale: 0, transformOrigin: "50% 50%" });
+      tl.to(inner("pvc"), { scale: 1.05, duration: 0.4, ease: "back.out(2)" }, 29.6);
+      var car3 = { deg: 126 };
+      function placeCar3() {
+        var p = onRing(car3.deg);
+        gsap.set("#pvc", { x: p[0], y: p[1] - 6 });
+        document.getElementById("prog").setAttribute("stroke-dasharray", ((car3.deg + 90) / 360).toFixed(4) + " 1");
+      }
+      tl.to(car3, { deg: 198, duration: 1.0, ease: "power2.inOut", onUpdate: placeCar3 }, 30.6);
+      // station 5 : réutiliser (le pavé rejoint une allée, avec un banc et un arbre)
+      var s5 = onRing(198);
+      verb(5, 31.0);
+      prop("tr5", "tree", s5[0] + 120, s5[1] - 60, 1.1, 31.2);
+      prop("b5", "bench", s5[0] + 150, s5[1] + 34, 0.85, 31.4);
+      prop("a1", "pave", s5[0] + 62, s5[1] + 128, 0.8, 31.6);
+      prop("a2", "pave", s5[0] + 137, s5[1] + 128, 0.8, 31.72);
+      tl.to("#pvc", { x: s5[0] + 212, y: s5[1] + 128, duration: 0.6, ease: "power2.inOut" }, 32.0);
+      tl.to(inner("pvc"), { scale: 0.85, duration: 0.6, ease: "power2.inOut" }, 32.0);
+      // la boucle se referme : la piste jaune fait le tour complet
+      var car4 = { f: 288 / 360 };
+      tl.to(car4, {
+        f: 1,
+        duration: 1.1,
+        ease: "power2.inOut",
+        onUpdate: function () {
+          document.getElementById("prog").setAttribute("stroke-dasharray", car4.f.toFixed(4) + " 1");
+        },
+      }, 33.2);
+      tl.to("#ring", { rotation: 90, svgOrigin: "1340 560", duration: 1.8, ease: "power2.inOut" }, 33.2);
+
+      wipeOut("#k2", 34.8, 0.3);
+      // ------------------------------------------------------------------ 35 → 45 s : ce qui était jeté devient… (la boucle devient la carte du Gabon)
+      var PROPS = ["#bin .sr", "#cp .sr", "#cm .sr", "#cc .sr", "#cv .sr", "#sm .sr", "#sc .sr", "#sv .sr", "#shr .sr", "#pv1 .sr", "#pv2 .sr", "#pv3 .sr", "#bch .sr", "#tr5 .sr", "#b5 .sr", "#a1 .sr", "#a2 .sr", "#pvc .sr"];
+      tl.to(PROPS, { scale: 0, duration: 0.3, ease: "back.in(1.6)", stagger: 0.025 }, 34.9);
+      tl.to("#stations circle", { scale: 0, duration: 0.25, ease: "back.in(1.6)", stagger: 0.03 }, 35.0);
+      tl.to("#recy-in", { scale: 0, duration: 0.4, ease: "back.in(1.6)" }, 35.0);
+      tl.to(["#ring", "#prog"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 35.45);
+      // les 71 points du logo de la FEG : ils partent du cercle, colorés par matière
+      var DOTS = window.__FEG_DOTS;
+      var MAT = ["#2196F3", "#CFD8DC", "#D7A35B", "#4DD0E1", "#263238", "#FF8A3D"];
+      var dh = "";
+      DOTS.forEach(function (p, k) {
+        dh += '<circle id="d' + k + '" cx="' + p.x + '" cy="' + p.y + '" r="19" fill="' + MAT[k % 6] + '" stroke="#fff" stroke-width="0"/>';
+      });
+      document.getElementById("dots").innerHTML = dh;
+      // la carte, grande, au centre droit ; puis le logo complet ; puis le bloc de la carte de fin
+      var MAP = { x: 1340 - 342 * 1.32, y: 548 - 217 * 1.32, s: 1.32 },
+        LOGO = { x: 1000, y: 150, s: 0.92 },
+        LOCK = { x: 120, y: 842, s: 0.215 };
+      function local(px, py, m) {
+        return [(px - m.x) / m.s, (py - m.y) / m.s];
+      }
+      // état de départ (= fin du film) : le logo complet, en bloc de la carte de fin
+      gsap.set("#mapwrap", { x: LOCK.x, y: LOCK.y, scale: LOCK.s, transformOrigin: "0px 0px", opacity: 1 });
+      gsap.set("#dots circle", { attr: { fill: "#FFFFFF" } });
+      tl.set("#mapwrap", { x: MAP.x, y: MAP.y, scale: MAP.s, opacity: 1 }, 35.3);
+      tl.set("#logo-arcs", { opacity: 0 }, 35.3);
+      DOTS.forEach(function (p, k) {
+        var a = ((k / DOTS.length) * 360 - 90) * (Math.PI / 180);
+        var st = local(1340 + Math.cos(a) * 360, 560 + Math.sin(a) * 360, MAP);
+        tl.set("#d" + k, { attr: { fill: MAT[k % 6], cx: st[0], cy: st[1], r: 0 } }, 35.3);
+        tl.to("#d" + k, { attr: { r: 19 }, duration: 0.3, ease: "back.out(2)" }, 35.35 + k * 0.004);
+        var wave = k % 3;
+        var t0 = 36.0 + wave * 2.8 + (k / DOTS.length) * 0.9;
+        tl.to("#d" + k, { attr: { cx: p.x, cy: p.y }, duration: 1.0, ease: "power3.inOut" }, t0);
+      });
+      kickIn("#k3", 35.6);
+      wipeIn("#t5", 35.85, 0.5);
+      [
+        ["#w1", 36.6],
+        ["#w2", 39.4],
+        ["#w3", 42.2],
+      ].forEach(function (w, k) {
+        wipeIn(w[0], w[1], 0.4);
+        tl.fromTo(w[0], { scale: 1.12, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false }, w[1]);
+        if (k < 2) wipeOut(w[0], w[1] + 2.5, 0.26);
+      });
+      wipeOut("#k3", 44.7, 0.3);
+      wipeOut("#t5", 44.75, 0.3);
+      wipeOut("#w3", 44.8, 0.3);
+
+      // ------------------------------------------------------------------ 45 → 52,5 s : les filières, puis la FEG s'engage
+      kickIn("#k4", 45.15);
+      wipeIn("#t6a", 45.4, 0.5);
+      tl.fromTo("#t6a em", { scale: 1.2, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 45.85);
+      tl.to("#mapwrap", { x: 760 + 30, y: 548 - 217 * 1.1, scale: 1.1, duration: 0.9, ease: "power3.inOut" }, 45.2);
+      ["#f1", "#f2", "#f3", "#f4", "#f5", "#f6"].forEach(function (f, k) {
+        wipeIn(f, 45.8 + k * 0.16, 0.35);
+        wipeOut(f, 48.6 + k * 0.03, 0.25);
+      });
+      wipeOut("#k4", 48.55, 0.3);
+      wipeOut("#t6a", 48.6, 0.3);
+      // les points blanchissent, le logo de la FEG se forme autour d'eux
+      tl.to("#mapwrap", { x: LOGO.x, y: LOGO.y, scale: LOGO.s, duration: 1.0, ease: "power3.inOut" }, 48.7);
+      tl.to("#dots circle", { attr: { fill: "#FFFFFF" }, duration: 0.5, ease: "power2.inOut", stagger: 0.006 }, 48.9);
+      tl.fromTo("#logo-arcs", { opacity: 1, clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.inOut", immediateRender: false }, 49.4);
+      wipeIn("#t6b", 49.3, 0.5);
+      tl.fromTo("#t6b em", { scale: 1.2, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 49.75);
+      wipeIn("#l6", 49.65, 0.6);
+      wipeOut("#t6b", 52.8, 0.3);
+      wipeOut("#l6", 52.85, 0.3);
+
+      // ------------------------------------------------------------------ 52,9 → 60 s : carte de fin JNEC 2026 (identique à la première image)
+      tl.to("#mapwrap", { x: LOCK.x, y: LOCK.y, scale: LOCK.s, duration: 1.0, ease: "power3.inOut" }, 52.9);
+      kickIn("#e-kick", 53.25);
+      wipeIn("#e-title", 53.45, 0.5);
+      tl.fromTo("#e-title em", { scale: 1.15, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 53.85);
+      wipeIn("#e-date", 53.9, 0.5);
+      wipeIn("#e-theme", 54.25, 0.6);
+      wipeIn("#e-tags", 54.6, 0.5);
+      wipeIn("#e-min", 54.75, 0.5);
+      wipeIn("#e-proto", 55.0, 0.6);
+      // l'emblème : le cercle pointillé et le symbole reviennent, les objets se reposent autour
+      tl.fromTo("#em-ring", { attr: { r: 300 }, opacity: 0, rotation: -25, svgOrigin: "1450 560" }, { attr: { r: 370 }, opacity: 1, rotation: 0, svgOrigin: "1450 560", duration: 1.2, ease: "power3.out", immediateRender: false }, 53.3);
+      tl.fromTo("#em-recy-in", { scale: 0, rotation: -120, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.6)", immediateRender: false }, 53.5);
+      pile.forEach(function (o, k) {
+        if (!o.isEm) return;
+        tl.set("#" + o.id, { x: o.ex, y: o.ey, opacity: 1 }, 53.2);
+        tl.set(inner(o.id), { rotation: o.erot }, 53.2);
+        tl.fromTo(inner(o.id), { scale: 0 }, { scale: o.esc, duration: 0.45, ease: "back.out(2)", immediateRender: false }, 53.6 + k * 0.07);
+      });
+
+      window.__timelines["world"] = tl;
+    })();
+  </script>
+</template>
