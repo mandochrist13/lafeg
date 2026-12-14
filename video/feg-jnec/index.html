@@ -32,18 +32,10 @@
     <!-- Film du stand de la FEG aux JNEC 2026 : 60 s, sans voix, en boucle (la dernière image est la première). -->
     <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
       <div id="world" data-composition-id="world" data-composition-src="compositions/world.html" data-start="0" data-duration="60" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <!-- Musique de la FEG (SoundHill « Find Yourself ») : sa dernière section (129,9 s du morceau) tombe sur la carte de fin, à 52,7 s ;
-           le morceau finit avec le film. Entrée et sortie en fondu pour la boucle. -->
-      <audio
-        id="bgm"
-        src="assets/bgm/soundhill-find-yourself.mp3"
-        data-start="0"
-        data-duration="60"
-        data-media-start="77.245"
-        data-track-index="20"
-        data-volume="1"
-        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.9,"v":0.72},{"t":58.4,"v":0.72},{"t":59.95,"v":0}]}]}'
-      ></audio>
+      <!-- Musique : « Elevated Mood with Acoustic Guitar », ViraMiller (Freesound, CC BY 4.0 ; voir assets/bgm/CREDITS.md).
+           Remontée en une boucle de 60 s sur ses mesures : l'introduction, la partie principale qui entre à 7,5 s avec la question,
+           la fin qui revient à 52,5 s avec la carte de fin. La dernière mesure enchaîne sur la première : pas de fondu. -->
+      <audio id="bgm" src="assets/bgm/viramiller-elevated-mood-boucle-60s.mp3" data-start="0" data-duration="60" data-track-index="20" data-volume="0.8"></audio>
       <!-- bruitages : quelques objets qui tombent, le chiffre, les trajets de la bouteille, le broyeur, le logo -->
       <audio id="sfx-land1" src="assets/sfx/pat.wav" data-start="1" data-duration="0.16" data-track-index="30" data-volume="0.3"></audio>
       <audio id="sfx-land2" src="assets/sfx/click-soft.mp3" data-start="1.6" data-duration="0.366" data-track-index="31" data-volume="0.16"></audio>

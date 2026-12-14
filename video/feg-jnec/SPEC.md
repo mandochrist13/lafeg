@@ -35,5 +35,8 @@
 
 ## Son
 
-- **Musique :** SoundHill, « Find Yourself », la musique des films de la FEG. Elle démarre à 77,2 s du morceau, pour que sa dernière partie tombe sur la carte de fin. Elle entre et sort en fondu, pour que la boucle ne claque pas.
-- **Bruitages :** discrets. On entend les objets qui tombent, le compteur, les trajets de la bouteille, la poubelle, les bacs, le broyeur, la presse, les pavés et le logo.
+- **Musique :** « Elevated Mood with Acoustic Guitar », de ViraMiller (Freesound, licence CC BY 4.0). C'est de la guitare acoustique, avec des percussions légères et sans voix.
+  - **La boucle :** le morceau est remonté en une boucle de 60 s, coupée sur ses mesures. L'introduction, calme, accompagne la pile de déchets. La partie principale entre à 7,5 s, avec la question « Et si nos déchets étaient une ressource ? ». La fin, calme, revient à 52,5 s avec la carte de fin. Sa dernière mesure enchaîne sur la première, sans fondu.
+  - **Le tempo :** il passe de 120 à 128 BPM, pour que la boucle tombe juste sur 60 s.
+  - **Le crédit :** la licence demande de créditer l'auteur. La carte de fin l'affiche en petit, en bas à droite (voir `assets/bgm/CREDITS.md`).
+- **Bruitages :** discrets. On entend les objets qui tombent, le compteur, les trajets de la bouteille, la poubelle, les bacs, le broyeur, la presse, les pavés et le logo. Ils sont calés sur les images du film, qui avance par images de 1/15 s.

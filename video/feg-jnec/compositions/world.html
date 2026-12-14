@@ -193,6 +193,17 @@
     #e-proto {
       transform-origin: 50% 50%;
     }
+    /* le crédit de la musique (la licence CC BY l'exige) : en petit, en bas à droite de la carte de fin */
+    #e-credit {
+      position: absolute;
+      right: 44px;
+      top: 1040px;
+      font-weight: 600;
+      font-size: 20px;
+      white-space: nowrap;
+      color: rgba(251, 248, 239, 0.85);
+      transform-origin: 0% 55%;
+    }
     #e-theme {
       position: absolute;
       left: 120px;
@@ -311,6 +322,7 @@
     <div id="e-theme">« De la gestion des déchets à la création de valeur&nbsp;: structurer les filières de recyclage au Gabon&nbsp;»</div>
     <div id="e-min">Ministère de l'Environnement et du Climat</div>
     <div id="e-tags">#JNEC2026&nbsp;&nbsp;#ÉconomieCirculaire</div>
+    <div id="e-credit" data-layout-ignore>Musique&nbsp;: « Elevated Mood with Acoustic Guitar », ViraMiller (Freesound) · CC BY 4.0</div>
     <div id="paper" data-layout-ignore></div>
   </div>
   <script>
@@ -512,7 +524,7 @@
       // tous les textes sont cachés au départ, sauf la carte de fin (identique à la dernière image)
       var TEXTS = ["#k1", "#t1", "#t1b", "#t2", "#k2", "#t3", "#v1", "#l1", "#v2", "#l2", "#v3", "#l3", "#v4", "#l4", "#v5", "#l5", "#k3", "#t5", "#w1", "#w2", "#w3", "#k4", "#t6a", "#f1", "#f2", "#f3", "#f4", "#f5", "#f6", "#t6b", "#l6"];
       gsap.set(TEXTS, { opacity: 0 });
-      var ENDT = ["#e-proto", "#e-kick", "#e-title", "#e-date", "#e-theme", "#e-min", "#e-tags"];
+      var ENDT = ["#e-proto", "#e-kick", "#e-title", "#e-date", "#e-theme", "#e-min", "#e-tags", "#e-credit"];
 
       // ------------------------------------------------------------------ la pile : 12 objets de l'emblème + 84 qui tombent
       var TYPES = ["bottle", "can", "bag", "box", "jerry", "news", "glass", "tire"];
@@ -990,6 +1002,7 @@
       wipeIn("#e-theme", 54.25, 0.5);
       wipeIn("#e-tags", 54.6, 0.45);
       wipeIn("#e-min", 54.75, 0.45);
+      wipeIn("#e-credit", 55.1, 0.4);
       // l'emblème : le cercle pointillé et le symbole reviennent, les objets se reposent autour
       tl.fromTo("#em-ring", { attr: { r: 300 }, opacity: 0, rotation: -25, svgOrigin: "1450 560" }, { attr: { r: 370 }, opacity: 1, rotation: 0, svgOrigin: "1450 560", duration: 1.2, ease: "power3.out", immediateRender: false }, 53.3);
       tl.fromTo("#em-recy-in", { scale: 0, rotation: -120, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.6)", immediateRender: false }, 53.5);

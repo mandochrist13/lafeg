@@ -1,4 +1,16 @@
-# Relecture — FEG, film du stand JNEC 2026 (« La boucle »)
+# Relecture — FEG, film du stand JNEC 2026 (« La boucle », papier découpé)
+
+## Version 2 : papier découpé et nouvelle musique
+
+Demande : « utilise le modèle papier découpé et change la musique ».
+
+- **Le papier découpé :** aucun modèle du dépôt ne porte ce nom. Le film a donc été repris dans un style de papier découpé, animé image par image :
+  - chaque objet est fait de formes de papier de couleur posées les unes sur les autres, avec leur ombre ;
+  - une texture de papier couvre toute l'image, et deux collines de papier forment le décor ;
+  - les phrases sont des cartes de papier crème, et les repères des étiquettes ;
+  - les textes sont posés et retirés comme des pièces de papier ;
+  - le film avance par images de 1/15 s, et les pièces bougent un peu d'une image à l'autre.
+- **La musique :** « Elevated Mood with Acoustic Guitar », de ViraMiller (CC BY 4.0), remplace « Find Yourself ». Elle est remontée en une boucle de 60 s, sans fondu.
 
 ## Contrôle automatique
 
@@ -10,13 +22,26 @@
 | Exécution | 0 erreur |
 | Mise en page | 5 avertissements « pivot » sur des objets de l'emblème : ils tournent pendant qu'ils tombent, ce que l'outil confond avec une dérive. |
 | Mouvement | 0 problème |
-| Contraste | 1 avertissement : à 3,3 s, un objet qui tombe passe un instant derrière le « 01 » jaune. |
-| Lecture | 6 avertissements sur la carte de fin à 0 s. Le film tourne en boucle : cette carte reste en fait affichée environ 7 s (de 53 s à 60 s, puis 0,4 s). |
+| Contraste | 27 textes sur 27 conformes (WCAG AA) |
+| Lecture | 0 problème |
 | Audio | 0 problème |
 
-Aucun texte ne fait moins de 28 px.
+Aucun texte de lecture ne fait moins de 28 px. Seul le crédit de la musique est en petit (20 px).
 
 ## Ce que la relecture a corrigé
+
+### Version 2
+
+| Moment | Problème | Correction |
+| --- | --- | --- |
+| Tout le film | Le contrôle lisait la texture du papier, posée sur toute l'image, comme un cache opaque. | La texture est marquée comme décor. |
+| Décor | Les collines se voyaient à peine. | Couleurs plus marquées, et une ombre au-dessus de chaque bord découpé. |
+| Repères | Les étiquettes étaient en 26 px. | 28 px. |
+| Carte de fin | La citation du thème laissait « Gabon » seul sur sa ligne. | Lignes équilibrées. |
+| Carte de fin | La ligne protocolaire arrivait trop tard pour être lue. | Elle arrive juste après le titre. |
+| Boucle | La première et la dernière image différaient d'environ un pixel : les textes et le symbole du recyclage tournaient autour d'un autre point. | Les deux images sont identiques. Le passage de la fin au début est un pas d'animation comme les autres. |
+
+### Version 1
 
 Le film a été vu en images fixes, puis en gros plan aux moments clés.
 
@@ -29,7 +54,6 @@ Le film a été vu en images fixes, puis en gros plan aux moments clés.
 | Lignes | Des mots seuls en fin de ligne (« vies. », « quartier. », « objets. »). | Lignes équilibrées. |
 | Fin | Le nom du ministère était en 26 px. | 28 px, sur deux lignes. |
 | Fin | Une ligne de texte quittait l'écran trop tôt. | Ligne raccourcie, gardée plus longtemps. |
-| Boucle | L'accent du « É » de « DÉCEMBRE » était rogné à la fin du film, mais pas au début. | Les volets des textes laissent de la marge aux accents. La première et la dernière image sont identiques. |
 
 ## Rendu
 
