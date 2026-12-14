@@ -1,0 +1,36 @@
+# JNEC 2026 — film du stand de la FEG : « La boucle »
+
+## Le film
+
+- **Usage :** écran du stand de la FEG aux Journées Nationales de l'Économie Circulaire (15–17 décembre 2026). Le film tourne en boucle.
+- **Format :** 1920 × 1080, 60 s.
+- **Boucle :** la dernière image est la première. La carte JNEC de la fin se défait au début du film suivant, sans coupure visible.
+- **Son :** pas de voix. Tout se lit à l'écran, car un stand passe souvent la vidéo sans le son. La musique et les bruitages sont un plus.
+- **Message :** les déchets sont une ressource. L'économie circulaire crée de la valeur, et la FEG s'engage avec les entreprises pour structurer les filières de recyclage.
+
+## Le regard
+
+- **Couleurs :** le vert et le jaune (#F7C31E) des JNEC, repris du teaser officiel.
+- **Titres :** Anton, en capitales blanches, avec un mot en jaune.
+- **Textes :** Montserrat, en 28 px au moins.
+- **Objets :** des autocollants découpés, avec un bord blanc et une ombre portée. On y trouve la bouteille, la canette, le carton, le verre, le pneu, le journal, le bidon, le sac, la poubelle, les bacs de tri, le broyeur, les pavés, le banc et l'arbre.
+- **Repères :** chaque partie s'ouvre par un repère numéroté (« 01 —— Chaque jour · Grand Libreville »), comme dans le teaser.
+
+## Déroulé
+
+| Temps | Contenu |
+| --- | --- |
+| 0–1 s | La carte JNEC se défait : ses objets tombent en pluie. |
+| 1–7 s | **01 · Chaque jour · Grand Libreville.** Un compteur monte jusqu'à « 1 000 tonnes de déchets » pendant que la pile monte. |
+| 7–11 s | « Et si nos déchets étaient une ressource ? » Une bouteille sort de la pile, et le cercle jaune la désigne. |
+| 11–15 s | **02 · L'économie circulaire.** « Rien ne se perd, tout se transforme. » Le cercle devient une boucle à cinq stations. |
+| 15–35 s | La bouteille fait le tour de la boucle. À chaque station, une grande vignette au centre montre l'étape : **collecter** (la poubelle), **trier** (quatre bacs), **transformer** (le broyeur, puis des paillettes), **produire** (des pavés et un banc), **réutiliser** (un arbre, un banc, une allée). Chaque vignette se range ensuite face à sa station. La boucle complète résume les cinq étapes. |
+| 35–45 s | **03 · La valeur.** Les points de la boucle forment la carte du Gabon, faite des points du logo de la FEG. « Ce qui était jeté devient une matière première, une activité, des emplois. » |
+| 45–49 s | **04 · Les filières.** « Structurer les filières de recyclage » : plastiques, métaux, papiers et cartons, verre, pneus, déchets électroniques. |
+| 49–53 s | « La FEG s'engage » : avec les entreprises, pour des filières créatrices de valeur. Le logo de la FEG se forme autour des points. |
+| 53–60 s | Carte JNEC 2026. On y lit la date, le lieu, le thème, la ligne protocolaire, la FEG et le ministère. L'emblème (un cercle d'objets autour du symbole du recyclage) reprend celui du teaser. |
+
+## Son
+
+- **Musique :** SoundHill, « Find Yourself », la musique des films de la FEG. Elle démarre à 77,2 s du morceau, pour que sa dernière partie tombe sur la carte de fin. Elle entre et sort en fondu, pour que la boucle ne claque pas.
+- **Bruitages :** discrets. On entend les objets qui tombent, le compteur, les trajets de la bouteille, la poubelle, les bacs, le broyeur, la presse, les pavés et le logo.
