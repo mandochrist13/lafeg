@@ -413,11 +413,13 @@
       }
 
       var tl = gsap.timeline({ paused: true });
+      // volets horizontaux ; marge verticale large pour ne pas rogner les accents des capitales (É), et plus de découpe une fois le texte posé
       function wipeIn(sel, t, d) {
-        tl.fromTo(sel, { opacity: 1, clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.42, ease: "power3.out", immediateRender: false }, t);
+        tl.fromTo(sel, { opacity: 1, clipPath: "inset(-50% 100% -50% 0%)" }, { clipPath: "inset(-50% 0% -50% 0%)", duration: d || 0.42, ease: "power3.out", immediateRender: false }, t);
+        tl.set(sel, { clipPath: "none" }, t + (d || 0.42));
       }
       function wipeOut(sel, t, d) {
-        tl.fromTo(sel, { clipPath: "inset(-10% 0% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 100%)", duration: d || 0.32, ease: "power2.in", immediateRender: false }, t).set(sel, { opacity: 0 }, t + (d || 0.32));
+        tl.fromTo(sel, { clipPath: "inset(-50% 0% -50% 0%)" }, { clipPath: "inset(-50% 0% -50% 100%)", duration: d || 0.32, ease: "power2.in", immediateRender: false }, t).set(sel, { opacity: 0 }, t + (d || 0.32));
       }
       function kickIn(sel, t) {
         tl.fromTo(sel + " i", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, t);
