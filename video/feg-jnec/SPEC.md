@@ -4,7 +4,7 @@
 
 - **Usage :** écran du stand de la FEG aux Journées Nationales de l'Économie Circulaire (15–17 décembre 2026). Le film tourne en boucle.
 - **Format :** 1920 × 1080, 60 s.
-- **Boucle :** la dernière image est la première. La carte JNEC de la fin se défait au début du film suivant, sans coupure visible.
+- **Boucle :** la fin du film enchaîne exactement sur son début. La carte JNEC de la fin se défait au début du film suivant, sans coupure visible, et la musique enchaîne sa dernière mesure sur la première.
 - **Son :** pas de voix. Tout se lit à l'écran, car un stand passe souvent la vidéo sans le son. La musique et les bruitages sont un plus.
 - **Message :** les déchets sont une ressource. L'économie circulaire crée de la valeur, et la FEG s'engage avec les entreprises pour structurer les filières de recyclage.
 

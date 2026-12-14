@@ -59,15 +59,16 @@ Le film a été vu en images fixes, puis en gros plan aux moments clés.
 
 | Fichier | Contenu |
 | --- | --- |
-| `renders/FEG-JNEC-2026-stand-boucle-60s.mp4` | Le film pour l'écran du stand : 1920 × 1080, 30 i/s, H.264 + AAC, 60,0 s, 17,4 Mo, rendu en 2 min. |
-| `renders/FEG-JNEC-2026-stand-boucle-60s-whatsapp.mp4` | La copie pour WhatsApp : 1920 × 1080, 6,4 Mo. |
+| `renders/FEG-JNEC-2026-stand-boucle-60s-papier.mp4` | Le film pour l'écran du stand : 1920 × 1080, 30 i/s, H.264 + AAC, 60,0 s, 44,4 Mo, rendu en 2 min. L'animation avance par images de 1/15 s. Le fichier est plus lourd que la version 1 (17,4 Mo) à cause de la texture du papier. |
+| `renders/FEG-JNEC-2026-stand-boucle-60s-papier-whatsapp.mp4` | La copie pour WhatsApp : 1920 × 1080, 12,8 Mo. |
 
 Vérifications sur le fichier rendu :
 
 - **Durée :** 1 800 images, 60,0 s.
 - **Images noires :** aucune.
-- **Son :** −15,5 LUFS, crête vraie −3,7 dBFS.
-- **Boucle :** la dernière image et la première ne diffèrent que par le bruit de compression. Aucun pixel ne s'écarte de plus de 60 niveaux sur 255, et seuls 343 pixels s'écartent de plus de 24.
+- **Son :** −16,0 LUFS, crête −4,8 dBFS.
+- **Boucle, image :** la première image et la dernière ne diffèrent que d'un pas d'animation, comme deux images voisines du film. Comparée à l'image de même pose (59,6 s), la première ne diffère que par le bruit de compression (SSIM 0,97).
+- **Boucle, son :** la dernière mesure de la musique enchaîne sur la première. Au point de bouclage, l'onde ne saute pas plus qu'ailleurs : il n'y a pas de clic.
 
 ## À valider
 
@@ -78,8 +79,11 @@ Vérifications sur le fichier rendu :
 5. **Les exemples.** Les pavés, le mobilier, « une matière première, une activité, des emplois » sont des illustrations, pas des chiffres.
 6. **Les filières.** Les six filières citées sont un choix éditorial : plastiques, métaux, papiers et cartons, verre, pneus, déchets électroniques. On peut les ajuster selon les filières mises en avant aux JNEC.
 7. **La phrase de la FEG.** « La FEG s'engage. Avec les entreprises, pour des filières créatrices de valeur. »
-8. **La musique.** SoundHill, « Find Yourself », comme les autres films de la FEG. Pour une diffusion publique sur le stand, il faut vérifier que la licence le permet.
+8. **La musique.** « Elevated Mood with Acoustic Guitar », de ViraMiller (Freesound), est sous licence CC BY 4.0. L'usage est libre, y compris en public et pour une organisation, à condition de créditer l'auteur.
+   - **Le crédit :** il est sur la carte de fin. Si le film est publié en ligne, il faut aussi le reprendre dans le texte de la publication.
+   - **À écouter :** je n'ai pas pu écouter le morceau moi-même. Je l'ai choisi sur sa description (guitare acoustique, percussions légères, sans voix) et sur des mesures (tempo, structure, volume). À écouter avant le salon.
+9. **Le style « papier découpé ».** Aucun modèle du dépôt ne porte ce nom. Je l'ai compris comme un style de papier découpé animé image par image. Si vous pensiez à un autre modèle (par exemple « Collage photo », fait de photos découpées), je peux le reprendre dans ce style.
 
 ## Diffusion sur le stand
 
-Sur une clé USB, réglez le téléviseur ou le lecteur en lecture répétée (« repeat ») : la dernière image du film est la première, et la boucle ne se voit pas. Le film se comprend sans le son.
+Sur une clé USB, réglez le téléviseur ou le lecteur en lecture répétée (« repeat »). La fin du film enchaîne exactement sur son début, pour l'image comme pour la musique : la boucle ne se voit pas et ne s'entend pas. Le film se comprend sans le son.
