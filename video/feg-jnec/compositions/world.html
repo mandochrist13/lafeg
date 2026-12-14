@@ -37,43 +37,66 @@
       overflow: hidden;
       font-family: "Montserrat", sans-serif;
       color: #ffffff;
-      background: radial-gradient(ellipse 85% 95% at 62% 46%, #0b7c2b 0%, #066a22 38%, #04561a 70%, #023b10 100%);
+      background: radial-gradient(ellipse 90% 100% at 60% 40%, #0e7f30 0%, #0a6f28 50%, #075c20 100%);
     }
-    #grain {
+    /* papier découpé : la texture du papier passe sur tout (fond, pièces, textes) */
+    #paper {
       position: absolute;
       inset: 0;
-      background: url("assets/img/grain.jpg") center / 1920px 1080px;
+      pointer-events: none;
+      background: url("assets/img/paper.jpg") center / 1920px 1080px;
       mix-blend-mode: overlay;
-      opacity: 0.08;
+      opacity: 0.85;
     }
     .abs {
       position: absolute;
       left: 0;
       top: 0;
     }
+    /* le surtitre : une étiquette de papier crème, avec sa pastille jaune numérotée */
     .kick {
       position: absolute;
       left: 120px;
-      top: 132px;
+      top: 104px;
       display: flex;
       align-items: center;
-      gap: 18px;
-      font-weight: 700;
+      gap: 14px;
+      padding: 8px 26px 8px 8px;
+      font-weight: 800;
       font-size: 28px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
+      color: #0b5a22;
+      filter: drop-shadow(0 5px 4px rgba(2, 36, 11, 0.45));
+    }
+    /* le papier de l'étiquette, découpé un peu de travers ; le texte passe au-dessus */
+    .kick::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #f4efe2;
+      clip-path: polygon(0 7%, 100% 0, 99.3% 100%, 0.5% 93%);
+    }
+    .kick > b,
+    .kick > span {
+      position: relative;
     }
     .kick b {
-      color: #f7c31e;
-      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #f7c31e;
+      color: #0b5a22;
+      letter-spacing: 0;
     }
     .kick i {
-      display: inline-block;
-      width: 64px;
-      height: 4px;
-      background: #f7c31e;
+      display: none;
     }
+    /* les titres : des lettres découpées dans du papier blanc, posées sur la feuille */
     .title {
       position: absolute;
       left: 116px;
@@ -83,20 +106,35 @@
       line-height: 0.98;
       letter-spacing: 0.005em;
       white-space: nowrap;
+      color: #fbf8ef;
+      filter: drop-shadow(0 6px 4px rgba(2, 36, 11, 0.45));
     }
     .title em {
       font-style: normal;
       color: #f7c31e;
     }
+    /* la phrase : une carte de papier crème */
     .line {
       position: absolute;
       left: 120px;
-      width: 760px;
-      font-weight: 600;
-      font-size: 36px;
-      line-height: 1.32;
-      color: rgba(255, 255, 255, 0.94);
-      text-wrap: balance;
+      width: max-content;
+      padding: 16px 30px 18px 26px;
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.3;
+      white-space: nowrap;
+      color: #0e3d1c;
+      filter: drop-shadow(0 6px 5px rgba(2, 36, 11, 0.45));
+    }
+    .line::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fbf7ec;
+      clip-path: polygon(0.4% 3%, 99.6% 0, 100% 96%, 0 100%);
+    }
+    .line > span {
+      position: relative;
     }
     #n1000 {
       display: inline-block;
@@ -111,13 +149,15 @@
       font-weight: 700;
       font-size: 30px;
       white-space: nowrap;
+      color: #fbf8ef;
+      filter: drop-shadow(0 4px 3px rgba(2, 36, 11, 0.45));
     }
     .lab i {
       display: inline-block;
-      width: 26px;
-      height: 26px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      border: 4px solid #ffffff;
+      border: 4px solid #fbf8ef;
     }
     #e-proto {
       position: absolute;
@@ -130,11 +170,15 @@
       line-height: 1.38;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(251, 248, 239, 0.92);
+      filter: drop-shadow(0 3px 2px rgba(2, 36, 11, 0.45));
     }
     #e-proto b {
       font-weight: 800;
-      color: #ffffff;
+      color: #fbf8ef;
+    }
+    #e-kick {
+      padding-left: 24px;
     }
     #e-theme {
       position: absolute;
@@ -144,6 +188,9 @@
       font-weight: 600;
       font-size: 34px;
       line-height: 1.32;
+      color: #fbf8ef;
+      text-wrap: balance;
+      filter: drop-shadow(0 4px 3px rgba(2, 36, 11, 0.45));
     }
     #e-min {
       position: absolute;
@@ -151,7 +198,9 @@
       top: 872px;
       width: 640px;
       padding-left: 30px;
-      border-left: 3px solid rgba(255, 255, 255, 0.85);
+      border-left: 4px solid #fbf8ef;
+      color: #fbf8ef;
+      filter: drop-shadow(0 3px 2px rgba(2, 36, 11, 0.45));
       text-wrap: balance;
       font-weight: 700;
       font-size: 28px;
@@ -167,13 +216,19 @@
       font-size: 28px;
       color: #f7c31e;
       letter-spacing: 0.02em;
+      filter: drop-shadow(0 3px 2px rgba(2, 36, 11, 0.45));
     }
   </style>
   <div id="root" data-composition-id="world" data-width="1920" data-height="1080">
     <svg id="stage" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="overflow: visible">
       <defs id="defs"></defs>
+      <!-- le décor : deux collines de papier, l'une posée sur l'autre -->
+      <g id="hills">
+        <path id="hill1" d="M -40,986 C 170,940 360,936 590,962 C 820,988 1000,990 1220,958 C 1440,926 1660,930 1960,972 V 1130 H -40 Z" fill="#1a8f3f" filter="url(#pshh)" />
+        <path id="hill2" d="M -40,1034 C 230,1004 450,1002 730,1024 C 1010,1046 1210,1048 1480,1026 C 1680,1010 1820,1012 1960,1024 V 1130 H -40 Z" fill="#086125" filter="url(#pshh)" />
+      </g>
       <!-- la boucle : le cercle pointillé jaune de l'emblème, puis la piste de la bouteille -->
-      <g id="ringwrap">
+      <g id="ringwrap" filter="url(#pshb)">
         <circle id="ring" cx="1340" cy="560" r="360" fill="none" stroke="#F7C31E" stroke-width="8" stroke-dasharray="26 18" stroke-linecap="round" />
         <circle id="prog" cx="1340" cy="560" r="360" fill="none" stroke="#F7C31E" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90 1340 560)" />
         <g id="stations"></g>
@@ -181,12 +236,14 @@
       </g>
       <g id="props"></g>
       <!-- la carte du Gabon en points, qui devient le logo de la FEG -->
-      <g id="mapwrap">
-        <image id="logo-arcs" href="assets/img/feg-logo-white-sans-points.png" x="0" y="0" width="866" height="800" />
-        <g id="dots"></g>
+      <g id="mapsh" filter="url(#pshb)">
+        <g id="mapwrap">
+          <image id="logo-arcs" href="assets/img/feg-logo-white-sans-points.png" x="0" y="0" width="866" height="800" />
+          <g id="dots"></g>
+        </g>
       </g>
       <!-- l'emblème de la carte de fin : un cercle d'objets recyclables autour du symbole du recyclage -->
-      <g id="emblem">
+      <g id="emblem" filter="url(#pshb)">
         <circle id="em-ring" cx="1450" cy="560" r="370" fill="none" stroke="#F7C31E" stroke-width="7" stroke-dasharray="24 16" stroke-linecap="round" />
         <g id="em-recy" transform="translate(1450,560)"></g>
       </g>
@@ -196,7 +253,6 @@
       </g>
       <g id="hero"></g>
     </svg>
-    <div id="grain"></div>
 
     <!-- 1 : le constat -->
     <div id="k1" class="kick"><b>01</b><i></i><span>Chaque jour · Grand Libreville</span></div>
@@ -208,15 +264,15 @@
     <div id="k2" class="kick"><b>02</b><i></i><span>L'économie circulaire</span></div>
     <div id="t3" class="title" style="top: 196px; font-size: 112px">Rien ne se perd,<br />tout se<br /><em>transforme</em></div>
     <div id="v1" class="title" style="top: 300px; font-size: 156px">Collecter</div>
-    <div id="l1" class="line" style="top: 486px">Rassembler les déchets, quartier après quartier.</div>
+    <div id="l1" class="line" style="top: 486px"><span>Rassembler les déchets,<br />quartier après quartier.</span></div>
     <div id="v2" class="title" style="top: 300px; font-size: 156px">Trier</div>
-    <div id="l2" class="line" style="top: 486px">Plastiques, métaux, papiers, verre&nbsp;: chaque matière à sa place.</div>
+    <div id="l2" class="line" style="top: 486px"><span>Plastiques, métaux, papiers, verre&nbsp;:<br />chaque matière à sa place.</span></div>
     <div id="v3" class="title" style="top: 300px; font-size: 156px">Transformer</div>
-    <div id="l3" class="line" style="top: 486px">Broyée, lavée, refondue&nbsp;: la bouteille redevient matière.</div>
+    <div id="l3" class="line" style="top: 486px"><span>Broyée, lavée, refondue&nbsp;:<br />la bouteille redevient matière.</span></div>
     <div id="v4" class="title" style="top: 300px; font-size: 156px">Produire</div>
-    <div id="l4" class="line" style="top: 486px">Des pavés, du mobilier, de nouveaux objets.</div>
+    <div id="l4" class="line" style="top: 486px"><span>Des pavés, du mobilier,<br />de nouveaux objets.</span></div>
     <div id="v5" class="title" style="top: 300px; font-size: 156px">Réutiliser</div>
-    <div id="l5" class="line" style="top: 486px">Et la matière reprend sa place dans nos vies.</div>
+    <div id="l5" class="line" style="top: 486px"><span>Et la matière reprend<br />sa place dans nos vies.</span></div>
     <!-- 4 : la valeur -->
     <div id="k3" class="kick"><b>03</b><i></i><span>La valeur</span></div>
     <div id="t5" class="title" style="top: 196px; font-size: 120px">Ce qui était jeté<br />devient</div>
@@ -233,15 +289,16 @@
     <div id="f5" class="lab" style="left: 1490px; top: 516px"><i style="background: #263238"></i>Pneus</div>
     <div id="f6" class="lab" style="left: 1490px; top: 586px"><i style="background: #ff8a3d"></i>Déchets électroniques</div>
     <div id="t6b" class="title" style="top: 196px; font-size: 150px">La FEG<br /><em>s'engage</em></div>
-    <div id="l6" class="line" style="top: 520px">Avec les entreprises, pour des filières créatrices de valeur.</div>
+    <div id="l6" class="line" style="top: 520px"><span>Avec les entreprises, pour des<br />filières créatrices de valeur.</span></div>
     <!-- carte de fin : JNEC 2026 -->
     <div id="e-proto">Sous le très haut patronage du Président de la République,<br />Chef de l'État, Chef du Gouvernement, <b>S.E. Brice Clotaire Oligui Nguema</b></div>
-    <div id="e-kick" class="kick" style="top: 196px"><span>Journées nationales de l'économie circulaire</span></div>
+    <div id="e-kick" class="kick" style="top: 172px"><span>Journées nationales de l'économie circulaire</span></div>
     <div id="e-title" class="title" style="top: 246px; font-size: 220px">JNEC <em>2026</em></div>
     <div id="e-date" class="title" style="top: 482px; font-size: 76px">15–17 décembre 2026<span style="font-size: 50px; margin-left: 22px">· Libreville</span></div>
     <div id="e-theme">« De la gestion des déchets à la création de valeur&nbsp;: structurer les filières de recyclage au Gabon&nbsp;»</div>
     <div id="e-min">Ministère de l'Environnement et du Climat</div>
     <div id="e-tags">#JNEC2026&nbsp;&nbsp;#ÉconomieCirculaire</div>
+    <div id="paper" data-layout-ignore></div>
   </div>
   <script>
     (function () {
@@ -260,16 +317,10 @@
         return a + (b - a) * rnd();
       }
 
-      // ------------------------------------------------------------------ les autocollants (objets découpés, bord blanc, ombre)
-      // chaque objet : silhouette S (ombre décalée, découpe blanche), puis ses couleurs ; centré en (0,0), environ 100 × 100
+      // ------------------------------------------------------------------ les pièces de papier découpé
+      // chaque objet : des formes de papier de couleur posées les unes sur les autres (S : sa silhouette) ; centré en (0,0), environ 100 × 100
       function sticker(id, S, art) {
-        return (
-          '<g id="sym-' + id + '">' +
-          '<path d="' + S + '" fill="rgba(0,0,0,0.26)" transform="translate(3,8)"/>' +
-          '<path d="' + S + '" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>' +
-          art +
-          "</g>"
-        );
+        return '<g id="sym-' + id + '">' + art + "</g>";
       }
       var BOT = "M -10,-57 H 10 V -45 C 10,-40 12,-36 16,-30 C 20,-24 21,-18 21,-12 V 44 C 21,49 18,52 13,52 H -13 C -18,52 -21,49 -21,44 V -12 C -21,-18 -20,-24 -16,-30 C -12,-36 -10,-40 -10,-45 Z";
       var CAN = "M -19,-36 C -19,-40 -16,-42 -12,-42 H 12 C 16,-42 19,-40 19,-36 V 36 C 19,40 16,42 12,42 H -12 C -16,42 -19,40 -19,36 Z";
@@ -397,13 +448,33 @@
       }
       defs += '<g id="sym-recy">' + recycle(52, 82, "#FFFFFF") + "</g>";
       defs += '<linearGradient id="dimg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#034A15" stop-opacity="0"/><stop offset="0.4" stop-color="#034A15" stop-opacity="1"/></linearGradient>';
+      // l'ombre du papier : chaque pièce est posée un peu au-dessus de la feuille (même lumière pour toutes : l'ombre ne tourne pas avec la pièce)
+      defs += '<filter id="psh" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feDropShadow dx="2" dy="6" stdDeviation="3" flood-color="#02240b" flood-opacity="0.5"/></filter>';
+      defs += '<filter id="pshb" x="-6%" y="-10%" width="112%" height="125%" color-interpolation-filters="sRGB"><feDropShadow dx="2" dy="6" stdDeviation="3.5" flood-color="#02240b" flood-opacity="0.45"/></filter>';
+      // les collines : l'ombre déborde au-dessus du bord découpé, comme des feuilles empilées
+      defs += '<filter id="pshh" x="-5%" y="-40%" width="110%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="-3" stdDeviation="6" flood-color="#02240b" flood-opacity="0.42"/></filter>';
       document.getElementById("defs").innerHTML = defs;
+      // l'épaisseur du papier : sous chaque pièce posée sur le corps de l'objet, une ombre nette, un peu décalée
+      Array.prototype.forEach.call(document.querySelectorAll("#defs > g[id^='sym-']"), function (sym) {
+        Array.prototype.slice.call(sym.children, 1).forEach(function (el) {
+          var f = el.getAttribute("fill");
+          if (!f || f === "none") return;
+          var c = el.cloneNode(false);
+          c.removeAttribute("id");
+          c.removeAttribute("stroke");
+          c.removeAttribute("opacity");
+          c.setAttribute("fill", "rgba(0,0,0,0.2)");
+          c.setAttribute("transform", "translate(1.2,2.4)" + (el.getAttribute("transform") ? " " + el.getAttribute("transform") : ""));
+          sym.insertBefore(c, el);
+        });
+      });
       document.getElementById("recy").innerHTML = '<g id="recy-in"><use href="#sym-recy"/></g>';
       document.getElementById("em-recy").innerHTML = '<g id="em-recy-in"><use href="#sym-recy"/></g>';
 
       function mk(parent, id, sym) {
         var g = document.createElementNS(NS, "g");
         g.setAttribute("id", id);
+        g.setAttribute("filter", "url(#psh)");
         g.innerHTML = '<g class="sr"><use href="#sym-' + sym + '"/></g>';
         document.getElementById(parent).appendChild(g);
         return g;
@@ -412,18 +483,18 @@
         return "#" + id + " .sr";
       }
 
+      // la chronologie du film, en temps continu ; elle est jouée image par image (15 par seconde) tout en bas
       var tl = gsap.timeline({ paused: true });
-      // volets horizontaux ; marge verticale large pour ne pas rogner les accents des capitales (É), et plus de découpe une fois le texte posé
+      // les textes sont des pièces de papier : posées d'un coup (petite, de biais, puis à sa place), retirées de même
       function wipeIn(sel, t, d) {
-        tl.fromTo(sel, { opacity: 1, clipPath: "inset(-50% 100% -50% 0%)" }, { clipPath: "inset(-50% 0% -50% 0%)", duration: d || 0.42, ease: "power3.out", immediateRender: false }, t);
-        tl.set(sel, { clipPath: "none" }, t + (d || 0.42));
+        var o = sel === "#e-proto" ? "50% 50%" : "0% 55%";
+        tl.fromTo(sel, { opacity: 1, scale: 0.3, rotation: -7, transformOrigin: o }, { scale: 1, rotation: 0, duration: d || 0.42, ease: "back.out(1.7)", immediateRender: false }, t);
       }
       function wipeOut(sel, t, d) {
-        tl.fromTo(sel, { clipPath: "inset(-50% 0% -50% 0%)" }, { clipPath: "inset(-50% 0% -50% 100%)", duration: d || 0.32, ease: "power2.in", immediateRender: false }, t).set(sel, { opacity: 0 }, t + (d || 0.32));
+        tl.to(sel, { scale: 0, rotation: 5, duration: d || 0.32, ease: "back.in(1.7)" }, t).set(sel, { opacity: 0 }, t + (d || 0.32));
       }
       function kickIn(sel, t) {
-        tl.fromTo(sel + " i", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, t);
-        wipeIn(sel, t, 0.5);
+        wipeIn(sel, t, 0.45);
       }
       // tous les textes sont cachés au départ, sauf la carte de fin (identique à la dernière image)
       var TEXTS = ["#k1", "#t1", "#t1b", "#t2", "#k2", "#t3", "#v1", "#l1", "#v2", "#l2", "#v3", "#l3", "#v4", "#l4", "#v5", "#l5", "#k3", "#t5", "#w1", "#w2", "#w3", "#k4", "#t6a", "#f1", "#f2", "#f3", "#f4", "#f5", "#f6", "#t6b", "#l6"];
@@ -739,6 +810,7 @@
       for (var b = 0; b < 14; b++) bits += '<rect id="bit' + b + '" x="-7" y="-5" width="14" height="10" rx="2" fill="' + fcols[b % 5] + '"/>';
       var gb = document.createElementNS(NS, "g");
       gb.setAttribute("id", "bits");
+      gb.setAttribute("filter", "url(#psh)");
       gb.innerHTML = bits;
       document.getElementById("hero").appendChild(gb);
       for (b = 0; b < 14; b++) {
@@ -867,8 +939,7 @@
         ["#w2", 39.4],
         ["#w3", 42.2],
       ].forEach(function (w, k) {
-        wipeIn(w[0], w[1], 0.4);
-        tl.fromTo(w[0], { scale: 1.12, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false }, w[1]);
+        wipeIn(w[0], w[1], 0.45);
         if (k < 2) wipeOut(w[0], w[1] + 2.5, 0.26);
       });
       wipeOut("#k3", 44.7, 0.3);
@@ -901,11 +972,11 @@
       wipeIn("#e-kick", 53.25, 0.5);
       wipeIn("#e-title", 53.45, 0.5);
       tl.fromTo("#e-title em", { scale: 1.15, transformOrigin: "0% 80%" }, { scale: 1, duration: 0.5, ease: "back.out(2.2)", immediateRender: false }, 53.85);
+      wipeIn("#e-proto", 53.7, 0.5);
       wipeIn("#e-date", 53.9, 0.5);
-      wipeIn("#e-theme", 54.25, 0.6);
-      wipeIn("#e-tags", 54.6, 0.5);
-      wipeIn("#e-min", 54.75, 0.5);
-      wipeIn("#e-proto", 55.0, 0.6);
+      wipeIn("#e-theme", 54.25, 0.5);
+      wipeIn("#e-tags", 54.6, 0.45);
+      wipeIn("#e-min", 54.75, 0.45);
       // l'emblème : le cercle pointillé et le symbole reviennent, les objets se reposent autour
       tl.fromTo("#em-ring", { attr: { r: 300 }, opacity: 0, rotation: -25, svgOrigin: "1450 560" }, { attr: { r: 370 }, opacity: 1, rotation: 0, svgOrigin: "1450 560", duration: 1.2, ease: "power3.out", immediateRender: false }, 53.3);
       tl.fromTo("#em-recy-in", { scale: 0, rotation: -120, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.6)", immediateRender: false }, 53.5);
@@ -916,7 +987,54 @@
         tl.fromTo(inner(o.id), { scale: 0 }, { scale: o.esc, duration: 0.45, ease: "back.out(2)", immediateRender: false }, 53.6 + k * 0.07);
       });
 
-      window.__timelines["world"] = tl;
+      // ------------------------------------------------------------------ l'animation image par image (stop motion)
+      // le film avance par images de 1/15 s ; chaque pièce « vit » un peu entre deux images (3 poses qui tournent, comme
+      // des pièces reposées à la main). 900 images = 450 poses, multiple de 3 : la boucle du film retombe sur la même pose.
+      function hsh(n) {
+        var x = Math.sin(n) * 43758.5453;
+        return (x - Math.floor(x)) * 2 - 1;
+      }
+      var TILT = { "#k1": -1.6, "#k2": 1.2, "#k3": -1.3, "#k4": 1.4, "#e-kick": -1.0, "#l1": -1.2, "#l2": 0.9, "#l3": -1.0, "#l4": 1.1, "#l5": -1.1, "#l6": -0.9 };
+      var BOILH = [],
+        BOILS = [];
+      TEXTS.concat(ENDT).forEach(function (s, i) {
+        var el = document.querySelector(s);
+        var big = el.classList.contains("title");
+        var j = [0, 1, 2].map(function (p) {
+          return [hsh(i * 12.9 + p * 78.2) * (big ? 1.2 : 1.0), hsh(i * 39.3 + p * 11.1) * (big ? 1.2 : 1.0), hsh(i * 7.7 + p * 53.9) * (big ? 0.22 : 0.45)];
+        });
+        BOILH.push({ el: el, r: TILT[s] || 0, j: j });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("#pile use, #props use, #hero use, #recy use, #em-recy use, #hills path"), function (el, i) {
+        var hill = el.tagName.toLowerCase() === "path";
+        var j = [0, 1, 2].map(function (p) {
+          return [hsh(i * 17.3 + p * 41.7 + 3.1) * (hill ? 0.8 : 1.3), hsh(i * 23.9 + p * 9.3 + 5.7) * (hill ? 0.8 : 1.3), hill ? 0 : hsh(i * 5.1 + p * 61.3 + 1.9) * 1.4];
+        });
+        BOILS.push({ el: el, j: j });
+      });
+      function boil(pose) {
+        BOILH.forEach(function (b) {
+          var j = b.j[pose];
+          b.el.style.translate = j[0].toFixed(2) + "px " + j[1].toFixed(2) + "px";
+          b.el.style.rotate = (b.r + j[2]).toFixed(3) + "deg";
+        });
+        BOILS.forEach(function (b) {
+          var j = b.j[pose];
+          b.el.setAttribute("transform", "translate(" + j[0].toFixed(2) + "," + j[1].toFixed(2) + ") rotate(" + j[2].toFixed(2) + ")");
+        });
+      }
+      boil(0);
+      var FPS = 15;
+      var film = gsap.timeline({
+        paused: true,
+        onUpdate: function () {
+          var step = Math.floor(film.time() * FPS + 1e-6);
+          tl.seek(step / FPS, false);
+          boil(Math.floor(step / 2) % 3);
+        },
+      });
+      film.to({ p: 0 }, { p: 1, duration: 60, ease: "none" }, 0);
+      window.__timelines["world"] = film;
     })();
   </script>
 </template>

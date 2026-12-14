@@ -10,11 +10,14 @@
 
 ## Le regard
 
-- **Couleurs :** le vert et le jaune (#F7C31E) des JNEC, repris du teaser officiel.
-- **Titres :** Anton, en capitales blanches, avec un mot en jaune.
-- **Textes :** Montserrat, en 28 px au moins.
-- **Objets :** des autocollants découpés, avec un bord blanc et une ombre portée. On y trouve la bouteille, la canette, le carton, le verre, le pneu, le journal, le bidon, le sac, la poubelle, les bacs de tri, le broyeur, les pavés, le banc et l'arbre.
-- **Repères :** chaque partie s'ouvre par un repère numéroté (« 01 —— Chaque jour · Grand Libreville »), comme dans le teaser.
+- **Style :** papier découpé, animé image par image. Chaque élément est une pièce de papier posée sur la feuille, avec son ombre. Le film avance par images de 1/15 s, et les pièces bougent un peu d'une image à l'autre, comme reposées à la main.
+- **Couleurs :** le vert et le jaune (#F7C31E) des JNEC, repris du teaser officiel. Une texture de papier passe sur toute l'image.
+- **Titres :** Anton, en capitales de papier blanc, avec un mot en jaune.
+- **Textes :** Montserrat, en 28 px au moins. Les phrases sont des cartes de papier crème, posées un peu de biais.
+- **Objets :** des formes de papier de couleur, en couches, avec une ombre portée. On y trouve la bouteille, la canette, le carton, le verre, le pneu, le journal, le bidon, le sac, la poubelle, les bacs de tri, le broyeur, les pavés, le banc et l'arbre.
+- **Décor :** deux collines de papier, l'une sur l'autre, au bas de l'image.
+- **Repères :** chaque partie s'ouvre par une étiquette de papier crème, avec une pastille jaune numérotée (« 01 · Chaque jour · Grand Libreville »).
+- **Entrées et sorties :** les textes sont posés comme des pièces de papier (petits et de biais, puis à leur place), puis retirés de même.
 
 ## Déroulé
 
