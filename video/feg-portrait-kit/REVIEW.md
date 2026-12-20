@@ -120,6 +120,21 @@ Seulement des logos réels, sur plaque blanche, jamais redessinés (`assets/img/
 - Image : plus de drapeau sur cette date. Les lignes, neutres, se couchent en horizon et le jour se lève. Le mur
   final dit « né en 1959 ».
 
+### Carton final (mise à jour du 20 décembre 2026)
+
+- Demande : « Prendre président.jpg », puis « Mettre à jour v2 ».
+- Le carton final des deux films montre le médaillon de `président.jpg` (la photo et son anneau vert), cerclé
+  d'or comme le miroir. Il remplace le recadrage rectangulaire de `président2.png` (`president-officiel.jpg`,
+  retiré). Détails dans « À valider », point 1.
+- Seul le carton change. Les deux films ont été rendus de nouveau, puis comparés image par image aux rendus
+  précédents (PSNR) :
+  - les écarts commencent à l'entrée du médaillon (62,67 s dans le court, 221,0 s dans le long) ;
+  - avant ce moment, les images sont identiques au bruit d'encodage près (PSNR ≥ 43,9 dB).
+- Long, copie sous-titrée : sur une ligne, le dernier sous-titre (« Un modèle pour les entrepreneurs gabonais
+  de demain. ») mordait sur la devise du logo FEG, en bas à droite du carton. Le défaut existait déjà dans la
+  v2 livrée. Ce groupe passe sur deux lignes (voir « Sous-titres »).
+- Dans le court, le dernier sous-titre s'efface (62,59 s) avant l'entrée du carton : rien à changer.
+
 ## Ce qui a été vérifié
 
 - **Version 2** :
@@ -254,13 +269,18 @@ Provenance : Pixabay et bruitages maison (`assets/sfx/CREDITS.md`).
   « des entreprises gabonaises »), la rangée des pairs occupe le bas du cadre. Les 8 groupes y sont calés à
   droite, à 220 px du bas : au-dessus de la rangée, et à l'écart de l'étiquette « Président de la FEG », à
   gauche.
+- Exception dans le long (20 décembre 2026) : le dernier groupe, sur le carton final, tient sur deux lignes
+  (« Un modèle pour les entrepreneurs / gabonais de demain. »), pour rester à l'écart de la devise du logo FEG.
+  `sous-titres/captions.mjs` accepte pour cela un « \n » dans le texte d'un groupe. Les pistes des autres films
+  n'ont pas changé (fichiers régénérés identiques).
 
 ## À valider
 
-1. **Photo officielle** : le document fourni ne contient pas de photo (seulement deux fonds de papier à
-   en-tête et le logo). Le portrait du carton final et la silhouette viennent des images du site de la FEG :
-   `public/images/président2.png`. La page « Président » du site affiche une autre image,
-   `président.jpg`. Laquelle utiliser sur le carton final ?
+1. **Photo officielle** (réglé le 20 décembre 2026) : le carton final utilise désormais `président.jpg`, le
+   visuel officiel de la page « Président » du site, comme demandé. Seul son médaillon est repris (la photo et
+   son anneau vert, sans le titre, le nom ni le pied de page du visuel), cerclé d'or comme le miroir :
+   `tools/medaillon.py` → `assets/img/president-medaillon.png` (agrandi 1,45 fois, Lanczos). La silhouette de
+   la scène `nom` vient toujours de `président2.png`, la même photo en plus grande définition.
 2. **Autres photos du site** : `public/images/Mr_KOUAKOUA.jpg` et `public/images/presi.jpeg` montrent un homme
    aux lunettes rectangulaires, sans barbe, qui ne semble pas être la personne de `président.jpg` et de
    `président2.png` (lunettes rondes bleues, barbiche). La plaque du bureau, dans `presi.jpeg`, porte pourtant
@@ -300,11 +320,11 @@ Mesures sur les fichiers (ffmpeg `ebur128`). Les rendus ne sont pas versionnés 
 
 | Fichier | Image | Taille | Son |
 | --- | --- | --- | --- |
-| `feg-portrait-court/renders/FEG-portrait-Kouakoua-court.mp4` | 1920 × 1080, 30 i/s, 65,1 s (1 954 images) | 20,5 Mo | −16,4 LUFS, plage 5,3 LU, crête vraie −3,3 dBFS |
-| `…-court-sous-titres.mp4` | idem, sous-titres incrustés | 14,2 Mo | identique |
+| `feg-portrait-court/renders/FEG-portrait-Kouakoua-court.mp4` | 1920 × 1080, 30 i/s, 65,1 s (1 954 images) | 20,1 Mo | −16,4 LUFS, plage 5,3 LU, crête vraie −3,3 dBFS |
+| `…-court-sous-titres.mp4` | idem, sous-titres incrustés | 14,0 Mo | identique |
 | `…-court-sous-titres-whatsapp.mp4` | 1920 × 1080, 1,5 Mb/s | 12,5 Mo | −16,5 LUFS, crête −3,3 dBFS |
-| `feg-portrait-long/renders/FEG-portrait-Kouakoua-long.mp4` | 1920 × 1080, 30 i/s, 3 min 47 s (6 821 images) | 60,2 Mo | −16,7 LUFS, plage 5,3 LU, crête vraie −3,1 dBFS |
-| `…-long-sous-titres.mp4` | idem, sous-titres incrustés | 43,6 Mo | identique |
+| `feg-portrait-long/renders/FEG-portrait-Kouakoua-long.mp4` | 1920 × 1080, 30 i/s, 3 min 47 s (6 821 images) | 59,4 Mo | −16,7 LUFS, plage 5,3 LU, crête vraie −3,1 dBFS |
+| `…-long-sous-titres.mp4` | idem, sous-titres incrustés | 43,0 Mo | identique |
 | `…-long-sous-titres-whatsapp.mp4` | 1280 × 720, 0,53 Mb/s | 15,0 Mo | −16,8 LUFS, crête −2,4 dBFS |
 
 - Les copies WhatsApp partent des versions sous-titrées (le son n'est pas toujours écouté). Celle du long
@@ -313,3 +333,6 @@ Mesures sur les fichiers (ffmpeg `ebur128`). Les rendus ne sont pas versionnés 
   une image par groupe de sous-titres dans les copies sous-titrées (22 et 83), et image par image aux instants
   corrigés (compteur du court, 16,9 → 19,4 s ; acte V du long sous-titré). Nombre d'images, cadence et
   balises de couleur BT.709 vérifiés sur chaque copie.
+- Mise à jour du carton final (20 décembre 2026) : les six copies ont été refaites. Le carton final a été
+  relu sur chacune (médaillon, nom, logo, crédit et sous-titre). Nombre d'images, cadence, balises BT.709 et
+  son revérifiés ; sonie inchangée, tailles à 2 % près.

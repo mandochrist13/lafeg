@@ -8,7 +8,8 @@ Films traités :
 - `feg-pate` (pâte à modeler) ;
 - `feg-collage` (collage photo) ;
 - `feg-point` (le point bronze) ;
-- `feg-lumiere` (la lumière des entreprises).
+- `feg-lumiere` (la lumière des entreprises) ;
+- `feg-portrait-court` et `feg-portrait-long` (portraits d'Alain-Claude Kouakoua).
 
 ## Principe
 
@@ -39,3 +40,6 @@ Le film n'est pas rendu une deuxième fois : son image est seulement réencodée
 - Un groupe peut s'écarter d'un élément du film : sur le côté (`"align": "left"` ou `"right"`) ou plus bas (`"bottom": 24`).
   - Collage : le tampon « Depuis 1959 » et le « ensemble ! » manuscrit.
   - Comment adhérer : l'axe « Chiffre d'affaires » et l'étiquette « Fédération · Logistique et manutention ».
+- Un groupe peut aussi passer sur deux lignes, centrées dans le même cartouche : un « \n » dans son texte. La
+  phrase reste entière à l'écran sans toucher un élément du film.
+  - Portrait long : le dernier groupe, sur le carton final, à l'écart du logo FEG.

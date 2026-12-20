@@ -13,6 +13,8 @@
 //   - "_style" (facultatif) : bottom, fontSize, bg, color, maxWidth ;
 //   - un groupe peut être { "t": "…", "align": "left" | "right", "bottom": 24 } pour s'écarter d'un élément du film
 //     (sur le côté, à 96 px du bord, ou plus bas).
+//   - un « \n » dans le texte d'un groupe le coupe en deux lignes, centrées dans le même cartouche
+//     (pour garder une phrase entière à l'écran sans toucher un élément du film).
 //
 // Usage : node sous-titres/captions.mjs <dossier du projet>
 import { readFileSync, writeFileSync } from "node:fs";
@@ -73,7 +75,7 @@ for (const id of C.order) {
     const ph = typeof it === "string" ? it : it.t;
     const align = typeof it === "string" ? "center" : it.align || "center";
     const bottom = typeof it === "string" || it.bottom == null ? null : it.bottom;
-    const toks = nb(ph).split(" ").filter(Boolean);
+    const toks = nb(ph).split(/[ \n]/).filter(Boolean);
     const take = out.slice(k, k + toks.length);
     const ok = take.length === toks.length && take.every((w, j) => norm(w.t) === norm(toks[j]));
     if (!ok) throw new Error(`${id} : « ${ph} » ne correspond pas à « ${take.map((w) => w.t).join(" ")} »`);
@@ -133,7 +135,7 @@ const cap = `<template>
     }
   </style>
   <div id="root" data-composition-id="cap" data-width="1920" data-height="1080">
-${groups.map((g, i) => `    <div id="cg${i}" class="cg${g.align === "left" ? " l" : g.align === "right" ? " r" : ""}"${g.bottom != null ? ` style="bottom: ${g.bottom}px"` : ""}><span>${esc(g.text)}</span></div>`).join("\n")}
+${groups.map((g, i) => `    <div id="cg${i}" class="cg${g.align === "left" ? " l" : g.align === "right" ? " r" : ""}"${g.bottom != null ? ` style="bottom: ${g.bottom}px"` : ""}><span>${esc(g.text).replace(/\n/g, "<br />")}</span></div>`).join("\n")}
   </div>
   <script>
     (function () {

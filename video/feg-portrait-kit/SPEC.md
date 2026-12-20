@@ -37,8 +37,9 @@ Mika Transports à la Holding ACK, de Libreville à la FEG) et une image : le b�
   (5/4) à une épingle de 16 px rouge-orangé, cerclée de blanc sur 3 px, avec un halo de 36 px.
 - Personnages : silhouettes sans visage (bleu nuit #0f1c26, liseré de lumière or).
 - Le président (v2) : dans la scène `nom`, sa vraie silhouette, lunettes comprises, détourée de sa photo
-  officielle (lafeg.ga), d'abord en contre-jour puis révélée en photo. La photo officielle revient en entier
-  à la fin. Ailleurs, sa figure dessinée garde des lunettes et l'épinglette.
+  officielle (lafeg.ga), d'abord en contre-jour puis révélée en photo. Le carton final montre le médaillon du
+  visuel officiel de la FEG (`public/images/président.jpg` : photo et anneau vert), cerclé d'or comme le miroir.
+  Ailleurs, sa figure dessinée garde des lunettes et l'épinglette.
 
 ## OBJECTS
 Forteresse (remparts crème, donjon, porte, fanion), silhouette, projecteurs, piste de latérite et forêt,
