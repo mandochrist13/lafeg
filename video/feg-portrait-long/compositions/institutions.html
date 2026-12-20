@@ -1,0 +1,171 @@
+<template>
+  <!-- Au service du collectif (long, L24) : la silhouette seule dans un rond de lumière ; sur « collectif »,
+       la lumière s'élargit et une foule apparaît autour de lui. Sur « sa rigueur… », le groupe glisse à gauche
+       et deux plaques entrent : CNSS (administrateur) et CNAMGS (président du conseil d'administration). -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 70%, #152737 0%, #0b1622 60%);
+    }
+    #in-world {
+      transform-origin: 960px 905px;
+    }
+    .in-pl {
+      left: 1130px;
+      width: 640px;
+      height: 144px;
+    }
+    .in-pl .tile {
+      width: 112px;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+    }
+    .in-pl .nm,
+    .in-pl .rl {
+      left: 170px;
+    }
+    .in-pl .screw.a {
+      left: 12px;
+      top: 12px;
+    }
+    .in-pl .screw.b {
+      right: 12px;
+      top: 12px;
+    }
+    .in-pl .screw.c {
+      left: 12px;
+      bottom: 12px;
+    }
+    .in-pl .screw.d {
+      right: 12px;
+      bottom: 12px;
+    }
+    #in-lbl {
+      position: absolute;
+      left: 1130px;
+      top: 334px;
+      z-index: 30;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 36px;
+      color: #efe6d2;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="institutions" data-width="1920" data-height="1080">
+    <div id="in-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="in-cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3d6" stop-opacity="0" />
+            <stop offset="1" stop-color="#fff3d6" stop-opacity="0.14" />
+          </linearGradient>
+          <radialGradient id="in-pool" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffe9b8" stop-opacity="0.42" />
+            <stop offset="1" stop-color="#ffe9b8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="-600" y="905" width="3120" height="400" fill="#0e1c27" />
+        <polygon id="in-beam" points="910,0 1010,0 1110,905 810,905" fill="url(#in-cone)" opacity="0" />
+        <ellipse id="in-spot" cx="960" cy="905" rx="150" ry="30" fill="url(#in-pool)" opacity="0" />
+        <g id="in-crowd"></g>
+        <g id="in-man"></g>
+      </svg>
+    </div>
+    <div id="in-hdr" class="hdr" data-layout-ignore></div>
+    <div id="in-stamp" class="stamp" data-layout-ignore></div>
+    <div id="in-card" class="card" style="left: 150px; top: 150px">
+      <span class="k">la réussite individuelle</span>
+      <span class="t">au service<br />du collectif</span>
+    </div>
+    <div id="in-lbl">institutions sociales du pays</div>
+    <div id="in-p1" class="plaque in-pl" style="top: 400px">
+      <span class="tile">CNSS</span><span class="nm">Administrateur</span><span class="rl">Sécurité sociale</span>
+      <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+    </div>
+    <div id="in-p2" class="plaque in-pl" style="top: 580px">
+      <span class="tile">CNAMGS</span><span class="nm">Président du C.A.</span><span class="rl">Assurance maladie</span>
+      <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("institutions");
+      var tl = gsap.timeline({ paused: true });
+      var rnd = K.rng(24);
+      // la foule : deux rangs de silhouettes entières derrière lui (sans visage), du fond vers l'avant
+      var crowd = document.getElementById("in-crowd");
+      var people = [];
+      var jackets = ["#2a3a48", "#34444f", "#3d4a3c", "#4a3b35", "#2f3f52", "#5d6b75", "#46403a"],
+        ties = ["#063d21", "#7a2026", "#3a5aa8", "#b0b08b", "#c9b47c"],
+        skins = ["#2a1d17", "#3a271d", "#4a3222", "#33231a"];
+      [
+        { y: 846, s: 0.31, n: 11, gap: 112 },
+        { y: 876, s: 0.37, n: 9, gap: 132 }
+      ].forEach(function (row, ri) {
+        for (var i = 0; i < row.n; i++) {
+          var off = (i - (row.n - 1) / 2) * row.gap + (ri ? row.gap / 2 : 0) + (rnd() - 0.5) * 18;
+          if (Math.abs(off) < 80) continue;
+          var id = "in-c" + ri + "-" + i;
+          K.person(crowd, {
+            id: id,
+            x: 960 + off,
+            y: row.y,
+            s: row.s * (0.94 + rnd() * 0.12),
+            color: jackets[Math.floor(rnd() * jackets.length)],
+            tie: ties[Math.floor(rnd() * ties.length)],
+            skin: skins[Math.floor(rnd() * skins.length)],
+            shirt: "#d9d4c7",
+            rim: "none",
+            legs: "#0b151d"
+          });
+          people.push({ el: "#" + id, d: Math.abs(off) });
+        }
+      });
+      people.sort(function (a, b) {
+        return a.d - b.d;
+      });
+      K.ack(document.getElementById("in-man"), { id: "in-p", x: 960, y: 905, s: 0.5 });
+
+      gsap.set(["#in-card", "#in-card .k", "#in-card .t", "#in-lbl", "#in-p1", "#in-p2"], { opacity: 0 });
+      gsap.set(
+        people.map(function (p) {
+          return p.el;
+        }),
+        { opacity: 0 }
+      );
+      S.header(tl, "in");
+      var tGo = S.A("in.go"),
+        tI = S.A("in.indiv"),
+        tC = S.A("in.coll"),
+        tR = S.A("in.rig"),
+        tP = S.A("in.resp"),
+        tN = S.A("in.inst");
+      // seul dans la lumière
+      tl.to(["#in-beam", "#in-spot"], { opacity: 1, duration: 0.8, ease: "power1.out" }, Math.max(0.1, tGo - 0.3));
+      tl.fromTo("#in-world", { scale: 1.12 }, { scale: 1.0, duration: Math.max(1, tC - 0.3), ease: "sine.inOut" }, 0);
+      K.blurIn(tl, "#in-card", tI - 0.55, 0.32, 8);
+      K.blurIn(tl, "#in-card .k", tI - 0.5, 0.35);
+      // « collectif » : la lumière s'élargit, la foule apparaît
+      tl.to("#in-spot", { attr: { rx: 820, ry: 92 }, duration: 1.2, ease: "power2.out" }, tC - 0.3);
+      tl.to("#in-beam", { attr: { points: "560,0 1360,0 1780,905 140,905" }, opacity: 0.7, duration: 1.2, ease: "power2.out" }, tC - 0.3);
+      people.forEach(function (p, i) {
+        // le groupe extérieur de K.person est sans transformation : on peut le déplacer
+        tl.fromTo(p.el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, tC - 0.25 + i * 0.03);
+      });
+      K.blurIn(tl, "#in-card .t", tC - 0.15, 0.4, 12);
+      // « sa rigueur… » : le groupe glisse à gauche, les plaques entrent
+      tl.to("#in-world", { x: -330, scale: 0.9, duration: 1.1, ease: "power2.inOut" }, tR - 0.2);
+      function plaque(sel, t) {
+        tl.fromTo(sel, { opacity: 0, x: 70, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, t);
+      }
+      plaque("#in-p1", tP - 0.2);
+      plaque("#in-p2", tP + 0.75);
+      K.blurIn(tl, "#in-lbl", tN - 0.15, 0.4);
+      K.end(tl, S);
+      window.__timelines["institutions"] = tl;
+    })();
+  </script>
+</template>

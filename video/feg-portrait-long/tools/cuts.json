@@ -1,0 +1,4 @@
+{
+  "_note": "Bornes de parole fixées à la main (secondes dans la passe normalisée), quand whisper saute une phrase. Vérifié : Gemini entend « La Holding A.C.K. » entre « bannière » (fin 47,98 s) et « Le groupe rayonne » (début 50,6 s).",
+  "2": { "L16": [48.69, 49.96], "L17": [50.6, 58.38] }
+}

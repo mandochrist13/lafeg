@@ -1,0 +1,183 @@
+<template>
+  <!-- Lambaréné 2009 (court C06, long L13–L14) : la carte réelle du Gabon (OpenStreetMap, Natural Earth),
+       crème sur océan sarcelle ; l'épingle tombe sur Lambaréné. Long : feux d'artifice des fêtes tournantes de
+       l'indépendance, zoom sur l'Ogooué et les lacs, une série de marchés publics (documents tamponnés) ; puis
+       retour au pays entier : des ondes partent de Lambaréné et allument les villes du pays. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #567476;
+    }
+    #lb-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background:
+        linear-gradient(180deg, rgba(11, 22, 34, 0.6) 0, rgba(11, 22, 34, 0) 170px),
+        radial-gradient(ellipse at 60% 52%, rgba(11, 22, 34, 0) 58%, rgba(11, 22, 34, 0.35) 100%);
+    }
+    #lb-card {
+      background: rgb(28, 35, 41);
+    }
+    #lb-card .s b,
+    #lb-card .m b {
+      color: #d9c48a;
+      font-weight: inherit;
+    }
+    #lb-m2 {
+      color: #d9c48a;
+    }
+  </style>
+  <div id="root" data-composition-id="lambarene" data-width="1920" data-height="1080">
+    <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+      <g id="lb-cam"><g id="lb-map"></g></g>
+      <g id="lb-ui">
+        <g id="lb-rings"></g>
+        <g id="lb-dots"></g>
+        <g id="lb-fx"></g>
+        <g id="lb-docs"></g>
+        <g id="lb-pins"></g>
+      </g>
+    </svg>
+    <div id="lb-veil"></div>
+    <div id="lb-hdr" class="hdr" data-layout-ignore></div>
+    <div id="lb-stamp" class="stamp" data-layout-ignore></div>
+    <div id="lb-card" class="card" style="left: 150px; top: 300px">
+      <span id="lb-k" class="k">en 2009, à</span>
+      <span id="lb-t" class="t">Lambaréné</span>
+      <span id="lb-s" class="s">le pays découvre<br />son <b id="lb-sf">savoir-faire</b></span>
+      <span id="lb-m1" class="m">une série de marchés publics</span>
+      <span id="lb-m2" class="m">l'étendue de son savoir-faire</span>
+    </div>
+    <div id="lb-credit" class="credit" data-layout-ignore>© les contributeurs d'OpenStreetMap · Natural Earth</div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("lambarene");
+      var tl = gsap.timeline({ paused: true });
+      var long = S.has("lb.fetes");
+      var G = window.GEO_GA;
+      var LB = G.cities["Lambaréné"];
+      K.gabonMap(document.getElementById("lb-map"), { id: "lb-gm" });
+      var F = [1150, 560];
+      var cam = K.mapCam(document.getElementById("lb-cam"), F, { x: 1150, y: 560, s: long ? 0.96 : 1 });
+      // calques à l'échelle de l'écran, collés à Lambaréné
+      var pinsG = document.getElementById("lb-pins");
+      var pin = K.mapPin(pinsG, "lb-pin", "#d5532a");
+      cam.at(LB.x, LB.y)(pin.root);
+      var rings = document.getElementById("lb-rings"),
+        fx = document.getElementById("lb-fx"),
+        docs = document.getElementById("lb-docs");
+      [rings, fx, docs].forEach(function (el) {
+        cam.at(LB.x, LB.y)(el);
+      });
+      var ringEls = [0, 1, 2].map(function (i) {
+        return K.svg("circle", { cx: 0, cy: 0, r: 10, fill: "none", stroke: i === 1 ? "#d9c48a" : "#d5532a", "stroke-width": 3, opacity: 0 }, rings);
+      });
+      // les villes du pays (points qui s'allument quand l'onde passe)
+      var dots = [];
+      Object.keys(G.cities).forEach(function (n) {
+        if (n === "Lambaréné" || n === "Owendo") return;
+        var c = G.cities[n];
+        var gg = K.svg("g", {}, document.getElementById("lb-dots"));
+        cam.at(c.x, c.y)(gg);
+        var dot = K.svg("circle", { cx: 0, cy: 0, r: 9, fill: "#d5532a", stroke: "#f4efe6", "stroke-width": 3, opacity: 0 }, gg);
+        dots.push({ el: dot, d: Math.hypot(c.x - LB.x, c.y - LB.y) });
+      });
+      cam.apply();
+
+      // textes selon le film
+      if (long) {
+        document.getElementById("lb-k").textContent = "2009";
+        document.getElementById("lb-s").innerHTML = "fêtes tournantes<br />de l'indépendance";
+        gsap.set("#lb-card", { top: 230 });
+      } else {
+        gsap.set(["#lb-m1", "#lb-m2"], { display: "none" });
+      }
+      gsap.set(["#lb-card", "#lb-k", "#lb-t", "#lb-s", "#lb-m1", "#lb-m2"], { opacity: 0 });
+      S.header(tl, "lb");
+      K.blurIn(tl, "#lb-credit", 0.3, 0.5, 4);
+      var tY = S.A("lb.year"),
+        tL = S.A("lb.lamb"),
+        tP = S.A("lb.pays"),
+        tSv = S.A("lb.savoir");
+      var Z = { x: LB.x, y: LB.y, s: 3.0 },
+        W = { x: 1150, y: 560, s: 1.0 };
+
+      // la carte arrive avec le titre (pas de cadre vide) ; le tampon « Lambaréné · 2009 » porte l'année avant
+      var tCard = Math.max(tY - 0.35, tL - 0.65);
+      K.blurIn(tl, "#lb-card", tCard, 0.32, 8);
+      K.blurIn(tl, "#lb-k", tCard + 0.05, 0.35);
+      K.dropPin(tl, pin, tL - 0.3);
+      K.blurIn(tl, "#lb-t", tL - 0.1, 0.4, 12);
+
+      function waves(t) {
+        ringEls.forEach(function (r, i) {
+          tl.fromTo(r, { attr: { r: 12 }, opacity: 0.95 }, { attr: { r: 1300 }, opacity: 0, duration: 2.2, ease: "power1.out", immediateRender: false }, t + i * 0.35);
+        });
+        dots.forEach(function (d) {
+          var td = t + Math.min(1.6, d.d / 260);
+          tl.fromTo(d.el, { opacity: 0, attr: { r: 2 } }, { opacity: 1, attr: { r: 9 }, duration: 0.35, ease: "back.out(2.5)", immediateRender: false }, td);
+        });
+      }
+
+      if (!long) {
+        // court : léger rapprochement, l'épingle, puis l'onde gagne le pays
+        cam.move(tl, { x: 1150, y: 560, s: 1 }, { x: 1000, y: 540, s: 1.15 }, 0.1, Math.max(1.2, tL + 0.4), "power2.inOut");
+        K.blurIn(tl, "#lb-s", tP - 0.05, 0.4);
+        waves(tP + 0.05);
+        tl.fromTo("#lb-sf", { color: "#e8e2d4" }, { color: "#d9c48a", duration: 0.35, ease: "power1.out", immediateRender: false }, tSv - 0.05);
+      } else {
+        var tF = S.A("lb.fetes"),
+          tM = S.A("lb.marches");
+        cam.move(tl, { x: 1150, y: 560, s: 0.96 }, W, 0, Math.max(1, tF + 0.6), "sine.inOut");
+        K.blurIn(tl, "#lb-s", tF - 0.05, 0.4);
+        // feux d'artifice des fêtes de l'indépendance (couleurs du drapeau + or)
+        var cols = ["#009e60", "#fcd116", "#3a75c4", "#f4efe6"];
+        [
+          [-30, -220, 0],
+          [150, -290, 0.4],
+          [260, -150, 0.85]
+        ].forEach(function (b, bi) {
+          var burst = K.svg("g", { transform: "translate(" + b[0] + "," + b[1] + ")" }, fx);
+          var t0 = tF + 0.15 + b[2];
+          for (var j = 0; j < 22; j++) {
+            var a = (j / 22) * Math.PI * 2,
+              rr = 105 + (j % 3) * 22;
+            // traînée (trait) puis étincelle (point)
+            var tr = K.svg("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: cols[(j + bi) % 4], "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, burst);
+            tl.fromTo(tr, { attr: { x1: 0, y1: 0, x2: 0, y2: 0 }, opacity: 0.9 }, { attr: { x1: (Math.cos(a) * rr * 0.55).toFixed(1), y1: (Math.sin(a) * rr * 0.55 + 10).toFixed(1), x2: (Math.cos(a) * rr * 0.9).toFixed(1), y2: (Math.sin(a) * rr * 0.9 + 16).toFixed(1) }, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, t0);
+            var dot = K.svg("circle", { cx: 0, cy: 0, r: 7, fill: cols[(j + bi) % 4], opacity: 0 }, burst);
+            tl.fromTo(dot, { attr: { cx: 0, cy: 0 }, opacity: 1 }, { attr: { cx: (Math.cos(a) * rr).toFixed(1), cy: (Math.sin(a) * rr + 26).toFixed(1) }, opacity: 0, duration: 1.3, ease: "power2.out", immediateRender: false }, t0);
+          }
+          var core = K.svg("circle", { cx: 0, cy: 0, r: 4, fill: "#fff3d6", opacity: 0 }, burst);
+          tl.fromTo(core, { attr: { r: 6 }, opacity: 1 }, { attr: { r: 44 }, opacity: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, t0);
+        });
+        // zoom sur Lambaréné, l'Ogooué et ses lacs
+        cam.move(tl, W, Z, tF + 0.9, 3.0, "power2.inOut");
+        // une série de marchés publics : des documents tamponnés en arc au-dessus de l'épingle
+        var tD = S.A("lb.decroche", tM - 1.2) - 0.1;
+        K.blurIn(tl, "#lb-m1", tM - 0.1, 0.35);
+        for (var i = 0; i < 5; i++) {
+          var a = Math.PI * (-0.86 + i * 0.18);
+          var holder = K.svg("g", { transform: "translate(" + (Math.cos(a) * 190).toFixed(1) + "," + (Math.sin(a) * 190 - 40).toFixed(1) + ")" }, docs);
+          var dc = K.svg("g", {}, holder);
+          K.svg("rect", { x: -30, y: -38, width: 60, height: 76, rx: 4, fill: "#f4ecdd", stroke: "#1d2a33", "stroke-width": 2 }, dc);
+          for (var ln = 0; ln < 4; ln++) K.svg("rect", { x: -20, y: -26 + ln * 11, width: ln === 3 ? 22 : 40, height: 4, rx: 2, fill: "#5d6b75" }, dc);
+          K.svg("circle", { cx: 12, cy: 22, r: 9, fill: "none", stroke: "#d5532a", "stroke-width": 3 }, dc);
+          gsap.set(dc, { opacity: 0, transformOrigin: "50% 50%" });
+          tl.fromTo(dc, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, tD + i * 0.22);
+          tl.to(dc, { opacity: 0, duration: 0.3, ease: "power1.in" }, tP - 0.45);
+        }
+        // retour au pays entier : l'onde part de Lambaréné et gagne tout le pays
+        cam.move(tl, Z, W, tP - 0.35, 1.4, "power2.inOut");
+        waves(tP + 0.9);
+        K.blurIn(tl, "#lb-m2", tSv - 0.05, 0.4);
+      }
+      K.end(tl, S);
+      window.__timelines["lambarene"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,140 @@
+<template>
+  <!-- Le cercle restreint (long, L19) : un grand anneau d'or se trace ; à l'intérieur, trois plaques de métal
+       brossé (grammaire de la plaque « Jerry Sanders » de la référence) : Alain-Claude Kouakoua, puis le banquier
+       Henri-Claude Oyima, puis Jean-Baptiste Bikalou. À gauche : « des groupes à capitaux 100 % nationaux ». -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 71% 50%, #1b2e3d 0%, #0b1622 62%);
+    }
+    #ce-world {
+      transform-origin: 1360px 545px;
+    }
+    .ce-pl {
+      left: 1000px;
+      width: 720px;
+      height: 144px;
+    }
+    .ce-pl.me {
+      border-left: 5px solid #d9c48a;
+    }
+    .ce-pl.me .tile {
+      background: #0a7537;
+    }
+    .ce-pl .screw.a {
+      left: 12px;
+      top: 12px;
+    }
+    .ce-pl .screw.b {
+      right: 12px;
+      top: 12px;
+    }
+    .ce-pl .screw.c {
+      left: 12px;
+      bottom: 12px;
+    }
+    .ce-pl .screw.d {
+      right: 12px;
+      bottom: 12px;
+    }
+    #ce-card .t {
+      line-height: 0.98;
+    }
+    #ce-flag {
+      display: flex;
+      width: 300px;
+      height: 12px;
+      margin-top: 18px;
+      transform-origin: 0 50%;
+    }
+    #ce-flag i {
+      flex: 1;
+    }
+    #ce-lbl {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.42em;
+      fill: #d9c48a;
+    }
+  </style>
+  <div id="root" data-composition-id="cercle" data-width="1920" data-height="1080">
+    <div id="ce-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <path id="ce-arc" d="M1116 197 A425 425 0 0 1 1604 197" fill="none" />
+        </defs>
+        <g id="ce-ticks" opacity="0"></g>
+        <circle id="ce-glow" cx="1360" cy="545" r="470" fill="none" stroke="#d9c48a" stroke-width="16" opacity="0" />
+        <circle id="ce-ring" cx="1360" cy="545" r="470" fill="none" stroke="#d9c48a" stroke-width="3" transform="rotate(180 1360 545)" />
+        <text id="ce-lbl" text-anchor="middle" opacity="0" data-layout-ignore><textPath href="#ce-arc" startOffset="50%">CERCLE RESTREINT</textPath></text>
+      </svg>
+      <div id="ce-p1" class="plaque ce-pl me" style="top: 290px">
+        <span class="tile">ACK</span><span class="nm">Alain-Claude Kouakoua</span><span class="rl">Holding A.C.K.</span>
+        <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+      </div>
+      <div id="ce-p2" class="plaque ce-pl" style="top: 470px">
+        <span class="tile">HCO</span><span class="nm">Henri-Claude Oyima</span><span class="rl">Banquier</span>
+        <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+      </div>
+      <div id="ce-p3" class="plaque ce-pl" style="top: 650px">
+        <span class="tile">JBB</span><span class="nm">Jean-Baptiste Bikalou</span><span class="rl">Distribution pétrolière</span>
+        <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+      </div>
+    </div>
+    <div id="ce-hdr" class="hdr" data-layout-ignore></div>
+    <div id="ce-stamp" class="stamp" data-layout-ignore></div>
+    <div id="ce-card" class="card" style="left: 150px; top: 360px">
+      <span class="k">des groupes à capitaux</span>
+      <span class="t">100 %<br />nationaux</span>
+      <span id="ce-flag"><i style="background: #009e60"></i><i style="background: #fcd116"></i><i style="background: #3a75c4"></i></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("cercle");
+      var tl = gsap.timeline({ paused: true });
+      // graduations autour de l'anneau (sceau)
+      var ticks = document.getElementById("ce-ticks");
+      for (var i = 0; i < 72; i++) {
+        var a = (i / 72) * Math.PI * 2,
+          r0 = i % 6 === 0 ? 482 : 486,
+          r1 = 498;
+        K.svg("line", { x1: (1360 + r0 * Math.cos(a)).toFixed(1), y1: (545 + r0 * Math.sin(a)).toFixed(1), x2: (1360 + r1 * Math.cos(a)).toFixed(1), y2: (545 + r1 * Math.sin(a)).toFixed(1), stroke: "#c9b47c", "stroke-width": i % 6 === 0 ? 3 : 1.5, opacity: 0.5 }, ticks);
+      }
+      var C = 2 * Math.PI * 470;
+      gsap.set("#ce-ring", { attr: { "stroke-dasharray": C.toFixed(1), "stroke-dashoffset": C.toFixed(1) } });
+      gsap.set(["#ce-card", "#ce-card .k", "#ce-card .t", "#ce-p1", "#ce-p2", "#ce-p3"], { opacity: 0 });
+      gsap.set("#ce-flag", { scaleX: 0 });
+      S.header(tl, "ce");
+      var tGo = S.A("ce.go"),
+        tC = S.A("ce.cercle"),
+        tCap = S.A("ce.cap"),
+        tB = S.A("ce.banq"),
+        tJ = S.A("ce.jb");
+      K.drift(tl, "#ce-world", S.dur, { s0: 1.04, s1: 1.0 });
+      // l'anneau se trace, les graduations et le nom du cercle
+      tl.to("#ce-ring", { attr: { "stroke-dashoffset": 0 }, duration: 1.6, ease: "power2.inOut" }, tGo);
+      tl.to("#ce-ticks", { opacity: 1, duration: 0.8, ease: "power1.out" }, tGo + 0.9);
+      tl.to("#ce-glow", { opacity: 0.1, duration: 0.8, ease: "power1.out" }, tGo + 1.2);
+      K.blurIn(tl, "#ce-lbl", tC + 0.1, 0.45, 8);
+      // les plaques entrent dans le cercle
+      function plaque(sel, t) {
+        tl.fromTo(sel, { opacity: 0, x: 70, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, t);
+      }
+      plaque("#ce-p1", tC + 0.35);
+      // la carte « 100 % nationaux »
+      K.blurIn(tl, "#ce-card", tCap - 0.75, 0.32, 8);
+      K.blurIn(tl, "#ce-card .k", tCap - 0.7, 0.35);
+      K.blurIn(tl, "#ce-card .t", tCap + 0.35, 0.4, 12);
+      tl.to("#ce-flag", { scaleX: 1, duration: 0.6, ease: "power3.out" }, tCap + 0.7);
+      plaque("#ce-p2", tB - 0.1);
+      plaque("#ce-p3", tJ - 0.15);
+      tl.to("#ce-glow", { opacity: 0.22, duration: 0.6, ease: "power1.inOut", yoyo: true, repeat: 1 }, tJ + 0.4);
+      K.end(tl, S);
+      window.__timelines["cercle"] = tl;
+    })();
+  </script>
+</template>

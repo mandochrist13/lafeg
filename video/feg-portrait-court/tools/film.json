@@ -1,0 +1,212 @@
+{
+ "film": "court",
+ "title": "Alain-Claude Kouakoua, le bâtisseur (film court)",
+ "lead": 1.0,
+ "tail": 2.8,
+ "gap": 0.7,
+ "gaps": {
+  "C02": 0.45,
+  "C03": 0.8,
+  "C04": 0.9,
+  "C05": 0.12,
+  "C08": 0.8,
+  "C09": 0.8,
+  "C10": 1.0
+ },
+ "voiceVolume": 0.71,
+ "scenes": [
+  {
+   "id": "forteresse",
+   "at": "C01",
+   "act": "Acte I · L'impensable",
+   "stamp": "Gabon"
+  },
+  {
+   "id": "nom",
+   "at": "C03",
+   "pre": 0.45,
+   "act": "Acte I · L'impensable",
+   "stamp": "Gabon"
+  },
+  {
+   "id": "rewind",
+   "at": "C04",
+   "pre": 0.55,
+   "act": "Acte II · Les premières armes",
+   "stamp": "Gabon · 1959"
+  },
+  {
+   "id": "route",
+   "at": "C05",
+   "pre": 0.1,
+   "act": "Acte II · Les premières armes",
+   "stamp": "Gabon"
+  },
+  {
+   "id": "lambarene",
+   "at": "C06",
+   "pre": 0.4,
+   "act": "Acte II · Les premières armes",
+   "stamp": "Lambaréné · 2009"
+  },
+  {
+   "id": "holding",
+   "at": "C07",
+   "pre": 0.4,
+   "act": "Acte III · La bannière",
+   "stamp": "Gabon"
+  },
+  {
+   "id": "capitale",
+   "at": "C08",
+   "pre": 0.45,
+   "act": "Acte IV · Le nouveau visage de la capitale",
+   "stamp": "Libreville · Ve République"
+  },
+  {
+   "id": "feg",
+   "at": "C09",
+   "pre": 0.45,
+   "act": "Acte V · Le patron des patrons",
+   "stamp": "Libreville · 2026"
+  },
+  {
+   "id": "fin",
+   "at": "C10",
+   "pre": 0.5,
+   "act": "Épilogue · Un nom",
+   "stamp": ""
+  }
+ ],
+ "anchors": {
+  "fo.forts": "C01:forteresses",
+  "fo.impr": "C01:imprenables",
+  "fo.colas": "C02:Colas",
+  "fo.homme": "C02:homme",
+  "fo.ctrl": "C02:contrôle",
+  "nm.name": "C03:Alain-Claude",
+  "nm.pres": "C03:Kouakoua$+0.15",
+  "nm.patron": "C03:patron",
+  "rw.go": "C04-0.45",
+  "rw.year": "C04:cinquante-neuf$",
+  "rw.rep": "C04:République",
+  "rw.jour": "C04:gabonaise$",
+  "rt.go": "C05",
+  "rt.transports": "C05:Mika",
+  "rt.petrole": "C05:pétroliers",
+  "rt.gaz": "C05:gaz",
+  "rt.services": "C05:Mika#2",
+  "rt.hydro": "C05:hydrocarbures",
+  "rt.btp": "C05:BTP",
+  "lb.go": "C06",
+  "lb.year": "C06:deux",
+  "lb.lamb": "C06:Lambaréné",
+  "lb.pays": "C06:pays",
+  "lb.savoir": "C06:savoir-faire",
+  "ho.trois": "C07:Trois",
+  "ho.stones": "C07:réunit",
+  "ho.banniere": "C07:bannière",
+  "ho.ack": "C07:Holding",
+  "ca.acae": "C08:Acaé",
+  "ca.cdg": "C08:échangeur",
+  "ca.mer": "C08:front",
+  "ca.visage": "C08:dessine",
+  "fg.feg": "C09:Fédération",
+  "fg.voix": "C09:voix",
+  "fg.258": "C09:deux",
+  "fg.reco": "C09:recommandations",
+  "fg.year": "C09:deux#2",
+  "fi.name": "C10:Alain-Claude",
+  "fi.nom": "C10:nom",
+  "nm.k": "C03",
+  "fi.endcard": "C10$+0.3"
+ },
+ "sfx": [
+  {
+   "id": "sfx-porte",
+   "src": "assets/sfx/impact-bass-2.mp3",
+   "at": "fo.ctrl",
+   "offset": 0.0,
+   "dur": 2.59,
+   "volume": 0.06
+  },
+  {
+   "id": "sfx-rewind",
+   "src": "assets/sfx/whoosh-cinematic.mp3",
+   "at": "rw.year",
+   "offset": -2.5,
+   "dur": 5.54,
+   "volume": 0.14
+  },
+  {
+   "id": "sfx-pin-lb",
+   "src": "assets/sfx/pop.mp3",
+   "at": "lb.lamb",
+   "offset": -0.12,
+   "dur": 0.72,
+   "volume": 0.3
+  },
+  {
+   "id": "sfx-cle",
+   "src": "assets/sfx/impact-bass-1.mp3",
+   "at": "ho.ack",
+   "offset": 0.22,
+   "dur": 2.11,
+   "volume": 0.09
+  },
+  {
+   "id": "sfx-pin-a",
+   "src": "assets/sfx/pop.mp3",
+   "at": "ca.acae",
+   "offset": -0.27,
+   "dur": 0.72,
+   "volume": 0.25
+  },
+  {
+   "id": "sfx-pin-c",
+   "src": "assets/sfx/pop.mp3",
+   "at": "ca.cdg",
+   "offset": 0.08,
+   "dur": 0.72,
+   "volume": 0.25
+  },
+  {
+   "id": "sfx-pin-m",
+   "src": "assets/sfx/pop.mp3",
+   "at": "ca.mer",
+   "offset": -0.32,
+   "dur": 0.72,
+   "volume": 0.25
+  },
+  {
+   "id": "sfx-envol",
+   "src": "assets/sfx/whoosh-short.mp3",
+   "at": "fi.name",
+   "offset": 0.05,
+   "dur": 0.57,
+   "volume": 0.3
+  }
+ ],
+ "music": {
+  "offset": 0,
+  "duck": 0.27,
+  "gap": 0.5,
+  "intro": 0.55,
+  "end": 0.5,
+  "swellGap": 1.4,
+  "fadeIn": 0.6,
+  "src": "assets/music/crossing-the-divide-court.mp3",
+  "length": 71.523,
+  "fadeOut": 2.2,
+  "duckMap": [
+   {
+    "until": "C03",
+    "v": 0.4
+   },
+   {
+    "until": "C07",
+    "v": 0.32
+   }
+  ]
+ }
+}

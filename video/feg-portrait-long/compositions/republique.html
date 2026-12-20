@@ -1,0 +1,258 @@
+<template>
+  <!-- La Ve République (long, L20) : l'aube se lève derrière une ville côtière générique (Libreville regarde
+       l'ouest : le soleil se lève derrière la ville) ; deux grues s'élèvent. Sur « une scène à la mesure de ses
+       ambitions », la caméra recule : la ville est le décor d'une scène de théâtre — rideaux, lambrequin,
+       plancher — et la silhouette entre en scène. Aucun portrait du Président de la République. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #070d14;
+    }
+    #re-world {
+      transform-origin: 960px 520px;
+    }
+    #re-stage {
+      transform-origin: 960px 540px;
+    }
+    #re-c2 .nm {
+      display: block;
+      font-family: "Oswald", sans-serif;
+      font-weight: 600;
+      font-size: 52px;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #d9c48a;
+    }
+    #re-c2 .m {
+      display: block;
+      margin-top: 6px;
+    }
+    #re-sup {
+      font-size: 0.55em;
+      vertical-align: 0.62em;
+      text-transform: lowercase;
+      margin-left: 0.02em;
+    }
+    #re-scene {
+      top: 168px;
+      z-index: 30;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 58px;
+      color: #f4efe6;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+    #re-scene b {
+      font-weight: 500;
+      color: #ffd88a;
+    }
+  </style>
+  <div id="root" data-composition-id="republique" data-width="1920" data-height="1080">
+    <div id="re-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="re-dawn" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22394a" />
+            <stop offset="0.55" stop-color="#7d6a6a" />
+            <stop offset="0.8" stop-color="#e3a46e" />
+            <stop offset="1" stop-color="#f3c98b" />
+          </linearGradient>
+          <linearGradient id="re-seag" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b4a55" />
+            <stop offset="1" stop-color="#0f222c" />
+          </linearGradient>
+          <radialGradient id="re-sunglow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffe2a8" stop-opacity="0.55" />
+            <stop offset="1" stop-color="#ffe2a8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#re-dawn)" />
+        <rect id="re-night" width="1920" height="1080" fill="#0b1622" />
+        <g id="re-sun">
+          <circle cx="1460" cy="0" r="260" fill="url(#re-sunglow)" />
+          <circle cx="1460" cy="0" r="70" fill="#ffe7b5" />
+        </g>
+        <g id="re-cr1"></g>
+        <g id="re-cr2"></g>
+        <g id="re-city"></g>
+        <g id="re-win"></g>
+        <rect x="0" y="820" width="1920" height="260" fill="url(#re-seag)" />
+        <g id="re-refl" opacity="0"></g>
+        <rect x="0" y="818" width="1920" height="4" fill="#0b1622" opacity="0.6" />
+      </svg>
+    </div>
+    <div id="re-stage" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="re-cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3d6" stop-opacity="0.02" />
+            <stop offset="1" stop-color="#fff3d6" stop-opacity="0.16" />
+          </linearGradient>
+        </defs>
+        <g id="re-floor"></g>
+        <polygon id="re-beam" points="720,140 800,140 930,960 590,960" fill="url(#re-cone)" opacity="0" />
+        <ellipse id="re-spot" cx="760" cy="962" rx="170" ry="26" fill="#ffe9b8" opacity="0" />
+        <g id="re-man"></g>
+        <g id="re-curtains"></g>
+      </svg>
+    </div>
+    <div id="re-hdr" class="hdr" data-layout-ignore></div>
+    <div id="re-stamp" class="stamp" data-layout-ignore></div>
+    <div id="re-c1" class="card" style="left: 150px; top: 150px">
+      <span class="k">l'avènement de la</span>
+      <span class="t">V<span id="re-sup">e</span> République</span>
+    </div>
+    <div id="re-c2" class="card" style="left: 150px; top: 420px">
+      <span class="k">sous l'impulsion de S.E.</span>
+      <span class="nm">Brice Clotaire Oligui Nguema</span>
+      <span class="m">Président de la République,<br />Chef de l'État, Chef du Gouvernement</span>
+    </div>
+    <div id="re-scene" class="statement">une scène à la mesure de ses <b>ambitions</b></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("republique");
+      var tl = gsap.timeline({ paused: true });
+      var rnd = K.rng(20);
+      // ville côtière générique : immeubles, fenêtres, palmiers
+      var city = document.getElementById("re-city"),
+        win = document.getElementById("re-win");
+      var x = 60;
+      while (x < 1880) {
+        var w = 46 + Math.floor(rnd() * 90),
+          h = 70 + Math.floor(rnd() * 210);
+        if (x > 980 && x < 1260) h += 120;
+        if (rnd() < 0.18) h = 40 + Math.floor(rnd() * 40);
+        var top = 820 - h;
+        K.svg("rect", { x: x, y: top, width: w, height: h, fill: rnd() < 0.5 ? "#101b25" : "#132230" }, city);
+        if (h > 240 && rnd() < 0.5) K.svg("rect", { x: x + w / 2 - 2, y: top - 40, width: 4, height: 40, fill: "#101b25" }, city);
+        for (var wy = top + 14; wy < 806; wy += 22) {
+          for (var wx = x + 8; wx < x + w - 12; wx += 16) {
+            if (rnd() < 0.34) K.svg("rect", { x: wx, y: wy, width: 7, height: 9, fill: rnd() < 0.6 ? "#ffd88a" : "#ffcf75" }, win);
+          }
+        }
+        x += w + 4 + Math.floor(rnd() * 22);
+      }
+      [150, 420, 700, 1380, 1650, 1800].forEach(function (px, i) {
+        var g = K.svg("g", {}, city),
+          ph = 70 + (i % 3) * 18;
+        K.svg("path", { d: "M" + px + " 822 C" + (px + 6) + " " + (822 - ph * 0.5) + " " + (px + 2) + " " + (822 - ph * 0.8) + " " + (px + 10) + " " + (822 - ph), fill: "none", stroke: "#0c151d", "stroke-width": 6 }, g);
+        var tx = px + 10,
+          ty = 822 - ph;
+        [-150, -110, -60, -20, 25].forEach(function (a) {
+          var r = (a * Math.PI) / 180;
+          K.svg("path", { d: "M" + tx + " " + ty + " Q" + (tx + 30 * Math.cos(r)) + " " + (ty + 30 * Math.sin(r) - 8) + " " + (tx + 46 * Math.cos(r)) + " " + (ty + 46 * Math.sin(r) + 10), fill: "none", stroke: "#0c151d", "stroke-width": 7, "stroke-linecap": "round" }, g);
+        });
+      });
+      // deux grues qui s'élèvent (les chantiers de la Ve République)
+      function crane(g, bx, h, jl) {
+        var top = 820 - h;
+        K.svg("rect", { x: bx - 8, y: top, width: 16, height: h, fill: "#d9a93a" }, g);
+        for (var yy = top; yy < 820; yy += 24) K.svg("path", { d: "M" + (bx - 8) + " " + yy + " L" + (bx + 8) + " " + (yy + 24), stroke: "#8a6a20", "stroke-width": 2 }, g);
+        K.svg("rect", { x: bx - 110, y: top - 14, width: jl + 110, height: 12, fill: "#d9a93a" }, g);
+        K.svg("rect", { x: bx - 104, y: top - 2, width: 34, height: 26, fill: "#5d6b75" }, g);
+        K.svg("path", { d: "M" + bx + " " + (top - 56) + " L" + (bx - 110) + " " + (top - 14) + " M" + bx + " " + (top - 56) + " L" + (bx + jl) + " " + (top - 14), stroke: "#c9b47c", "stroke-width": 2 }, g);
+        K.svg("rect", { x: bx - 6, y: top - 56, width: 12, height: 44, fill: "#d9a93a" }, g);
+        K.svg("line", { x1: bx + jl * 0.7, y1: top - 2, x2: bx + jl * 0.7, y2: top + 90, stroke: "#c9b47c", "stroke-width": 2 }, g);
+      }
+      crane(document.getElementById("re-cr1"), 620, 330, 260);
+      crane(document.getElementById("re-cr2"), 1290, 430, 300);
+      // reflets du soleil sur l'eau
+      var refl = document.getElementById("re-refl");
+      for (var k = 0; k < 9; k++) {
+        var rw = 150 - k * 13;
+        K.svg("rect", { x: 1460 - rw / 2 + (k % 2 ? 14 : -10), y: 840 + k * 24, width: rw, height: 5, rx: 2.5, fill: "#ffd9a0", opacity: 0.55 - k * 0.04 }, refl);
+      }
+      // la scène : plancher, rampe, rideaux, lambrequin
+      var floor = document.getElementById("re-floor");
+      K.svg("rect", { x: 0, y: 880, width: 1920, height: 200, fill: "#3e2a1d" }, floor);
+      for (var p = -12; p <= 12; p++) K.svg("line", { x1: 960 + p * 70, y1: 880, x2: 960 + p * 190, y2: 1080, stroke: "#2c1d14", "stroke-width": 3 }, floor);
+      K.svg("rect", { x: 0, y: 878, width: 1920, height: 5, fill: "#c9b47c" }, floor);
+      for (var f = 0; f < 24; f++) K.svg("ellipse", { cx: 60 + f * 80, cy: 896, rx: 14, ry: 5, fill: "#ffe2a8", opacity: 0.8 }, floor);
+      var cur = document.getElementById("re-curtains");
+      function curtain(side) {
+        var m = side < 0 ? function (v) { return v; } : function (v) { return 1920 - v; };
+        var g = K.svg("g", {}, cur);
+        K.svg("path", { d: "M" + m(-20) + " 0 L" + m(330) + " 0 C" + m(300) + " 260 " + m(250) + " 520 " + m(244) + " 640 C" + m(262) + " 760 " + m(300) + " 860 " + m(320) + " 1000 L" + m(-20) + " 1000 Z", fill: "#7a2026" }, g);
+        for (var i = 0; i < 6; i++) {
+          var x0 = 20 + i * 50,
+            x1 = 10 + i * 36;
+          K.svg("path", { d: "M" + m(x0) + " 0 C" + m(x0 - 6) + " 260 " + m(x1 + 10) + " 520 " + m(x1) + " 640 C" + m(x1 + 10) + " 760 " + m(x0) + " 880 " + m(x0 + 10) + " 1000", fill: "none", stroke: "#5a161b", "stroke-width": 10, opacity: 0.8 }, g);
+        }
+        K.svg("ellipse", { cx: m(236), cy: 640, rx: 30, ry: 16, fill: "#c9b47c" }, g);
+        K.svg("path", { d: "M" + m(236) + " 654 L" + m(226) + " 720 M" + m(240) + " 654 L" + m(250) + " 716", stroke: "#c9b47c", "stroke-width": 4 }, g);
+      }
+      curtain(-1);
+      curtain(1);
+      var val = K.svg("g", {}, cur);
+      var dv = "M-20 0 L1940 0 L1940 110";
+      for (var s = 0; s < 12; s++) {
+        var xa = 1940 - s * 165,
+          xb = xa - 165;
+        dv += " Q" + (xa + xb) / 2 + " 170 " + xb + " 110";
+      }
+      dv += " L-20 0 Z";
+      K.svg("path", { d: dv, fill: "#6e1d22" }, val);
+      var fr = "M1940 110";
+      for (var s2 = 0; s2 < 12; s2++) {
+        var xc = 1940 - s2 * 165,
+          xd = xc - 165;
+        fr += " Q" + (xc + xd) / 2 + " 170 " + xd + " 110";
+      }
+      K.svg("path", { d: fr, fill: "none", stroke: "#c9b47c", "stroke-width": 5 }, val);
+      K.ack(document.getElementById("re-man"), { id: "re-p", s: 0.42 });
+      gsap.set("#re-man", { x: 520, y: 960, opacity: 0 });
+
+      // état initial
+      gsap.set(["#re-c1", "#re-c1 .k", "#re-c1 .t", "#re-c2", "#re-c2 .k", "#re-c2 .nm", "#re-c2 .m", "#re-scene"], { opacity: 0 });
+      gsap.set("#re-stage", { scale: 1.5, opacity: 0 });
+      gsap.set("#re-cr1", { scaleY: 0, svgOrigin: "620 820" });
+      gsap.set("#re-cr2", { scaleY: 0, svgOrigin: "1290 820" });
+      S.header(tl, "re");
+      var tGo = S.A("re.go"),
+        tV = S.A("re.cinq"),
+        tI = S.A("re.imp"),
+        tP = S.A("re.pres"),
+        tS = S.A("re.scene"),
+        tA = S.A("re.amb");
+      // l'aube : la nuit se retire, le soleil monte derrière la ville
+      var sun = { y: 900 };
+      function placeSun() {
+        document.getElementById("re-sun").setAttribute("transform", "translate(0," + sun.y.toFixed(1) + ")");
+      }
+      placeSun();
+      tl.to("#re-night", { opacity: 0, duration: Math.max(1, tP - tGo), ease: "sine.inOut" }, tGo - 0.3);
+      tl.to(sun, { y: 520, duration: Math.max(1, tS - tGo), ease: "sine.out", onUpdate: placeSun }, tGo);
+      tl.to("#re-win", { opacity: 0.18, duration: Math.max(1, tP - tGo), ease: "sine.in" }, tGo + 1);
+      tl.to("#re-refl", { opacity: 1, duration: 1.6, ease: "power1.out" }, tV + 1.2);
+      // cartes
+      K.blurIn(tl, "#re-c1", tV - 0.55, 0.32, 8);
+      K.blurIn(tl, "#re-c1 .k", tV - 0.5, 0.35);
+      K.blurIn(tl, "#re-c1 .t", tV - 0.1, 0.4, 12);
+      K.blurIn(tl, "#re-c2", tI - 0.5, 0.32, 8);
+      K.blurIn(tl, "#re-c2 .k", tI - 0.45, 0.35);
+      K.blurIn(tl, "#re-c2 .m", tI + 0.6, 0.4);
+      K.blurIn(tl, "#re-c2 .nm", tP - 1.2, 0.4, 10);
+      // les grues s'élèvent
+      tl.to("#re-cr1", { scaleY: 1, duration: 1.1, ease: "power3.out" }, tP - 0.4);
+      tl.to("#re-cr2", { scaleY: 1, duration: 1.2, ease: "power3.out" }, tP - 0.1);
+      // « une scène à la mesure de ses ambitions » : la caméra recule, la ville devient décor
+      K.out(tl, ["#re-c1", "#re-c2"], tS - 0.45, 0.3);
+      tl.to("#re-world", { scale: 0.76, duration: 1.5, ease: "power2.inOut" }, tS - 0.3);
+      tl.to("#re-stage", { scale: 1.0, duration: 1.5, ease: "power2.inOut" }, tS - 0.3);
+      tl.to("#re-stage", { opacity: 1, duration: 0.35, ease: "power1.out" }, tS - 0.3);
+      tl.to("#re-man", { opacity: 1, duration: 0.3, ease: "power1.out" }, tS + 0.4);
+      tl.to("#re-man", { x: 760, duration: 1.5, ease: "power1.inOut" }, tS + 0.4);
+      tl.to(["#re-beam", "#re-spot"], { opacity: 1, duration: 0.6, ease: "power1.out" }, tS + 1.0);
+      K.blurIn(tl, "#re-scene", tS - 0.1, 0.45, 10);
+      tl.fromTo("#re-scene b", { color: "#f4efe6" }, { color: "#ffd88a", duration: 0.4, ease: "power1.out" }, tA - 0.05);
+      tl.to(["#re-hdr", "#re-stamp"], { opacity: 0, duration: 0.4, ease: "power1.in" }, tS - 0.2);
+      K.end(tl, S);
+      window.__timelines["republique"] = tl;
+    })();
+  </script>
+</template>

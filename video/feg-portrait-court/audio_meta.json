@@ -1,0 +1,840 @@
+{
+ "voice": "Sadaltager",
+ "model": "gemini-3.8-flash-tts",
+ "take": "a",
+ "lines": {
+  "C01": {
+   "path": "assets/voice/C01.wav",
+   "duration": 3.131,
+   "text": "Il y a des forteresses que l'on croit imprenables.",
+   "words": [
+    {
+     "text": "Il",
+     "start": 0.01,
+     "end": 0.13
+    },
+    {
+     "text": "y",
+     "start": 0.13,
+     "end": 0.19
+    },
+    {
+     "text": "a",
+     "start": 0.19,
+     "end": 0.25
+    },
+    {
+     "text": "des",
+     "start": 0.25,
+     "end": 0.35
+    },
+    {
+     "text": "forteresses",
+     "start": 0.45,
+     "end": 1.04
+    },
+    {
+     "text": "que",
+     "start": 1.3,
+     "end": 1.37
+    },
+    {
+     "text": "l'on",
+     "start": 1.37,
+     "end": 1.51
+    },
+    {
+     "text": "croit",
+     "start": 1.55,
+     "end": 1.8
+    },
+    {
+     "text": "imprenables.",
+     "start": 1.8,
+     "end": 2.4
+    }
+   ]
+  },
+  "C02": {
+   "path": "assets/voice/C02.wav",
+   "duration": 6.403,
+   "text": "Colas Gabon, filiale du puissant groupe français Bouygues. Un homme en a pris le contrôle.",
+   "words": [
+    {
+     "text": "Colas",
+     "start": 0.02,
+     "end": 0.34
+    },
+    {
+     "text": "Gabon,",
+     "start": 0.35,
+     "end": 0.84
+    },
+    {
+     "text": "filiale",
+     "start": 0.84,
+     "end": 1.25
+    },
+    {
+     "text": "du",
+     "start": 1.26,
+     "end": 1.4
+    },
+    {
+     "text": "puissant",
+     "start": 1.4,
+     "end": 1.96
+    },
+    {
+     "text": "groupe",
+     "start": 1.96,
+     "end": 2.37
+    },
+    {
+     "text": "français",
+     "start": 2.39,
+     "end": 2.94
+    },
+    {
+     "text": "Bouygues.",
+     "start": 2.95,
+     "end": 3.32
+    },
+    {
+     "text": "Un",
+     "start": 3.32,
+     "end": 3.71
+    },
+    {
+     "text": "homme",
+     "start": 3.71,
+     "end": 4.1
+    },
+    {
+     "text": "en",
+     "start": 4.1,
+     "end": 4.13
+    },
+    {
+     "text": "a",
+     "start": 4.14,
+     "end": 4.41
+    },
+    {
+     "text": "pris",
+     "start": 4.41,
+     "end": 4.68
+    },
+    {
+     "text": "le",
+     "start": 4.68,
+     "end": 4.75
+    },
+    {
+     "text": "contrôle.",
+     "start": 5.29,
+     "end": 5.64
+    }
+   ]
+  },
+  "C03": {
+   "path": "assets/voice/C03.wav",
+   "duration": 5.004,
+   "text": "Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons.",
+   "words": [
+    {
+     "text": "Cet",
+     "start": 0.04,
+     "end": 0.24
+    },
+    {
+     "text": "homme,",
+     "start": 0.24,
+     "end": 0.8
+    },
+    {
+     "text": "c'est",
+     "start": 0.8,
+     "end": 1.21
+    },
+    {
+     "text": "Alain-Claude",
+     "start": 1.21,
+     "end": 2.385
+    },
+    {
+     "text": "Kouakoua.",
+     "start": 2.385,
+     "end": 3.16
+    },
+    {
+     "text": "Le",
+     "start": 3.2,
+     "end": 3.26
+    },
+    {
+     "text": "patron",
+     "start": 3.26,
+     "end": 3.56
+    },
+    {
+     "text": "des",
+     "start": 3.56,
+     "end": 3.73
+    },
+    {
+     "text": "patrons.",
+     "start": 3.73,
+     "end": 4.13
+    }
+   ]
+  },
+  "C04": {
+   "path": "assets/voice/C04.wav",
+   "duration": 3.767,
+   "text": "Né en mille neuf cent cinquante-neuf, comme la jeune République gabonaise,",
+   "words": [
+    {
+     "text": "Né",
+     "start": 0.03,
+     "end": 0.13
+    },
+    {
+     "text": "en",
+     "start": 0.13,
+     "end": 0.26
+    },
+    {
+     "text": "mille",
+     "start": 0.26,
+     "end": 0.418
+    },
+    {
+     "text": "neuf",
+     "start": 0.418,
+     "end": 0.576
+    },
+    {
+     "text": "cent",
+     "start": 0.576,
+     "end": 0.734
+    },
+    {
+     "text": "cinquante-neuf,",
+     "start": 0.734,
+     "end": 1.05
+    },
+    {
+     "text": "comme",
+     "start": 1.05,
+     "end": 1.2
+    },
+    {
+     "text": "la",
+     "start": 1.25,
+     "end": 1.51
+    },
+    {
+     "text": "jeune",
+     "start": 1.71,
+     "end": 1.85
+    },
+    {
+     "text": "République",
+     "start": 1.85,
+     "end": 2.52
+    },
+    {
+     "text": "gabonaise,",
+     "start": 2.52,
+     "end": 3.16
+    }
+   ]
+  },
+  "C05": {
+   "path": "assets/voice/C05.wav",
+   "duration": 8.642,
+   "text": "il débute modestement, avec Mika Transports : produits pétroliers et gaz. Puis Mika Services : hydrocarbures et BTP.",
+   "words": [
+    {
+     "text": "il",
+     "start": 0.03,
+     "end": 0.4
+    },
+    {
+     "text": "débute",
+     "start": 0.4,
+     "end": 0.77
+    },
+    {
+     "text": "modestement,",
+     "start": 0.77,
+     "end": 1.36
+    },
+    {
+     "text": "avec",
+     "start": 1.71,
+     "end": 1.84
+    },
+    {
+     "text": "Mika",
+     "start": 1.94,
+     "end": 2.2
+    },
+    {
+     "text": "Transports",
+     "start": 2.24,
+     "end": 3.0
+    },
+    {
+     "text": "produits",
+     "start": 3.0,
+     "end": 3.76
+    },
+    {
+     "text": "pétroliers",
+     "start": 3.76,
+     "end": 4.52
+    },
+    {
+     "text": "et",
+     "start": 4.52,
+     "end": 4.7
+    },
+    {
+     "text": "gaz.",
+     "start": 4.7,
+     "end": 5.21
+    },
+    {
+     "text": "Puis",
+     "start": 5.52,
+     "end": 5.64
+    },
+    {
+     "text": "Mika",
+     "start": 5.64,
+     "end": 6.06
+    },
+    {
+     "text": "Services",
+     "start": 6.06,
+     "end": 6.845
+    },
+    {
+     "text": "hydrocarbures",
+     "start": 6.845,
+     "end": 7.63
+    },
+    {
+     "text": "et",
+     "start": 7.69,
+     "end": 7.75
+    },
+    {
+     "text": "BTP.",
+     "start": 7.81,
+     "end": 8.0
+    }
+   ]
+  },
+  "C06": {
+   "path": "assets/voice/C06.wav",
+   "duration": 4.611,
+   "text": "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire.",
+   "words": [
+    {
+     "text": "En",
+     "start": 0.03,
+     "end": 0.14
+    },
+    {
+     "text": "deux",
+     "start": 0.14,
+     "end": 0.483
+    },
+    {
+     "text": "mille",
+     "start": 0.483,
+     "end": 0.827
+    },
+    {
+     "text": "neuf,",
+     "start": 0.827,
+     "end": 1.17
+    },
+    {
+     "text": "à",
+     "start": 1.17,
+     "end": 1.24
+    },
+    {
+     "text": "Lambaréné,",
+     "start": 1.24,
+     "end": 2.24
+    },
+    {
+     "text": "le",
+     "start": 2.27,
+     "end": 2.34
+    },
+    {
+     "text": "pays",
+     "start": 2.34,
+     "end": 2.54
+    },
+    {
+     "text": "découvre",
+     "start": 2.54,
+     "end": 2.91
+    },
+    {
+     "text": "son",
+     "start": 2.94,
+     "end": 3.09
+    },
+    {
+     "text": "savoir-faire.",
+     "start": 3.09,
+     "end": 3.85
+    }
+   ]
+  },
+  "C07": {
+   "path": "assets/voice/C07.wav",
+   "duration": 5.844,
+   "text": "Trois ans plus tard, il réunit ses sociétés sous une seule bannière : la Holding A.C.K.",
+   "words": [
+    {
+     "text": "Trois",
+     "start": 0.05,
+     "end": 0.33
+    },
+    {
+     "text": "ans",
+     "start": 0.33,
+     "end": 0.47
+    },
+    {
+     "text": "plus",
+     "start": 0.53,
+     "end": 0.75
+    },
+    {
+     "text": "tard,",
+     "start": 0.86,
+     "end": 1.24
+    },
+    {
+     "text": "il",
+     "start": 1.31,
+     "end": 1.34
+    },
+    {
+     "text": "réunit",
+     "start": 1.34,
+     "end": 1.64
+    },
+    {
+     "text": "ses",
+     "start": 1.64,
+     "end": 1.8
+    },
+    {
+     "text": "sociétés",
+     "start": 1.8,
+     "end": 2.16
+    },
+    {
+     "text": "sous",
+     "start": 2.25,
+     "end": 2.34
+    },
+    {
+     "text": "une",
+     "start": 2.43,
+     "end": 2.57
+    },
+    {
+     "text": "seule",
+     "start": 2.6,
+     "end": 2.84
+    },
+    {
+     "text": "bannière",
+     "start": 2.84,
+     "end": 3.84
+    },
+    {
+     "text": "la",
+     "start": 3.9,
+     "end": 4.03
+    },
+    {
+     "text": "Holding",
+     "start": 4.03,
+     "end": 4.7
+    },
+    {
+     "text": "A.C.K.",
+     "start": 4.7,
+     "end": 5.1
+    }
+   ]
+  },
+  "C08": {
+   "path": "assets/voice/C08.wav",
+   "duration": 6.581,
+   "text": "Carrefour Acaé, échangeur du Camp de Gaulle, front de mer : il dessine le nouveau visage de la capitale.",
+   "words": [
+    {
+     "text": "Carrefour",
+     "start": 0.05,
+     "end": 0.535
+    },
+    {
+     "text": "Acaé,",
+     "start": 0.535,
+     "end": 1.02
+    },
+    {
+     "text": "échangeur",
+     "start": 1.08,
+     "end": 1.6
+    },
+    {
+     "text": "du",
+     "start": 1.6,
+     "end": 1.72
+    },
+    {
+     "text": "Camp",
+     "start": 1.73,
+     "end": 1.99
+    },
+    {
+     "text": "de",
+     "start": 1.99,
+     "end": 2.11
+    },
+    {
+     "text": "Gaulle,",
+     "start": 2.12,
+     "end": 2.72
+    },
+    {
+     "text": "front",
+     "start": 2.77,
+     "end": 3.13
+    },
+    {
+     "text": "de",
+     "start": 3.13,
+     "end": 3.28
+    },
+    {
+     "text": "mer",
+     "start": 3.28,
+     "end": 3.72
+    },
+    {
+     "text": "il",
+     "start": 3.77,
+     "end": 3.86
+    },
+    {
+     "text": "dessine",
+     "start": 3.86,
+     "end": 4.34
+    },
+    {
+     "text": "le",
+     "start": 4.34,
+     "end": 4.43
+    },
+    {
+     "text": "nouveau",
+     "start": 4.9,
+     "end": 4.96
+    },
+    {
+     "text": "visage",
+     "start": 4.96,
+     "end": 5.36
+    },
+    {
+     "text": "de",
+     "start": 5.36,
+     "end": 5.5
+    },
+    {
+     "text": "la",
+     "start": 5.51,
+     "end": 5.65
+    },
+    {
+     "text": "capitale.",
+     "start": 5.65,
+     "end": 6.24
+    }
+   ]
+  },
+  "C09": {
+   "path": "assets/voice/C09.wav",
+   "duration": 7.887,
+   "text": "À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : deux cent cinquante-huit recommandations en deux mille vingt-six.",
+   "words": [
+    {
+     "text": "À",
+     "start": 0.06,
+     "end": 0.07
+    },
+    {
+     "text": "la",
+     "start": 0.07,
+     "end": 0.18
+    },
+    {
+     "text": "tête",
+     "start": 0.18,
+     "end": 0.39
+    },
+    {
+     "text": "de",
+     "start": 0.47,
+     "end": 0.55
+    },
+    {
+     "text": "la",
+     "start": 0.55,
+     "end": 0.65
+    },
+    {
+     "text": "Fédération",
+     "start": 0.73,
+     "end": 1.29
+    },
+    {
+     "text": "des",
+     "start": 1.29,
+     "end": 1.46
+    },
+    {
+     "text": "Entreprises",
+     "start": 1.48,
+     "end": 2.14
+    },
+    {
+     "text": "du",
+     "start": 2.14,
+     "end": 2.3
+    },
+    {
+     "text": "Gabon,",
+     "start": 2.3,
+     "end": 2.78
+    },
+    {
+     "text": "il",
+     "start": 2.78,
+     "end": 2.83
+    },
+    {
+     "text": "porte",
+     "start": 2.9,
+     "end": 3.13
+    },
+    {
+     "text": "la",
+     "start": 3.13,
+     "end": 3.23
+    },
+    {
+     "text": "voix",
+     "start": 3.23,
+     "end": 3.42
+    },
+    {
+     "text": "des",
+     "start": 3.46,
+     "end": 3.57
+    },
+    {
+     "text": "entreprises",
+     "start": 3.57,
+     "end": 4.17
+    },
+    {
+     "text": "deux",
+     "start": 4.27,
+     "end": 4.415
+    },
+    {
+     "text": "cent",
+     "start": 4.415,
+     "end": 4.56
+    },
+    {
+     "text": "cinquante-huit",
+     "start": 4.56,
+     "end": 4.85
+    },
+    {
+     "text": "recommandations",
+     "start": 4.94,
+     "end": 6.03
+    },
+    {
+     "text": "en",
+     "start": 6.04,
+     "end": 6.19
+    },
+    {
+     "text": "deux",
+     "start": 6.19,
+     "end": 6.422
+    },
+    {
+     "text": "mille",
+     "start": 6.422,
+     "end": 6.655
+    },
+    {
+     "text": "vingt-six.",
+     "start": 6.655,
+     "end": 7.12
+    }
+   ]
+  },
+  "C10": {
+   "path": "assets/voice/C10.wav",
+   "duration": 3.183,
+   "text": "Alain-Claude Kouakoua. Un nom qui suffit à lui-même.",
+   "words": [
+    {
+     "text": "Alain-Claude",
+     "start": 0.05,
+     "end": 0.6
+    },
+    {
+     "text": "Kouakoua.",
+     "start": 0.6,
+     "end": 1.21
+    },
+    {
+     "text": "Un",
+     "start": 1.68,
+     "end": 1.84
+    },
+    {
+     "text": "nom",
+     "start": 1.84,
+     "end": 2.02
+    },
+    {
+     "text": "qui",
+     "start": 2.02,
+     "end": 2.2
+    },
+    {
+     "text": "suffit",
+     "start": 2.2,
+     "end": 2.55
+    },
+    {
+     "text": "à",
+     "start": 2.56,
+     "end": 2.62
+    },
+    {
+     "text": "lui-même.",
+     "start": 2.62,
+     "end": 3.15
+    }
+   ]
+  }
+ },
+ "issues": [
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "croit",
+   "entendu": "croise"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "filiale",
+   "entendu": "filial"
+  },
+  {
+   "pass": 1,
+   "tag": "insert",
+   "texte": "",
+   "entendu": "et"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "kouakoua",
+   "entendu": "coix coix"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "mille neuf cent cinquante neuf",
+   "entendu": "1959"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "mika transports produits petroliers",
+   "entendu": "micca transport produit petrolier"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "mika services hydrocarbures",
+   "entendu": "micca service hydrocarbure"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "deux mille neuf",
+   "entendu": "2009"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "lambarene",
+   "entendu": "l embaraine"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "acae",
+   "entendu": "a cailler"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "deux cent cinquante huit",
+   "entendu": "258"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "deux mille vingt six",
+   "entendu": "2026"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "kouakoua",
+   "entendu": "coix coix"
+  }
+ ],
+ "manual_fixes": {
+  "C10": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier"
+ }
+}

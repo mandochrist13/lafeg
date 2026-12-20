@@ -1,0 +1,161 @@
+<template>
+  <!-- La piste rouge : le camion-citerne de Mika Transports roule à l'aube (travelling, parallaxe).
+       Court : « …avec Mika Transports : produits pétroliers et gaz. Puis Mika Services : hydrocarbures et BTP. »
+       → le camion s'éloigne, la caméra s'arrête sur le chantier de Mika Services (la grue hisse le panneau).
+       Long : « Ses débuts sont modestes, presque discrets… Mika Transports : le transport et la
+       commercialisation des produits pétroliers et du gaz. » -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #1f363d;
+    }
+  </style>
+  <div id="root" data-composition-id="route" data-width="1920" data-height="1080">
+    <div id="rt-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="rt-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c3238" />
+            <stop offset="0.45" stop-color="#3f5b5e" />
+            <stop offset="0.72" stop-color="#9b8f78" />
+            <stop offset="0.82" stop-color="#d1a679" />
+          </linearGradient>
+          <radialGradient id="rt-sun" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffe2a8" stop-opacity="0.95" />
+            <stop offset="0.35" stop-color="#ffd38a" stop-opacity="0.45" />
+            <stop offset="1" stop-color="#ffd38a" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="rt-road" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c4663a" />
+            <stop offset="0.25" stop-color="#b5532c" />
+            <stop offset="1" stop-color="#9c4424" />
+          </linearGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#rt-sky)" />
+        <circle cx="1460" cy="640" r="260" fill="url(#rt-sun)" />
+        <circle cx="1460" cy="640" r="62" fill="#ffe7b8" opacity="0.85" />
+        <g id="rt-far"></g>
+        <g id="rt-mid"></g>
+        <rect x="0" y="806" width="1920" height="150" fill="url(#rt-road)" />
+        <rect x="0" y="806" width="1920" height="6" fill="#d27b4a" opacity="0.7" />
+        <g id="rt-marks"></g>
+        <g id="rt-dust"></g>
+        <g id="rt-trk"></g>
+        <g id="rt-near"></g>
+      </svg>
+    </div>
+    <div id="rt-hdr" class="hdr" data-layout-ignore></div>
+    <div id="rt-stamp" class="stamp" data-layout-ignore></div>
+    <div id="rt-c1" class="card" style="left: 150px; top: 140px">
+      <span id="rt-k" class="k">il débute modestement</span>
+      <span class="t">Mika Transports</span>
+      <span class="m">Transport · commercialisation</span>
+    </div>
+    <div id="rt-c2" class="card" style="left: 150px; top: 140px">
+      <span class="k">puis</span>
+      <span class="t">Mika Services</span>
+      <span class="m">Hydrocarbures · BTP</span>
+    </div>
+    <div id="rt-tags" class="abs" style="width: 1920px; height: 1080px; z-index: 24">
+      <svg class="full" viewBox="0 0 1920 1080" style="position: absolute; left: 0; top: 0" data-layout-ignore>
+        <line id="rt-l1" x1="640" y1="716" x2="470" y2="602" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+        <line id="rt-l2" x1="820" y1="716" x2="1010" y2="602" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+      </svg>
+      <div id="rt-p1" class="pin" style="left: 640px; top: 716px"><i></i></div>
+      <div id="rt-p2" class="pin" style="left: 820px; top: 716px"><i></i></div>
+      <div id="rt-ch1" class="chip" style="left: 230px; top: 560px">Produits pétroliers</div>
+      <div id="rt-ch2" class="chip" style="left: 1010px; top: 560px">Gaz</div>
+    </div>
+    <svg class="full" viewBox="0 0 1920 1080" style="position: absolute; left: 0; top: 0; z-index: 24" data-layout-ignore>
+      <line id="rt-l3" x1="785" y1="820" x2="652" y2="606" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+      <line id="rt-l4" x1="1500" y1="640" x2="1604" y2="528" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+    </svg>
+    <div id="rt-p3" class="pin" style="left: 785px; top: 820px"><i></i></div>
+    <div id="rt-p4" class="pin" style="left: 1500px; top: 640px"><i></i></div>
+    <div id="rt-ch3" class="chip" style="left: 400px; top: 560px">Hydrocarbures</div>
+    <div id="rt-ch4" class="chip" style="left: 1600px; top: 480px">BTP</div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("route");
+      var tl = gsap.timeline({ paused: true });
+      var V = 420; // vitesse de la piste (px/s)
+      var hasSv = S.has("rt.services");
+      var tSv = hasSv ? S.A("rt.services") : S.dur;
+      var tStop = hasSv ? tSv - 0.55 : S.dur; // la caméra cesse de suivre le camion
+      var DEC = 1.1;
+      var D = V * tStop + (hasSv ? (V * DEC) / 2 : 0); // distance totale parcourue par la piste
+
+      // collines lointaines, forêt, bas-côté
+      var far = document.getElementById("rt-far");
+      K.svg("path", { d: "M0 690 C300 610 520 650 800 620 C1080 590 1300 660 1600 630 C1900 600 2200 650 2500 625 C2800 600 3100 655 3400 628 C3700 602 4000 650 4300 630 L4300 820 L0 820 Z", fill: "#2f4b4b" }, far);
+      K.forest(document.getElementById("rt-mid"), { id: "rt-mid-f", w: 8000, y: 790, h: 120, r: 62, depth: 40, fill: "#1b372c", seed: 11 });
+      K.forest(document.getElementById("rt-mid"), { w: 8000, y: 812, h: 70, r: 48, depth: 10, fill: "#163024", seed: 5 });
+      var near = document.getElementById("rt-near");
+      K.svg("rect", { x: 0, y: 950, width: 9000, height: 140, fill: "#17301f" }, near);
+      K.forest(near, { w: 9000, y: 975, h: 46, r: 40, depth: 120, fill: "#14291b", seed: 23 });
+      // traces et cailloux sur la latérite
+      var marks = document.getElementById("rt-marks");
+      var rnd = K.rng(1959);
+      for (var x = 0; x < D + 2400; x += 38 + rnd() * 70) {
+        var y = 822 + rnd() * 120;
+        K.svg("ellipse", { cx: x.toFixed(1), cy: y.toFixed(1), rx: (6 + rnd() * 16).toFixed(1), ry: (2 + rnd() * 3).toFixed(1), fill: rnd() < 0.5 ? "#9c4424" : "#cf7448", opacity: 0.55 }, marks);
+      }
+      K.svg("rect", { x: 0, y: 862, width: D + 2400, height: 5, fill: "#9c4424", opacity: 0.45 }, marks);
+      K.svg("rect", { x: 0, y: 912, width: D + 2400, height: 5, fill: "#9c4424", opacity: 0.45 }, marks);
+      // le chantier de Mika Services (court) : posé sur la piste, il entre dans le champ quand la caméra s'arrête
+      var yd = null;
+      if (hasSv) yd = K.yard(marks, { id: "rt-yd", x: D + 1120, y: 962, s: 0.78 });
+
+      // le camion
+      var trk = K.truck(document.getElementById("rt-trk"), { id: "rt-t", x: 760, y: 905, s: 1 });
+      gsap.set(["#rt-c1", "#rt-c2", "#rt-ch1", "#rt-ch2", "#rt-ch3", "#rt-ch4", "#rt-p1", "#rt-p2", "#rt-p3", "#rt-p4"], { opacity: 0 });
+
+      S.header(tl, "rt");
+      // défilement : piste et bas-côté à V, forêt à 0,45 V, collines à 0,12 V
+      function scroll(sel, k) {
+        tl.fromTo(sel, { x: 0 }, { x: -V * tStop * k, duration: tStop, ease: "none" }, 0);
+        if (hasSv) tl.to(sel, { x: -D * k, duration: DEC, ease: "power1.out" }, tStop);
+      }
+      scroll("#rt-marks", 1);
+      scroll("#rt-near", 1.25);
+      scroll("#rt-mid", 0.45);
+      scroll("#rt-far", 0.12);
+      // roues et cahots
+      trk.wheels.forEach(function (w) {
+        tl.fromTo("#" + w, { rotation: 0, transformOrigin: "50% 50%" }, { rotation: (V * S.dur * 180) / (Math.PI * 36), transformOrigin: "50% 50%", duration: S.dur, ease: "none" }, 0);
+      });
+      var bumps = Math.max(2, Math.round(tStop / 0.32));
+      tl.fromTo("#rt-t", { y: 0 }, { y: -2.5, duration: tStop / bumps, ease: "sine.inOut", yoyo: true, repeat: bumps - 1 }, 0);
+      // poussière derrière le camion (bouffées régulières, à graine fixe)
+      var dust = document.getElementById("rt-dust");
+      var rd = K.rng(42);
+      for (var i = 0; i < Math.floor(tStop / 0.22); i++) {
+        var puff = K.svg("ellipse", { cx: 520, cy: 878, rx: 26, ry: 16, fill: "#d9875a", opacity: 0 }, dust);
+        var t0 = i * 0.22 + rd() * 0.08;
+        tl.fromTo(puff, { attr: { cx: 520, cy: 880, rx: 18, ry: 12 }, opacity: 0.55 }, { attr: { cx: 520 - 260 - rd() * 120, cy: 850 - rd() * 50, rx: 54 + rd() * 30, ry: 30 + rd() * 14 }, opacity: 0, duration: 1.3, ease: "power1.out", immediateRender: false }, t0);
+      }
+      // carte et pastilles
+      if (S.has("rt.modestes")) document.getElementById("rt-k").textContent = "des débuts modestes, presque discrets";
+      K.card(tl, "#rt-c1", S.A("rt.card", S.A("rt.transports") - 0.15));
+      K.pin(tl, { pin: "#rt-p1", line: "#rt-l1", chip: "#rt-ch1" }, S.A("rt.petrole") - 0.2);
+      K.pin(tl, { pin: "#rt-p2", line: "#rt-l2", chip: "#rt-ch2" }, S.A("rt.gaz") - 0.15);
+      if (hasSv) {
+        // le camion repart, la caméra s'arrête sur le chantier ; la grue hisse le panneau MIKA SERVICES
+        // les étiquettes partent avec le camion
+        tl.to(["#rt-t", "#rt-tags"], { x: 1500, duration: 1.4, ease: "power2.in" }, tStop);
+        tl.to("#rt-tags", { opacity: 0, duration: 0.5, ease: "power1.in" }, tStop + 0.7);
+        K.out(tl, "#rt-c1", tSv - 0.25);
+        K.card(tl, "#rt-c2", tSv);
+        tl.fromTo("#rt-yd-sign", { y: 300 }, { y: 0, duration: 1.6, ease: "power2.inOut" }, tStop + 0.5);
+        tl.fromTo("#rt-yd-trolley", { x: -60 }, { x: 0, duration: 1.6, ease: "power2.inOut" }, tStop + 0.5);
+        K.pin(tl, { pin: "#rt-p3", line: "#rt-l3", chip: "#rt-ch3" }, S.A("rt.hydro") - 0.2);
+        K.pin(tl, { pin: "#rt-p4", line: "#rt-l4", chip: "#rt-ch4" }, S.A("rt.btp") - 0.2);
+      }
+      K.end(tl, S);
+      window.__timelines["route"] = tl;
+    })();
+  </script>
+</template>

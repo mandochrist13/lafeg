@@ -1,0 +1,180 @@
+<template>
+  <!-- La FEG. Les 71 points du logo se rassemblent ; la voix des entreprises (ondes).
+       Court : « …il porte la voix des entreprises : deux cent cinquante-huit recommandations en 2026. »
+       → grille de 258 cases (218 du HCI en or, 40 du GEF 2026 en vert).
+       Long : « par la confiance unanime de ses pairs » → chaque pair envoie ses points vers le logo ;
+       « Il y succède à Henri-Claude Oyima, appelé au gouvernement. » ; « Être le patron des patrons… la voix et
+       les intérêts des entreprises gabonaises. » -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 70% 80% at 28% 52%, #13283a 0%, #0d1b28 60%, #0a1520 100%);
+    }
+    #fg-logo {
+      position: absolute;
+      left: 230px;
+      top: 250px;
+      width: 520px;
+      height: 480px;
+    }
+    #fg-card .t.big {
+      font-size: 156px;
+      line-height: 0.95;
+    }
+    .fg-leg {
+      position: absolute;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.05em;
+      color: #e8e2d4;
+      white-space: nowrap;
+    }
+    .fg-leg i {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      margin-right: 12px;
+      vertical-align: -2px;
+      border-radius: 3px;
+    }
+  </style>
+  <div id="root" data-composition-id="feg" data-width="1920" data-height="1080">
+    <svg id="fg-svg" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+      <g id="fg-waves"></g>
+      <g id="fg-peers"></g>
+    </svg>
+    <img id="fg-logo" src="assets/img/feg-logo-dark-sans-points.png" alt="" />
+    <svg class="full" viewBox="0 0 1920 1080" style="position: absolute; left: 0; top: 0" data-layout-allow-overflow>
+      <g id="fg-dots"></g>
+      <g id="fg-grid"></g>
+    </svg>
+    <div id="fg-hdr" class="hdr" data-layout-ignore></div>
+    <div id="fg-stamp" class="stamp" data-layout-ignore></div>
+    <div id="fg-chip" class="chip" style="left: 300px; top: 770px">Président de la FEG</div>
+    <div id="fg-card" class="card" style="left: 900px; top: 150px">
+      <span id="fg-k" class="k">la voix des entreprises</span>
+      <span id="fg-t" class="t big">258</span>
+      <span id="fg-s" class="s">recommandations en 2026</span>
+    </div>
+    <div id="fg-leg1" class="fg-leg" style="left: 905px; top: 880px"><i style="background: #d9c48a"></i>HCI · 218</div>
+    <div id="fg-leg2" class="fg-leg" style="left: 1190px; top: 880px"><i style="background: #4fc27a"></i>GEF 2026 · 40</div>
+    <div id="fg-c2" class="card" style="left: 900px; top: 200px">
+      <span class="k">il y succède à</span>
+      <span class="t w">Henri-Claude<br />Oyima</span>
+      <span class="s">appelé au gouvernement</span>
+    </div>
+    <div id="fg-c3" class="card feg" style="left: 900px; top: 200px">
+      <span id="fg-c3k" class="k">être</span>
+      <span id="fg-c3t" class="t">le patron<br />des patrons</span>
+      <span id="fg-c3s" class="s">la voix et les intérêts<br />des entreprises gabonaises</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("feg");
+      var tl = gsap.timeline({ paused: true });
+      var LX = 230,
+        LY = 250,
+        SC = 0.6;
+      var long = S.has("fg.pairs");
+      var dotsG = document.getElementById("fg-dots");
+      var rnd = K.rng(71);
+      // les 71 points du logo (coordonnées du logo 866 × 800)
+      var D = window.FEG_DOTS || [];
+      var dots = D.map(function (p, i) {
+        var c = K.svg("circle", { id: "fg-d" + i, cx: (LX + p[0] * SC).toFixed(1), cy: (LY + p[1] * SC).toFixed(1), r: (17 * SC).toFixed(1), fill: "#aeae7d" }, dotsG);
+        return c;
+      });
+      gsap.set(["#fg-logo", "#fg-chip", "#fg-card", "#fg-k", "#fg-t", "#fg-s", "#fg-leg1", "#fg-leg2", "#fg-c2", "#fg-c3"], { opacity: 0 });
+      gsap.set("#fg-dots circle", { opacity: 0 });
+      S.header(tl, "fg");
+      var tF = S.A("fg.feg");
+      if (long) {
+        // les pairs : 24 silhouettes en arc ; chacune envoie trois points vers le logo
+        var peers = document.getElementById("fg-peers");
+        var N = 24;
+        for (var k = 0; k < N; k++) {
+          var x = 300 + (k * 1320) / (N - 1);
+          var y = 1000 - 60 * Math.sin((Math.PI * k) / (N - 1));
+          var pg = K.svg("g", { id: "fg-pe" + k }, peers);
+          K.mini(pg, x, y, 2.3, k % 3 === 0 ? "#c9b47c" : "#8f9aa3");
+        }
+        var tP = S.A("fg.pairs");
+        for (k = 0; k < N; k++) tl.fromTo("#fg-pe" + k, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, tP - 0.3 + k * 0.03);
+        var tU = S.A("fg.unanime");
+        dots.forEach(function (c, i) {
+          var k2 = i % N;
+          var sx = 300 + (k2 * 1320) / (N - 1),
+            sy = 1000 - 60 * Math.sin((Math.PI * k2) / (N - 1)) - 70;
+          var t0 = tU + (i % N) * 0.05 + Math.floor(i / N) * 0.35;
+          tl.fromTo(c, { attr: { cx: sx, cy: sy }, opacity: 0 }, { attr: { cx: +c.getAttribute("cx"), cy: +c.getAttribute("cy") }, opacity: 1, duration: 1.2, ease: "power3.inOut" }, t0);
+        });
+        tl.to("#fg-peers", { opacity: 0.35, duration: 0.8 }, tF + 0.6);
+      } else {
+        // court : les points se rassemblent depuis le cadre
+        dots.forEach(function (c, i) {
+          var a = rnd() * Math.PI * 2,
+            d = 380 + rnd() * 420;
+          var cx = +c.getAttribute("cx"),
+            cy = +c.getAttribute("cy");
+          tl.fromTo(c, { attr: { cx: cx + Math.cos(a) * d, cy: cy + Math.sin(a) * d }, opacity: 0 }, { attr: { cx: cx, cy: cy }, opacity: 1, duration: 0.9, ease: "power3.out" }, tF - 0.5 + rnd() * 0.5);
+        });
+      }
+      tl.to("#fg-logo", { opacity: 1, duration: 0.6, ease: "power1.out" }, tF + 0.5);
+      // le logo respire lentement jusqu'à la fin du plan (rien n'est jamais figé)
+      tl.fromTo("#fg-logo", { scale: 0.97 }, { scale: 1.03, duration: Math.max(1, S.dur - tF - 0.5), ease: "sine.inOut" }, tF + 0.5);
+      K.blurIn(tl, "#fg-chip", tF + 0.7, 0.35, 8);
+      // la voix : trois ondes partent du logo
+      var tV = S.A("fg.voix");
+      var waves = document.getElementById("fg-waves");
+      for (var w = 0; w < 3; w++) {
+        var arc = K.svg("circle", { cx: 490, cy: 470, r: 260, fill: "none", stroke: "#4fc27a", "stroke-width": 3, opacity: 0 }, waves);
+        tl.fromTo(arc, { attr: { r: 250 } }, { attr: { r: 820 }, duration: 1.8, ease: "power1.out" }, tV - 0.1 + w * 0.42);
+        tl.fromTo(arc, { opacity: 0.7 }, { opacity: 0, duration: 1.8, ease: "power1.in", immediateRender: false }, tV - 0.1 + w * 0.42);
+      }
+      if (!long) {
+        // 258 recommandations : 218 (HCI) + 40 (GEF 2026)
+        var grid = document.getElementById("fg-grid");
+        var cells = [];
+        for (var n = 0; n < 258; n++) {
+          var col = n % 22,
+            row = Math.floor(n / 22);
+          cells.push(K.svg("rect", { x: 905 + col * 24, y: 560 + row * 24, width: 18, height: 18, rx: 2, fill: n < 218 ? "#d9c48a" : "#4fc27a", opacity: 0 }, grid));
+        }
+        var t2 = S.A("fg.258");
+        K.blurIn(tl, "#fg-card", t2 - 0.25, 0.3, 8);
+        K.blurIn(tl, "#fg-k", t2 - 0.2, 0.35);
+        K.blurIn(tl, "#fg-t", t2, 0.3, 10);
+        var tR = S.A("fg.reco");
+        K.count(tl, "#fg-t", 0, 258, t2, Math.max(0.8, tR - t2 + 0.4), "power2.out");
+        var span = Math.max(0.9, tR - t2 + 0.5);
+        cells.forEach(function (c, i) {
+          tl.to(c, { opacity: 1, duration: 0.12 }, t2 + (i / 258) * span);
+        });
+        K.blurIn(tl, "#fg-s", S.A("fg.year") - 0.1, 0.35);
+        K.blurIn(tl, "#fg-leg1", t2 + span * 0.6, 0.3);
+        K.blurIn(tl, "#fg-leg2", t2 + span, 0.3);
+      } else {
+        // long : la succession, puis le patron des patrons
+        var tS = S.A("fg.succ");
+        gsap.set(["#fg-c2 .k", "#fg-c2 .t", "#fg-c2 .s"], { opacity: 0 });
+        K.blurIn(tl, "#fg-c2", tS - 0.15, 0.32, 8);
+        K.blurIn(tl, "#fg-c2 .k", tS - 0.09, 0.36, 12);
+        K.blurIn(tl, "#fg-c2 .t", tS + 0.0, 0.36, 12);
+        K.blurIn(tl, "#fg-c2 .s", S.has("fg.appele") ? S.A("fg.appele") - 0.1 : tS + 0.1, 0.36);
+        K.out(tl, "#fg-c2", S.A("fg.patron") - 0.5);
+        var tPa = S.A("fg.patron");
+        gsap.set(["#fg-c3k", "#fg-c3t", "#fg-c3s"], { opacity: 0 });
+        K.blurIn(tl, "#fg-c3", tPa - 0.45, 0.3, 8);
+        K.blurIn(tl, "#fg-c3k", tPa - 0.4, 0.35);
+        K.blurIn(tl, "#fg-c3t", tPa - 0.05, 0.4, 14);
+        K.blurIn(tl, "#fg-c3s", tV - 0.7, 0.4);
+      }
+      K.end(tl, S);
+      window.__timelines["feg"] = tl;
+    })();
+  </script>
+</template>

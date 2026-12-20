@@ -1,0 +1,317 @@
+<template>
+  <!-- Les forums de juin 2026 (long, L27–L28) : une page de calendrier « Juin 2026 » tombe (le 1er juin 2026
+       est un lundi) ; carte HCI (juin 2026) ; le 27 (un samedi) est entouré au feutre ; carte GEF 2026 (palais des
+       congrès, thème). Puis le total : 258 cases (218 HCI en or, 40 GEF en vert) qui se rangent en lignes
+       d'une « feuille de route », tamponnée du logo FEG. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 40% 45%, #182a38 0%, #0b1622 65%);
+    }
+    #fu-cal {
+      position: absolute;
+      left: 160px;
+      top: 190px;
+      width: 700px;
+      height: 720px;
+      border-radius: 14px;
+      background: #efdec4;
+      box-shadow: 0 26px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      z-index: 10;
+    }
+    #fu-cal .hd {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em;
+      background: #0a7537;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 64px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f4efe6;
+    }
+    #fu-cal .hd b {
+      font-weight: 500;
+      color: #cfe8c2;
+    }
+    #fu-cal .wk,
+    #fu-cal .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 0 28px;
+      text-align: center;
+    }
+    #fu-cal .wk {
+      padding-top: 22px;
+      padding-bottom: 6px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 600;
+      font-size: 28px;
+      color: #5d6b75;
+    }
+    #fu-cal .days {
+      padding-top: 4px;
+      grid-auto-rows: 88px;
+      align-items: center;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 40px;
+      color: #1d2a33;
+    }
+    #fu-cal .days i {
+      font-style: normal;
+    }
+    #fu-cal .days i.we {
+      color: #9c4424;
+    }
+    #fu-tint {
+      position: absolute;
+      left: 188px;
+      top: 378px;
+      width: 644px;
+      height: 440px;
+      border-radius: 10px;
+      background: #d9c48a;
+      mix-blend-mode: multiply;
+      z-index: 11;
+    }
+    #fu-ink {
+      z-index: 12;
+    }
+    #fu-hci .t,
+    #fu-gef .t {
+      font-size: 72px;
+      line-height: 1.04;
+    }
+    #fu-gef .q {
+      display: block;
+      margin-top: 10px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 30px;
+      line-height: 1.3;
+      color: #efe6d2;
+    }
+    #fu-tot .t {
+      font-size: 156px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .fu-leg {
+      position: absolute;
+      top: 820px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      color: #efe6d2;
+    }
+    .fu-leg i {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+    }
+    #fu-page {
+      position: absolute;
+      left: 1020px;
+      top: 150px;
+      width: 620px;
+      height: 820px;
+      border-radius: 8px;
+      background: #f4ecdd;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    #fu-page .pt {
+      position: absolute;
+      left: 50px;
+      top: 46px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 52px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #1d2a33;
+    }
+    #fu-page .ps {
+      position: absolute;
+      left: 52px;
+      top: 118px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #5d6b75;
+    }
+    #fu-page .rule {
+      position: absolute;
+      left: 50px;
+      right: 50px;
+      top: 168px;
+      height: 3px;
+      background: #0a7537;
+    }
+    #fu-gsvg {
+      z-index: 25;
+    }
+    #fu-seal {
+      position: absolute;
+      left: 1452px;
+      top: 788px;
+      width: 160px;
+      z-index: 26;
+    }
+  </style>
+  <div id="root" data-composition-id="forums" data-width="1920" data-height="1080">
+    <div id="fu-cal">
+      <div class="hd">Juin <b>2026</b></div>
+      <div class="wk"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div id="fu-days" class="days"></div>
+    </div>
+    <div id="fu-tint"></div>
+    <svg id="fu-ink" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+      <path id="fu-circ" d="M650 668 C656 634 734 630 746 668 C756 704 718 732 684 730 C648 728 634 700 646 674 C652 662 664 654 682 650" fill="none" stroke="#d5532a" stroke-width="6" stroke-linecap="round" />
+      <path id="fu-l1" d="M860 250 L980 250" fill="none" stroke="#d9c48a" stroke-width="2" stroke-dasharray="6 7" />
+      <path id="fu-l2" d="M752 688 C840 688 900 650 980 650" fill="none" stroke="#4fc27a" stroke-width="2" stroke-dasharray="6 7" />
+    </svg>
+    <div id="fu-hci" class="card" style="left: 980px; top: 190px">
+      <span class="k">juin 2026</span>
+      <span class="t">Haut Conseil pour<br />l'Investissement</span>
+      <span class="s">dialogue public-privé</span>
+    </div>
+    <div id="fu-gef" class="card feg" style="left: 980px; top: 520px">
+      <span class="k">27 juin 2026 · palais des congrès</span>
+      <span class="t w">Gabon Economic<br />Forum</span>
+      <span class="q">« Des entreprises fortes pour une croissance<br />durable et une prospérité partagée »</span>
+    </div>
+    <div id="fu-page"><span class="pt">Feuille de route</span><span class="ps">Environnement des affaires</span><span class="rule"></span></div>
+    <svg id="fu-gsvg" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow><g id="fu-grid"></g></svg>
+    <img id="fu-seal" src="assets/img/feg-logo.png" alt="" />
+    <div id="fu-tot" class="card" style="left: 150px; top: 200px">
+      <span class="k">au total</span>
+      <span id="fu-n" class="t">258</span>
+      <span class="s">recommandations</span>
+    </div>
+    <div id="fu-road" class="card feg" style="left: 150px; top: 560px">
+      <span class="k">une feuille de route</span>
+      <span class="s">pour l'environnement des affaires</span>
+    </div>
+    <div id="fu-leg1" class="fu-leg" style="left: 1000px"><i style="background: #d9c48a"></i>HCI · 218</div>
+    <div id="fu-leg2" class="fu-leg" style="left: 1290px"><i style="background: #4fc27a"></i>GEF 2026 · 40</div>
+    <div id="fu-hdr" class="hdr" data-layout-ignore></div>
+    <div id="fu-stamp" class="stamp" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("forums");
+      var tl = gsap.timeline({ paused: true });
+      var rnd = K.rng(27);
+      // juin 2026 : le 1er est un lundi, le 27 un samedi
+      var days = document.getElementById("fu-days");
+      for (var d = 1; d <= 30; d++) {
+        var c = document.createElement("i");
+        c.textContent = d;
+        if ((d - 1) % 7 >= 5) c.className = "we";
+        days.appendChild(c);
+      }
+      // 258 cases : 18 colonnes, 218 or (HCI) puis 40 vert (GEF 2026)
+      var grid = document.getElementById("fu-grid");
+      var cells = [];
+      for (var n = 0; n < 258; n++) {
+        var col = n % 18,
+          row = Math.floor(n / 18);
+        cells.push(K.svg("rect", { x: 1000 + col * 38, y: 236 + row * 38, width: 30, height: 30, rx: 3, fill: n < 218 ? "#d9c48a" : "#4fc27a", opacity: 0 }, grid));
+      }
+      // les lignes de la feuille de route : des « mots » de longueurs variées
+      var segs = [],
+        ly = 360,
+        lx = 1070;
+      for (var m = 0; m < 258; m++) {
+        var w = 22 + Math.floor(rnd() * 46);
+        if (lx + w > 1590) {
+          ly += 23;
+          lx = 1070 + (rnd() < 0.18 ? 26 : 0);
+        }
+        segs.push({ x: lx, y: ly, w: w });
+        lx += w + 9;
+      }
+      // le tampon FEG : rotation posée par GSAP (pas de transform CSS)
+      gsap.set("#fu-seal", { rotation: -9, transformOrigin: "50% 50%" });
+      var circ = document.getElementById("fu-circ"),
+        CL = circ.getTotalLength();
+      gsap.set(circ, { attr: { "stroke-dasharray": CL.toFixed(1), "stroke-dashoffset": CL.toFixed(1) } });
+      gsap.set(["#fu-l1", "#fu-l2"], { opacity: 0 });
+      gsap.set(["#fu-cal", "#fu-tint", "#fu-hci", "#fu-hci .k", "#fu-hci .t", "#fu-hci .s", "#fu-gef", "#fu-gef .k", "#fu-gef .t", "#fu-gef .q", "#fu-tot", "#fu-tot .k", "#fu-n", "#fu-tot .s", "#fu-road", "#fu-road .k", "#fu-road .s", "#fu-leg1", "#fu-leg2", "#fu-page", "#fu-seal"], { opacity: 0 });
+      S.header(tl, "fu");
+      var tJ = S.A("fu.juin"),
+        tH = S.A("fu.hci"),
+        t27 = S.A("fu.27"),
+        tPa = S.A("fu.palais"),
+        tG = S.A("fu.gef"),
+        tTh = S.A("fu.theme"),
+        tT = S.A("fu.total"),
+        t258 = S.A("fu.258"),
+        tR = S.A("fu.218"),
+        tF = S.A("fu.feuille"),
+        tE = S.A("fu.env");
+      // A. le calendrier
+      tl.fromTo("#fu-cal", { opacity: 0, y: -50, rotation: -2.5, filter: "blur(10px)" }, { opacity: 1, y: 0, rotation: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, Math.max(0.1, tJ - 0.35));
+      // HCI : tout le mois s'éclaire
+      tl.to("#fu-tint", { opacity: 0.55, duration: 0.5, ease: "power1.out" }, tH - 0.2);
+      tl.to("#fu-l1", { opacity: 1, duration: 0.3 }, tH - 0.1);
+      K.blurIn(tl, "#fu-hci", tH - 0.3, 0.32, 8);
+      K.blurIn(tl, "#fu-hci .k", tH - 0.25, 0.35);
+      K.blurIn(tl, "#fu-hci .t", tH + 0.1, 0.4, 12);
+      K.blurIn(tl, "#fu-hci .s", tH + 0.9, 0.35);
+      // GEF : le 27 entouré, la carte du forum
+      tl.to("#fu-tint", { opacity: 0, duration: 0.4, ease: "power1.in" }, t27 - 0.4);
+      tl.to(circ, { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power2.inOut" }, t27 - 0.15);
+      tl.to("#fu-l2", { opacity: 1, duration: 0.3 }, tG - 0.75);
+      K.blurIn(tl, "#fu-gef", tG - 0.75, 0.32, 8);
+      K.blurIn(tl, "#fu-gef .k", tG - 0.7, 0.35);
+      K.blurIn(tl, "#fu-gef .t", tG - 0.1, 0.4, 12);
+      K.blurIn(tl, "#fu-gef .q", tG - 0.05, 0.45);
+      // B. le total : la page A s'efface, la grille des 258
+      K.out(tl, ["#fu-cal", "#fu-hci", "#fu-ink"], tT - 0.3, 0.3);
+      // la carte du GEF (à droite, loin du total) garde son thème un peu plus longtemps
+      K.out(tl, "#fu-gef", tT - 0.15, 0.3);
+      K.blurIn(tl, "#fu-tot", tT - 0.08, 0.32, 8);
+      K.blurIn(tl, "#fu-tot .k", tT - 0.03, 0.35);
+      K.blurIn(tl, "#fu-n", t258 - 0.15, 0.3, 10);
+      K.count(tl, "#fu-n", 0, 258, t258 - 0.1, Math.max(1.0, tR - t258 + 0.4), "power2.out");
+      K.blurIn(tl, "#fu-tot .s", tR - 0.1, 0.35);
+      var span = Math.max(1.0, tR - t258 + 0.25);
+      cells.forEach(function (c, i) {
+        tl.to(c, { opacity: 1, duration: 0.12, ease: "none" }, t258 - 0.1 + (i / 258) * span);
+      });
+      // chaque légende arrive quand sa couleur commence à remplir la grille
+      K.blurIn(tl, "#fu-leg1", t258 + 0.05, 0.3);
+      K.blurIn(tl, "#fu-leg2", t258 - 0.15 + (218 / 258) * span, 0.3);
+      // la feuille de route : les cases deviennent les lignes d'une page, tamponnée FEG
+      K.out(tl, ["#fu-leg1", "#fu-leg2"], tF - 0.6, 0.2);
+      tl.fromTo("#fu-page", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, tF - 0.45);
+      cells.forEach(function (c, i) {
+        var s = segs[i];
+        tl.to(c, { attr: { x: s.x, y: s.y, width: s.w, height: 9, rx: 4.5, fill: i < 218 ? "#3a4a56" : "#0a7537" }, duration: 0.9, ease: "power3.inOut" }, tF - 0.3 + (i / 258) * 0.5);
+      });
+      K.blurIn(tl, "#fu-road", tF - 0.35, 0.32, 8);
+      K.blurIn(tl, "#fu-road .k", tF - 0.3, 0.35);
+      K.blurIn(tl, "#fu-road .s", tE - 0.1, 0.35);
+      tl.fromTo("#fu-seal", { opacity: 0, scale: 1.6 }, { opacity: 0.92, scale: 1, duration: 0.28, ease: "power4.in" }, tE + 0.85);
+      tl.to("#fu-page", { x: -4, y: 3, duration: 0.06, ease: "power1.out", yoyo: true, repeat: 1 }, tE + 1.13);
+      K.end(tl, S);
+      window.__timelines["forums"] = tl;
+    })();
+  </script>
+</template>

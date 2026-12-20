@@ -1,0 +1,17 @@
+{
+  "film": "court",
+  "note": "Voix off du film court (≈ 60 s). Texte lu par la voix : nombres en toutes lettres. Chaque ligne = un repère de calage. Source : biographie fournie par la FEG (BIOGRAPHIE d'ALAIN-CLAUDE KOUAKOUA).",
+  "passes": [["C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10"]],
+  "lines": [
+    { "id": "C01", "text": "Il y a des forteresses que l'on croit imprenables." },
+    { "id": "C02", "text": "Colas Gabon, filiale du puissant groupe français Bouygues. Un homme en a pris le contrôle." },
+    { "id": "C03", "text": "Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons." },
+    { "id": "C04", "text": "Né en mille neuf cent cinquante-neuf, comme la jeune République gabonaise," },
+    { "id": "C05", "text": "il débute modestement, avec Mika Transports : produits pétroliers et gaz. Puis Mika Services : hydrocarbures et BTP." },
+    { "id": "C06", "text": "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire." },
+    { "id": "C07", "text": "Trois ans plus tard, il réunit ses sociétés sous une seule bannière : la Holding A.C.K." },
+    { "id": "C08", "text": "Carrefour Acaé, échangeur du Camp de Gaulle, front de mer : il dessine le nouveau visage de la capitale." },
+    { "id": "C09", "text": "À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : deux cent cinquante-huit recommandations en deux mille vingt-six." },
+    { "id": "C10", "text": "Alain-Claude Kouakoua. Un nom qui suffit à lui-même." }
+  ]
+}

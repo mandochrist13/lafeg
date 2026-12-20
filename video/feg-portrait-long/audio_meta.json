@@ -1,0 +1,3042 @@
+{
+ "voice": "Sadaltager",
+ "model": "gemini-3.8-flash-tts",
+ "take": "a",
+ "lines": {
+  "L01": {
+   "path": "assets/voice/L01.wav",
+   "duration": 2.921,
+   "text": "Il y a des forteresses que l'on croit imprenables.",
+   "words": [
+    {
+     "text": "Il",
+     "start": 0.0,
+     "end": 0.1
+    },
+    {
+     "text": "y",
+     "start": 0.1,
+     "end": 0.15
+    },
+    {
+     "text": "a",
+     "start": 0.15,
+     "end": 0.2
+    },
+    {
+     "text": "des",
+     "start": 0.2,
+     "end": 0.28
+    },
+    {
+     "text": "forteresses",
+     "start": 0.4,
+     "end": 0.9
+    },
+    {
+     "text": "que",
+     "start": 0.9,
+     "end": 1.05
+    },
+    {
+     "text": "l'on",
+     "start": 1.05,
+     "end": 1.23
+    },
+    {
+     "text": "croit",
+     "start": 1.32,
+     "end": 1.47
+    },
+    {
+     "text": "imprenables.",
+     "start": 1.58,
+     "end": 2.27
+    }
+   ]
+  },
+  "L02": {
+   "path": "assets/voice/L02.wav",
+   "duration": 5.314,
+   "text": "Colas Gabon en était une : la filiale d'un puissant groupe français, Bouygues.",
+   "words": [
+    {
+     "text": "Colas",
+     "start": 0.04,
+     "end": 0.49
+    },
+    {
+     "text": "Gabon",
+     "start": 0.49,
+     "end": 0.98
+    },
+    {
+     "text": "en",
+     "start": 0.98,
+     "end": 1.11
+    },
+    {
+     "text": "était",
+     "start": 1.18,
+     "end": 1.35
+    },
+    {
+     "text": "une",
+     "start": 1.95,
+     "end": 2.05
+    },
+    {
+     "text": "la",
+     "start": 2.05,
+     "end": 2.06
+    },
+    {
+     "text": "filiale",
+     "start": 2.13,
+     "end": 2.32
+    },
+    {
+     "text": "d'un",
+     "start": 2.32,
+     "end": 2.55
+    },
+    {
+     "text": "puissant",
+     "start": 2.65,
+     "end": 3.06
+    },
+    {
+     "text": "groupe",
+     "start": 3.06,
+     "end": 3.44
+    },
+    {
+     "text": "français,",
+     "start": 3.44,
+     "end": 4.07
+    },
+    {
+     "text": "Bouygues.",
+     "start": 4.07,
+     "end": 4.34
+    }
+   ]
+  },
+  "L03": {
+   "path": "assets/voice/L03.wav",
+   "duration": 5.522,
+   "text": "Ce que beaucoup tenaient pour impensable, un homme l'a accompli : en prendre le contrôle.",
+   "words": [
+    {
+     "text": "Ce",
+     "start": 0.05,
+     "end": 0.1
+    },
+    {
+     "text": "que",
+     "start": 0.15,
+     "end": 0.3
+    },
+    {
+     "text": "beaucoup",
+     "start": 0.3,
+     "end": 0.74
+    },
+    {
+     "text": "tenaient",
+     "start": 0.85,
+     "end": 1.14
+    },
+    {
+     "text": "pour",
+     "start": 1.14,
+     "end": 1.38
+    },
+    {
+     "text": "impensable,",
+     "start": 1.38,
+     "end": 2.13
+    },
+    {
+     "text": "un",
+     "start": 2.13,
+     "end": 2.26
+    },
+    {
+     "text": "homme",
+     "start": 2.26,
+     "end": 2.75
+    },
+    {
+     "text": "l'a",
+     "start": 2.26,
+     "end": 3.1
+    },
+    {
+     "text": "accompli",
+     "start": 3.1,
+     "end": 3.52
+    },
+    {
+     "text": "en",
+     "start": 3.56,
+     "end": 3.61
+    },
+    {
+     "text": "prendre",
+     "start": 3.61,
+     "end": 3.94
+    },
+    {
+     "text": "le",
+     "start": 3.94,
+     "end": 4.02
+    },
+    {
+     "text": "contrôle.",
+     "start": 4.03,
+     "end": 4.58
+    }
+   ]
+  },
+  "L04": {
+   "path": "assets/voice/L04.wav",
+   "duration": 4.961,
+   "text": "Ce n'est pas une simple opération financière. C'est un acte de souveraineté économique.",
+   "words": [
+    {
+     "text": "Ce",
+     "start": 0.04,
+     "end": 0.09
+    },
+    {
+     "text": "n'est",
+     "start": 0.11,
+     "end": 0.35
+    },
+    {
+     "text": "pas",
+     "start": 0.35,
+     "end": 0.49
+    },
+    {
+     "text": "une",
+     "start": 0.5,
+     "end": 0.64
+    },
+    {
+     "text": "simple",
+     "start": 0.7,
+     "end": 0.96
+    },
+    {
+     "text": "opération",
+     "start": 0.96,
+     "end": 1.42
+    },
+    {
+     "text": "financière.",
+     "start": 1.42,
+     "end": 2.28
+    },
+    {
+     "text": "C'est",
+     "start": 2.37,
+     "end": 2.59
+    },
+    {
+     "text": "un",
+     "start": 2.59,
+     "end": 2.7
+    },
+    {
+     "text": "acte",
+     "start": 2.7,
+     "end": 2.91
+    },
+    {
+     "text": "de",
+     "start": 2.98,
+     "end": 3.06
+    },
+    {
+     "text": "souveraineté",
+     "start": 3.06,
+     "end": 3.7
+    },
+    {
+     "text": "économique.",
+     "start": 3.7,
+     "end": 4.27
+    }
+   ]
+  },
+  "L05": {
+   "path": "assets/voice/L05.wav",
+   "duration": 2.798,
+   "text": "Cet homme, c'est Alain-Claude Kouakoua.",
+   "words": [
+    {
+     "text": "Cet",
+     "start": 0.06,
+     "end": 0.17
+    },
+    {
+     "text": "homme,",
+     "start": 0.23,
+     "end": 0.6
+    },
+    {
+     "text": "c'est",
+     "start": 0.6,
+     "end": 0.9
+    },
+    {
+     "text": "Alain-Claude",
+     "start": 0.93,
+     "end": 1.5
+    },
+    {
+     "text": "Kouakoua.",
+     "start": 1.56,
+     "end": 2.14
+    }
+   ]
+  },
+  "L06": {
+   "path": "assets/voice/L06.wav",
+   "duration": 5.488,
+   "text": "Président de la Fédération des Entreprises du Gabon, il est aujourd'hui le patron des patrons.",
+   "words": [
+    {
+     "text": "Président",
+     "start": 0.09,
+     "end": 0.56
+    },
+    {
+     "text": "de",
+     "start": 0.56,
+     "end": 0.68
+    },
+    {
+     "text": "la",
+     "start": 0.68,
+     "end": 0.73
+    },
+    {
+     "text": "Fédération",
+     "start": 0.82,
+     "end": 1.41
+    },
+    {
+     "text": "des",
+     "start": 1.41,
+     "end": 1.56
+    },
+    {
+     "text": "Entreprises",
+     "start": 1.59,
+     "end": 2.23
+    },
+    {
+     "text": "du",
+     "start": 2.23,
+     "end": 2.27
+    },
+    {
+     "text": "Gabon,",
+     "start": 2.27,
+     "end": 2.81
+    },
+    {
+     "text": "il",
+     "start": 2.81,
+     "end": 2.86
+    },
+    {
+     "text": "est",
+     "start": 2.86,
+     "end": 2.94
+    },
+    {
+     "text": "aujourd'hui",
+     "start": 2.94,
+     "end": 3.28
+    },
+    {
+     "text": "le",
+     "start": 3.28,
+     "end": 3.38
+    },
+    {
+     "text": "patron",
+     "start": 3.38,
+     "end": 3.66
+    },
+    {
+     "text": "des",
+     "start": 3.68,
+     "end": 3.84
+    },
+    {
+     "text": "patrons.",
+     "start": 3.84,
+     "end": 4.24
+    }
+   ]
+  },
+  "L07": {
+   "path": "assets/voice/L07.wav",
+   "duration": 5.558,
+   "text": "Mais comment un entrepreneur aux débuts modestes bâtit-il un groupe à capitaux cent pour cent gabonais ?",
+   "words": [
+    {
+     "text": "Mais",
+     "start": 0.04,
+     "end": 0.21
+    },
+    {
+     "text": "comment",
+     "start": 0.21,
+     "end": 0.58
+    },
+    {
+     "text": "un",
+     "start": 0.58,
+     "end": 0.66
+    },
+    {
+     "text": "entrepreneur",
+     "start": 0.7,
+     "end": 1.32
+    },
+    {
+     "text": "aux",
+     "start": 1.32,
+     "end": 1.517
+    },
+    {
+     "text": "débuts",
+     "start": 1.517,
+     "end": 1.713
+    },
+    {
+     "text": "modestes",
+     "start": 1.713,
+     "end": 1.91
+    },
+    {
+     "text": "bâtit-il",
+     "start": 1.99,
+     "end": 2.8
+    },
+    {
+     "text": "un",
+     "start": 2.8,
+     "end": 2.92
+    },
+    {
+     "text": "groupe",
+     "start": 2.93,
+     "end": 3.13
+    },
+    {
+     "text": "à",
+     "start": 3.13,
+     "end": 3.4
+    },
+    {
+     "text": "capitaux",
+     "start": 3.4,
+     "end": 3.84
+    },
+    {
+     "text": "cent",
+     "start": 3.84,
+     "end": 4.07
+    },
+    {
+     "text": "pour",
+     "start": 4.07,
+     "end": 4.3
+    },
+    {
+     "text": "cent",
+     "start": 4.3,
+     "end": 4.53
+    },
+    {
+     "text": "gabonais",
+     "start": 4.53,
+     "end": 4.76
+    }
+   ]
+  },
+  "L08": {
+   "path": "assets/voice/L08.wav",
+   "duration": 1.984,
+   "text": "Pour le comprendre, il faut remonter le temps.",
+   "words": [
+    {
+     "text": "Pour",
+     "start": 0.06,
+     "end": 0.2
+    },
+    {
+     "text": "le",
+     "start": 0.2,
+     "end": 0.3
+    },
+    {
+     "text": "comprendre,",
+     "start": 0.3,
+     "end": 0.91
+    },
+    {
+     "text": "il",
+     "start": 0.91,
+     "end": 1.11
+    },
+    {
+     "text": "faut",
+     "start": 1.11,
+     "end": 1.21
+    },
+    {
+     "text": "remonter",
+     "start": 1.3,
+     "end": 1.56
+    },
+    {
+     "text": "le",
+     "start": 1.62,
+     "end": 1.71
+    },
+    {
+     "text": "temps.",
+     "start": 1.71,
+     "end": 1.98
+    }
+   ]
+  },
+  "L09": {
+   "path": "assets/voice/L09.wav",
+   "duration": 7.575,
+   "text": "Mille neuf cent cinquante-neuf. Comme la jeune République gabonaise, dont il porte les couleurs, Alain-Claude Kouakoua voit le jour.",
+   "words": [
+    {
+     "text": "Mille",
+     "start": 0.01,
+     "end": 0.438
+    },
+    {
+     "text": "neuf",
+     "start": 0.438,
+     "end": 0.866
+    },
+    {
+     "text": "cent",
+     "start": 0.866,
+     "end": 1.294
+    },
+    {
+     "text": "cinquante-neuf.",
+     "start": 1.294,
+     "end": 2.15
+    },
+    {
+     "text": "Comme",
+     "start": 2.29,
+     "end": 2.41
+    },
+    {
+     "text": "la",
+     "start": 2.41,
+     "end": 2.51
+    },
+    {
+     "text": "jeune",
+     "start": 2.51,
+     "end": 2.77
+    },
+    {
+     "text": "République",
+     "start": 2.77,
+     "end": 3.28
+    },
+    {
+     "text": "gabonaise,",
+     "start": 3.29,
+     "end": 3.78
+    },
+    {
+     "text": "dont",
+     "start": 3.83,
+     "end": 3.94
+    },
+    {
+     "text": "il",
+     "start": 3.94,
+     "end": 4.115
+    },
+    {
+     "text": "porte",
+     "start": 4.115,
+     "end": 4.29
+    },
+    {
+     "text": "les",
+     "start": 4.36,
+     "end": 4.61
+    },
+    {
+     "text": "couleurs,",
+     "start": 4.61,
+     "end": 5.3
+    },
+    {
+     "text": "Alain-Claude",
+     "start": 5.47,
+     "end": 6.24
+    },
+    {
+     "text": "Kouakoua",
+     "start": 6.25,
+     "end": 6.69
+    },
+    {
+     "text": "voit",
+     "start": 6.69,
+     "end": 6.9
+    },
+    {
+     "text": "le",
+     "start": 6.9,
+     "end": 7.0
+    },
+    {
+     "text": "jour.",
+     "start": 7.0,
+     "end": 7.44
+    }
+   ]
+  },
+  "L10": {
+   "path": "assets/voice/L10.wav",
+   "duration": 10.21,
+   "text": "Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports : le transport et la commercialisation des produits pétroliers et du gaz.",
+   "words": [
+    {
+     "text": "Ses",
+     "start": 0.0,
+     "end": 0.23
+    },
+    {
+     "text": "débuts",
+     "start": 0.46,
+     "end": 0.69
+    },
+    {
+     "text": "sont",
+     "start": 0.69,
+     "end": 1.0
+    },
+    {
+     "text": "modestes,",
+     "start": 1.0,
+     "end": 1.77
+    },
+    {
+     "text": "presque",
+     "start": 1.77,
+     "end": 2.31
+    },
+    {
+     "text": "discrets.",
+     "start": 2.31,
+     "end": 3.0
+    },
+    {
+     "text": "Il",
+     "start": 3.0,
+     "end": 3.15
+    },
+    {
+     "text": "fait",
+     "start": 3.15,
+     "end": 3.52
+    },
+    {
+     "text": "ses",
+     "start": 3.52,
+     "end": 3.67
+    },
+    {
+     "text": "premières",
+     "start": 3.67,
+     "end": 4.32
+    },
+    {
+     "text": "armes",
+     "start": 4.36,
+     "end": 4.69
+    },
+    {
+     "text": "avec",
+     "start": 4.69,
+     "end": 4.99
+    },
+    {
+     "text": "Mika",
+     "start": 4.99,
+     "end": 5.28
+    },
+    {
+     "text": "Transports",
+     "start": 5.28,
+     "end": 6.0
+    },
+    {
+     "text": "le",
+     "start": 6.0,
+     "end": 6.12
+    },
+    {
+     "text": "transport",
+     "start": 6.49,
+     "end": 6.66
+    },
+    {
+     "text": "et",
+     "start": 6.66,
+     "end": 6.83
+    },
+    {
+     "text": "la",
+     "start": 6.91,
+     "end": 6.95
+    },
+    {
+     "text": "commercialisation",
+     "start": 6.95,
+     "end": 8.0
+    },
+    {
+     "text": "des",
+     "start": 8.0,
+     "end": 8.14
+    },
+    {
+     "text": "produits",
+     "start": 8.14,
+     "end": 8.4
+    },
+    {
+     "text": "pétroliers",
+     "start": 8.56,
+     "end": 8.97
+    },
+    {
+     "text": "et",
+     "start": 9.12,
+     "end": 9.28
+    },
+    {
+     "text": "du",
+     "start": 9.38,
+     "end": 9.56
+    },
+    {
+     "text": "gaz.",
+     "start": 9.56,
+     "end": 10.0
+    }
+   ]
+  },
+  "L11": {
+   "path": "assets/voice/L11.wav",
+   "duration": 6.205,
+   "text": "Il apprend le terrain. Il apprend l'humilité du travail bien fait. Il apprend la patience.",
+   "words": [
+    {
+     "text": "Il",
+     "start": 0.02,
+     "end": 0.22
+    },
+    {
+     "text": "apprend",
+     "start": 0.4,
+     "end": 0.98
+    },
+    {
+     "text": "le",
+     "start": 0.98,
+     "end": 1.12
+    },
+    {
+     "text": "terrain.",
+     "start": 1.93,
+     "end": 2.09
+    },
+    {
+     "text": "Il",
+     "start": 2.18,
+     "end": 2.19
+    },
+    {
+     "text": "apprend",
+     "start": 2.25,
+     "end": 2.56
+    },
+    {
+     "text": "l'humilité",
+     "start": 2.56,
+     "end": 3.06
+    },
+    {
+     "text": "du",
+     "start": 3.06,
+     "end": 3.16
+    },
+    {
+     "text": "travail",
+     "start": 3.16,
+     "end": 3.52
+    },
+    {
+     "text": "bien",
+     "start": 3.52,
+     "end": 3.73
+    },
+    {
+     "text": "fait.",
+     "start": 3.73,
+     "end": 4.02
+    },
+    {
+     "text": "Il",
+     "start": 4.15,
+     "end": 4.32
+    },
+    {
+     "text": "apprend",
+     "start": 4.32,
+     "end": 4.9
+    },
+    {
+     "text": "la",
+     "start": 4.9,
+     "end": 5.06
+    },
+    {
+     "text": "patience.",
+     "start": 5.06,
+     "end": 5.76
+    }
+   ]
+  },
+  "L12": {
+   "path": "assets/voice/L12.wav",
+   "duration": 6.12,
+   "text": "Vient ensuite Mika Services, qui élargit son champ d'action aux hydrocarbures et au BTP.",
+   "words": [
+    {
+     "text": "Vient",
+     "start": 0.3,
+     "end": 0.41
+    },
+    {
+     "text": "ensuite",
+     "start": 0.41,
+     "end": 0.92
+    },
+    {
+     "text": "Mika",
+     "start": 1.04,
+     "end": 1.72
+    },
+    {
+     "text": "Services,",
+     "start": 1.72,
+     "end": 2.4
+    },
+    {
+     "text": "qui",
+     "start": 2.4,
+     "end": 2.5
+    },
+    {
+     "text": "élargit",
+     "start": 2.63,
+     "end": 3.0
+    },
+    {
+     "text": "son",
+     "start": 3.0,
+     "end": 3.18
+    },
+    {
+     "text": "champ",
+     "start": 3.18,
+     "end": 3.48
+    },
+    {
+     "text": "d'action",
+     "start": 3.48,
+     "end": 3.94
+    },
+    {
+     "text": "aux",
+     "start": 4.01,
+     "end": 4.15
+    },
+    {
+     "text": "hydrocarbures",
+     "start": 4.15,
+     "end": 4.8
+    },
+    {
+     "text": "et",
+     "start": 4.8,
+     "end": 5.14
+    },
+    {
+     "text": "au",
+     "start": 5.14,
+     "end": 5.44
+    },
+    {
+     "text": "BTP.",
+     "start": 5.52,
+     "end": 6.0
+    }
+   ]
+  },
+  "L13": {
+   "path": "assets/voice/L13.wav",
+   "duration": 3.875,
+   "text": "Deux mille neuf. Lambaréné accueille les fêtes tournantes de l'indépendance.",
+   "words": [
+    {
+     "text": "Deux",
+     "start": 0.11,
+     "end": 0.495
+    },
+    {
+     "text": "mille",
+     "start": 0.495,
+     "end": 0.88
+    },
+    {
+     "text": "neuf.",
+     "start": 0.88,
+     "end": 1.265
+    },
+    {
+     "text": "Lambaréné",
+     "start": 1.265,
+     "end": 1.65
+    },
+    {
+     "text": "accueille",
+     "start": 1.65,
+     "end": 2.05
+    },
+    {
+     "text": "les",
+     "start": 2.12,
+     "end": 2.25
+    },
+    {
+     "text": "fêtes",
+     "start": 2.25,
+     "end": 2.5
+    },
+    {
+     "text": "tournantes",
+     "start": 2.5,
+     "end": 2.99
+    },
+    {
+     "text": "de",
+     "start": 3.0,
+     "end": 3.1
+    },
+    {
+     "text": "l'indépendance.",
+     "start": 3.1,
+     "end": 3.87
+    }
+   ]
+  },
+  "L14": {
+   "path": "assets/voice/L14.wav",
+   "duration": 5.79,
+   "text": "Ses entreprises y décrochent une série de marchés publics, qui révèlent au pays tout entier l'étendue de son savoir-faire.",
+   "words": [
+    {
+     "text": "Ses",
+     "start": 0.0,
+     "end": 0.18
+    },
+    {
+     "text": "entreprises",
+     "start": 0.5,
+     "end": 0.84
+    },
+    {
+     "text": "y",
+     "start": 0.84,
+     "end": 0.9
+    },
+    {
+     "text": "décrochent",
+     "start": 0.9,
+     "end": 1.49
+    },
+    {
+     "text": "une",
+     "start": 1.5,
+     "end": 1.66
+    },
+    {
+     "text": "série",
+     "start": 1.68,
+     "end": 2.0
+    },
+    {
+     "text": "de",
+     "start": 2.0,
+     "end": 2.12
+    },
+    {
+     "text": "marchés",
+     "start": 2.12,
+     "end": 2.55
+    },
+    {
+     "text": "publics,",
+     "start": 2.55,
+     "end": 3.0
+    },
+    {
+     "text": "qui",
+     "start": 3.0,
+     "end": 3.09
+    },
+    {
+     "text": "révèlent",
+     "start": 3.2,
+     "end": 3.6
+    },
+    {
+     "text": "au",
+     "start": 3.6,
+     "end": 3.62
+    },
+    {
+     "text": "pays",
+     "start": 3.7,
+     "end": 3.84
+    },
+    {
+     "text": "tout",
+     "start": 3.84,
+     "end": 4.08
+    },
+    {
+     "text": "entier",
+     "start": 4.16,
+     "end": 4.48
+    },
+    {
+     "text": "l'étendue",
+     "start": 4.48,
+     "end": 4.92
+    },
+    {
+     "text": "de",
+     "start": 4.92,
+     "end": 4.98
+    },
+    {
+     "text": "son",
+     "start": 5.02,
+     "end": 5.12
+    },
+    {
+     "text": "savoir-faire.",
+     "start": 5.12,
+     "end": 5.73
+    }
+   ]
+  },
+  "L15": {
+   "path": "assets/voice/L15.wav",
+   "duration": 8.25,
+   "text": "Trois ans plus tard, devant la croissance de ses sociétés, il prend une décision visionnaire : les rassembler sous une seule et même bannière.",
+   "words": [
+    {
+     "text": "Trois",
+     "start": 0.0,
+     "end": 0.42
+    },
+    {
+     "text": "ans",
+     "start": 0.54,
+     "end": 0.69
+    },
+    {
+     "text": "plus",
+     "start": 0.69,
+     "end": 0.97
+    },
+    {
+     "text": "tard,",
+     "start": 1.03,
+     "end": 1.56
+    },
+    {
+     "text": "devant",
+     "start": 1.66,
+     "end": 1.95
+    },
+    {
+     "text": "la",
+     "start": 1.95,
+     "end": 2.06
+    },
+    {
+     "text": "croissance",
+     "start": 2.06,
+     "end": 2.63
+    },
+    {
+     "text": "de",
+     "start": 2.63,
+     "end": 2.75
+    },
+    {
+     "text": "ses",
+     "start": 2.75,
+     "end": 2.92
+    },
+    {
+     "text": "sociétés,",
+     "start": 2.92,
+     "end": 3.56
+    },
+    {
+     "text": "il",
+     "start": 3.56,
+     "end": 3.69
+    },
+    {
+     "text": "prend",
+     "start": 3.69,
+     "end": 4.1
+    },
+    {
+     "text": "une",
+     "start": 4.1,
+     "end": 4.22
+    },
+    {
+     "text": "décision",
+     "start": 4.22,
+     "end": 4.75
+    },
+    {
+     "text": "visionnaire",
+     "start": 4.75,
+     "end": 5.56
+    },
+    {
+     "text": "les",
+     "start": 5.56,
+     "end": 5.8
+    },
+    {
+     "text": "rassembler",
+     "start": 5.8,
+     "end": 6.6
+    },
+    {
+     "text": "sous",
+     "start": 6.6,
+     "end": 6.77
+    },
+    {
+     "text": "une",
+     "start": 7.04,
+     "end": 7.06
+    },
+    {
+     "text": "seule",
+     "start": 7.26,
+     "end": 7.38
+    },
+    {
+     "text": "et",
+     "start": 7.43,
+     "end": 7.48
+    },
+    {
+     "text": "même",
+     "start": 7.51,
+     "end": 7.73
+    },
+    {
+     "text": "bannière.",
+     "start": 7.73,
+     "end": 8.34
+    }
+   ]
+  },
+  "L16": {
+   "path": "assets/voice/L16.wav",
+   "duration": 1.45,
+   "text": "La Holding A.C.K.",
+   "words": [
+    {
+     "text": "La",
+     "start": 0.06,
+     "end": 0.18
+    },
+    {
+     "text": "Holding",
+     "start": 0.18,
+     "end": 0.82
+    },
+    {
+     "text": "A.C.K.",
+     "start": 0.82,
+     "end": 1.3
+    }
+   ]
+  },
+  "L17": {
+   "path": "assets/voice/L17.wav",
+   "duration": 7.841,
+   "text": "Le groupe rayonne aujourd'hui dans les travaux publics, le transport d'hydrocarbures, la logistique, la manutention, les activités portuaires et le transit.",
+   "words": [
+    {
+     "text": "Le",
+     "start": 0.05,
+     "end": 0.09
+    },
+    {
+     "text": "groupe",
+     "start": 0.09,
+     "end": 0.38
+    },
+    {
+     "text": "rayonne",
+     "start": 0.4,
+     "end": 0.71
+    },
+    {
+     "text": "aujourd'hui",
+     "start": 0.71,
+     "end": 1.22
+    },
+    {
+     "text": "dans",
+     "start": 1.22,
+     "end": 1.41
+    },
+    {
+     "text": "les",
+     "start": 1.41,
+     "end": 1.55
+    },
+    {
+     "text": "travaux",
+     "start": 1.55,
+     "end": 1.88
+    },
+    {
+     "text": "publics,",
+     "start": 1.88,
+     "end": 2.39
+    },
+    {
+     "text": "le",
+     "start": 2.39,
+     "end": 2.49
+    },
+    {
+     "text": "transport",
+     "start": 2.55,
+     "end": 3.02
+    },
+    {
+     "text": "d'hydrocarbures,",
+     "start": 3.02,
+     "end": 3.84
+    },
+    {
+     "text": "la",
+     "start": 3.99,
+     "end": 4.1
+    },
+    {
+     "text": "logistique,",
+     "start": 4.1,
+     "end": 4.91
+    },
+    {
+     "text": "la",
+     "start": 4.91,
+     "end": 5.03
+    },
+    {
+     "text": "manutention,",
+     "start": 5.03,
+     "end": 5.76
+    },
+    {
+     "text": "les",
+     "start": 5.76,
+     "end": 5.95
+    },
+    {
+     "text": "activités",
+     "start": 5.95,
+     "end": 6.48
+    },
+    {
+     "text": "portuaires",
+     "start": 6.48,
+     "end": 7.04
+    },
+    {
+     "text": "et",
+     "start": 7.19,
+     "end": 7.2
+    },
+    {
+     "text": "le",
+     "start": 7.2,
+     "end": 7.31
+    },
+    {
+     "text": "transit.",
+     "start": 7.31,
+     "end": 7.8
+    }
+   ]
+  },
+  "L18": {
+   "path": "assets/voice/L18.wav",
+   "duration": 6.264,
+   "text": "À la tête de près de mille salariés, il fait vivre, indirectement, des milliers de familles gabonaises.",
+   "words": [
+    {
+     "text": "À",
+     "start": 0.0,
+     "end": 0.05
+    },
+    {
+     "text": "la",
+     "start": 0.05,
+     "end": 0.16
+    },
+    {
+     "text": "tête",
+     "start": 0.16,
+     "end": 0.37
+    },
+    {
+     "text": "de",
+     "start": 0.38,
+     "end": 0.49
+    },
+    {
+     "text": "près",
+     "start": 0.64,
+     "end": 0.71
+    },
+    {
+     "text": "de",
+     "start": 0.71,
+     "end": 0.81
+    },
+    {
+     "text": "mille",
+     "start": 0.88,
+     "end": 1.5
+    },
+    {
+     "text": "salariés,",
+     "start": 1.5,
+     "end": 2.17
+    },
+    {
+     "text": "il",
+     "start": 2.17,
+     "end": 2.18
+    },
+    {
+     "text": "fait",
+     "start": 2.64,
+     "end": 2.68
+    },
+    {
+     "text": "vivre,",
+     "start": 2.68,
+     "end": 3.11
+    },
+    {
+     "text": "indirectement,",
+     "start": 3.11,
+     "end": 4.08
+    },
+    {
+     "text": "des",
+     "start": 4.37,
+     "end": 4.4
+    },
+    {
+     "text": "milliers",
+     "start": 4.4,
+     "end": 4.84
+    },
+    {
+     "text": "de",
+     "start": 4.84,
+     "end": 4.98
+    },
+    {
+     "text": "familles",
+     "start": 4.98,
+     "end": 5.24
+    },
+    {
+     "text": "gabonaises.",
+     "start": 5.24,
+     "end": 5.78
+    }
+   ]
+  },
+  "L19": {
+   "path": "assets/voice/L19.wav",
+   "duration": 9.255,
+   "text": "Il rejoint ainsi le cercle restreint des entrepreneurs qui ont bâti des groupes à capitaux cent pour cent nationaux, aux côtés du banquier Henri-Claude Oyima, ou de Jean-Baptiste Bikalou.",
+   "words": [
+    {
+     "text": "Il",
+     "start": 0.1,
+     "end": 0.11
+    },
+    {
+     "text": "rejoint",
+     "start": 0.11,
+     "end": 0.49
+    },
+    {
+     "text": "ainsi",
+     "start": 0.49,
+     "end": 0.75
+    },
+    {
+     "text": "le",
+     "start": 0.76,
+     "end": 0.87
+    },
+    {
+     "text": "cercle",
+     "start": 0.87,
+     "end": 1.16
+    },
+    {
+     "text": "restreint",
+     "start": 1.23,
+     "end": 1.72
+    },
+    {
+     "text": "des",
+     "start": 1.72,
+     "end": 1.88
+    },
+    {
+     "text": "entrepreneurs",
+     "start": 1.88,
+     "end": 2.56
+    },
+    {
+     "text": "qui",
+     "start": 2.64,
+     "end": 2.66
+    },
+    {
+     "text": "ont",
+     "start": 2.72,
+     "end": 2.85
+    },
+    {
+     "text": "bâti",
+     "start": 2.85,
+     "end": 3.08
+    },
+    {
+     "text": "des",
+     "start": 3.08,
+     "end": 3.18
+    },
+    {
+     "text": "groupes",
+     "start": 3.18,
+     "end": 3.42
+    },
+    {
+     "text": "à",
+     "start": 3.49,
+     "end": 3.57
+    },
+    {
+     "text": "capitaux",
+     "start": 3.61,
+     "end": 3.96
+    },
+    {
+     "text": "cent",
+     "start": 3.96,
+     "end": 4.18
+    },
+    {
+     "text": "pour",
+     "start": 4.18,
+     "end": 4.4
+    },
+    {
+     "text": "cent",
+     "start": 4.4,
+     "end": 4.62
+    },
+    {
+     "text": "nationaux,",
+     "start": 4.62,
+     "end": 5.4
+    },
+    {
+     "text": "aux",
+     "start": 5.5,
+     "end": 5.66
+    },
+    {
+     "text": "côtés",
+     "start": 5.66,
+     "end": 5.82
+    },
+    {
+     "text": "du",
+     "start": 5.83,
+     "end": 5.97
+    },
+    {
+     "text": "banquier",
+     "start": 5.97,
+     "end": 6.68
+    },
+    {
+     "text": "Henri-Claude",
+     "start": 6.68,
+     "end": 7.52
+    },
+    {
+     "text": "Oyima,",
+     "start": 7.54,
+     "end": 8.05
+    },
+    {
+     "text": "ou",
+     "start": 8.05,
+     "end": 8.14
+    },
+    {
+     "text": "de",
+     "start": 8.14,
+     "end": 8.23
+    },
+    {
+     "text": "Jean-Baptiste",
+     "start": 8.23,
+     "end": 8.82
+    },
+    {
+     "text": "Bikalou.",
+     "start": 8.87,
+     "end": 9.26
+    }
+   ]
+  },
+  "L20": {
+   "path": "assets/voice/L20.wav",
+   "duration": 9.804,
+   "text": "Avec l'avènement de la Cinquième République, sous l'impulsion du Président de la République, Brice Clotaire Oligui Nguema, son expertise trouve une scène à la mesure de ses ambitions.",
+   "words": [
+    {
+     "text": "Avec",
+     "start": 0.05,
+     "end": 0.26
+    },
+    {
+     "text": "l'avènement",
+     "start": 0.26,
+     "end": 0.97
+    },
+    {
+     "text": "de",
+     "start": 0.97,
+     "end": 1.09
+    },
+    {
+     "text": "la",
+     "start": 1.12,
+     "end": 1.18
+    },
+    {
+     "text": "Cinquième",
+     "start": 1.26,
+     "end": 1.48
+    },
+    {
+     "text": "République,",
+     "start": 1.48,
+     "end": 2.29
+    },
+    {
+     "text": "sous",
+     "start": 2.29,
+     "end": 2.47
+    },
+    {
+     "text": "l'impulsion",
+     "start": 2.47,
+     "end": 3.0
+    },
+    {
+     "text": "du",
+     "start": 3.0,
+     "end": 3.1
+    },
+    {
+     "text": "Président",
+     "start": 3.1,
+     "end": 3.56
+    },
+    {
+     "text": "de",
+     "start": 3.56,
+     "end": 3.68
+    },
+    {
+     "text": "la",
+     "start": 3.68,
+     "end": 3.79
+    },
+    {
+     "text": "République,",
+     "start": 3.79,
+     "end": 4.44
+    },
+    {
+     "text": "Brice",
+     "start": 4.49,
+     "end": 4.89
+    },
+    {
+     "text": "Clotaire",
+     "start": 4.89,
+     "end": 5.61
+    },
+    {
+     "text": "Oligui",
+     "start": 5.61,
+     "end": 6.225
+    },
+    {
+     "text": "Nguema,",
+     "start": 6.225,
+     "end": 6.84
+    },
+    {
+     "text": "son",
+     "start": 6.84,
+     "end": 6.97
+    },
+    {
+     "text": "expertise",
+     "start": 7.04,
+     "end": 7.54
+    },
+    {
+     "text": "trouve",
+     "start": 7.61,
+     "end": 7.93
+    },
+    {
+     "text": "une",
+     "start": 7.93,
+     "end": 8.11
+    },
+    {
+     "text": "scène",
+     "start": 8.11,
+     "end": 8.43
+    },
+    {
+     "text": "à",
+     "start": 8.43,
+     "end": 8.49
+    },
+    {
+     "text": "la",
+     "start": 8.49,
+     "end": 8.55
+    },
+    {
+     "text": "mesure",
+     "start": 8.63,
+     "end": 8.94
+    },
+    {
+     "text": "de",
+     "start": 8.94,
+     "end": 9.05
+    },
+    {
+     "text": "ses",
+     "start": 9.05,
+     "end": 9.22
+    },
+    {
+     "text": "ambitions.",
+     "start": 9.22,
+     "end": 9.76
+    }
+   ]
+  },
+  "L21": {
+   "path": "assets/voice/L21.wav",
+   "duration": 11.115,
+   "text": "Quand il faut transformer le carrefour Acaé, nœud stratégique entre Libreville et Owendo, c'est vers lui que l'on se tourne. Zones vertes, équipements sportifs, stationnement organisé.",
+   "words": [
+    {
+     "text": "Quand",
+     "start": 0.0,
+     "end": 0.4
+    },
+    {
+     "text": "il",
+     "start": 0.4,
+     "end": 0.56
+    },
+    {
+     "text": "faut",
+     "start": 0.56,
+     "end": 0.93
+    },
+    {
+     "text": "transformer",
+     "start": 0.93,
+     "end": 1.76
+    },
+    {
+     "text": "le",
+     "start": 1.77,
+     "end": 1.93
+    },
+    {
+     "text": "carrefour",
+     "start": 1.93,
+     "end": 2.64
+    },
+    {
+     "text": "Acaé,",
+     "start": 2.7,
+     "end": 3.133
+    },
+    {
+     "text": "nœud",
+     "start": 3.133,
+     "end": 3.567
+    },
+    {
+     "text": "stratégique",
+     "start": 3.567,
+     "end": 4.0
+    },
+    {
+     "text": "entre",
+     "start": 4.13,
+     "end": 4.33
+    },
+    {
+     "text": "Libreville",
+     "start": 4.33,
+     "end": 4.99
+    },
+    {
+     "text": "et",
+     "start": 4.99,
+     "end": 5.12
+    },
+    {
+     "text": "Owendo,",
+     "start": 5.12,
+     "end": 5.6
+    },
+    {
+     "text": "c'est",
+     "start": 5.64,
+     "end": 5.9
+    },
+    {
+     "text": "vers",
+     "start": 5.9,
+     "end": 6.12
+    },
+    {
+     "text": "lui",
+     "start": 6.12,
+     "end": 6.28
+    },
+    {
+     "text": "que",
+     "start": 6.28,
+     "end": 6.44
+    },
+    {
+     "text": "l'on",
+     "start": 6.49,
+     "end": 6.65
+    },
+    {
+     "text": "se",
+     "start": 6.65,
+     "end": 6.76
+    },
+    {
+     "text": "tourne.",
+     "start": 6.76,
+     "end": 7.27
+    },
+    {
+     "text": "Zones",
+     "start": 7.3,
+     "end": 7.935
+    },
+    {
+     "text": "vertes,",
+     "start": 7.935,
+     "end": 8.57
+    },
+    {
+     "text": "équipements",
+     "start": 8.57,
+     "end": 9.205
+    },
+    {
+     "text": "sportifs,",
+     "start": 9.205,
+     "end": 9.84
+    },
+    {
+     "text": "stationnement",
+     "start": 9.84,
+     "end": 10.67
+    },
+    {
+     "text": "organisé.",
+     "start": 10.67,
+     "end": 11.2
+    }
+   ]
+  },
+  "L22": {
+   "path": "assets/voice/L22.wav",
+   "duration": 8.251,
+   "text": "La confiance se renouvelle : l'échangeur du Camp de Gaulle, la lutte contre l'érosion côtière sur le front de mer, un complexe sportif.",
+   "words": [
+    {
+     "text": "La",
+     "start": 0.0,
+     "end": 0.17
+    },
+    {
+     "text": "confiance",
+     "start": 0.17,
+     "end": 0.97
+    },
+    {
+     "text": "se",
+     "start": 0.97,
+     "end": 1.12
+    },
+    {
+     "text": "renouvelle",
+     "start": 1.12,
+     "end": 2.13
+    },
+    {
+     "text": "l'échangeur",
+     "start": 2.14,
+     "end": 2.93
+    },
+    {
+     "text": "du",
+     "start": 2.93,
+     "end": 3.07
+    },
+    {
+     "text": "Camp",
+     "start": 3.07,
+     "end": 3.35
+    },
+    {
+     "text": "de",
+     "start": 3.36,
+     "end": 3.5
+    },
+    {
+     "text": "Gaulle,",
+     "start": 3.5,
+     "end": 4.11
+    },
+    {
+     "text": "la",
+     "start": 4.11,
+     "end": 4.25
+    },
+    {
+     "text": "lutte",
+     "start": 4.25,
+     "end": 4.53
+    },
+    {
+     "text": "contre",
+     "start": 4.6,
+     "end": 4.79
+    },
+    {
+     "text": "l'érosion",
+     "start": 4.83,
+     "end": 5.36
+    },
+    {
+     "text": "côtière",
+     "start": 5.36,
+     "end": 5.82
+    },
+    {
+     "text": "sur",
+     "start": 5.82,
+     "end": 6.02
+    },
+    {
+     "text": "le",
+     "start": 6.02,
+     "end": 6.14
+    },
+    {
+     "text": "front",
+     "start": 6.33,
+     "end": 6.48
+    },
+    {
+     "text": "de",
+     "start": 6.5,
+     "end": 6.59
+    },
+    {
+     "text": "mer,",
+     "start": 6.66,
+     "end": 6.93
+    },
+    {
+     "text": "un",
+     "start": 6.98,
+     "end": 7.08
+    },
+    {
+     "text": "complexe",
+     "start": 7.08,
+     "end": 7.58
+    },
+    {
+     "text": "sportif.",
+     "start": 7.82,
+     "end": 8.16
+    }
+   ]
+  },
+  "L23": {
+   "path": "assets/voice/L23.wav",
+   "duration": 4.466,
+   "text": "Chantier après chantier, le nouveau visage de la capitale se dessine.",
+   "words": [
+    {
+     "text": "Chantier",
+     "start": 0.0,
+     "end": 0.69
+    },
+    {
+     "text": "après",
+     "start": 0.94,
+     "end": 1.12
+    },
+    {
+     "text": "chantier,",
+     "start": 1.12,
+     "end": 1.99
+    },
+    {
+     "text": "le",
+     "start": 1.99,
+     "end": 2.4
+    },
+    {
+     "text": "nouveau",
+     "start": 2.4,
+     "end": 2.58
+    },
+    {
+     "text": "visage",
+     "start": 2.58,
+     "end": 2.96
+    },
+    {
+     "text": "de",
+     "start": 2.96,
+     "end": 3.09
+    },
+    {
+     "text": "la",
+     "start": 3.09,
+     "end": 3.2
+    },
+    {
+     "text": "capitale",
+     "start": 3.21,
+     "end": 3.73
+    },
+    {
+     "text": "se",
+     "start": 3.73,
+     "end": 3.86
+    },
+    {
+     "text": "dessine.",
+     "start": 3.86,
+     "end": 4.41
+    }
+   ]
+  },
+  "L24": {
+   "path": "assets/voice/L24.wav",
+   "duration": 9.522,
+   "text": "Pour lui, la réussite individuelle n'a de sens que si elle sert le collectif. Sa rigueur lui vaut des responsabilités majeures dans les institutions sociales du pays.",
+   "words": [
+    {
+     "text": "Pour",
+     "start": 0.0,
+     "end": 0.33
+    },
+    {
+     "text": "lui,",
+     "start": 0.33,
+     "end": 0.77
+    },
+    {
+     "text": "la",
+     "start": 0.86,
+     "end": 0.94
+    },
+    {
+     "text": "réussite",
+     "start": 0.94,
+     "end": 1.63
+    },
+    {
+     "text": "individuelle",
+     "start": 1.63,
+     "end": 2.66
+    },
+    {
+     "text": "n'a",
+     "start": 2.66,
+     "end": 2.89
+    },
+    {
+     "text": "de",
+     "start": 2.9,
+     "end": 3.07
+    },
+    {
+     "text": "sens",
+     "start": 3.07,
+     "end": 3.48
+    },
+    {
+     "text": "que",
+     "start": 3.48,
+     "end": 3.57
+    },
+    {
+     "text": "si",
+     "start": 3.67,
+     "end": 3.76
+    },
+    {
+     "text": "elle",
+     "start": 3.76,
+     "end": 3.98
+    },
+    {
+     "text": "sert",
+     "start": 3.98,
+     "end": 4.2
+    },
+    {
+     "text": "le",
+     "start": 4.2,
+     "end": 4.3
+    },
+    {
+     "text": "collectif.",
+     "start": 4.3,
+     "end": 4.93
+    },
+    {
+     "text": "Sa",
+     "start": 4.96,
+     "end": 5.08
+    },
+    {
+     "text": "rigueur",
+     "start": 5.09,
+     "end": 5.55
+    },
+    {
+     "text": "lui",
+     "start": 5.74,
+     "end": 5.75
+    },
+    {
+     "text": "vaut",
+     "start": 5.81,
+     "end": 6.01
+    },
+    {
+     "text": "des",
+     "start": 6.01,
+     "end": 6.13
+    },
+    {
+     "text": "responsabilités",
+     "start": 6.58,
+     "end": 7.22
+    },
+    {
+     "text": "majeures",
+     "start": 7.23,
+     "end": 7.84
+    },
+    {
+     "text": "dans",
+     "start": 7.84,
+     "end": 7.99
+    },
+    {
+     "text": "les",
+     "start": 8.02,
+     "end": 8.14
+    },
+    {
+     "text": "institutions",
+     "start": 8.14,
+     "end": 8.67
+    },
+    {
+     "text": "sociales",
+     "start": 8.67,
+     "end": 9.04
+    },
+    {
+     "text": "du",
+     "start": 9.04,
+     "end": 9.16
+    },
+    {
+     "text": "pays.",
+     "start": 9.16,
+     "end": 9.48
+    }
+   ]
+  },
+  "L25": {
+   "path": "assets/voice/L25.wav",
+   "duration": 12.052,
+   "text": "Puis, par la confiance unanime de ses pairs, le milieu des affaires le porte à la tête de la Fédération des Entreprises du Gabon. Il y succède à Henri-Claude Oyima, appelé au gouvernement.",
+   "words": [
+    {
+     "text": "Puis,",
+     "start": 0.0,
+     "end": 0.52
+    },
+    {
+     "text": "par",
+     "start": 0.52,
+     "end": 0.78
+    },
+    {
+     "text": "la",
+     "start": 0.88,
+     "end": 0.95
+    },
+    {
+     "text": "confiance",
+     "start": 1.22,
+     "end": 1.73
+    },
+    {
+     "text": "unanime",
+     "start": 1.74,
+     "end": 2.34
+    },
+    {
+     "text": "de",
+     "start": 2.34,
+     "end": 2.51
+    },
+    {
+     "text": "ses",
+     "start": 2.51,
+     "end": 2.77
+    },
+    {
+     "text": "pairs,",
+     "start": 2.77,
+     "end": 3.44
+    },
+    {
+     "text": "le",
+     "start": 3.47,
+     "end": 3.54
+    },
+    {
+     "text": "milieu",
+     "start": 3.54,
+     "end": 3.85
+    },
+    {
+     "text": "des",
+     "start": 3.89,
+     "end": 4.01
+    },
+    {
+     "text": "affaires",
+     "start": 4.02,
+     "end": 4.46
+    },
+    {
+     "text": "le",
+     "start": 4.46,
+     "end": 4.52
+    },
+    {
+     "text": "porte",
+     "start": 4.6,
+     "end": 4.83
+    },
+    {
+     "text": "à",
+     "start": 4.83,
+     "end": 4.89
+    },
+    {
+     "text": "la",
+     "start": 4.89,
+     "end": 4.93
+    },
+    {
+     "text": "tête",
+     "start": 5.01,
+     "end": 5.15
+    },
+    {
+     "text": "de",
+     "start": 5.25,
+     "end": 5.37
+    },
+    {
+     "text": "la",
+     "start": 5.37,
+     "end": 5.49
+    },
+    {
+     "text": "Fédération",
+     "start": 5.49,
+     "end": 6.14
+    },
+    {
+     "text": "des",
+     "start": 6.14,
+     "end": 6.33
+    },
+    {
+     "text": "Entreprises",
+     "start": 6.46,
+     "end": 7.04
+    },
+    {
+     "text": "du",
+     "start": 7.04,
+     "end": 7.16
+    },
+    {
+     "text": "Gabon.",
+     "start": 7.17,
+     "end": 7.72
+    },
+    {
+     "text": "Il",
+     "start": 7.73,
+     "end": 7.86
+    },
+    {
+     "text": "y",
+     "start": 7.86,
+     "end": 7.93
+    },
+    {
+     "text": "succède",
+     "start": 7.93,
+     "end": 8.43
+    },
+    {
+     "text": "à",
+     "start": 8.43,
+     "end": 8.5
+    },
+    {
+     "text": "Henri-Claude",
+     "start": 8.62,
+     "end": 9.37
+    },
+    {
+     "text": "Oyima,",
+     "start": 9.37,
+     "end": 9.87
+    },
+    {
+     "text": "appelé",
+     "start": 9.87,
+     "end": 10.31
+    },
+    {
+     "text": "au",
+     "start": 10.31,
+     "end": 10.39
+    },
+    {
+     "text": "gouvernement.",
+     "start": 10.46,
+     "end": 11.44
+    }
+   ]
+  },
+  "L26": {
+   "path": "assets/voice/L26.wav",
+   "duration": 6.134,
+   "text": "Être le patron des patrons, pour lui, c'est porter sans relâche la voix et les intérêts des entreprises gabonaises.",
+   "words": [
+    {
+     "text": "Être",
+     "start": 0.07,
+     "end": 0.35
+    },
+    {
+     "text": "le",
+     "start": 0.36,
+     "end": 0.49
+    },
+    {
+     "text": "patron",
+     "start": 0.49,
+     "end": 0.92
+    },
+    {
+     "text": "des",
+     "start": 0.92,
+     "end": 1.14
+    },
+    {
+     "text": "patrons,",
+     "start": 1.14,
+     "end": 1.65
+    },
+    {
+     "text": "pour",
+     "start": 1.65,
+     "end": 1.94
+    },
+    {
+     "text": "lui,",
+     "start": 1.94,
+     "end": 2.31
+    },
+    {
+     "text": "c'est",
+     "start": 2.31,
+     "end": 2.62
+    },
+    {
+     "text": "porter",
+     "start": 2.62,
+     "end": 3.0
+    },
+    {
+     "text": "sans",
+     "start": 3.0,
+     "end": 3.24
+    },
+    {
+     "text": "relâche",
+     "start": 3.25,
+     "end": 3.68
+    },
+    {
+     "text": "la",
+     "start": 3.8,
+     "end": 3.85
+    },
+    {
+     "text": "voix",
+     "start": 3.85,
+     "end": 4.12
+    },
+    {
+     "text": "et",
+     "start": 4.12,
+     "end": 4.17
+    },
+    {
+     "text": "les",
+     "start": 4.33,
+     "end": 4.44
+    },
+    {
+     "text": "intérêts",
+     "start": 4.44,
+     "end": 4.88
+    },
+    {
+     "text": "des",
+     "start": 4.88,
+     "end": 5.0
+    },
+    {
+     "text": "entreprises",
+     "start": 5.0,
+     "end": 5.45
+    },
+    {
+     "text": "gabonaises.",
+     "start": 5.45,
+     "end": 5.88
+    }
+   ]
+  },
+  "L27": {
+   "path": "assets/voice/L27.wav",
+   "duration": 8.855,
+   "text": "En juin deux mille vingt-six, le Haut Conseil pour l'Investissement. Puis, le vingt-sept juin, au palais des congrès, le Gabon Economic Forum.",
+   "words": [
+    {
+     "text": "En",
+     "start": 0.0,
+     "end": 0.15
+    },
+    {
+     "text": "juin",
+     "start": 0.15,
+     "end": 0.48
+    },
+    {
+     "text": "deux",
+     "start": 0.66,
+     "end": 0.895
+    },
+    {
+     "text": "mille",
+     "start": 0.895,
+     "end": 1.13
+    },
+    {
+     "text": "vingt-six,",
+     "start": 1.13,
+     "end": 1.6
+    },
+    {
+     "text": "le",
+     "start": 1.6,
+     "end": 1.76
+    },
+    {
+     "text": "Haut",
+     "start": 1.76,
+     "end": 2.06
+    },
+    {
+     "text": "Conseil",
+     "start": 2.06,
+     "end": 2.64
+    },
+    {
+     "text": "pour",
+     "start": 2.66,
+     "end": 2.96
+    },
+    {
+     "text": "l'Investissement.",
+     "start": 2.96,
+     "end": 4.74
+    },
+    {
+     "text": "Puis,",
+     "start": 4.82,
+     "end": 4.96
+    },
+    {
+     "text": "le",
+     "start": 5.18,
+     "end": 5.22
+    },
+    {
+     "text": "vingt-sept",
+     "start": 5.22,
+     "end": 5.66
+    },
+    {
+     "text": "juin,",
+     "start": 5.68,
+     "end": 6.11
+    },
+    {
+     "text": "au",
+     "start": 6.11,
+     "end": 6.22
+    },
+    {
+     "text": "palais",
+     "start": 6.22,
+     "end": 6.55
+    },
+    {
+     "text": "des",
+     "start": 6.55,
+     "end": 6.73
+    },
+    {
+     "text": "congrès,",
+     "start": 6.73,
+     "end": 7.28
+    },
+    {
+     "text": "le",
+     "start": 7.28,
+     "end": 7.34
+    },
+    {
+     "text": "Gabon",
+     "start": 7.34,
+     "end": 7.68
+    },
+    {
+     "text": "Economic",
+     "start": 7.68,
+     "end": 8.11
+    },
+    {
+     "text": "Forum.",
+     "start": 8.48,
+     "end": 8.79
+    }
+   ]
+  },
+  "L28": {
+   "path": "assets/voice/L28.wav",
+   "duration": 6.056,
+   "text": "Au total, deux cent cinquante-huit recommandations. Une feuille de route pour l'environnement des affaires.",
+   "words": [
+    {
+     "text": "Au",
+     "start": 0.0,
+     "end": 0.19
+    },
+    {
+     "text": "total,",
+     "start": 0.67,
+     "end": 0.86
+    },
+    {
+     "text": "deux",
+     "start": 0.86,
+     "end": 1.082
+    },
+    {
+     "text": "cent",
+     "start": 1.082,
+     "end": 1.305
+    },
+    {
+     "text": "cinquante-huit",
+     "start": 1.305,
+     "end": 1.75
+    },
+    {
+     "text": "recommandations.",
+     "start": 1.75,
+     "end": 3.38
+    },
+    {
+     "text": "Une",
+     "start": 3.38,
+     "end": 3.62
+    },
+    {
+     "text": "feuille",
+     "start": 3.86,
+     "end": 4.18
+    },
+    {
+     "text": "de",
+     "start": 4.18,
+     "end": 4.34
+    },
+    {
+     "text": "route",
+     "start": 4.34,
+     "end": 4.66
+    },
+    {
+     "text": "pour",
+     "start": 4.83,
+     "end": 4.88
+    },
+    {
+     "text": "l'environnement",
+     "start": 4.88,
+     "end": 5.51
+    },
+    {
+     "text": "des",
+     "start": 5.51,
+     "end": 5.63
+    },
+    {
+     "text": "affaires.",
+     "start": 5.63,
+     "end": 6.0
+    }
+   ]
+  },
+  "L29": {
+   "path": "assets/voice/L29.wav",
+   "duration": 5.53,
+   "text": "Alain-Claude Kouakoua n'a pas besoin du miroir d'un autre pour se définir.",
+   "words": [
+    {
+     "text": "Alain-Claude",
+     "start": 1.6,
+     "end": 2.12
+    },
+    {
+     "text": "Kouakoua",
+     "start": 2.12,
+     "end": 2.55
+    },
+    {
+     "text": "n'a",
+     "start": 2.55,
+     "end": 2.68
+    },
+    {
+     "text": "pas",
+     "start": 2.68,
+     "end": 2.84
+    },
+    {
+     "text": "besoin",
+     "start": 2.84,
+     "end": 3.05
+    },
+    {
+     "text": "du",
+     "start": 3.05,
+     "end": 3.18
+    },
+    {
+     "text": "miroir",
+     "start": 3.18,
+     "end": 3.84
+    },
+    {
+     "text": "d'un",
+     "start": 3.84,
+     "end": 4.08
+    },
+    {
+     "text": "autre",
+     "start": 4.08,
+     "end": 4.43
+    },
+    {
+     "text": "pour",
+     "start": 4.48,
+     "end": 4.67
+    },
+    {
+     "text": "se",
+     "start": 4.67,
+     "end": 4.77
+    },
+    {
+     "text": "définir.",
+     "start": 4.77,
+     "end": 5.2
+    }
+   ]
+  },
+  "L30": {
+   "path": "assets/voice/L30.wav",
+   "duration": 5.445,
+   "text": "Un nom qui suffit désormais à lui-même. Un modèle pour les entrepreneurs gabonais de demain.",
+   "words": [
+    {
+     "text": "Un",
+     "start": 0.0,
+     "end": 0.18
+    },
+    {
+     "text": "nom",
+     "start": 0.44,
+     "end": 0.46
+    },
+    {
+     "text": "qui",
+     "start": 0.71,
+     "end": 0.74
+    },
+    {
+     "text": "suffit",
+     "start": 0.74,
+     "end": 1.29
+    },
+    {
+     "text": "désormais",
+     "start": 1.29,
+     "end": 2.13
+    },
+    {
+     "text": "à",
+     "start": 2.13,
+     "end": 2.21
+    },
+    {
+     "text": "lui-même.",
+     "start": 2.21,
+     "end": 3.11
+    },
+    {
+     "text": "Un",
+     "start": 3.2,
+     "end": 3.24
+    },
+    {
+     "text": "modèle",
+     "start": 3.24,
+     "end": 3.62
+    },
+    {
+     "text": "pour",
+     "start": 3.62,
+     "end": 3.75
+    },
+    {
+     "text": "les",
+     "start": 3.95,
+     "end": 4.1
+    },
+    {
+     "text": "entrepreneurs",
+     "start": 4.13,
+     "end": 4.73
+    },
+    {
+     "text": "gabonais",
+     "start": 4.74,
+     "end": 5.0
+    },
+    {
+     "text": "de",
+     "start": 5.0,
+     "end": 5.16
+    },
+    {
+     "text": "demain.",
+     "start": 5.16,
+     "end": 5.39
+    }
+   ]
+  }
+ },
+ "issues": [
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "bouygues",
+   "entendu": "brigh"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "impensable",
+   "entendu": "un pensable"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "kouakoua",
+   "entendu": "quakwa"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "aux debuts modestes",
+   "entendu": "au debut modeste"
+  },
+  {
+   "pass": 1,
+   "tag": "replace",
+   "texte": "cent pour cent",
+   "entendu": "100"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "mille neuf cent cinquante neuf",
+   "entendu": "1959"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "il porte",
+   "entendu": "ils portent"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "kouakoua",
+   "entendu": "coix coix"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "ses",
+   "entendu": "ces"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "mika transports",
+   "entendu": "mica transport"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "et",
+   "entendu": "est"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "mika services",
+   "entendu": "mica service"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "deux mille neuf lambarene",
+   "entendu": "2009 l embarene"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "ses",
+   "entendu": "ces"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "publics",
+   "entendu": "publiques"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "ses",
+   "entendu": "ces"
+  },
+  {
+   "pass": 2,
+   "tag": "delete",
+   "texte": "la holding ack",
+   "entendu": ""
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "mille",
+   "entendu": "1000"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "gabonaises",
+   "entendu": "gabonaise"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "cent pour cent",
+   "entendu": "100"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "aux cotes",
+   "entendu": "au cote"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "oyima",
+   "entendu": "hoima"
+  },
+  {
+   "pass": 2,
+   "tag": "replace",
+   "texte": "bikalou",
+   "entendu": "bicalou"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "cinquieme",
+   "entendu": "veme"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "oligui nguema",
+   "entendu": "oligine gemma"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "acae nud strategique",
+   "entendu": "a cae nos strategies qu"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "owendo",
+   "entendu": "oendo"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "zones vertes equipements sportifs",
+   "entendu": "zone verte equipement sportif"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "cotiere",
+   "entendu": "coutiere"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "unanime",
+   "entendu": "anonyme"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "pairs",
+   "entendu": "peres"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "oyima",
+   "entendu": "ojima"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "c",
+   "entendu": "s"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "porter",
+   "entendu": "porte"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "gabonaises",
+   "entendu": "gabonaise"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "deux mille vingt six",
+   "entendu": "2026"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "vingt sept",
+   "entendu": "27"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "economic",
+   "entendu": "economique"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "deux cent cinquante huit",
+   "entendu": "258"
+  },
+  {
+   "pass": 3,
+   "tag": "replace",
+   "texte": "kouakoua",
+   "entendu": "coacois"
+  }
+ ],
+ "manual_fixes": {
+  "L29": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier"
+ }
+}

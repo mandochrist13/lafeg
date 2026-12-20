@@ -1,0 +1,141 @@
+<template>
+  <!-- On remonte le temps : trois lignes aux couleurs du Gabon filent de droite à gauche (comme le retour
+       vers 2006 de la référence), le compteur redescend de 2026 à 1959, et sur « République » les trois
+       lignes se tissent en drapeau. Long : « Pour le comprendre, il faut remonter le temps. » + L09. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 90% at 60% 45%, #152a3e 0%, #0e1d2c 55%, #0a1520 100%);
+    }
+    #rw-card {
+      left: 150px;
+      top: 300px;
+    }
+    #rw-year {
+      display: block;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 230px;
+      line-height: 1;
+      color: #d9c48a;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div id="root" data-composition-id="rewind" data-width="1920" data-height="1080">
+    <svg id="rw-svg" class="full" viewBox="0 0 1920 1080">
+      <defs>
+        <filter id="rw-glow" x="-10%" y="-50%" width="120%" height="200%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+      </defs>
+      <g id="rw-ticks" opacity="0.5"></g>
+      <g filter="url(#rw-glow)" opacity="0.55">
+        <path id="rw-g0" fill="none" stroke="#009e60" stroke-width="8" />
+        <path id="rw-g1" fill="none" stroke="#fcd116" stroke-width="8" />
+        <path id="rw-g2" fill="none" stroke="#3a75c4" stroke-width="8" />
+      </g>
+      <path id="rw-l0" fill="none" stroke="#009e60" stroke-width="6" />
+      <path id="rw-l1" fill="none" stroke="#fcd116" stroke-width="6" />
+      <path id="rw-l2" fill="none" stroke="#3a75c4" stroke-width="6" />
+      <rect id="rw-pole" x="1162" y="286" width="10" height="560" rx="3" fill="#9aa3ab" />
+    </svg>
+    <div id="rw-hdr" class="hdr" data-layout-ignore></div>
+    <div id="rw-stamp" class="stamp" data-layout-ignore></div>
+    <div id="rw-card" class="card bare">
+      <span id="rw-k" class="k">né en</span>
+      <span id="rw-k2" class="k" style="position: absolute; left: 0; top: 0">naissance</span>
+      <span id="rw-year">2026</span>
+      <span id="rw-s" class="s">comme la jeune République gabonaise</span>
+      <span id="rw-m" class="m">Alain-Claude Kouakoua voit le jour</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("rewind");
+      var tl = gsap.timeline({ paused: true });
+      var L = [0, 1, 2].map(function (i) {
+        return [document.getElementById("rw-l" + i), document.getElementById("rw-g" + i)];
+      });
+      // le drapeau : 3 bandes de 100 px (vert, jaune, bleu), 400 × 300 px, accroché au mât
+      var FX0 = 1172,
+        FX1 = 1572,
+        FY = [350, 450, 550],
+        BAND = 100;
+      var WAVE = [
+        { cy: 520, a: 120, k: 0.0042, f: 0.0 },
+        { cy: 540, a: 105, k: 0.0049, f: 2.1 },
+        { cy: 560, a: 128, k: 0.0037, f: 4.2 },
+      ];
+      var st = { p: 0, ph: 0 };
+      function ease(x) {
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      }
+      function draw() {
+        var p = ease(Math.min(1, Math.max(0, st.p)));
+        for (var i = 0; i < 3; i++) {
+          var w = WAVE[i];
+          var x0 = -40 + (FX0 + 40) * p,
+            x1 = 1960 + (FX1 - 1960) * p;
+          var d = "";
+          for (var j = 0; j <= 60; j++) {
+            var x = x0 + ((x1 - x0) * j) / 60;
+            var free = w.cy + w.a * Math.sin(w.k * x + st.ph + w.f) + 30 * Math.sin(0.011 * x - st.ph * 0.6 + i);
+            var flag = FY[i] + 7 * Math.sin(0.016 * (x - FX0) - st.ph * 1.4);
+            var y = free + (flag - free) * p;
+            d += (j ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+          }
+          var sw = 6 + (BAND - 6) * p;
+          L[i][0].setAttribute("d", d);
+          L[i][0].setAttribute("stroke-width", sw.toFixed(1));
+          L[i][1].setAttribute("d", d);
+          L[i][1].setAttribute("stroke-width", (sw + 4).toFixed(1));
+          L[i][1].setAttribute("opacity", (1 - p).toFixed(3));
+        }
+      }
+      draw();
+      // graduations des années qui défilent vers la droite (on recule dans le temps)
+      var ticks = document.getElementById("rw-ticks");
+      for (var y = 0; y < 26; y++) {
+        var x = y * 160;
+        K.svg("line", { x1: x, y1: 930, x2: x, y2: y % 5 === 0 ? 900 : 915, stroke: "#8f9aa3", "stroke-width": 2 }, ticks);
+        if (y % 5 === 0) {
+          var t = K.svg("text", { x: x + 8, y: 900, fill: "#8f9aa3", "font-family": "IBM Plex Mono", "font-size": 20, "data-layout-ignore": "" }, ticks);
+          t.textContent = String(2026 - Math.round(y * 2.68));
+        }
+      }
+      K.svg("line", { x1: 0, y1: 930, x2: 4200, y2: 930, stroke: "#8f9aa3", "stroke-width": 1.5 }, ticks);
+
+      S.header(tl, "rw");
+      var long = S.has("rw.l8");
+      if (long) document.getElementById("rw-k").textContent = "remonter le temps";
+      gsap.set(["#rw-k", "#rw-k2", "#rw-year", "#rw-s", "#rw-m", "#rw-pole"], { opacity: 0 });
+      var tGo = S.A("rw.go", 0.1),
+        tY = S.A("rw.year"),
+        tR = S.A("rw.rep");
+      tl.to(st, { ph: 14 + S.dur * 0.9, duration: S.dur, ease: "none", onUpdate: draw }, 0);
+      tl.fromTo("#rw-ticks", { x: -3200 }, { x: 0, duration: Math.max(0.5, tY - tGo + 0.4), ease: "power2.inOut" }, tGo);
+      K.blurIn(tl, "#rw-k", tGo, 0.35);
+      K.blurIn(tl, "#rw-year", tGo + 0.05, 0.3, 12);
+      K.count(tl, "#rw-year", 2026, 1959, tGo + 0.15, Math.max(0.6, tY - tGo - 0.15), "power2.inOut", function (v) {
+        return String(Math.round(v));
+      });
+      if (long) {
+        // « Mille neuf cent cinquante-neuf. » : le surtitre devient la date de naissance
+        tl.to("#rw-k", { opacity: 0, duration: 0.2 }, tY - 0.25);
+        K.blurIn(tl, "#rw-k2", tY - 0.02, 0.35);
+      }
+      // « République » : les lignes se tissent en drapeau
+      tl.to("#rw-ticks", { opacity: 0, duration: 0.5 }, tR - 0.2);
+      tl.to(st, { p: 1, duration: 1.3, ease: "none", onUpdate: draw }, tR - 0.25);
+      tl.to("#rw-pole", { opacity: 1, duration: 0.4 }, tR + 0.7);
+      K.blurIn(tl, "#rw-s", tR - 0.05, 0.4);
+      // « voit le jour » : la phrase s'affiche assez tôt pour être lue avant la coupe
+      if (S.has("rw.jour")) K.blurIn(tl, "#rw-m", Math.max(tR + 0.15, S.A("rw.jour") - 1.9), 0.4);
+      K.end(tl, S);
+      window.__timelines["rewind"] = tl;
+    })();
+  </script>
+</template>

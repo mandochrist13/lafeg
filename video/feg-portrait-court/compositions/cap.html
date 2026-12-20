@@ -1,0 +1,80 @@
+<template>
+  <!-- Sous-titres de la voix off, un groupe à la fois. Généré par sous-titres/captions.mjs depuis tools/captions.json. -->
+  <style>
+    @font-face {
+      font-family: "Hyundai Sans Text";
+      font-weight: 500;
+      src: url("assets/fonts/HyundaiSansText-Medium.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Hyundai Sans Text", sans-serif;
+    }
+    .cg {
+      position: absolute;
+      left: 0;
+      bottom: 64px;
+      width: 1920px;
+      text-align: center;
+      opacity: 0;
+    }
+    .cg.l {
+      padding-left: 96px;
+      text-align: left;
+    }
+    .cg.r {
+      padding-right: 96px;
+      text-align: right;
+    }
+    .cg span {
+      display: inline-block;
+      max-width: 1560px;
+      padding: 12px 30px 14px;
+      border-radius: 14px;
+      background: rgba(6, 61, 33, 0.88);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+      font-weight: 500;
+      font-size: 48px;
+      line-height: 1.24;
+      color: #ffffff;
+    }
+  </style>
+  <div id="root" data-composition-id="cap" data-width="1920" data-height="1080">
+    <div id="cg0" class="cg"><span>Il y a des forteresses que l'on croit imprenables.</span></div>
+    <div id="cg1" class="cg"><span>Colas Gabon,</span></div>
+    <div id="cg2" class="cg"><span>filiale du puissant groupe français Bouygues.</span></div>
+    <div id="cg3" class="cg"><span>Un homme en a pris le contrôle.</span></div>
+    <div id="cg4" class="cg"><span>Cet homme, c'est Alain-Claude Kouakoua.</span></div>
+    <div id="cg5" class="cg"><span>Le patron des patrons.</span></div>
+    <div id="cg6" class="cg"><span>Né en 1959, comme la jeune République gabonaise,</span></div>
+    <div id="cg7" class="cg"><span>il débute modestement, avec Mika Transports :</span></div>
+    <div id="cg8" class="cg"><span>produits pétroliers et gaz.</span></div>
+    <div id="cg9" class="cg"><span>Puis Mika Services : hydrocarbures et BTP.</span></div>
+    <div id="cg10" class="cg"><span>En 2009, à Lambaréné,</span></div>
+    <div id="cg11" class="cg"><span>le pays découvre son savoir-faire.</span></div>
+    <div id="cg12" class="cg"><span>Trois ans plus tard, il réunit ses sociétés</span></div>
+    <div id="cg13" class="cg"><span>sous une seule bannière : la Holding A.C.K.</span></div>
+    <div id="cg14" class="cg"><span>Carrefour Acaé, échangeur du Camp de Gaulle,</span></div>
+    <div id="cg15" class="cg"><span>front de mer :</span></div>
+    <div id="cg16" class="cg"><span>il dessine le nouveau visage de la capitale.</span></div>
+    <div id="cg17" class="cg"><span>À la tête de la Fédération des Entreprises du Gabon,</span></div>
+    <div id="cg18" class="cg"><span>il porte la voix des entreprises :</span></div>
+    <div id="cg19" class="cg"><span>258 recommandations en 2026.</span></div>
+    <div id="cg20" class="cg"><span>Alain-Claude Kouakoua.</span></div>
+    <div id="cg21" class="cg"><span>Un nom qui suffit à lui-même.</span></div>
+  </div>
+  <script>
+    (function () {
+      // un groupe à la fois : entrée 0,1 s, sortie 0,08 s, puis masqué net (pas de groupe resté à l'écran)
+      var G = [[0.93,3.7],[4.521,5.321],[5.341,7.801],[7.821,10.521],[11.744,14.884],[14.904,16.214],[17.638,21.148],[21.525,24.475],[24.495,26.995],[27.015,29.875],[30.867,33.087],[33.107,35.067],[36.198,38.378],[38.398,41.628],[42.842,45.542],[45.562,46.542],[46.562,49.412],[50.233,52.933],[52.953,54.423],[54.443,57.673],[59.11,60.65],[60.74,62.59]];
+      var tl = gsap.timeline({ paused: true });
+      G.forEach(function (g, i) {
+        tl.fromTo("#cg" + i, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power2.out" }, g[0]);
+        tl.to("#cg" + i, { opacity: 0, duration: 0.08, ease: "power2.in" }, g[1] - 0.08);
+        tl.set("#cg" + i, { opacity: 0, visibility: "hidden" }, g[1]);
+      });
+      window.__timelines["cap"] = tl;
+    })();
+  </script>
+</template>

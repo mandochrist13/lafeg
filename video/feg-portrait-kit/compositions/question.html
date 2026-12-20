@@ -1,0 +1,115 @@
+<template>
+  <!-- La question (long, L07) : phrase pleine page sur la nuit, comme « Et pourtant… » dans la référence.
+       Chaque groupe de mots se matérialise quand la voix le dit ; « 100 % gabonais » en or.
+       Sous le texte, une brique seule devient un immeuble (les débuts modestes → un groupe). -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 80% at 50% 42%, #142a3d 0%, #0c1a27 60%, #09131d 100%);
+    }
+    #q-k {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 206px;
+      text-align: center;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 48px;
+      color: #efe6d2;
+    }
+    #q-text {
+      top: 300px;
+      font-size: 74px;
+      line-height: 1.18;
+      letter-spacing: -0.005em;
+    }
+    #q-text span {
+      display: inline-block;
+      margin: 0 0.12em;
+    }
+    #q-text .gold {
+      color: #d9c48a;
+    }
+  </style>
+  <div id="root" data-composition-id="question" data-width="1920" data-height="1080">
+    <svg class="full" viewBox="0 0 1920 1080">
+      <g id="q-bld"></g>
+    </svg>
+    <div id="q-hdr" class="hdr" data-layout-ignore></div>
+    <div id="q-stamp" class="stamp" data-layout-ignore></div>
+    <div id="q-k">mais comment</div>
+    <div id="q-text" class="statement"></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("question");
+      var tl = gsap.timeline({ paused: true });
+      var C = window.__CUES;
+      var L = C.lines.L07;
+      // groupes affichés : [texte, indice du premier mot dit, classe] ; « cent pour cent » s'écrit 100 %
+      var G = [
+        ["un entrepreneur", 2],
+        ["aux débuts modestes", 4],
+        ["<br>", -1],
+        ["bâtit-il un groupe", 7],
+        ["à capitaux", 10],
+        ["<br>", -1],
+        ["100 % gabonais ?", 12, "gold"],
+      ];
+      var box = document.getElementById("q-text");
+      var spans = [];
+      G.forEach(function (g, i) {
+        if (g[1] < 0) {
+          box.appendChild(document.createElement("br"));
+          return;
+        }
+        var sp = document.createElement("span");
+        sp.id = "q-w" + i;
+        sp.textContent = g[0];
+        if (g[2]) sp.className = g[2];
+        box.appendChild(sp);
+        spans.push([sp, L.words[g[1]] ? L.words[g[1]].s - S.t0 : 0]);
+      });
+      gsap.set("#q-k", { opacity: 0 });
+      spans.forEach(function (p) {
+        gsap.set(p[0], { opacity: 0 });
+      });
+      S.header(tl, "q");
+      K.blurIn(tl, "#q-k", S.A("q.go") - 0.1, 0.4);
+      spans.forEach(function (p) {
+        K.blurIn(tl, p[0], p[1] - 0.08, 0.38, 12);
+      });
+      // la brique et l'immeuble
+      var b = document.getElementById("q-bld");
+      var bricks = [];
+      var BW = 46,
+        BH = 22;
+      for (var row = 0; row < 9; row++) {
+        var n = row < 6 ? 7 : 5;
+        for (var c = 0; c < n; c++) {
+          var x = 960 - (n * BW) / 2 + c * BW + (row % 2 ? BW / 2 : 0) - (row % 2 ? BW / 4 : 0);
+          bricks.push(K.svg("rect", { x: x.toFixed(1), y: 950 - (row + 1) * BH, width: BW - 4, height: BH - 4, rx: 2, fill: row % 3 === 2 ? "#c4663a" : "#b5532c", opacity: 0 }, b));
+        }
+      }
+      var first = bricks.splice(3, 1)[0];
+      K.blurIn(tl, first, S.A("q.modestes") - 0.1, 0.35, 6);
+      var tG = S.A("q.groupe");
+      bricks.forEach(function (br, i) {
+        tl.fromTo(br, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, tG - 0.2 + i * 0.022);
+      });
+      // drapeau du Gabon au sommet sur « 100 % gabonais »
+      var tC = S.A("q.cent");
+      var fl = K.svg("g", { id: "q-flag" }, b);
+      K.svg("rect", { x: 958, y: 668, width: 4, height: 84, fill: "#9aa3ab" }, fl);
+      K.svg("rect", { x: 962, y: 668, width: 54, height: 12, fill: "#009e60" }, fl);
+      K.svg("rect", { x: 962, y: 680, width: 54, height: 12, fill: "#fcd116" }, fl);
+      K.svg("rect", { x: 962, y: 692, width: 54, height: 12, fill: "#3a75c4" }, fl);
+      tl.fromTo("#q-flag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, tC + 0.1);
+      K.end(tl, S);
+      window.__timelines["question"] = tl;
+    })();
+  </script>
+</template>

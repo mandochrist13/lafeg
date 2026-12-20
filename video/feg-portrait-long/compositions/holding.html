@@ -1,0 +1,166 @@
+<template>
+  <!-- La bannière : les huit sociétés sont les pierres d'une arche posées sur un cintre de bois ; la clé de
+       voûte « A.C.K. » tombe sur « Holding », le cintre est retiré : l'arche tient seule.
+       Sociétés (biographie) : Mika Services, Soleo, Trans'Form, LSA, GME, Smith Services, La Ruche Assurances, MBA. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    #ho-world {
+      transform-origin: 960px 760px;
+    }
+    .ho-chip {
+      top: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="holding" data-width="1920" data-height="1080">
+    <div id="ho-world" class="world">
+      <svg id="ho-svg" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="ho-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1622" />
+            <stop offset="1" stop-color="#16293c" />
+          </linearGradient>
+          <radialGradient id="ho-warm" cx="0.5" cy="0.62" r="0.5">
+            <stop offset="0" stop-color="#ffd88a" stop-opacity="0.55" />
+            <stop offset="0.6" stop-color="#ffd88a" stop-opacity="0.12" />
+            <stop offset="1" stop-color="#ffd88a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#ho-bg)" />
+        <ellipse id="ho-glow" cx="960" cy="760" rx="520" ry="380" fill="url(#ho-warm)" opacity="0" />
+        <path d="M0 958 L1920 958 L1920 1080 L0 1080 Z" fill="#0e1b27" />
+        <line x1="0" y1="958" x2="1920" y2="958" stroke="#1f3346" stroke-width="2" />
+        <g id="ho-centring"></g>
+        <g id="ho-arch"></g>
+        <g id="ho-leads"></g>
+      </svg>
+    </div>
+    <div id="ho-hdr" class="hdr" data-layout-ignore></div>
+    <div id="ho-stamp" class="stamp" data-layout-ignore></div>
+    <div id="ho-card" class="card" style="left: 150px; top: 130px">
+      <span id="ho-k" class="k">trois ans plus tard</span>
+      <span id="ho-t" class="t">Holding A.C.K.</span>
+      <span id="ho-sub" class="s">une seule et même bannière</span>
+    </div>
+    <div id="ho-chips"></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("holding");
+      var tl = gsap.timeline({ paused: true });
+      var CX = 960,
+        CY = 860,
+        R0 = 232,
+        R1 = 352,
+        RK = 396;
+      var NAMES = ["Mika Services", "Soleo", "Trans'Form", "LSA", "GME", "Smith Services", "La Ruche Assurances", "MBA"];
+      // ordre de pose : de bas en haut, en alternant gauche et droite
+      var SLOT = [0, 8, 1, 7, 2, 6, 3, 5]; // 9 pierres de 20° ; la 4 est la clé
+      var FILL = ["#cdbfa1", "#c6b797", "#d4c7a9", "#c9ba9b", "#d0c3a4", "#c3b494", "#cfc1a3", "#c8b999"];
+      function P(a, r) {
+        var t = (a * Math.PI) / 180;
+        return [CX + r * Math.cos(t), CY - r * Math.sin(t)];
+      }
+      function sector(a0, a1, r0, r1) {
+        var p0 = P(a0, r1),
+          p1 = P(a1, r1),
+          p2 = P(a1, r0),
+          p3 = P(a0, r0);
+        return "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " A" + r1 + " " + r1 + " 0 0 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " L" + p2[0].toFixed(1) + " " + p2[1].toFixed(1) + " A" + r0 + " " + r0 + " 0 0 0 " + p3[0].toFixed(1) + " " + p3[1].toFixed(1) + " Z";
+      }
+      var arch = document.getElementById("ho-arch");
+      // piédroits
+      [
+        [CX - R1, CX - R0],
+        [CX + R0, CX + R1],
+      ].forEach(function (pp, i) {
+        K.svg("rect", { x: pp[0], y: CY, width: pp[1] - pp[0], height: 98, fill: i ? "#b9aa8b" : "#cdbfa1" }, arch);
+        K.svg("rect", { x: pp[0] - 10, y: CY - 6, width: pp[1] - pp[0] + 20, height: 14, fill: "#ddd1b4" }, arch);
+      });
+      // cintre de bois (soutient les pierres tant que la clé n'est pas posée)
+      var cen = document.getElementById("ho-centring");
+      K.svg("path", { d: "M" + (CX - R0 + 8) + " " + CY + " A" + (R0 - 8) + " " + (R0 - 8) + " 0 0 1 " + (CX + R0 - 8) + " " + CY, fill: "none", stroke: "#8a5a36", "stroke-width": 16 }, cen);
+      [-150, -75, 0, 75, 150].forEach(function (dx) {
+        var top = CY - Math.sqrt(Math.max(0, (R0 - 16) * (R0 - 16) - dx * dx));
+        K.svg("rect", { x: CX + dx - 6, y: top, width: 12, height: 958 - top, fill: "#7a4e2f" }, cen);
+      });
+      K.svg("rect", { x: CX - R0 + 10, y: CY - 4, width: 2 * R0 - 20, height: 12, fill: "#7a4e2f" }, cen);
+      // pierres
+      var chips = document.getElementById("ho-chips");
+      var leads = document.getElementById("ho-leads");
+      var stones = [];
+      for (var i = 0; i < 9; i++) {
+        var a0 = 180 - i * 20,
+          a1 = 180 - (i + 1) * 20;
+        var key = i === 4;
+        var gS = K.svg("g", { id: "ho-s" + i }, arch);
+        K.svg("path", { d: sector(a0, a1, R0, key ? RK : R1), fill: key ? "#1b232b" : FILL[i % 8], stroke: key ? "#d9c48a" : "#8d7f66", "stroke-width": key ? 3 : 2 }, gS);
+        if (key) {
+          var tx = K.svg("text", { x: CX, y: CY - 300, "text-anchor": "middle", fill: "#d9c48a", "font-family": "Oswald", "font-weight": 700, "font-size": 40, "letter-spacing": "1" }, gS);
+          tx.textContent = "A.C.K.";
+        }
+        stones.push(gS);
+      }
+      // pastilles des sociétés : à gauche alignées à droite (x = 572), à droite alignées à gauche (x = 1348)
+      var ROWY = { 0: 792, 1: 696, 2: 600, 3: 504 };
+      var made = [];
+      SLOT.forEach(function (slot, k) {
+        var left = slot < 4;
+        var row = left ? slot : 8 - slot;
+        var mid = 180 - slot * 20 - 10;
+        var pin = P(mid, (R0 + R1) / 2);
+        var y = ROWY[row];
+        var ch = document.createElement("div");
+        ch.className = "chip ho-chip";
+        ch.id = "ho-c" + k;
+        ch.textContent = NAMES[k];
+        ch.style.top = y - 26 + "px";
+        if (left) ch.style.right = 1920 - 572 + "px";
+        else ch.style.left = 1348 + "px";
+        chips.appendChild(ch);
+        var ex = left ? 578 : 1342;
+        var ln = K.svg("line", { id: "ho-l" + k, x1: pin[0].toFixed(1), y1: pin[1].toFixed(1), x2: ex, y2: y, stroke: "#e8e2d4", "stroke-width": 1.5, "stroke-dasharray": "5 4", opacity: 0 }, leads);
+        var dot = K.svg("circle", { id: "ho-d" + k, cx: pin[0].toFixed(1), cy: pin[1].toFixed(1), r: 7, fill: "#d5532a", stroke: "#fff", "stroke-width": 3, opacity: 0 }, leads);
+        made.push({ slot: slot, mid: mid });
+      });
+      if (S.film === "court") document.getElementById("ho-sub").textContent = "une seule bannière";
+      gsap.set(["#ho-k", "#ho-t", "#ho-sub"], { opacity: 0 });
+      // la carte n'a d'abord que son surtitre, sans cadre : le cadre se pose avec la clé de voûte
+      gsap.set("#ho-card", { backgroundColor: "rgba(28,35,41,0)", borderLeftColor: "rgba(217,196,138,0)", boxShadow: "0 18px 40px rgba(0,0,0,0)" });
+      gsap.set(".ho-chip", { opacity: 0 });
+
+      S.header(tl, "ho");
+      K.drift(tl, "#ho-world", S.dur, { s0: 1.0, s1: 1.035 });
+      K.blurIn(tl, "#ho-k", S.A("ho.trois") - 0.05, 0.35);
+      // les pierres se posent une à une, chacune avec son nom
+      var tA = S.A("ho.stones"),
+        tB = S.A("ho.banniere") - 0.3;
+      var step = Math.max(0.22, (tB - tA) / 8);
+      SLOT.forEach(function (slot, k) {
+        var t = tA + k * step;
+        var m = made[k].mid;
+        var dx = Math.cos((m * Math.PI) / 180) * 240,
+          dy = -Math.sin((m * Math.PI) / 180) * 240;
+        tl.fromTo("#ho-s" + slot, { x: dx, y: dy, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, t);
+        tl.fromTo("#ho-d" + k, { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, t + 0.3);
+        tl.fromTo("#ho-l" + k, { opacity: 0 }, { opacity: 0.8, duration: 0.25 }, t + 0.36);
+        K.blurIn(tl, "#ho-c" + k, t + 0.4, 0.28, 8);
+      });
+      K.blurIn(tl, "#ho-sub", S.A("ho.banniere") - 0.05, 0.4);
+      // « la Holding A.C.K. » : la clé de voûte tombe, le cintre est retiré, l'arche s'éclaire
+      var tK = S.A("ho.ack") - 0.25;
+      tl.fromTo("#ho-s4", { y: -420, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.in" }, tK);
+      tl.fromTo("#ho-world", { y: 0 }, { y: 6, duration: 0.07, ease: "power1.out", yoyo: true, repeat: 3 }, tK + 0.5);
+      tl.to("#ho-card", { backgroundColor: "rgba(28,35,41,0.92)", borderLeftColor: "rgba(217,196,138,1)", boxShadow: "0 18px 40px rgba(0,0,0,0.35)", duration: 0.35, ease: "power2.out" }, tK + 0.4);
+      K.blurIn(tl, "#ho-t", tK + 0.45, 0.4, 14);
+      tl.to("#ho-glow", { opacity: 1, duration: 0.9, ease: "power2.out" }, tK + 0.5);
+      tl.to("#ho-centring", { y: 160, opacity: 0, duration: 0.9, ease: "power2.in" }, tK + 1.0);
+      K.end(tl, S);
+      window.__timelines["holding"] = tl;
+    })();
+  </script>
+</template>

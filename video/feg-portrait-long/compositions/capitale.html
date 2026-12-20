@@ -1,0 +1,288 @@
+<template>
+  <!-- Le nouveau visage de la capitale (court C08, long L21–L23) : la vraie carte de Libreville (OpenStreetMap),
+       bleu nuit. Long : on plonge du Gabon entier jusqu'à Libreville ; carrefour Acaé, nœud entre Libreville et
+       Owendo ; zoom sur Acaé (zones vertes, équipements sportifs, stationnement) ; la liste des chantiers
+       (échangeur du Camp de Gaulle, front de mer, complexe sportif — sans épingle : lieu non confirmé).
+       Les deux films : sur « visage », les routes de la ville s'allument en or depuis le centre. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    #ca-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background:
+        linear-gradient(180deg, rgba(7, 13, 20, 0.7) 0, rgba(7, 13, 20, 0) 160px),
+        radial-gradient(ellipse at 58% 52%, rgba(7, 13, 20, 0) 55%, rgba(7, 13, 20, 0.45) 100%);
+    }
+    .ca-chip {
+      z-index: 25;
+    }
+    .ca-chip svg {
+      width: 30px;
+      height: 30px;
+      margin: -4px 12px -6px -4px;
+      vertical-align: middle;
+    }
+    #ca-cA .t,
+    #ca-cC .t {
+      font-size: 88px;
+      line-height: 1.02;
+    }
+    #ca-cB .it {
+      display: block;
+      margin-top: 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e8e2d4;
+      white-space: nowrap;
+    }
+    #ca-cB .it i {
+      font-style: normal;
+      color: #4fc27a;
+      margin-right: 14px;
+    }
+  </style>
+  <div id="root" data-composition-id="capitale" data-width="1920" data-height="1080">
+    <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+      <defs>
+        <clipPath id="ca-clip"><circle id="ca-reveal" cx="850" cy="500" r="0" /></clipPath>
+      </defs>
+      <g id="ca-cam">
+        <g id="ca-ga"></g>
+        <g id="ca-lbv"></g>
+        <g id="ca-gold" clip-path="url(#ca-clip)" opacity="0"></g>
+        <path id="ca-link" fill="none" stroke="#d9c48a" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0" />
+        <path id="ca-sea" fill="none" stroke="#d9c48a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </g>
+      <g id="ca-ui"><g id="ca-dots"></g><g id="ca-pins"></g></g>
+    </svg>
+    <div id="ca-veil"></div>
+    <div id="ca-hdr" class="hdr" data-layout-ignore></div>
+    <div id="ca-stamp" class="stamp" data-layout-ignore></div>
+
+    <div id="ca-chA" class="chip ca-chip">Carrefour <b>Acaé</b></div>
+    <div id="ca-chC" class="chip ca-chip">Échangeur du <b>Camp de Gaulle</b></div>
+    <div id="ca-chM" class="chip ca-chip">Front de mer <b>· érosion côtière</b></div>
+    <div id="ca-chL" class="chip ca-chip">Libreville</div>
+    <div id="ca-chO" class="chip ca-chip">Owendo</div>
+    <div id="ca-z1" class="chip ca-chip"><svg viewBox="0 0 30 30"><rect x="13" y="17" width="4" height="11" fill="#8a6a40" /><circle cx="15" cy="12" r="10" fill="#4fc27a" /></svg>Zones vertes</div>
+    <div id="ca-z2" class="chip ca-chip"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#d9c48a" stroke-width="3" /><path d="M3 15 H27 M15 3 C8 9 8 21 15 27 M15 3 C22 9 22 21 15 27" fill="none" stroke="#d9c48a" stroke-width="2" /></svg>Équipements sportifs</div>
+    <div id="ca-z3" class="chip ca-chip"><svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="5" fill="#3a75c4" /><path d="M11 23 V8 H17 C21 8 22 11 22 13 C22 15 21 18 17 18 H11" fill="none" stroke="#f4efe6" stroke-width="3" /></svg>Stationnement organisé</div>
+
+    <div id="ca-cA" class="card" style="left: 150px; top: 220px">
+      <span class="k">transformer le</span>
+      <span class="t">carrefour Acaé</span>
+      <span class="s">nœud stratégique<br />Libreville – Owendo</span>
+    </div>
+    <div id="ca-cB" class="card feg" style="left: 150px; top: 250px">
+      <span class="k">la confiance se renouvelle</span>
+      <span id="ca-i1" class="it"><i>✓</i><span>Carrefour Acaé</span></span>
+      <span id="ca-i2" class="it"><i>✓</i><span>Échangeur du Camp de Gaulle</span></span>
+      <span id="ca-i3" class="it"><i>✓</i><span>Front de mer</span></span>
+      <span id="ca-i4" class="it"><i>✓</i><span>Complexe sportif</span></span>
+    </div>
+    <div id="ca-cC" class="card" style="left: 150px; top: 560px">
+      <span id="ca-ck" class="k">il dessine</span>
+      <span class="t">le nouveau visage<br />de la capitale</span>
+    </div>
+    <div id="ca-credit" class="credit" data-layout-ignore>© les contributeurs d'OpenStreetMap</div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("capitale");
+      var tl = gsap.timeline({ paused: true });
+      var long = S.has("ca.zones");
+      var L = window.GEO_LBV,
+        P = L.places;
+      var F = [1100, 540];
+      var V1 = { x: 925, y: 555, s: 1.25 };
+      // long : le Gabon entier, placé dans le repère de Libreville (1 px Gabon = 30,77 px Libreville)
+      var KR = 4000 / 130,
+        GX = 1130 + (9.47 - 11.6) * 130,
+        GY = 540 - (0.385 + 0.8) * 130;
+      function g2l(x, y) {
+        return { x: 960 + (x - GX) * KR, y: 540 + (y - GY) * KR };
+      }
+      if (long) {
+        var ga = document.getElementById("ca-ga");
+        ga.setAttribute("transform", "translate(960,540) scale(" + KR.toFixed(5) + ") translate(" + (-GX).toFixed(2) + "," + (-GY).toFixed(2) + ")");
+        K.gabonMap(ga, { id: "ca-gm", sea: "#0b1622", nb: "#132233", land: "#1c3142", water: "#0b1622", river: "#2b4a66", border: "#4d6a86", border2: "#2a4256", riverW: 1.6 });
+      }
+      K.lbvMap(document.getElementById("ca-lbv"), { id: "ca-lm", land: "#1c3142" });
+      // routes en or (révélées depuis le centre sur « visage »)
+      var gold = document.getElementById("ca-gold");
+      K.svg("path", { d: L.roads.motorway_trunk_primary + " " + L.roads.secondary, fill: "none", stroke: "#d9c48a", "stroke-width": 6, opacity: 0.22, "vector-effect": "non-scaling-stroke" }, gold);
+      K.svg("path", { d: L.roads.motorway_trunk_primary, fill: "none", stroke: "#ffd88a", "stroke-width": 2.4, "vector-effect": "non-scaling-stroke" }, gold);
+      K.svg("path", { d: L.roads.secondary, fill: "none", stroke: "#d9c48a", "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }, gold);
+      // le front de mer (boulevard de l'Indépendance)
+      var sea = document.getElementById("ca-sea");
+      sea.setAttribute("d", L.seafront);
+      var SL = sea.getTotalLength();
+      gsap.set(sea, { opacity: 0, attr: { "stroke-dasharray": SL.toFixed(1), "stroke-dashoffset": SL.toFixed(1) } });
+      // le lien Libreville – Acaé – Owendo
+      var lc = P["Libreville centre"],
+        ac = P["Acaé"],
+        ow = P["Owendo"],
+        cg = P["Camp de Gaulle"],
+        sm = P["Boulevard de l'Indépendance (milieu)"];
+      var link = document.getElementById("ca-link");
+      link.setAttribute("d", "M" + lc.x + " " + lc.y + " Q" + (ac.x - 40) + " " + (ac.y - 120) + " " + ac.x + " " + ac.y + " T" + ow.x + " " + ow.y);
+      var LL = link.getTotalLength();
+      gsap.set(link, { attr: { "stroke-dasharray": LL.toFixed(1), "stroke-dashoffset": LL.toFixed(1) } });
+
+      var start = long ? (function () {
+        var c = g2l(1130, 540);
+        return { x: c.x, y: c.y, s: 1 / KR };
+      })() : { x: V1.x, y: V1.y, s: 1.14 };
+      var cam = K.mapCam(document.getElementById("ca-cam"), F, start);
+      var pins = document.getElementById("ca-pins");
+      var pA = K.mapPin(pins, "ca-pA", "#d5532a"),
+        pC = K.mapPin(pins, "ca-pC", "#d5532a"),
+        pM = K.mapPin(pins, "ca-pM", "#d5532a");
+      cam.at(ac.x, ac.y)(pA.root);
+      cam.at(cg.x, cg.y)(pC.root);
+      cam.at(sm.x, sm.y)(pM.root);
+      // points (sans épingle) : Libreville, Owendo ; long : Libreville vu du pays entier
+      var dots = document.getElementById("ca-dots");
+      function dot(x, y, col) {
+        var gg = K.svg("g", {}, dots);
+        cam.at(x, y)(gg);
+        return K.svg("circle", { cx: 0, cy: 0, r: 8, fill: col || "#d9c48a", stroke: "#0b1622", "stroke-width": 3, opacity: 0 }, gg);
+      }
+      var dL = dot(lc.x, lc.y),
+        dO = dot(ow.x, ow.y);
+      cam.html(document.getElementById("ca-chA"), ac.x, ac.y, 34, -86);
+      cam.html(document.getElementById("ca-chC"), cg.x, cg.y, 34, -86);
+      cam.html(document.getElementById("ca-chM"), sm.x, sm.y, 34, -86);
+      cam.html(document.getElementById("ca-chL"), lc.x, lc.y, 22, -66);
+      cam.html(document.getElementById("ca-chO"), ow.x, ow.y, 22, -24);
+      cam.html(document.getElementById("ca-z1"), ac.x, ac.y, 60, -210);
+      cam.html(document.getElementById("ca-z2"), ac.x, ac.y, 90, -110);
+      cam.html(document.getElementById("ca-z3"), ac.x, ac.y, 60, -10);
+      cam.apply();
+
+      var chips = ["#ca-chA", "#ca-chC", "#ca-chM", "#ca-chL", "#ca-chO", "#ca-z1", "#ca-z2", "#ca-z3"];
+      gsap.set(chips.concat(["#ca-cA", "#ca-cA .k", "#ca-cA .t", "#ca-cA .s", "#ca-cB", "#ca-cB .k", "#ca-cB .it i", "#ca-cC", "#ca-cC .k", "#ca-cC .t", "#ca-credit"]), { opacity: 0 });
+      gsap.set("#ca-cB .it span", { opacity: 0.36 });
+      S.header(tl, "ca");
+      var tA = S.A("ca.acae"),
+        tC = S.A("ca.cdg"),
+        tM = S.A("ca.mer"),
+        tV = S.A("ca.visage");
+      function chipIn(sel, t) {
+        K.blurIn(tl, sel, t, 0.35, 8);
+      }
+      function chipOut(sel, t) {
+        tl.to(sel, { opacity: 0, duration: 0.3, ease: "power1.in" }, t);
+      }
+      function check(sel, t) {
+        K.blurIn(tl, sel + " i", t, 0.3, 6);
+        tl.to(sel + " span", { opacity: 1, duration: 0.3, ease: "power1.out" }, t);
+      }
+      function seafront(t) {
+        tl.set(sea, { opacity: 1 }, t);
+        tl.to(sea, { attr: { "stroke-dashoffset": 0 }, duration: 1.3, ease: "power2.inOut" }, t);
+      }
+      function roads(t, d) {
+        tl.to(gold, { opacity: 1, duration: 0.3, ease: "power1.out" }, t);
+        tl.fromTo("#ca-reveal", { attr: { r: 0 } }, { attr: { r: 1200 }, duration: d, ease: "power2.inOut", immediateRender: false }, t);
+      }
+      K.blurIn(tl, "#ca-credit", 0.2, 0.5, 4);
+
+      if (!long) {
+        // court : léger rapprochement ; trois chantiers ; la ville s'allume
+        cam.move(tl, start, V1, 0, S.dur, "sine.inOut");
+        K.dropPin(tl, pA, tA - 0.45);
+        chipIn("#ca-chA", tA - 0.2);
+        K.dropPin(tl, pC, tC - 0.1);
+        chipIn("#ca-chC", tC + 0.1);
+        seafront(tM - 0.75);
+        K.dropPin(tl, pM, tM - 0.5);
+        document.getElementById("ca-chM").innerHTML = "Front de <b>mer</b>";
+        chipIn("#ca-chM", tM - 0.3);
+        chipOut(["#ca-chA", "#ca-chC", "#ca-chM"], tV - 0.12);
+        K.blurIn(tl, "#ca-cC", tV - 0.3, 0.32, 8);
+        K.blurIn(tl, "#ca-cC .k", tV - 0.25, 0.35);
+        K.blurIn(tl, "#ca-cC .t", tV + 0.25, 0.4, 12);
+        roads(tV, 2.0);
+      } else {
+        var tLb = S.A("ca.lib"),
+          tO = S.A("ca.owendo"),
+          tZ = S.A("ca.zones"),
+          tE = S.A("ca.equip"),
+          tS = S.A("ca.stat"),
+          tSp = S.A("ca.sport");
+        var V2 = { x: ac.x, y: ac.y, s: 2.6 };
+        document.getElementById("ca-credit").textContent = "© les contributeurs d'OpenStreetMap · Natural Earth";
+        // 1. du pays entier à la ville
+        var dG = K.svg("circle", { cx: 0, cy: 0, r: 9, fill: "#d9c48a", stroke: "#0b1622", "stroke-width": 3, opacity: 0 }, dots);
+        cam.at(lc.x, lc.y)(dG);
+        tl.to(dG, { opacity: 1, duration: 0.3 }, 0.15);
+        tl.to(dG, { opacity: 0, duration: 0.3 }, 1.6);
+        chipIn("#ca-chL", 0.25);
+        chipOut("#ca-chL", 1.35);
+        cam.move(tl, start, V1, 0.35, Math.max(2.2, tA - 0.8), "power3.inOut");
+        // les rues de Libreville n'apparaissent qu'à l'approche de la ville
+        gsap.set("#ca-lm-roads", { opacity: 0 });
+        tl.to("#ca-lm-roads", { opacity: 1, duration: 0.9, ease: "power1.inOut" }, 1.3);
+        // 2. carrefour Acaé, nœud entre Libreville et Owendo
+        K.blurIn(tl, "#ca-cA", tA - 0.85, 0.32, 8);
+        K.blurIn(tl, "#ca-cA .k", tA - 0.8, 0.35);
+        K.blurIn(tl, "#ca-cA .t", tA - 0.3, 0.4, 12);
+        K.dropPin(tl, pA, tA - 0.35);
+        chipIn("#ca-chA", tA - 0.05);
+        K.blurIn(tl, "#ca-cA .s", tLb - 0.6, 0.35);
+        tl.to(link, { opacity: 1, duration: 0.2 }, tLb - 0.3);
+        tl.to(link, { attr: { "stroke-dashoffset": 0 }, duration: Math.max(1, tO - tLb + 0.6), ease: "power1.inOut" }, tLb - 0.3);
+        tl.to(dL, { opacity: 1, duration: 0.3 }, tLb - 0.2);
+        chipIn("#ca-chL", tLb - 0.1);
+        tl.to(dO, { opacity: 1, duration: 0.3 }, tO - 0.2);
+        chipIn("#ca-chO", tO - 0.1);
+        // 3. zoom sur Acaé : zones vertes, équipements sportifs, stationnement
+        chipOut(["#ca-chA", "#ca-chL", "#ca-chO"], tZ - 1.3);
+        cam.move(tl, V1, V2, tZ - 1.1, 1.2, "power2.inOut");
+        chipIn("#ca-z1", tZ - 0.1);
+        chipIn("#ca-z2", tE - 0.1);
+        chipIn("#ca-z3", tS - 0.1);
+        // 4. la confiance se renouvelle : retour à la ville, la liste des chantiers
+        var tB = tC - 2.2;
+        chipOut(["#ca-z1", "#ca-z2", "#ca-z3"], tB - 0.5);
+        K.out(tl, "#ca-cA", tB - 0.45, 0.3);
+        cam.move(tl, V2, V1, tB - 0.4, 1.3, "power2.inOut");
+        K.blurIn(tl, "#ca-cB", tB - 0.1, 0.32, 8);
+        K.blurIn(tl, "#ca-cB .k", tB - 0.05, 0.35);
+        check("#ca-i1", tB + 0.35);
+        K.dropPin(tl, pC, tC - 0.1);
+        chipIn("#ca-chC", tC + 0.15);
+        check("#ca-i2", tC + 0.3);
+        seafront(tM - 0.3);
+        K.dropPin(tl, pM, tM + 0.6);
+        chipIn("#ca-chM", tM + 0.8);
+        check("#ca-i3", tM + 0.9);
+        check("#ca-i4", tSp - 0.05);
+        // 5. chantier après chantier : les épingles battent ; la ville s'allume en or
+        var tCh = tV - 2.55;
+        chipOut(["#ca-chC", "#ca-chM"], tCh - 0.2);
+        K.pulsePin(tl, pA, tCh + 0.05);
+        K.pulsePin(tl, pC, tCh + 0.5);
+        K.pulsePin(tl, pM, tCh + 0.95);
+        K.out(tl, "#ca-cB", tV - 0.75, 0.3);
+        document.getElementById("ca-ck").textContent = "chantier après chantier";
+        K.blurIn(tl, "#ca-cC", tV - 0.55, 0.32, 8);
+        K.blurIn(tl, "#ca-cC .k", tV - 0.5, 0.35);
+        K.blurIn(tl, "#ca-cC .t", tV - 0.1, 0.4, 12);
+        roads(tV, 2.2);
+      }
+      K.end(tl, S);
+      window.__timelines["capitale"] = tl;
+    })();
+  </script>
+</template>

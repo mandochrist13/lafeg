@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Alain-Claude Kouakoua, le bâtisseur (film court)</title>
+    <script src="lib/gsap.min.js"></script>
+    <script src="assets/kit.js"></script>
+    <script src="assets/draw.js"></script>
+    <script src="assets/cues.js"></script>
+    <script src="assets/geo/feg-dots.js"></script>
+    <script src="assets/geo/gabon.js"></script>
+    <script src="assets/geo/libreville.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b1622;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b1622;
+      }
+      /* Portrait ACK : styles communs aux deux films (copié dans chaque projet par tools/build.mjs). */
+      @font-face {
+        font-family: "Oswald";
+        font-weight: 500;
+        src: url("assets/fonts/oswald-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Oswald";
+        font-weight: 600;
+        src: url("assets/fonts/oswald-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Oswald";
+        font-weight: 700;
+        src: url("assets/fonts/oswald-latin-700-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Playfair Display";
+        font-style: italic;
+        font-weight: 400;
+        src: url("assets/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Playfair Display";
+        font-style: italic;
+        font-weight: 500;
+        src: url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Mono";
+        font-weight: 400;
+        src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Mono";
+        font-weight: 500;
+        src: url("assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Mono";
+        font-weight: 600;
+        src: url("assets/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Hyundai Sans Head";
+        font-weight: 400;
+        src: url("assets/fonts/HyundaiSansHead-Regular.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Hyundai Sans Head";
+        font-weight: 500;
+        src: url("assets/fonts/HyundaiSansHead-Medium.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Hyundai Sans Head";
+        font-weight: 700;
+        src: url("assets/fonts/HyundaiSansHead-Bold.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Hyundai Sans Text";
+        font-weight: 400;
+        src: url("assets/fonts/HyundaiSansText-Regular.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Hyundai Sans Text";
+        font-weight: 500;
+        src: url("assets/fonts/HyundaiSansText-Medium.woff2") format("woff2");
+      }
+
+      :root {
+        --night-0: #0b1622;
+        --night-1: #132438;
+        --night-2: #182a38;
+        --teal-0: #2b4449;
+        --teal-1: #547175;
+        --cream: #efdec4;
+        --ocean: #567476;
+        --gold: #d9c48a;
+        --gold-dim: #c9b47c;
+        --kicker: #efe6d2;
+        --ink: #f4efe6;
+        --grey: #8f9aa3;
+        --pin: #d5532a;
+        --feg: #0a7537;
+        --feg-deep: #063d21;
+        --feg-glow: #4fc27a;
+        --bronze: #b0b08b;
+        --bronze-light: #dcdaa4;
+        --ga-green: #009e60;
+        --ga-yellow: #fcd116;
+        --ga-blue: #3a75c4;
+        --laterite: #b5532c;
+        --laterite-dark: #9c4424;
+        --dust: #d9875a;
+        --silhouette: #0f1c26;
+      }
+
+      /* calques d'une scène */
+      .abs {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .full {
+        position: absolute;
+        inset: 0;
+      }
+      svg.full {
+        width: 1920px;
+        height: 1080px;
+      }
+      .world {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 50%;
+      }
+
+      /* en-tête d'acte et tampon lieu · date */
+      .hdr,
+      .stamp {
+        position: absolute;
+        top: 50px;
+        font-family: "Hyundai Sans Head", sans-serif;
+        font-weight: 500;
+        font-size: 19px;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #8f9aa3;
+        z-index: 50;
+      }
+      .hdr {
+        left: 64px;
+      }
+      .stamp {
+        right: 64px;
+        color: #c9b47c;
+      }
+
+      /* carte d'information */
+      .card {
+        position: absolute;
+        padding: 24px 36px 24px 30px;
+        border-radius: 10px;
+        background: rgba(28, 35, 41, 0.92);
+        border-left: 5px solid #d9c48a;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        z-index: 30;
+      }
+      .card.feg {
+        border-left-color: #4fc27a;
+      }
+      .card.alert {
+        border-left-color: #d5532a;
+      }
+      .card.bare {
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+      }
+      .card .k {
+        display: block;
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 36px;
+        line-height: 1.15;
+        color: #efe6d2;
+        margin-bottom: 10px;
+      }
+      .card .t {
+        display: block;
+        font-family: "Oswald", sans-serif;
+        font-weight: 700;
+        font-size: 104px;
+        line-height: 1.02;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: #d9c48a;
+        white-space: nowrap;
+      }
+      .card .t.w {
+        color: #f4efe6;
+      }
+      .card .t.r {
+        color: #e0643a;
+      }
+      .card .t.g {
+        color: #4fc27a;
+      }
+      .card .s {
+        display: block;
+        margin-top: 14px;
+        font-family: "Hyundai Sans Head", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #f4efe6;
+        white-space: nowrap;
+      }
+      .card .m {
+        display: block;
+        margin-top: 10px;
+        font-family: "IBM Plex Mono", monospace;
+        font-weight: 500;
+        font-size: 28px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #9fb0b8;
+        white-space: nowrap;
+      }
+
+      /* pastille + épingle */
+      .chip {
+        position: absolute;
+        padding: 10px 18px 9px;
+        border-radius: 4px;
+        background: #1c252e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-family: "IBM Plex Mono", monospace;
+        font-weight: 500;
+        font-size: 28px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #e8e2d4;
+        white-space: nowrap;
+        z-index: 25;
+      }
+      .chip b {
+        font-weight: 600;
+        color: #d9c48a;
+      }
+      .pin {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        margin: -9px 0 0 -9px;
+        border-radius: 50%;
+        background: #d5532a;
+        box-shadow: 0 0 0 3px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.4);
+        z-index: 26;
+      }
+      .pin i {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+        border-radius: 50%;
+        background: rgba(213, 83, 42, 0.32);
+      }
+
+      /* phrase pleine page (statement), comme « Rien. » dans la référence */
+      .statement {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        font-family: "Hyundai Sans Head", sans-serif;
+        font-weight: 700;
+        color: #f4efe6;
+      }
+
+      /* plaque de métal brossé (référence : plaque « Jerry Sanders ») */
+      .plaque {
+        position: absolute;
+        border-radius: 12px;
+        background:
+          repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, rgba(0, 0, 0, 0.03) 1px 3px),
+          linear-gradient(180deg, #5d6b75 0%, #4a5660 55%, #3d4851 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+          0 22px 40px rgba(0, 0, 0, 0.45);
+        z-index: 20;
+      }
+      .plaque .tile {
+        position: absolute;
+        left: 30px;
+        top: 30px;
+        width: 104px;
+        height: 78px;
+        border-radius: 6px;
+        background: #1b232b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Oswald", sans-serif;
+        font-weight: 700;
+        font-size: 30px;
+        color: #f4efe6;
+        letter-spacing: 0.04em;
+      }
+      .plaque .nm {
+        position: absolute;
+        left: 160px;
+        top: 38px;
+        font-family: "Hyundai Sans Head", sans-serif;
+        font-weight: 700;
+        font-size: 30px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #f4efe6;
+        white-space: nowrap;
+      }
+      .plaque .rl {
+        position: absolute;
+        left: 160px;
+        top: 84px;
+        font-family: "IBM Plex Mono", monospace;
+        font-weight: 500;
+        font-size: 28px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #c9d2d8;
+        white-space: nowrap;
+      }
+      .plaque .screw {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #c9d2d8, #6d7a84 70%);
+      }
+
+      /* crédits discrets (carte OSM, musique) */
+      .credit {
+        position: absolute;
+        right: 64px;
+        bottom: 40px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        color: rgba(244, 239, 230, 0.55);
+        white-space: nowrap;
+        z-index: 50;
+      }
+
+    </style>
+  </head>
+  <body>
+    <!-- Alain-Claude Kouakoua, le bâtisseur (film court). Généré par feg-portrait-kit/tools/build.mjs depuis tools/film.json (scènes, ancres, sons). -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="65.123" data-width="1920" data-height="1080">
+      <div id="sc-forteresse" data-composition-id="forteresse" data-composition-src="compositions/forteresse.html" data-start="0" data-duration="11.334" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-nom" data-composition-id="nom" data-composition-src="compositions/nom.html" data-start="11.334" data-duration="5.804" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-rewind" data-composition-id="rewind" data-composition-src="compositions/rewind.html" data-start="17.138" data-duration="4.337" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-route" data-composition-id="route" data-composition-src="compositions/route.html" data-start="21.475" data-duration="9.042" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-lambarene" data-composition-id="lambarene" data-composition-src="compositions/lambarene.html" data-start="30.517" data-duration="5.311" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-holding" data-composition-id="holding" data-composition-src="compositions/holding.html" data-start="35.828" data-duration="6.594" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-capitale" data-composition-id="capitale" data-composition-src="compositions/capitale.html" data-start="42.422" data-duration="7.381" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-feg" data-composition-id="feg" data-composition-src="compositions/feg.html" data-start="49.803" data-duration="8.837" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-fin" data-composition-id="fin" data-composition-src="compositions/fin.html" data-start="58.64" data-duration="6.483" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <audio id="vo-C01" src="assets/voice/C01.wav" data-start="1" data-duration="3.131" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-C02" src="assets/voice/C02.wav" data-start="4.581" data-duration="6.403" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-C03" src="assets/voice/C03.wav" data-start="11.784" data-duration="5.004" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-C04" src="assets/voice/C04.wav" data-start="17.688" data-duration="3.767" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-C05" src="assets/voice/C05.wav" data-start="21.575" data-duration="8.642" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-C06" src="assets/voice/C06.wav" data-start="30.917" data-duration="4.611" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-C07" src="assets/voice/C07.wav" data-start="36.228" data-duration="5.844" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-C08" src="assets/voice/C08.wav" data-start="42.872" data-duration="6.581" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-C09" src="assets/voice/C09.wav" data-start="50.253" data-duration="7.887" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-C10" src="assets/voice/C10.wav" data-start="59.14" data-duration="3.183" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="bgm" src="assets/music/crossing-the-divide-court.mp3" data-start="0" data-duration="65.123" data-media-start="0" data-track-index="50" data-volume="1" data-fade-in="0.6" data-fade-out="2.2" data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.55},{"t":0.55,"v":0.55},{"t":0.95,"v":0.4},{"t":4.131,"v":0.4},{"t":4.531,"v":0.4},{"t":11.334,"v":0.4},{"t":11.734,"v":0.32},{"t":17.238,"v":0.32},{"t":17.638,"v":0.32},{"t":21.125,"v":0.32},{"t":21.525,"v":0.32},{"t":30.467,"v":0.32},{"t":30.867,"v":0.32},{"t":35.778,"v":0.32},{"t":36.178,"v":0.27},{"t":42.422,"v":0.27},{"t":42.822,"v":0.27},{"t":49.803,"v":0.27},{"t":50.203,"v":0.27},{"t":58.69,"v":0.27},{"t":59.09,"v":0.27},{"t":62.403,"v":0.27},{"t":62.823,"v":0.5}]}]}'></audio>
+      <audio id="sfx-porte" src="assets/sfx/impact-bass-2.mp3" data-start="9.871" data-duration="2.59" data-track-index="60" data-volume="0.06"></audio>
+      <audio id="sfx-rewind" src="assets/sfx/whoosh-cinematic.mp3" data-start="16.238" data-duration="5.54" data-track-index="61" data-volume="0.14"></audio>
+      <audio id="sfx-pin-lb" src="assets/sfx/pop.mp3" data-start="32.037" data-duration="0.72" data-track-index="62" data-volume="0.3"></audio>
+      <audio id="sfx-cle" src="assets/sfx/impact-bass-1.mp3" data-start="40.478" data-duration="2.11" data-track-index="63" data-volume="0.09"></audio>
+      <audio id="sfx-pin-a" src="assets/sfx/pop.mp3" data-start="43.137" data-duration="0.72" data-track-index="64" data-volume="0.25"></audio>
+      <audio id="sfx-pin-c" src="assets/sfx/pop.mp3" data-start="44.032" data-duration="0.72" data-track-index="65" data-volume="0.25"></audio>
+      <audio id="sfx-pin-m" src="assets/sfx/pop.mp3" data-start="45.322" data-duration="0.72" data-track-index="60" data-volume="0.25"></audio>
+      <audio id="sfx-envol" src="assets/sfx/whoosh-short.mp3" data-start="59.24" data-duration="0.57" data-track-index="61" data-volume="0.3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

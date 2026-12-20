@@ -1,0 +1,41 @@
+{
+  "film": "long",
+  "note": "Voix off du film long (version libre, ≈ 3 min 30). Texte lu par la voix : nombres en toutes lettres. Une passe par groupe d'actes pour garder une prosodie continue. Source : biographie fournie par la FEG (BIOGRAPHIE d'ALAIN-CLAUDE KOUAKOUA).",
+  "passes": [
+    ["L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08"],
+    ["L09", "L10", "L11", "L12", "L13", "L14", "L15", "L16", "L17", "L18", "L19"],
+    ["L20", "L21", "L22", "L23", "L24", "L25", "L26", "L27", "L28", "L29", "L30"]
+  ],
+  "lines": [
+    { "id": "L01", "act": "I", "text": "Il y a des forteresses que l'on croit imprenables." },
+    { "id": "L02", "act": "I", "text": "Colas Gabon en était une : la filiale d'un puissant groupe français, Bouygues." },
+    { "id": "L03", "act": "I", "text": "Ce que beaucoup tenaient pour impensable, un homme l'a accompli : en prendre le contrôle." },
+    { "id": "L04", "act": "I", "text": "Ce n'est pas une simple opération financière. C'est un acte de souveraineté économique." },
+    { "id": "L05", "act": "I", "text": "Cet homme, c'est Alain-Claude Kouakoua." },
+    { "id": "L06", "act": "I", "text": "Président de la Fédération des Entreprises du Gabon, il est aujourd'hui le patron des patrons." },
+    { "id": "L07", "act": "I", "text": "Mais comment un entrepreneur aux débuts modestes bâtit-il un groupe à capitaux cent pour cent gabonais ?" },
+    { "id": "L08", "act": "I", "text": "Pour le comprendre, il faut remonter le temps." },
+    { "id": "L09", "act": "II", "text": "Mille neuf cent cinquante-neuf. Comme la jeune République gabonaise, dont il porte les couleurs, Alain-Claude Kouakoua voit le jour." },
+    { "id": "L10", "act": "II", "text": "Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports : le transport et la commercialisation des produits pétroliers et du gaz." },
+    { "id": "L11", "act": "II", "text": "Il apprend le terrain. Il apprend l'humilité du travail bien fait. Il apprend la patience." },
+    { "id": "L12", "act": "II", "text": "Vient ensuite Mika Services, qui élargit son champ d'action aux hydrocarbures et au BTP." },
+    { "id": "L13", "act": "II", "text": "Deux mille neuf. Lambaréné accueille les fêtes tournantes de l'indépendance." },
+    { "id": "L14", "act": "II", "text": "Ses entreprises y décrochent une série de marchés publics, qui révèlent au pays tout entier l'étendue de son savoir-faire." },
+    { "id": "L15", "act": "III", "text": "Trois ans plus tard, devant la croissance de ses sociétés, il prend une décision visionnaire : les rassembler sous une seule et même bannière." },
+    { "id": "L16", "act": "III", "text": "La Holding A.C.K." },
+    { "id": "L17", "act": "III", "text": "Le groupe rayonne aujourd'hui dans les travaux publics, le transport d'hydrocarbures, la logistique, la manutention, les activités portuaires et le transit." },
+    { "id": "L18", "act": "III", "text": "À la tête de près de mille salariés, il fait vivre, indirectement, des milliers de familles gabonaises." },
+    { "id": "L19", "act": "III", "text": "Il rejoint ainsi le cercle restreint des entrepreneurs qui ont bâti des groupes à capitaux cent pour cent nationaux, aux côtés du banquier Henri-Claude Oyima, ou de Jean-Baptiste Bikalou." },
+    { "id": "L20", "act": "IV", "text": "Avec l'avènement de la Cinquième République, sous l'impulsion du Président de la République, Brice Clotaire Oligui Nguema, son expertise trouve une scène à la mesure de ses ambitions." },
+    { "id": "L21", "act": "IV", "text": "Quand il faut transformer le carrefour Acaé, nœud stratégique entre Libreville et Owendo, c'est vers lui que l'on se tourne. Zones vertes, équipements sportifs, stationnement organisé." },
+    { "id": "L22", "act": "IV", "text": "La confiance se renouvelle : l'échangeur du Camp de Gaulle, la lutte contre l'érosion côtière sur le front de mer, un complexe sportif." },
+    { "id": "L23", "act": "IV", "text": "Chantier après chantier, le nouveau visage de la capitale se dessine." },
+    { "id": "L24", "act": "V", "text": "Pour lui, la réussite individuelle n'a de sens que si elle sert le collectif. Sa rigueur lui vaut des responsabilités majeures dans les institutions sociales du pays." },
+    { "id": "L25", "act": "V", "text": "Puis, par la confiance unanime de ses pairs, le milieu des affaires le porte à la tête de la Fédération des Entreprises du Gabon. Il y succède à Henri-Claude Oyima, appelé au gouvernement." },
+    { "id": "L26", "act": "V", "text": "Être le patron des patrons, pour lui, c'est porter sans relâche la voix et les intérêts des entreprises gabonaises." },
+    { "id": "L27", "act": "V", "text": "En juin deux mille vingt-six, le Haut Conseil pour l'Investissement. Puis, le vingt-sept juin, au palais des congrès, le Gabon Economic Forum." },
+    { "id": "L28", "act": "V", "text": "Au total, deux cent cinquante-huit recommandations. Une feuille de route pour l'environnement des affaires." },
+    { "id": "L29", "act": "E", "text": "Alain-Claude Kouakoua n'a pas besoin du miroir d'un autre pour se définir." },
+    { "id": "L30", "act": "E", "text": "Un nom qui suffit désormais à lui-même. Un modèle pour les entrepreneurs gabonais de demain." }
+  ]
+}

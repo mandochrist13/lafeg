@@ -1,0 +1,69 @@
+<template>
+  <!-- Mika Services (long, L12) : « Vient ensuite Mika Services, qui élargit son champ d'action aux
+       hydrocarbures et au BTP. » Le chantier au matin : la grue hisse le panneau, deux épingles. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2b4449;
+    }
+    #sv-world {
+      transform-origin: 1100px 700px;
+    }
+  </style>
+  <div id="root" data-composition-id="services" data-width="1920" data-height="1080">
+    <div id="sv-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#29434a" />
+            <stop offset="0.55" stop-color="#5d7778" />
+            <stop offset="0.85" stop-color="#cfae86" />
+          </linearGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#sv-sky)" />
+        <circle cx="1680" cy="420" r="58" fill="#ffe7b8" opacity="0.9" />
+        <path d="M0 700 C300 630 560 670 860 642 C1160 616 1420 676 1920 640 L1920 840 L0 840 Z" fill="#33504f" />
+        <g id="sv-forest"></g>
+        <rect x="0" y="830" width="1920" height="140" fill="#b5532c" />
+        <rect x="0" y="830" width="1920" height="6" fill="#d27b4a" opacity="0.7" />
+        <g id="sv-yard"></g>
+        <rect x="0" y="968" width="1920" height="112" fill="#17301f" />
+      </svg>
+    </div>
+    <div id="sv-hdr" class="hdr" data-layout-ignore></div>
+    <div id="sv-stamp" class="stamp" data-layout-ignore></div>
+    <div id="sv-card" class="card" style="left: 150px; top: 140px">
+      <span class="k">vient ensuite</span>
+      <span class="t">Mika Services</span>
+      <span class="m">Hydrocarbures · BTP</span>
+    </div>
+    <svg class="full" viewBox="0 0 1920 1080" style="position: absolute; left: 0; top: 0; z-index: 24" data-layout-ignore>
+      <line id="sv-l1" x1="785" y1="820" x2="652" y2="606" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+      <line id="sv-l2" x1="1500" y1="640" x2="1604" y2="528" stroke="#e8e2d4" stroke-width="1.5" stroke-dasharray="5 4" opacity="0" />
+    </svg>
+    <div id="sv-p1" class="pin" style="left: 785px; top: 820px"><i></i></div>
+    <div id="sv-p2" class="pin" style="left: 1500px; top: 640px"><i></i></div>
+    <div id="sv-ch1" class="chip" style="left: 400px; top: 560px">Hydrocarbures</div>
+    <div id="sv-ch2" class="chip" style="left: 1600px; top: 480px">BTP</div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("services");
+      var tl = gsap.timeline({ paused: true });
+      K.forest(document.getElementById("sv-forest"), { w: 1920, y: 836, h: 110, r: 60, depth: 10, fill: "#1b372c", seed: 19 });
+      K.yard(document.getElementById("sv-yard"), { id: "sv-yd", x: 1120, y: 962, s: 0.78 });
+      gsap.set(["#sv-card", "#sv-p1", "#sv-p2", "#sv-ch1", "#sv-ch2"], { opacity: 0 });
+      S.header(tl, "sv");
+      K.drift(tl, "#sv-world", S.dur, { s0: 1.0, s1: 1.04, x1: -10 });
+      tl.fromTo("#sv-yd-sign", { y: 320 }, { y: 0, duration: 2.6, ease: "power2.inOut" }, 0.2);
+      tl.fromTo("#sv-yd-trolley", { x: -120 }, { x: 0, duration: 2.6, ease: "power2.inOut" }, 0.2);
+      K.card(tl, "#sv-card", S.A("sv.services") - 0.1);
+      K.pin(tl, { pin: "#sv-p1", line: "#sv-l1", chip: "#sv-ch1" }, S.A("sv.hydro") - 0.2);
+      K.pin(tl, { pin: "#sv-p2", line: "#sv-l2", chip: "#sv-ch2" }, S.A("sv.btp") - 0.2);
+      K.end(tl, S);
+      window.__timelines["services"] = tl;
+    })();
+  </script>
+</template>

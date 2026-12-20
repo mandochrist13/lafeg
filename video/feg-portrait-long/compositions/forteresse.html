@@ -1,0 +1,211 @@
+<template>
+  <!-- Ouverture : la forteresse que l'on croit imprenable (Colas Gabon, filiale de Bouygues). Un homme
+       s'avance, la porte s'ouvre. Version longue : « impensable », « pas une simple opération financière »,
+       « un acte de souveraineté économique » (le fanion prend les couleurs du Gabon). -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    #fo-world {
+      transform-origin: 960px 880px;
+    }
+  </style>
+  <div id="root" data-composition-id="forteresse" data-width="1920" data-height="1080">
+    <div id="fo-world" class="world">
+      <svg id="fo-svg" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <linearGradient id="fo-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1622" />
+            <stop offset="0.62" stop-color="#14283a" />
+            <stop offset="1" stop-color="#1f3747" />
+          </linearGradient>
+          <radialGradient id="fo-moon" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#efe6d2" stop-opacity="0.22" />
+            <stop offset="0.45" stop-color="#efe6d2" stop-opacity="0.1" />
+            <stop offset="1" stop-color="#efe6d2" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="fo-beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4efe6" stop-opacity="0.24" />
+            <stop offset="1" stop-color="#f4efe6" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="fo-warm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe7b0" />
+            <stop offset="1" stop-color="#f2a94e" />
+          </linearGradient>
+          <linearGradient id="fo-spillg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd88a" stop-opacity="0.75" />
+            <stop offset="1" stop-color="#ffd88a" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="fo-penclip"><path d="M962 300 L1074 330 L962 360 Z" /></clipPath>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#fo-sky)" />
+        <circle cx="1530" cy="220" r="210" fill="url(#fo-moon)" />
+        <circle cx="1530" cy="220" r="58" fill="#e9e0c9" opacity="0.16" />
+        <!-- collines lointaines -->
+        <path d="M0 860 C240 800 420 830 640 812 C880 792 1060 826 1300 806 C1520 788 1700 820 1920 800 L1920 1080 L0 1080 Z" fill="#11212e" />
+        <!-- projecteurs (derrière les tours) -->
+        <polygon id="fo-beam1" points="490,560 300,-60 640,-60" fill="url(#fo-beam)" />
+        <polygon id="fo-beam2" points="1430,560 1280,-60 1620,-60" fill="url(#fo-beam)" />
+        <g id="fo-fort"></g>
+        <!-- sol et chemin vers la porte -->
+        <path d="M0 958 C400 948 700 962 960 958 C1220 954 1520 946 1920 956 L1920 1080 L0 1080 Z" fill="#0c1923" />
+        <path d="M900 958 L1020 958 L1240 1080 L680 1080 Z" fill="#14242f" />
+        <path id="fo-spill" d="M902 958 L1018 958 L1300 1080 L620 1080 Z" fill="url(#fo-spillg)" opacity="0" />
+        <g id="fo-man"></g>
+      </svg>
+    </div>
+    <div id="fo-hdr" class="hdr" data-layout-ignore></div>
+    <div id="fo-stamp" class="stamp" data-layout-ignore></div>
+    <div id="fo-c1" class="card bare" style="left: 150px; top: 150px">
+      <span class="k">des forteresses que l'on croit</span>
+      <span class="t w">imprenables</span>
+    </div>
+    <div id="fo-c2" class="card" style="left: 150px; top: 140px">
+      <span class="k">filiale du puissant groupe français</span>
+      <span class="t">Colas Gabon</span>
+      <span class="m">Groupe Bouygues · France</span>
+    </div>
+    <div id="fo-c3" class="card bare" style="left: 150px; top: 150px">
+      <span class="k">ce que beaucoup tenaient pour</span>
+      <span class="t w">impensable</span>
+    </div>
+    <div id="fo-op" class="chip" style="left: 1236px; top: 382px">Une simple opération financière<i id="fo-strike" style="position: absolute; left: 10px; right: 10px; top: 50%; height: 3px; background: #d5532a; transform-origin: 0 50%"></i></div>
+    <div id="fo-c4" class="card feg" style="left: 150px; top: 140px">
+      <span class="k">un acte de</span>
+      <span class="t">souveraineté<br />économique</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("forteresse");
+      var tl = gsap.timeline({ paused: true });
+      var fort = document.getElementById("fo-fort");
+      var LIT = "#cbbd9f",
+        SHADE = "#a7987b",
+        TOP = "#ddd1b4",
+        SLIT = "#262c33";
+      function rect(x, y, w, h, f, p) {
+        return K.svg("rect", { x: x, y: y, width: w, height: h, fill: f }, p || fort);
+      }
+      function merlons(x0, x1, y, w, h, step, f) {
+        for (var x = x0; x + w <= x1 + 0.5; x += step) rect(x, y, w, h, f);
+      }
+      // donjon (au fond)
+      rect(800, 450, 320, 520, SHADE);
+      rect(800, 450, 160, 520, LIT);
+      merlons(800, 1120, 414, 38, 38, 47, TOP);
+      rect(800, 450, 320, 8, TOP);
+      [860, 1036].forEach(function (x) {
+        rect(x, 520, 14, 46, SLIT);
+      });
+      rect(944, 500, 32, 60, "#f0be6e").setAttribute("opacity", "0.55");
+      // mât et fanion
+      rect(958, 292, 4, 124, "#8a8f94");
+      var pen = K.svg("path", { id: "fo-pen", d: "M962 300 L1074 330 L962 360 Z", fill: "#6f8796" }, fort);
+      var ga = K.svg("g", { id: "fo-penga", "clip-path": "url(#fo-penclip)" }, fort);
+      rect(962, 300, 112, 20, "#009e60", ga);
+      rect(962, 320, 112, 20, "#fcd116", ga);
+      rect(962, 340, 112, 20, "#3a75c4", ga);
+      // remparts
+      rect(470, 700, 980, 270, LIT);
+      rect(960, 700, 490, 270, SHADE);
+      merlons(474, 1446, 664, 42, 38, 70, TOP);
+      rect(470, 700, 980, 8, TOP);
+      // tours
+      [
+        [400, LIT],
+        [1340, SHADE],
+      ].forEach(function (tw) {
+        rect(tw[0], 590, 180, 380, tw[1]);
+        rect(tw[0], 590, 180, 8, TOP);
+        merlons(tw[0] + 4, tw[0] + 176, 554, 36, 36, 48, TOP);
+        rect(tw[0] + 82, 650, 16, 52, SLIT);
+        rect(tw[0] + 82, 760, 16, 52, SLIT);
+      });
+      // joints de pierre (quelques assises)
+      for (var y = 760; y < 960; y += 54) K.svg("line", { x1: 470, y1: y, x2: 1450, y2: y, stroke: "#000", "stroke-opacity": 0.07, "stroke-width": 2 }, fort);
+      // porte : lumière derrière, deux battants
+      K.svg("path", { id: "fo-glow", d: "M892 960 L892 820 A68 68 0 0 1 1028 820 L1028 960 Z", fill: "url(#fo-warm)", opacity: 0 }, fort);
+      K.svg("path", { d: "M884 960 L884 818 A76 76 0 0 1 1036 818 L1036 960", fill: "none", stroke: "#8d7f66", "stroke-width": 10 }, fort);
+      var dl = K.svg("g", { id: "fo-doorL" }, fort);
+      var dr = K.svg("g", { id: "fo-doorR" }, fort);
+      K.svg("path", { d: "M892 960 L892 820 A68 68 0 0 1 960 752 L960 960 Z", fill: "#3b2c22" }, dl);
+      K.svg("path", { d: "M960 960 L960 752 A68 68 0 0 1 1028 820 L1028 960 Z", fill: "#33261d" }, dr);
+      [892, 960].forEach(function (x0, k) {
+        var g = k ? dr : dl;
+        for (var x = x0 + 17; x < x0 + 68; x += 17) K.svg("line", { x1: x, y1: 790, x2: x, y2: 960, stroke: "#22180f", "stroke-width": 2 }, g);
+        rect(x0, 852, 68, 8, "#1c1712", g);
+        rect(x0, 912, 68, 8, "#1c1712", g);
+      });
+      // plaque de l'entrée
+      rect(866, 712, 188, 34, "#1b232b");
+      var lab = K.svg("text", { x: 960, y: 736, "text-anchor": "middle", fill: "#d9c48a", "font-family": "Oswald", "font-weight": 600, "font-size": 19, "letter-spacing": "3.5" }, fort);
+      lab.textContent = "COLAS GABON";
+      lab.setAttribute("data-layout-ignore", "");
+      // l'homme : silhouette sans visage, costume bleu nuit
+      K.ack(document.getElementById("fo-man"), { id: "fo-p", s: 0.3 });
+      gsap.set("#fo-man", { x: 640, y: 960, opacity: 0 });
+      gsap.set("#fo-penga", { scaleY: 0, svgOrigin: "962 330" });
+      gsap.set("#fo-doorL", { svgOrigin: "892 900" });
+      gsap.set("#fo-doorR", { svgOrigin: "1028 900" });
+      gsap.set(["#fo-c1", "#fo-c2", "#fo-c3", "#fo-c4", "#fo-op"], { opacity: 0 });
+      gsap.set("#fo-c1 .k, #fo-c1 .t", { opacity: 0 });
+      gsap.set("#fo-strike", { scaleX: 0 });
+
+      S.header(tl, "fo");
+      // plan : lente poussée vers la porte ; les projecteurs balaient la nuit
+      K.drift(tl, "#fo-world", S.dur, { s0: 1.0, s1: 1.08, y1: 10 });
+      gsap.set("#fo-beam1", { svgOrigin: "490 560", rotation: -14 });
+      gsap.set("#fo-beam2", { svgOrigin: "1430 560", rotation: 12 });
+      var tCtrl = S.A("fo.ctrl");
+      var sweep = Math.max(1.6, tCtrl - 0.2);
+      var n = Math.max(1, Math.round(sweep / 2.6));
+      tl.to("#fo-beam1", { rotation: 16, duration: sweep / (n * 2), ease: "sine.inOut", yoyo: true, repeat: n * 2 - 1 }, 0);
+      tl.to("#fo-beam2", { rotation: -16, duration: sweep / (n * 2), ease: "sine.inOut", yoyo: true, repeat: n * 2 - 1 }, 0);
+      // les faisceaux se posent sur la porte quand elle s'ouvre
+      tl.to("#fo-beam1", { rotation: 34, duration: 0.8, ease: "power2.inOut" }, tCtrl - 0.1);
+      tl.to("#fo-beam2", { rotation: -34, duration: 0.8, ease: "power2.inOut" }, tCtrl - 0.1);
+
+      // « des forteresses que l'on croit… imprenables »
+      tl.set("#fo-c1", { opacity: 1 }, 0);
+      K.blurIn(tl, "#fo-c1 .k", S.A("fo.forts") - 0.15, 0.4);
+      K.blurIn(tl, "#fo-c1 .t", S.A("fo.impr") - 0.05, 0.4, 14);
+      K.out(tl, "#fo-c1", S.A("fo.colas") - 0.3);
+      // « Colas Gabon, filiale du puissant groupe français Bouygues »
+      K.card(tl, "#fo-c2", S.A("fo.colas") - 0.05);
+      // « un homme… en a pris le contrôle »
+      var tMan = S.A("fo.homme") - 0.25;
+      if (S.has("fo.imp")) {
+        K.out(tl, "#fo-c2", S.A("fo.imp") - 0.45);
+        K.card(tl, "#fo-c3", S.A("fo.imp") - 0.3);
+      }
+      var walk = Math.max(1.2, tCtrl - tMan - 0.1);
+      tl.to("#fo-man", { opacity: 1, duration: 0.3, ease: "power1.out" }, tMan);
+      tl.fromTo("#fo-man", { x: 640 }, { x: 846, duration: walk, ease: "power1.inOut" }, tMan);
+      var steps = Math.max(2, Math.round(walk / 0.26));
+      tl.fromTo("#fo-p", { y: 0 }, { y: -4, duration: walk / steps, ease: "sine.inOut", yoyo: true, repeat: steps - 1 }, tMan);
+      tl.to("#fo-doorL", { scaleX: 0.12, duration: 1.0, ease: "power2.inOut" }, tCtrl - 0.05);
+      tl.to("#fo-doorR", { scaleX: 0.12, duration: 1.0, ease: "power2.inOut" }, tCtrl - 0.05);
+      tl.to("#fo-glow", { opacity: 1, duration: 0.8, ease: "power1.out" }, tCtrl);
+      tl.to("#fo-spill", { opacity: 1, duration: 1.0, ease: "power1.out" }, tCtrl + 0.1);
+      tl.to("#fo-man", { x: 916, duration: 1.4, ease: "power1.inOut" }, tCtrl + 0.4);
+      // version longue : « pas une simple opération financière » → « un acte de souveraineté économique »
+      if (S.has("fo.op")) {
+        K.out(tl, "#fo-c3", S.A("fo.op") - 0.6);
+        K.blurIn(tl, "#fo-op", S.A("fo.op") - 0.2, 0.3, 8);
+        tl.to("#fo-strike", { scaleX: 1, duration: 0.35, ease: "power2.out" }, S.A("fo.opx"));
+        tl.to("#fo-op", { opacity: 0.45, duration: 0.3 }, S.A("fo.opx") + 0.4);
+        var tS = S.A("fo.souv");
+        K.out(tl, "#fo-op", tS - 0.3);
+        tl.to("#fo-pen", { scaleY: 0, svgOrigin: "962 330", duration: 0.35, ease: "power2.in" }, tS - 0.35);
+        tl.to("#fo-penga", { scaleY: 1, duration: 0.5, ease: "back.out(1.8)" }, tS);
+        K.card(tl, "#fo-c4", tS - 0.15);
+      }
+      K.end(tl, S);
+      window.__timelines["forteresse"] = tl;
+    })();
+  </script>
+</template>

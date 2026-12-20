@@ -1,0 +1,145 @@
+<template>
+  <!-- Le triptyque (long, L11) : trois plans coupés sur « Il apprend… » (la seule suite de coupes rapides,
+       comme « Pas une usine… » dans la référence).
+       1. le terrain : une botte sur la latérite, des traces de pneus, un piquet de géomètre ;
+       2. l'humilité du travail bien fait : un niveau à bulle sur un mur ; la bulle se cale au centre ;
+       3. la patience : le soleil traverse le ciel au-dessus de la piste, le jour tombe. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    .tp-panel {
+      position: absolute;
+      inset: 0;
+    }
+    .tp-panel .card {
+      left: 150px;
+      top: 150px;
+    }
+  </style>
+  <div id="root" data-composition-id="triptyque" data-width="1920" data-height="1080">
+    <div id="tp-p1" class="tp-panel">
+      <svg class="full" viewBox="0 0 1920 1080">
+        <defs>
+          <linearGradient id="tp-top" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a1208" stop-opacity="0.62" />
+            <stop offset="1" stop-color="#2a1208" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="#a84a26" />
+        <g id="tp-soil"></g>
+        <g id="tp-boot"></g>
+        <rect width="1920" height="170" fill="url(#tp-top)" />
+      </svg>
+      <div class="card bare"><span class="k">il apprend</span><span class="t w">le terrain</span></div>
+    </div>
+    <div id="tp-p2" class="tp-panel">
+      <svg class="full" viewBox="0 0 1920 1080">
+        <rect width="1920" height="1080" fill="#1a2733" />
+        <g id="tp-wall"></g>
+        <g id="tp-level"></g>
+      </svg>
+      <div class="card bare"><span class="k">il apprend</span><span class="t w">l'humilité</span><span class="s">du travail bien fait</span></div>
+    </div>
+    <div id="tp-p3" class="tp-panel">
+      <svg class="full" viewBox="0 0 1920 1080">
+        <defs>
+          <linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop id="tp-sky0" offset="0" stop-color="#2b4449" />
+            <stop id="tp-sky1" offset="1" stop-color="#d9a77a" />
+          </linearGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#tp-sky)" />
+        <rect id="tp-night" width="1920" height="1080" fill="#0b1622" opacity="0" />
+        <circle id="tp-sun" cx="0" cy="0" r="64" fill="#ffe2a8" />
+        <g id="tp-land"></g>
+      </svg>
+      <div class="card bare"><span class="k">il apprend</span><span class="t w">la patience</span></div>
+    </div>
+    <div id="tp-hdr" class="hdr" data-layout-ignore></div>
+    <div id="tp-stamp" class="stamp" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("triptyque");
+      var tl = gsap.timeline({ paused: true });
+      var rnd = K.rng(11);
+      // 1. le sol : grain de latérite, deux traces de pneus, une botte, un piquet
+      var soil = document.getElementById("tp-soil");
+      for (var i = 0; i < 260; i++) {
+        K.svg("ellipse", { cx: (rnd() * 1920).toFixed(0), cy: (rnd() * 1080).toFixed(0), rx: (3 + rnd() * 14).toFixed(1), ry: (2 + rnd() * 6).toFixed(1), fill: rnd() < 0.5 ? "#8f3d1f" : "#c4663a", opacity: 0.6 }, soil);
+      }
+      [520, 820].forEach(function (y0) {
+        for (var x = -40; x < 1960; x += 46) K.svg("rect", { x: x, y: y0, width: 30, height: 96, rx: 6, fill: "#7f351b", opacity: 0.55, transform: "skewX(-12)" }, soil);
+      });
+      var boot = document.getElementById("tp-boot");
+      K.svg("ellipse", { cx: 1290, cy: 860, rx: 250, ry: 40, fill: "#000", opacity: 0.25 }, boot);
+      K.svg("path", { d: "M1120 560 L1270 560 L1280 760 C1380 770 1470 790 1500 830 L1500 868 L1080 868 L1084 800 Z", fill: "#3b2a1f" }, boot);
+      K.svg("path", { d: "M1080 840 L1500 840 L1500 868 L1080 868 Z", fill: "#1d1510" }, boot);
+      K.svg("path", { d: "M1110 560 L1280 560 L1280 600 L1110 600 Z", fill: "#4c382a" }, boot);
+      for (var l = 0; l < 4; l++) K.svg("line", { x1: 1150, y1: 630 + l * 34, x2: 1250, y2: 640 + l * 34, stroke: "#c9b47c", "stroke-width": 5 }, boot);
+      K.svg("rect", { x: 620, y: 420, width: 18, height: 420, fill: "#d9c9a8" }, boot);
+      K.svg("rect", { x: 638, y: 430, width: 70, height: 26, fill: "#d5532a" }, boot);
+      // 2. le mur et le niveau
+      var wall = document.getElementById("tp-wall");
+      for (var r = 0; r < 12; r++) {
+        for (var c = -1; c < 12; c++) {
+          var bx = c * 180 + (r % 2 ? 90 : 0),
+            by = 380 + r * 70;
+          K.svg("rect", { x: bx + 4, y: by + 4, width: 172, height: 62, fill: r % 3 === 1 ? "#a54a27" : "#b5532c" }, wall);
+        }
+      }
+      K.svg("rect", { x: 0, y: 376, width: 1920, height: 4, fill: "#0b1622", opacity: 0.4 }, wall);
+      var lev = document.getElementById("tp-level");
+      K.svg("rect", { x: 560, y: 690, width: 900, height: 96, rx: 10, fill: "#d9a93a" }, lev);
+      K.svg("rect", { x: 560, y: 690, width: 900, height: 20, rx: 10, fill: "#e8c05a" }, lev);
+      K.svg("rect", { x: 900, y: 712, width: 220, height: 52, rx: 26, fill: "#cfe8c2", stroke: "#7b6a2f", "stroke-width": 4 }, lev);
+      K.svg("line", { x1: 980, y1: 712, x2: 980, y2: 764, stroke: "#3b2a1f", "stroke-width": 3 }, lev);
+      K.svg("line", { x1: 1040, y1: 712, x2: 1040, y2: 764, stroke: "#3b2a1f", "stroke-width": 3 }, lev);
+      K.svg("ellipse", { id: "tp-bubble", cx: 1010, cy: 738, rx: 26, ry: 16, fill: "#f6fbe8" }, lev);
+      // 3. la piste au soleil qui passe
+      var land = document.getElementById("tp-land");
+      K.svg("path", { d: "M0 760 C300 700 620 740 960 716 C1300 692 1600 740 1920 720 L1920 1080 L0 1080 Z", fill: "#23403a" }, land);
+      K.forest(land, { w: 1920, y: 830, h: 90, r: 56, depth: 60, fill: "#1a3328", seed: 3 });
+      K.svg("path", { d: "M860 1080 L940 850 L980 850 L1260 1080 Z", fill: "#b5532c" }, land);
+      K.svg("path", { d: "M0 880 L1920 880 L1920 1080 L1260 1080 L980 850 L940 850 L860 1080 L0 1080 Z", fill: "#17301f" }, land);
+
+      S.header(tl, "tp");
+      var t2 = S.A("tp.2") - 0.1,
+        t3 = S.A("tp.3") - 0.1;
+      gsap.set(["#tp-p2", "#tp-p3"], { opacity: 0 });
+      gsap.set(".tp-panel .k, .tp-panel .t, .tp-panel .s", { opacity: 0 });
+      // plan 1
+      K.drift(tl, "#tp-p1 svg", t2, { s0: 1.08, s1: 1.0 });
+      K.blurIn(tl, "#tp-p1 .k", 0.05, 0.3);
+      K.blurIn(tl, "#tp-p1 .t", Math.min(S.A("tp.terrain") - 0.1, t2 - 0.8), 0.35, 12);
+      // plan 2 (coupe franche)
+      tl.set("#tp-p1", { opacity: 0 }, t2);
+      tl.set("#tp-p2", { opacity: 1 }, t2);
+      K.blurIn(tl, "#tp-p2 .k", t2 + 0.02, 0.3);
+      K.blurIn(tl, "#tp-p2 .t", S.A("tp.humilite") - 0.1, 0.35, 12);
+      K.blurIn(tl, "#tp-p2 .s", S.A("tp.humilite") + 0.35, 0.35);
+      tl.fromTo("#tp-bubble", { attr: { cx: 1090 } }, { attr: { cx: 1010 }, duration: Math.max(0.6, t3 - t2 - 0.4), ease: "elastic.out(1, 0.5)" }, t2 + 0.15);
+      // plan 3 (coupe franche) : le soleil traverse, le jour tombe
+      tl.set("#tp-p2", { opacity: 0 }, t3);
+      tl.set("#tp-p3", { opacity: 1 }, t3);
+      K.blurIn(tl, "#tp-p3 .k", t3 + 0.02, 0.3);
+      K.blurIn(tl, "#tp-p3 .t", S.A("tp.patience") - 0.1, 0.35, 12);
+      var d3 = Math.max(1, S.dur - t3);
+      var sun = { a: 0 };
+      function place() {
+        var a = Math.PI * (0.92 - 0.84 * sun.a);
+        document.getElementById("tp-sun").setAttribute("cx", (960 + 780 * Math.cos(a)).toFixed(1));
+        document.getElementById("tp-sun").setAttribute("cy", (900 - 640 * Math.sin(a)).toFixed(1));
+      }
+      place();
+      tl.to(sun, { a: 1, duration: d3, ease: "sine.inOut", onUpdate: place }, t3);
+      tl.to("#tp-night", { opacity: 0.55, duration: d3, ease: "power1.in" }, t3);
+      K.end(tl, S);
+      window.__timelines["triptyque"] = tl;
+    })();
+  </script>
+</template>

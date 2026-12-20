@@ -1,0 +1,190 @@
+<template>
+  <!-- Épilogue : « Un nom qui suffit à lui-même ». Les cartes du film forment un mur, elles se décollent une à
+       une et il ne reste que le nom ; puis le portrait officiel et le logo de la FEG.
+       Long : d'abord le miroir (« n'a pas besoin du miroir d'un autre pour se définir ») : le reflet devient
+       celui d'un autre, puis le miroir s'efface et l'homme reste seul dans la lumière. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 75% 85% at 50% 50%, #14283a 0%, #0d1b28 60%, #0a1520 100%);
+    }
+    .fi-card {
+      transform-origin: 50% 50%;
+    }
+    .fi-card .t {
+      font-size: 58px;
+    }
+    .fi-card .k {
+      font-size: 30px;
+    }
+    #fi-name {
+      left: 0;
+      width: 1920px;
+      top: 382px;
+      text-align: center;
+    }
+    #fi-name .t {
+      font-size: 128px;
+    }
+    #fi-photo {
+      position: absolute;
+      left: 230px;
+      top: 200px;
+      width: 540px;
+      height: 675px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      border-left: 5px solid #d9c48a;
+    }
+    #fi-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 53% 18%;
+    }
+    #fi-end .t {
+      font-size: 112px;
+      line-height: 1;
+    }
+    #fi-end .s {
+      white-space: normal;
+      line-height: 1.4;
+    }
+    #fi-logo {
+      position: absolute;
+      left: 1500px;
+      top: 742px;
+      width: 220px;
+    }
+  </style>
+  <div id="root" data-composition-id="fin" data-width="1920" data-height="1080">
+    <svg id="fi-svg" class="full" viewBox="0 0 1920 1080">
+      <defs>
+        <radialGradient id="fi-glass" cx="0.45" cy="0.35" r="0.75">
+          <stop offset="0" stop-color="#3b5566" />
+          <stop offset="1" stop-color="#14212c" />
+        </radialGradient>
+        <clipPath id="fi-clip"><ellipse cx="960" cy="520" rx="196" ry="270" /></clipPath>
+        <linearGradient id="fi-cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4efe6" stop-opacity="0.18" />
+          <stop offset="1" stop-color="#f4efe6" stop-opacity="0.04" />
+        </linearGradient>
+      </defs>
+      <g id="fi-mirror">
+        <ellipse cx="960" cy="520" rx="196" ry="270" fill="url(#fi-glass)" />
+        <g clip-path="url(#fi-clip)">
+          <g id="fi-refl1"></g>
+          <g id="fi-refl2"></g>
+          <path d="M800 340 L900 300 L780 520 Z" fill="#f4efe6" opacity="0.06" />
+          <rect id="fi-glint" x="560" y="180" width="70" height="760" fill="#f4efe6" opacity="0.09" transform="skewX(-18)" />
+        </g>
+        <ellipse cx="960" cy="520" rx="206" ry="280" fill="none" stroke="#c9b47c" stroke-width="14" />
+        <ellipse cx="960" cy="520" rx="222" ry="296" fill="none" stroke="#8d7a4f" stroke-width="4" />
+        <rect x="944" y="208" width="32" height="18" rx="4" fill="#c9b47c" />
+      </g>
+      <g id="fi-alone">
+        <polygon points="890,-10 1030,-10 1180,930 740,930" fill="url(#fi-cone)" />
+        <ellipse cx="960" cy="930" rx="250" ry="40" fill="#f4efe6" opacity="0.12" />
+        <g id="fi-man"></g>
+      </g>
+    </svg>
+    <div id="fi-hdr" class="hdr" data-layout-ignore></div>
+    <div id="fi-stamp" class="stamp" data-layout-ignore></div>
+    <div id="fi-wall" data-layout-allow-overlap>
+      <div class="card fi-card" style="left: 160px; top: 140px"><span class="k">filiale du groupe Bouygues</span><span class="t">Colas Gabon</span></div>
+      <div class="card fi-card" style="left: 730px; top: 118px"><span class="k">comme la jeune République</span><span class="t">1959</span></div>
+      <div class="card fi-card" style="left: 1210px; top: 150px"><span class="k">des débuts modestes</span><span class="t">Mika Transports</span></div>
+      <div class="card fi-card" style="left: 196px; top: 420px"><span class="k">hydrocarbures · BTP</span><span class="t">Mika Services</span></div>
+      <div class="card fi-card" style="left: 704px; top: 410px"><span class="k">fêtes de l'indépendance</span><span class="t">Lambaréné · 2009</span></div>
+      <div class="card fi-card" style="left: 1250px; top: 450px"><span class="k">une seule bannière</span><span class="t">Holding A.C.K.</span></div>
+      <div class="card fi-card" style="left: 170px; top: 712px"><span class="k">le nouveau visage de la capitale</span><span class="t">Libreville</span></div>
+      <div class="card fi-card" style="left: 760px; top: 700px"><span class="k">recommandations en 2026</span><span class="t">258</span></div>
+      <div class="card fi-card feg" style="left: 1236px; top: 690px"><span class="k">à la tête de la FEG</span><span class="t">Le patron<br />des patrons</span></div>
+    </div>
+    <div id="fi-name" class="card bare">
+      <span id="fi-nk" class="k">un nom qui suffit à lui-même</span>
+      <span id="fi-nt" class="t">Alain-Claude Kouakoua</span>
+    </div>
+    <div id="fi-photo"><img src="assets/img/president-officiel.jpg" alt="Alain-Claude Kouakoua, président de la FEG" /></div>
+    <div id="fi-end" class="card bare" style="left: 860px; top: 300px">
+      <span id="fi-ek" class="k">un nom qui suffit à lui-même</span>
+      <span class="t">Alain-Claude<br />Kouakoua</span>
+      <span class="s">Président de la Fédération<br />des Entreprises du Gabon</span>
+    </div>
+    <img id="fi-logo" src="assets/img/feg-logo-dark.png" alt="FEG" />
+    <div id="fi-credit" class="credit" style="left: 230px; right: auto" data-layout-ignore>Musique : « Crossing the Divide », Kevin MacLeod (incompetech.com) · CC BY 3.0 · creativecommons.org/licenses/by/3.0 · extrait monté</div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("fin");
+      var tl = gsap.timeline({ paused: true });
+      var long = S.has("fi.miroir");
+      if (long) {
+        document.getElementById("fi-nk").textContent = "un nom qui suffit désormais à lui-même";
+        document.getElementById("fi-ek").textContent = "un modèle pour les entrepreneurs de demain";
+      }
+      var cards = document.querySelectorAll(".fi-card");
+      var rnd = K.rng(2026);
+      var rot = [];
+      for (var i = 0; i < cards.length; i++) {
+        rot.push(-4 + rnd() * 8);
+        gsap.set(cards[i], { rotation: rot[i] });
+      }
+      gsap.set(["#fi-nk", "#fi-nt", "#fi-photo", "#fi-end", "#fi-logo", "#fi-credit"], { opacity: 0 });
+      S.header(tl, "fi");
+      var tWall = 0;
+      if (long) {
+        // le miroir : le reflet de l'homme, puis celui d'un autre ; le miroir s'efface, l'homme reste seul
+        K.ack(document.getElementById("fi-refl1"), { id: "fi-r1", x: 960, y: 900, s: 0.92 });
+        K.person(document.getElementById("fi-refl2"), { id: "fi-r2", x: 960, y: 900, s: 0.98, color: "#4a525a", tie: "#6d757c", skin: "#3a3a3a", rim: "none", legs: "#30363b" });
+        K.ack(document.getElementById("fi-man"), { id: "fi-m", x: 960, y: 930, s: 1.0 });
+        gsap.set(["#fi-refl2", "#fi-alone", "#fi-wall"], { opacity: 0 });
+        gsap.set("#fi-mirror", { opacity: 0 });
+        K.blurIn(tl, "#fi-mirror", 0.1, 0.6, 8);
+        // le reflet s'approche, un reflet de lumière glisse sur le verre
+        var tA0 = S.A("fi.autre");
+        tl.fromTo("#fi-refl1", { scale: 1, svgOrigin: "960 900" }, { scale: 1.07, svgOrigin: "960 900", duration: Math.max(1, tA0 - 0.5), ease: "sine.inOut" }, 0.3);
+        tl.fromTo("#fi-glint", { attr: { x: 560 } }, { attr: { x: 1420 }, duration: Math.max(1, tA0 - 1.0), ease: "sine.inOut" }, 0.8);
+        var tA = S.A("fi.autre");
+        tl.to("#fi-refl1", { opacity: 0, duration: 0.5 }, tA - 0.2);
+        tl.to("#fi-refl2", { opacity: 1, duration: 0.5 }, tA - 0.2);
+        var tD = S.A("fi.definir");
+        tl.to("#fi-mirror", { opacity: 0, filter: "blur(10px)", scale: 1.06, transformOrigin: "50% 50%", duration: 0.8, ease: "power2.in" }, tD - 0.3);
+        tl.to("#fi-alone", { opacity: 1, duration: 0.8, ease: "power2.out" }, tD + 0.2);
+        tWall = S.A("fi.wall");
+        tl.to("#fi-alone", { opacity: 0, duration: 0.3 }, tWall - 0.1);
+        // le mur des cartes apparaît d'un coup (coupe franche)
+        tl.set("#fi-wall", { opacity: 1 }, tWall);
+      } else {
+        gsap.set(["#fi-mirror", "#fi-alone"], { opacity: 0 });
+      }
+      // les cartes se décollent une à une (de la plus lointaine au centre)
+      var tPeel = long ? tWall + 0.5 : S.A("fi.name") + 0.05;
+      var order = [4, 3, 5, 1, 7, 0, 2, 6, 8];
+      // la rangée du milieu part d'un bloc (le nom s'y pose), puis le haut, le bas et les coins
+      var delay = [0, 0.04, 0.08, 0.2, 0.27, 0.34, 0.41, 0.48, 0.55];
+      order.forEach(function (ci, k) {
+        var c = cards[ci];
+        var dx = (parseFloat(c.style.left) - 860) * 1.4,
+          dy = (parseFloat(c.style.top) - 470) * 1.2 + 260;
+        tl.to(c, { x: dx, y: dy, rotation: rot[ci] + (dx < 0 ? -28 : 28), opacity: 0, filter: "blur(4px)", duration: 0.55, ease: "power2.in" }, tPeel + delay[k]);
+      });
+      var tName = tPeel + 0.7;
+      K.blurIn(tl, "#fi-nt", tName - 0.25, 0.5, 16);
+      K.blurIn(tl, "#fi-nk", Math.max(S.A("fi.nom") - 0.5, tPeel + 0.4), 0.45);
+      // le portrait officiel et le logo
+      var tEnd = S.A("fi.endcard");
+      K.out(tl, "#fi-name", tEnd - 0.3, 0.3);
+      tl.fromTo("#fi-photo", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" }, tEnd);
+      K.blurIn(tl, "#fi-end", tEnd + 0.2, 0.5);
+      tl.fromTo("#fi-logo", { opacity: 0 }, { opacity: 1, duration: 0.6 }, tEnd + 0.6);
+      tl.fromTo("#fi-credit", { opacity: 0 }, { opacity: 1, duration: 0.5 }, tEnd + 0.6);
+      tl.fromTo("#fi-photo img", { scale: 1.06 }, { scale: 1.0, duration: Math.max(1, S.dur - tEnd), ease: "sine.out" }, tEnd);
+      K.end(tl, S);
+      window.__timelines["fin"] = tl;
+    })();
+  </script>
+</template>

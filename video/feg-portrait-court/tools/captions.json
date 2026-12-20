@@ -1,0 +1,65 @@
+{
+  "C01": [
+    "Il y a des forteresses que l'on croit imprenables."
+  ],
+  "C02": [
+    "Colas Gabon,",
+    "filiale du puissant groupe français Bouygues.",
+    "Un homme en a pris le contrôle."
+  ],
+  "C03": [
+    "Cet homme, c'est Alain-Claude Kouakoua.",
+    "Le patron des patrons."
+  ],
+  "C04": [
+    "Né en 1959, comme la jeune République gabonaise,"
+  ],
+  "C05": [
+    "il débute modestement, avec Mika Transports :",
+    "produits pétroliers et gaz.",
+    "Puis Mika Services : hydrocarbures et BTP."
+  ],
+  "C06": [
+    "En 2009, à Lambaréné,",
+    "le pays découvre son savoir-faire."
+  ],
+  "C07": [
+    "Trois ans plus tard, il réunit ses sociétés",
+    "sous une seule bannière : la Holding A.C.K."
+  ],
+  "C08": [
+    "Carrefour Acaé, échangeur du Camp de Gaulle,",
+    "front de mer :",
+    "il dessine le nouveau visage de la capitale."
+  ],
+  "C09": [
+    "À la tête de la Fédération des Entreprises du Gabon,",
+    "il porte la voix des entreprises :",
+    "258 recommandations en 2026."
+  ],
+  "C10": [
+    "Alain-Claude Kouakoua.",
+    "Un nom qui suffit à lui-même."
+  ],
+  "_subst": [
+    [
+      "mille neuf cent cinquante-neuf",
+      "1959"
+    ],
+    [
+      "deux mille neuf",
+      "2009"
+    ],
+    [
+      "deux cent cinquante-huit",
+      "258"
+    ],
+    [
+      "deux mille vingt-six",
+      "2026"
+    ]
+  ],
+  "_style": {
+    "bottom": 64
+  }
+}

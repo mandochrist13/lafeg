@@ -1,0 +1,155 @@
+<template>
+  <!-- Les secteurs (long, L17) : « Le groupe rayonne aujourd'hui dans les travaux publics, le transport
+       d'hydrocarbures, la logistique, la manutention, les activités portuaires et le transit. »
+       Six tuiles, chacune s'allume sur son mot ; des rayons partent de l'arche (le groupe « rayonne »). -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 70% 70% at 50% 30%, #152b3f 0%, #0d1b28 60%, #0a1520 100%);
+    }
+    .se-tile {
+      position: absolute;
+      width: 450px;
+      height: 172px;
+      border-radius: 10px;
+      background: #1c252e;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+    }
+    .se-tile svg {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      width: 128px;
+      height: 128px;
+    }
+    .se-tile span {
+      position: absolute;
+      left: 168px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e8e2d4;
+    }
+    .se-tile i {
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 5px;
+      border-radius: 3px;
+      background: #d9c48a;
+    }
+  </style>
+  <div id="root" data-composition-id="secteurs" data-width="1920" data-height="1080">
+    <svg class="full" viewBox="0 0 1920 1080"><g id="se-rays" opacity="0.14"></g></svg>
+    <div id="se-hdr" class="hdr" data-layout-ignore></div>
+    <div id="se-stamp" class="stamp" data-layout-ignore></div>
+    <div id="se-card" class="card bare" style="left: 150px; top: 150px">
+      <span class="k">aujourd'hui, le groupe rayonne dans</span>
+      <span class="t">six secteurs</span>
+    </div>
+    <div id="se-t0" class="se-tile" style="left: 240px; top: 430px"><i></i><svg viewBox="0 0 128 128"></svg><span>Travaux<br />publics</span></div>
+    <div id="se-t1" class="se-tile" style="left: 735px; top: 430px"><i></i><svg viewBox="0 0 128 128"></svg><span>Transport<br />d'hydrocarbures</span></div>
+    <div id="se-t2" class="se-tile" style="left: 1230px; top: 430px"><i></i><svg viewBox="0 0 128 128"></svg><span>Logistique</span></div>
+    <div id="se-t3" class="se-tile" style="left: 240px; top: 650px"><i></i><svg viewBox="0 0 128 128"></svg><span>Manutention</span></div>
+    <div id="se-t4" class="se-tile" style="left: 735px; top: 650px"><i></i><svg viewBox="0 0 128 128"></svg><span>Activités<br />portuaires</span></div>
+    <div id="se-t5" class="se-tile" style="left: 1230px; top: 650px"><i></i><svg viewBox="0 0 128 128"></svg><span>Transit</span></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("secteurs");
+      var tl = gsap.timeline({ paused: true });
+      function ic(n) {
+        return document.querySelector("#se-t" + n + " svg");
+      }
+      function R(p, x, y, w, h, f, rx) {
+        return K.svg("rect", { x: x, y: y, width: w, height: h, fill: f, rx: rx || 0 }, p);
+      }
+      // 1. travaux publics : route en perspective et cône
+      var a = ic(0);
+      K.svg("path", { d: "M40 120 L58 40 L70 40 L88 120 Z", fill: "#4a535b" }, a);
+      [48, 70, 94].forEach(function (y) {
+        R(a, 62, y, 4, 12, "#d9c48a");
+      });
+      K.svg("path", { d: "M100 120 L110 74 L120 120 Z", fill: "#e8782a" }, a);
+      R(a, 103, 96, 14, 6, "#f4efe6");
+      R(a, 94, 118, 32, 6, "#e8782a", 2);
+      // 2. transport d'hydrocarbures : petit camion-citerne
+      var b = ic(1);
+      R(b, 8, 52, 78, 36, "#d7d0c1", 18);
+      R(b, 86, 58, 30, 30, "#ece6d6", 4);
+      R(b, 100, 62, 12, 12, "#22313d", 2);
+      R(b, 8, 86, 110, 8, "#1b232b");
+      [26, 46, 104].forEach(function (x) {
+        K.svg("circle", { cx: x, cy: 98, r: 9, fill: "#161c21" }, b);
+      });
+      // 3. logistique : cartons empilés
+      var c = ic(2);
+      [
+        [18, 70],
+        [64, 70],
+        [41, 30],
+      ].forEach(function (p) {
+        R(c, p[0], p[1], 44, 40, "#c9a46a", 2);
+        R(c, p[0] + 18, p[1], 8, 40, "#a8844c");
+      });
+      R(c, 10, 110, 108, 8, "#7a4e2f");
+      // 4. manutention : chariot élévateur
+      var d = ic(3);
+      R(d, 20, 62, 52, 40, "#d9a93a", 4);
+      R(d, 30, 40, 30, 24, "none");
+      K.svg("path", { d: "M30 62 L36 34 L62 34 L66 62", fill: "none", stroke: "#1b232b", "stroke-width": 5 }, d);
+      R(d, 76, 22, 8, 86, "#8f979e");
+      R(d, 84, 92, 34, 6, "#8f979e");
+      R(d, 86, 64, 30, 28, "#c9a46a", 2);
+      [34, 64].forEach(function (x) {
+        K.svg("circle", { cx: x, cy: 106, r: 10, fill: "#161c21" }, d);
+      });
+      // 5. activités portuaires : navire et conteneurs, grue de quai
+      var e = ic(4);
+      K.svg("path", { d: "M10 84 L118 84 L104 110 L22 110 Z", fill: "#9c4424" }, e);
+      [
+        [22, "#3a75c4"],
+        [48, "#d9c48a"],
+        [74, "#4fc27a"],
+      ].forEach(function (p) {
+        R(e, p[0], 64, 24, 20, p[1], 1);
+      });
+      R(e, 96, 20, 6, 64, "#d9a93a");
+      R(e, 60, 20, 60, 6, "#d9a93a");
+      K.svg("line", { x1: 80, y1: 26, x2: 80, y2: 52, stroke: "#8f979e", "stroke-width": 2 }, e);
+      // 6. transit : conteneur et flèche
+      var f = ic(5);
+      R(f, 12, 50, 84, 50, "#b5532c", 3);
+      for (var x = 20; x < 92; x += 10) R(f, x, 56, 4, 38, "#9c4424");
+      K.svg("path", { d: "M96 36 L120 36 L120 28 L128 42 L120 56 L120 48 L96 48 Z", fill: "#d9c48a" }, f);
+      // rayons depuis le haut du cadre
+      var rays = document.getElementById("se-rays");
+      for (var k = 0; k < 14; k++) {
+        var ang = Math.PI * (0.06 + (0.88 * k) / 13);
+        K.svg("line", { x1: 960, y1: 360, x2: (960 - 1500 * Math.cos(ang)).toFixed(0), y2: (360 + 1500 * Math.sin(ang)).toFixed(0), stroke: "#d9c48a", "stroke-width": 2 }, rays);
+      }
+      gsap.set(["#se-card .k", "#se-card .t"], { opacity: 0 });
+      gsap.set(".se-tile", { opacity: 0 });
+      S.header(tl, "se");
+      tl.fromTo("#se-rays", { rotation: -4, svgOrigin: "960 360" }, { rotation: 4, svgOrigin: "960 360", duration: S.dur, ease: "sine.inOut" }, 0);
+      K.blurIn(tl, "#se-card .k", 0.15, 0.4);
+      K.blurIn(tl, "#se-card .t", S.A("se.tp") - 0.6, 0.4, 12);
+      ["se.tp", "se.hydro", "se.log", "se.man", "se.port", "se.transit"].forEach(function (key, n) {
+        var t = S.A(key) - 0.12;
+        tl.fromTo("#se-t" + n, { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, t);
+        tl.fromTo("#se-t" + n + " i", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power2.out" }, t + 0.1);
+      });
+      K.end(tl, S);
+      window.__timelines["secteurs"] = tl;
+    })();
+  </script>
+</template>

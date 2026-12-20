@@ -1,0 +1,103 @@
+<template>
+  <!-- Le nom : la silhouette sous un projecteur (comme Jensen Huang dans la référence), la carte du nom.
+       Court : « Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons. »
+       Long : « Cet homme, c'est Alain-Claude Kouakoua. » « Président de la FEG… le patron des patrons. » -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    #nm-world {
+      transform-origin: 860px 700px;
+    }
+    #nm-card .t {
+      font-size: 112px;
+      line-height: 1;
+    }
+    #nm-card .s {
+      white-space: normal;
+      line-height: 1.35;
+    }
+    #nm-k2 {
+      display: block;
+      margin-top: 22px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 48px;
+      color: #d9c48a;
+    }
+  </style>
+  <div id="root" data-composition-id="nom" data-width="1920" data-height="1080">
+    <div id="nm-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080">
+        <defs>
+          <linearGradient id="nm-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1622" />
+            <stop offset="1" stop-color="#14263a" />
+          </linearGradient>
+          <linearGradient id="nm-cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4efe6" stop-opacity="0.2" />
+            <stop offset="1" stop-color="#f4efe6" stop-opacity="0.05" />
+          </linearGradient>
+          <radialGradient id="nm-pool" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#f4efe6" stop-opacity="0.32" />
+            <stop offset="1" stop-color="#f4efe6" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="nm-green" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0.55" stop-color="#4fc27a" stop-opacity="0" />
+            <stop offset="0.8" stop-color="#4fc27a" stop-opacity="0.28" />
+            <stop offset="1" stop-color="#4fc27a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#nm-bg)" />
+        <!-- sol de scène -->
+        <path d="M0 790 L1920 790 L1920 1080 L0 1080 Z" fill="#101e2b" />
+        <line x1="0" y1="790" x2="1920" y2="790" stroke="#1f3346" stroke-width="2" />
+        <g id="nm-light">
+          <polygon points="780,-10 940,-10 1150,915 570,915" fill="url(#nm-cone)" />
+          <ellipse cx="860" cy="912" rx="330" ry="58" fill="url(#nm-pool)" />
+        </g>
+        <g id="nm-ring">
+          <ellipse cx="860" cy="912" rx="420" ry="80" fill="url(#nm-green)" />
+          <ellipse cx="860" cy="912" rx="300" ry="54" fill="none" stroke="#4fc27a" stroke-width="3" stroke-opacity="0.75" />
+          <ellipse cx="860" cy="912" rx="360" ry="66" fill="none" stroke="#4fc27a" stroke-width="1.5" stroke-opacity="0.35" />
+        </g>
+        <g id="nm-man"></g>
+      </svg>
+    </div>
+    <div id="nm-hdr" class="hdr" data-layout-ignore></div>
+    <div id="nm-stamp" class="stamp" data-layout-ignore></div>
+    <div id="nm-card" class="card bare" style="left: 1130px; top: 286px">
+      <span id="nm-k" class="k">cet homme, c'est</span>
+      <span id="nm-t" class="t">Alain-Claude<br />Kouakoua</span>
+      <span id="nm-s" class="s">Président de la Fédération<br />des Entreprises du Gabon</span>
+      <span id="nm-k2">le patron des patrons</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("nom");
+      var tl = gsap.timeline({ paused: true });
+      K.ack(document.getElementById("nm-man"), { id: "nm-p", x: 860, y: 912, s: 1.05 });
+      gsap.set(["#nm-k", "#nm-t", "#nm-s", "#nm-k2", "#nm-ring", "#nm-light", "#nm-p"], { opacity: 0 });
+      S.header(tl, "nm");
+      K.drift(tl, "#nm-world", S.dur, { s0: 1.0, s1: 1.05 });
+      // le projecteur s'allume, la silhouette sort de l'ombre
+      tl.to("#nm-light", { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.05);
+      tl.to("#nm-p", { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.1);
+      var tK = S.A("nm.k", 0.4);
+      K.blurIn(tl, "#nm-k", tK, 0.4);
+      K.blurIn(tl, "#nm-t", S.A("nm.name") - 0.05, 0.45, 16);
+      // la FEG : l'anneau vert se pose au sol, la fonction s'écrit
+      var tP = S.A("nm.pres");
+      tl.fromTo("#nm-ring", { opacity: 0, scale: 0.85, svgOrigin: "860 912" }, { opacity: 1, scale: 1, svgOrigin: "860 912", duration: 0.7, ease: "power2.out" }, tP);
+      K.blurIn(tl, "#nm-s", tP - 0.25, 0.4);
+      K.blurIn(tl, "#nm-k2", S.A("nm.patron") - 0.1, 0.45, 12);
+      K.end(tl, S);
+      window.__timelines["nom"] = tl;
+    })();
+  </script>
+</template>

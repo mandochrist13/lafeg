@@ -1,0 +1,111 @@
+<template>
+  <!-- Mille salariés, des milliers de familles (long, L18) : un cercle de silhouettes s'étend jusqu'à
+       remplir le cadre (≈ 1 000 figures visibles) ; sur « familles », le plan recule et la foule devient
+       une ville de nuit, chaque foyer une fenêtre allumée. -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b1622;
+    }
+    #fa-world {
+      transform-origin: 960px 560px;
+    }
+    #fa-world svg {
+      overflow: visible;
+    }
+    #fa-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background:
+        linear-gradient(180deg, rgba(11, 22, 34, 0.94) 0, rgba(11, 22, 34, 0) 150px),
+        linear-gradient(0deg, rgba(11, 22, 34, 0.9) 0, rgba(11, 22, 34, 0) 300px),
+        radial-gradient(ellipse at 50% 55%, rgba(11, 22, 34, 0) 55%, rgba(11, 22, 34, 0.55) 100%);
+    }
+    #fa-card {
+      background: rgba(22, 29, 36, 0.97);
+    }
+    #fa-n {
+      font-size: 120px;
+      font-variant-numeric: tabular-nums;
+    }
+    #fa-fam {
+      top: 900px;
+      z-index: 30;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 56px;
+      color: #f4efe6;
+    }
+    #fa-fam b {
+      font-weight: 500;
+      color: #ffd88a;
+    }
+  </style>
+  <div id="root" data-composition-id="familles" data-width="1920" data-height="1080">
+    <div id="fa-world" class="world">
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+        <defs>
+          <pattern id="fa-pp" width="48" height="44" patternUnits="userSpaceOnUse">
+            <circle cx="24" cy="13" r="6.5" fill="#aeae7d" />
+            <path d="M13 36 C13 26 17 21 24 21 C31 21 35 26 35 36 Z" fill="#aeae7d" />
+          </pattern>
+          <pattern id="fa-ph" width="96" height="88" patternUnits="userSpaceOnUse">
+            <path d="M12 86 L12 44 L48 18 L84 44 L84 86 Z" fill="#16242f" />
+            <rect x="26" y="52" width="16" height="16" fill="#ffd88a" />
+            <rect x="54" y="52" width="16" height="16" fill="#ffcf75" opacity="0.85" />
+          </pattern>
+          <clipPath id="fa-clip"><circle id="fa-circ" cx="960" cy="560" r="0" /></clipPath>
+          <radialGradient id="fa-glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffd88a" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#ffd88a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <g id="fa-houses" opacity="0">
+          <rect x="-1500" y="-900" width="4920" height="2880" fill="url(#fa-ph)" />
+          <circle cx="960" cy="600" r="1100" fill="url(#fa-glow)" />
+        </g>
+        <g id="fa-people" clip-path="url(#fa-clip)">
+          <rect x="-200" y="-200" width="2320" height="1480" fill="url(#fa-pp)" />
+        </g>
+      </svg>
+    </div>
+    <div id="fa-veil"></div>
+    <div id="fa-hdr" class="hdr" data-layout-ignore></div>
+    <div id="fa-stamp" class="stamp" data-layout-ignore></div>
+    <div id="fa-card" class="card" style="left: 150px; top: 150px">
+      <span class="k">à la tête de près de</span>
+      <span id="fa-n" class="t">1 000</span>
+      <span class="s">salariés</span>
+    </div>
+    <div id="fa-fam" class="statement">des milliers de <b>familles gabonaises</b></div>
+  </div>
+  <script>
+    (function () {
+      var S = K.scene("familles");
+      var tl = gsap.timeline({ paused: true });
+      gsap.set(["#fa-card", "#fa-card .k", "#fa-n", "#fa-card .s", "#fa-fam"], { opacity: 0 });
+      S.header(tl, "fa");
+      var tM = S.A("fa.mille"),
+        tF = S.A("fa.fam");
+      // les silhouettes : le cercle s'élargit jusqu'à couvrir le cadre (≈ 1 000 figures visibles)
+      tl.fromTo("#fa-world", { scale: 1.5 }, { scale: 1.0, duration: Math.max(1, tF - 0.2), ease: "sine.inOut" }, 0);
+      tl.fromTo("#fa-circ", { attr: { r: 40 } }, { attr: { r: 1150 }, duration: Math.max(1, tF - tM + 0.6), ease: "power2.inOut" }, Math.max(0, tM - 0.8));
+      K.blurIn(tl, "#fa-card", Math.max(0.2, tM - 0.45), 0.32, 8);
+      K.blurIn(tl, "#fa-card .k", Math.max(0.25, tM - 0.4), 0.35);
+      K.blurIn(tl, "#fa-n", tM - 0.2, 0.3, 10);
+      K.count(tl, "#fa-n", 0, 1000, tM - 0.15, Math.max(0.8, S.A("fa.sal") - tM + 0.3), "power2.out");
+      K.blurIn(tl, "#fa-card .s", S.A("fa.sal") - 0.05, 0.35);
+      // « des milliers de familles » : le plan recule, la foule devient une ville de fenêtres allumées
+      tl.to("#fa-world", { scale: 0.62, duration: 2.4, ease: "power2.inOut" }, tF - 0.3);
+      tl.to("#fa-people", { opacity: 0, duration: 0.9, ease: "power1.inOut" }, tF - 0.1);
+      tl.to("#fa-houses", { opacity: 1, duration: 1.0, ease: "power1.inOut" }, tF - 0.2);
+      K.blurIn(tl, "#fa-fam", tF + 0.05, 0.4, 10);
+      K.end(tl, S);
+      window.__timelines["familles"] = tl;
+    })();
+  </script>
+</template>
