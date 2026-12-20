@@ -14,7 +14,7 @@ Scénario retenu : « Le bâtisseur » (`STORYLINES.md`), forme décrite dans `S
 
 - **`hyperframes check`** : aucune erreur sur les deux films (structure, exécution, mise en page, mouvement,
   contraste, son).
-  - Restent des avertissements `line_unread` sur les cartes du mur final (4 dans le court, 5 dans le long) :
+  - Restent des avertissements `line_unread` sur les cartes du mur final (3 dans le court, 5 dans le long) :
     chaque carte y reste 1,0 à 1,6 s. Ce récapitulatif reprend des cartes déjà vues, et c'est voulu : on les
     reconnaît plus qu'on ne les lit.
   - Corrigés pendant la relecture :
@@ -23,14 +23,22 @@ Scénario retenu : « Le bâtisseur » (`STORYLINES.md`), forme décrite dans `S
       sous-ligne du « patron des patrons », la légende « GEF 2026 · 40 », le surtitre du final ;
     - deux plans figés de plus de 3 s (la succession à la FEG, le miroir) ;
     - le surtitre et le nom du final, qui arrivaient sous les cartes encore en vol ;
-    - les légendes du total, qui s'effaçaient encore pendant que la page « Feuille de route » montait.
+    - les légendes du total, qui s'effaçaient encore pendant que la page « Feuille de route » montait ;
+    - le tampon « Libreville · Vᵉ République » : le « e » passait en capitale (« VE ») ; il est maintenant en
+      exposant minuscule, comme sur la carte de la scène république.
+  - Avertissements intermittents dans le long (thème du GEF, surtitre « un nom qui suffit désormais à
+    lui-même ») : l'outil perd parfois un échantillon entre deux images où le texte est bien là, et coupe
+    alors sa durée en deux. L'instant change d'un passage à l'autre (201,6 s, 201,9 s, 203,1 s, 220,1 s).
+    Mesurés image par image sur le rendu final, la citation reste visible 3,1 s sans interruption
+    (201,1 → 204,2 s) et le surtitre 2,35 s (218,45 → 220,8 s), au-dessus des seuils de l'outil (2,85 s et
+    2,17 s).
   - Faux positif levé : la carte « Lambaréné » était mesurée contre le bleu de la mer à travers son fond
     légèrement transparent. Le titre restait net et contrasté à l'image ; le fond est désormais opaque.
 - **Images** : chaque scène relue en planche-contact, puis les moments corrigés image par image.
 - **Faits** : chaque date, chiffre et nom affichés ou dits viennent de la biographie fournie.
   - 1959 ; Colas Gabon, filiale de Bouygues ; Mika Transports ; Mika Services ; Lambaréné 2009 ; « trois
     années plus tard », la Holding ACK ; près de mille salariés ; Henri-Claude Oyima et Jean-Baptiste Bikalou ;
-    la Vᵉ République ; Acaé, échangeur du Camp de Gaulle, front de mer, complexe sportif près du CESEC ;
+    la Vᵉ République ; Acaé, échangeur du Camp de Gaulle, front de mer, un complexe sportif (« près du CESEC » : non affiché) ;
     CNSS et CNAMGS ; HCI de juin 2026 ; GEF du 27 juin 2026, au palais des congrès, et son thème ;
     258 recommandations, dont 218 du HCI et 40 du GEF.
   - Aucune année n'est affichée pour la Holding (la biographie dit seulement « trois années plus tard »).
@@ -45,8 +53,8 @@ Scénario retenu : « Le bâtisseur » (`STORYLINES.md`), forme décrite dans `S
 
 ## Voix
 
-- Voix de synthèse Gemini TTS, voix « Sadaltager », une prise par passe. Chaque phrase est calée mot à mot
-  par whisper (`tools/voice_align.py`, `audio_meta.json`).
+- Voix de synthèse Gemini TTS (voix « Sadaltager »). Les prises brutes sont dans `assets/voice/raw` ; chaque
+  phrase en est découpée, puis calée mot à mot par whisper (`tools/voice_align.py`, `audio_meta.json`).
 - Corrigés à la main, d'après l'enveloppe du son : les temps des mots de C10 (court) et de L29 (long).
   Whisper y avait mal placé le silence de tête. Un nouveau calage automatique écraserait ces corrections
   (elles sont notées dans `audio_meta.json`, clé `manual_fixes`).
@@ -127,4 +135,18 @@ Provenance : Pixabay et bruitages maison (`assets/sfx/CREDITS.md`).
 
 ## Rendus
 
-(complété après les rendus)
+Mesures sur les fichiers (ffmpeg `ebur128`). Les rendus ne sont pas versionnés (`renders/` est ignoré).
+
+| Fichier | Image | Taille | Son |
+| --- | --- | --- | --- |
+| `feg-portrait-court/renders/FEG-portrait-Kouakoua-court.mp4` | 1920 × 1080, 30 i/s, 65,1 s | 17,5 Mo | −16,4 LUFS, plage 4,5 LU, crête vraie −3,4 dBFS |
+| `…-court-sous-titres.mp4` | idem, sous-titres incrustés | 12,3 Mo | identique |
+| `…-court-sous-titres-whatsapp.mp4` | 1920 × 1080, 1,5 Mb/s | 12,5 Mo | −16,5 LUFS, crête −3,3 dBFS |
+| `feg-portrait-long/renders/FEG-portrait-Kouakoua-long.mp4` | 1920 × 1080, 30 i/s, 3 min 47 s | 52,9 Mo | −16,7 LUFS, plage 5,0 LU, crête vraie −3,1 dBFS |
+| `…-long-sous-titres.mp4` | idem, sous-titres incrustés | 38,9 Mo | identique |
+| `…-long-sous-titres-whatsapp.mp4` | 1280 × 720, 0,53 Mb/s | 15,0 Mo | −16,7 LUFS, crête −2,2 dBFS |
+
+- Les copies WhatsApp partent des versions sous-titrées (le son n'est pas toujours écouté). Celle du long
+  est en 720p pour rester sous 16 Mo ; textes, cartes et grille y restent lisibles (vérifié à l'image).
+- Les rendus finaux ont été relus en planche-contact (12 images pour le court, 24 pour le long) et aux
+  instants corrigés.

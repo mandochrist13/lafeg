@@ -38,7 +38,17 @@
       var h = document.getElementById(prefix + "-hdr");
       var st = document.getElementById(prefix + "-stamp");
       if (h) h.textContent = o.act;
-      if (st) st.textContent = o.stamp;
+      if (st) {
+        // « V^e » dans film.json : l'exposant garde sa minuscule sous les capitales du tampon (Vᵉ République)
+        var parts = o.stamp.split("^e");
+        st.textContent = parts[0];
+        for (var i = 1; i < parts.length; i++) {
+          var sup = document.createElement("sup");
+          sup.textContent = "e";
+          st.appendChild(sup);
+          st.appendChild(document.createTextNode(parts[i]));
+        }
+      }
       if (sc.actNew && h) tl.fromTo(h, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power2.out" }, 0.25);
       if (sc.stampNew && st) tl.fromTo(st, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power2.out" }, 0.45);
     };
