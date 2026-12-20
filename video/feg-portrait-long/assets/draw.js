@@ -122,8 +122,13 @@
     K.svg("line", { x1: 400, y1: -400, x2: 500, y2: -340, stroke: "#8f979e", "stroke-width": 2 }, sg);
     r(sg, 220, -340, 360, 92, "#1b232b", 6);
     r(sg, 220, -340, 8, 92, "#d9c48a");
-    var tx = K.svg("text", { x: 404, y: -280, "text-anchor": "middle", fill: "#f4efe6", "font-family": "Oswald", "font-weight": 700, "font-size": 44, "letter-spacing": "3", "data-layout-ignore": "" }, sg);
-    tx.textContent = o.sign || "MIKA SERVICES";
+    if (o.logo) {
+      // (v2) le vrai logo de la société (version blanche, 1541 × 672) sur le panneau sombre
+      K.svg("image", { href: o.logo, x: 404 - 84 * 2.293 / 2, y: -336, width: (84 * 2.293).toFixed(1), height: 84, preserveAspectRatio: "xMidYMid meet" }, sg);
+    } else {
+      var tx = K.svg("text", { x: 404, y: -280, "text-anchor": "middle", fill: "#f4efe6", "font-family": "Oswald", "font-weight": 700, "font-size": 44, "letter-spacing": "3", "data-layout-ignore": "" }, sg);
+      tx.textContent = o.sign || "MIKA SERVICES";
+    }
     // clôture de chantier
     for (var q = -620; q < 700; q += 60) r(t, q, -46, 52, 46, q % 120 === 0 ? "#e8782a" : "#ece6d6", 2);
     return { root: root, tank: [-430, -150], bld: [390, -300] };

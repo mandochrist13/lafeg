@@ -521,8 +521,8 @@
   },
   "L09": {
    "path": "assets/voice/L09.wav",
-   "duration": 7.575,
-   "text": "Mille neuf cent cinquante-neuf. Comme la jeune République gabonaise, dont il porte les couleurs, Alain-Claude Kouakoua voit le jour.",
+   "duration": 4.745,
+   "text": "Mille neuf cent cinquante-neuf. Alain-Claude Kouakoua voit le jour.",
    "words": [
     {
      "text": "Mille",
@@ -545,79 +545,29 @@
      "end": 2.15
     },
     {
-     "text": "Comme",
-     "start": 2.29,
-     "end": 2.41
-    },
-    {
-     "text": "la",
-     "start": 2.41,
-     "end": 2.51
-    },
-    {
-     "text": "jeune",
-     "start": 2.51,
-     "end": 2.77
-    },
-    {
-     "text": "République",
-     "start": 2.77,
-     "end": 3.28
-    },
-    {
-     "text": "gabonaise,",
-     "start": 3.29,
-     "end": 3.78
-    },
-    {
-     "text": "dont",
-     "start": 3.83,
-     "end": 3.94
-    },
-    {
-     "text": "il",
-     "start": 3.94,
-     "end": 4.115
-    },
-    {
-     "text": "porte",
-     "start": 4.115,
-     "end": 4.29
-    },
-    {
-     "text": "les",
-     "start": 4.36,
-     "end": 4.61
-    },
-    {
-     "text": "couleurs,",
-     "start": 4.61,
-     "end": 5.3
-    },
-    {
      "text": "Alain-Claude",
-     "start": 5.47,
-     "end": 6.24
+     "start": 2.64,
+     "end": 3.41
     },
     {
      "text": "Kouakoua",
-     "start": 6.25,
-     "end": 6.69
+     "start": 3.42,
+     "end": 3.86
     },
     {
      "text": "voit",
-     "start": 6.69,
-     "end": 6.9
+     "start": 3.86,
+     "end": 4.07
     },
     {
      "text": "le",
-     "start": 6.9,
-     "end": 7.0
+     "start": 4.07,
+     "end": 4.17
     },
     {
      "text": "jour.",
-     "start": 7.0,
-     "end": 7.44
+     "start": 4.17,
+     "end": 4.61
     }
    ]
   },
@@ -3037,6 +2987,7 @@
   }
  ],
  "manual_fixes": {
-  "L29": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier"
+  "L29": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier",
+  "L09": "v2 : « Comme la jeune République gabonaise, dont il porte les couleurs, » retiré (2,24 → 5,47 s remplacé par 0,40 s de silence, fondus de 50 et 20 ms) ; 1959 n'est plus rattaché à la République. Original : 7,575 s."
  }
 }

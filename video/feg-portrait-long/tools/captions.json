@@ -30,8 +30,6 @@
   ],
   "L09": [
     "1959.",
-    "Comme la jeune République gabonaise,",
-    "dont il porte les couleurs,",
     "Alain-Claude Kouakoua voit le jour."
   ],
   "L10": [
@@ -115,16 +113,48 @@
     "dans les institutions sociales du pays."
   ],
   "L25": [
-    "Puis, par la confiance unanime de ses pairs,",
-    "le milieu des affaires le porte à la tête",
-    "de la Fédération des Entreprises du Gabon.",
-    "Il y succède à Henri-Claude Oyima,",
-    "appelé au gouvernement."
+    {
+      "t": "Puis, par la confiance unanime de ses pairs,",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "le milieu des affaires le porte à la tête",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "de la Fédération des Entreprises du Gabon.",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "Il y succède à Henri-Claude Oyima,",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "appelé au gouvernement.",
+      "align": "right",
+      "bottom": 220
+    }
   ],
   "L26": [
-    "Être le patron des patrons, pour lui,",
-    "c'est porter sans relâche la voix et les intérêts",
-    "des entreprises gabonaises."
+    {
+      "t": "Être le patron des patrons, pour lui,",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "c'est porter sans relâche la voix et les intérêts",
+      "align": "right",
+      "bottom": 220
+    },
+    {
+      "t": "des entreprises gabonaises.",
+      "align": "right",
+      "bottom": 220
+    }
   ],
   "L27": [
     "En juin 2026,",

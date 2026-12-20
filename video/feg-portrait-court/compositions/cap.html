@@ -47,7 +47,7 @@
     <div id="cg3" class="cg"><span>Un homme en a pris le contrôle.</span></div>
     <div id="cg4" class="cg"><span>Cet homme, c'est Alain-Claude Kouakoua.</span></div>
     <div id="cg5" class="cg"><span>Le patron des patrons.</span></div>
-    <div id="cg6" class="cg"><span>Né en 1959, comme la jeune République gabonaise,</span></div>
+    <div id="cg6" class="cg"><span>Né en 1959,</span></div>
     <div id="cg7" class="cg"><span>il débute modestement, avec Mika Transports :</span></div>
     <div id="cg8" class="cg"><span>produits pétroliers et gaz.</span></div>
     <div id="cg9" class="cg"><span>Puis Mika Services : hydrocarbures et BTP.</span></div>
@@ -67,7 +67,7 @@
   <script>
     (function () {
       // un groupe à la fois : entrée 0,1 s, sortie 0,08 s, puis masqué net (pas de groupe resté à l'écran)
-      var G = [[0.93,3.7],[4.521,5.321],[5.341,7.801],[7.821,10.521],[11.744,14.884],[14.904,16.214],[17.638,21.148],[21.525,24.475],[24.495,26.995],[27.015,29.875],[30.867,33.087],[33.107,35.067],[36.198,38.378],[38.398,41.628],[42.842,45.542],[45.562,46.542],[46.562,49.412],[50.233,52.933],[52.953,54.423],[54.443,57.673],[59.11,60.65],[60.74,62.59]];
+      var G = [[0.93,3.7],[4.521,5.321],[5.341,7.801],[7.821,10.521],[11.744,14.884],[14.904,16.214],[17.638,19.208],[20.288,23.238],[23.258,25.758],[25.778,28.638],[30.23,32.45],[32.47,34.43],[36.198,38.378],[38.398,41.628],[42.842,45.542],[45.562,46.542],[46.562,49.412],[50.233,52.933],[52.953,54.423],[54.443,57.673],[59.11,60.65],[60.74,62.59]];
       var tl = gsap.timeline({ paused: true });
       G.forEach(function (g, i) {
         tl.fromTo("#cg" + i, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power2.out" }, g[0]);

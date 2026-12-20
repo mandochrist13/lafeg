@@ -1,484 +1,603 @@
 {
- "film": "long",
- "title": "Alain-Claude Kouakoua, le bâtisseur (version libre)",
- "lead": 1.2,
- "tail": 4.2,
- "gap": 0.7,
- "gaps": {
-  "L04": 0.75,
-  "L05": 0.9,
-  "L07": 1.0,
-  "L08": 0.6,
-  "L09": 1.6,
-  "L10": 0.9,
-  "L11": 0.6,
-  "L12": 0.6,
-  "L13": 0.9,
-  "L15": 1.6,
-  "L16": 0.8,
-  "L17": 1.0,
-  "L18": 0.8,
-  "L19": 0.8,
-  "L20": 1.6,
-  "L21": 0.9,
-  "L23": 0.6,
-  "L24": 1.6,
-  "L25": 0.9,
-  "L26": 0.7,
-  "L27": 1.0,
-  "L28": 1.1,
-  "L29": 1.8,
-  "L30": 0.8
- },
- "voiceVolume": 0.71,
- "scenes": [
-  {
-   "id": "forteresse",
-   "at": "L01",
-   "act": "Acte I · L'impensable",
-   "stamp": "Gabon"
+  "film": "long",
+  "title": "Alain-Claude Kouakoua, le bâtisseur (version libre)",
+  "lead": 1.2,
+  "tail": 4.2,
+  "gap": 0.7,
+  "gaps": {
+    "L04": 0.75,
+    "L05": 0.9,
+    "L07": 1.0,
+    "L08": 0.6,
+    "L09": 1.6,
+    "L10": 1.5,
+    "L11": 1.05,
+    "L12": 1.05,
+    "L13": 1.45,
+    "L15": 1.95,
+    "L16": 0.8,
+    "L17": 1.43,
+    "L18": 0.8,
+    "L19": 0.8,
+    "L20": 1.6,
+    "L21": 0.9,
+    "L23": 0.6,
+    "L24": 1.6,
+    "L25": 0.9,
+    "L26": 0.7,
+    "L27": 1.0,
+    "L28": 1.1,
+    "L29": 1.8,
+    "L30": 0.8
   },
-  {
-   "id": "nom",
-   "at": "L05",
-   "pre": 0.45,
-   "act": "Acte I · L'impensable",
-   "stamp": "Gabon"
+  "voiceVolume": 0.71,
+  "scenes": [
+    {
+      "id": "forteresse",
+      "at": "L01",
+      "act": "Acte I · L'impensable",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "nom",
+      "at": "L05",
+      "pre": 0.45,
+      "act": "Acte I · L'impensable",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "question",
+      "at": "L07",
+      "pre": 0.45,
+      "act": "Acte I · L'impensable",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "rewind",
+      "at": "L08",
+      "pre": 0.3,
+      "act": "Acte II · Les premières armes",
+      "stamp": "Gabon · 1959"
+    },
+    {
+      "id": "route",
+      "at": "L10",
+      "pre": 0.4,
+      "act": "Acte II · Les premières armes",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "triptyque",
+      "at": "L11",
+      "pre": 0.2,
+      "act": "Acte II · Les premières armes",
+      "stamp": "Gabon",
+      "xin": 0.5
+    },
+    {
+      "id": "services",
+      "at": "L12",
+      "pre": 0.35,
+      "act": "Acte II · Les premières armes",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "lambarene",
+      "at": "L13",
+      "pre": 0.45,
+      "act": "Acte II · Les premières armes",
+      "stamp": "Lambaréné · 2009",
+      "xin": 0.8,
+      "xover": true
+    },
+    {
+      "id": "holding",
+      "at": "L15",
+      "pre": 0.5,
+      "act": "Acte III · La bannière",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "secteurs",
+      "at": "L17",
+      "pre": 0.4,
+      "act": "Acte III · La bannière",
+      "stamp": "Gabon",
+      "xin": 0.7
+    },
+    {
+      "id": "familles",
+      "at": "L18",
+      "pre": 0.4,
+      "act": "Acte III · La bannière",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "cercle",
+      "at": "L19",
+      "pre": 0.4,
+      "act": "Acte III · La bannière",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "republique",
+      "at": "L20",
+      "pre": 0.55,
+      "act": "Acte IV · Le nouveau visage de la capitale",
+      "stamp": "Libreville · V^e République",
+      "xin": 0.7
+    },
+    {
+      "id": "capitale",
+      "at": "L21",
+      "pre": 0.45,
+      "act": "Acte IV · Le nouveau visage de la capitale",
+      "stamp": "Libreville · V^e République",
+      "xin": 0.6
+    },
+    {
+      "id": "institutions",
+      "at": "L24",
+      "pre": 0.55,
+      "act": "Acte V · Le patron des patrons",
+      "stamp": "Gabon"
+    },
+    {
+      "id": "feg",
+      "at": "L25",
+      "pre": 0.45,
+      "act": "Acte V · Le patron des patrons",
+      "stamp": "Libreville",
+      "xin": 0.7
+    },
+    {
+      "id": "forums",
+      "at": "L27",
+      "pre": 0.45,
+      "act": "Acte V · Le patron des patrons",
+      "stamp": "Libreville · 2026"
+    },
+    {
+      "id": "fin",
+      "at": "L29",
+      "pre": 0.6,
+      "act": "Épilogue · Un nom",
+      "stamp": ""
+    }
+  ],
+  "anchors": {
+    "fo.forts": "L01:forteresses",
+    "fo.impr": "L01:imprenables",
+    "fo.colas": "L02:Colas",
+    "fo.imp": "L03:impensable",
+    "fo.homme": "L03:homme",
+    "fo.ctrl": "L03:contrôle",
+    "fo.op": "L04:simple",
+    "fo.opx": "L04:financière$",
+    "fo.souv": "L04:souveraineté",
+    "nm.k": "L05",
+    "nm.name": "L05:Alain-Claude",
+    "nm.pres": "L06:Président",
+    "nm.patron": "L06:patron",
+    "q.go": "L07",
+    "q.modestes": "L07:modestes",
+    "q.groupe": "L07:groupe",
+    "q.cent": "L07:cent",
+    "rw.l8": "L08",
+    "rw.go": "L08:remonter",
+    "rw.year": "L09:cinquante-neuf$",
+    "rw.jour": "L09:jour",
+    "rt.modestes": "L10:modestes",
+    "rt.card": "L10:Mika-0.3",
+    "rt.transports": "L10:Mika",
+    "rt.petrole": "L10:pétroliers",
+    "rt.gaz": "L10:gaz",
+    "tp.1": "L11:apprend#1",
+    "tp.terrain": "L11:terrain",
+    "tp.2": "L11:apprend#2",
+    "tp.humilite": "L11:humilité",
+    "tp.3": "L11:apprend#3",
+    "tp.patience": "L11:patience",
+    "sv.go": "L12",
+    "sv.services": "L12:Mika",
+    "sv.hydro": "L12:hydrocarbures",
+    "sv.btp": "L12:BTP",
+    "lb.go": "L13",
+    "lb.year": "L13:Deux",
+    "lb.lamb": "L13:Lambaréné",
+    "lb.fetes": "L13:fêtes",
+    "lb.marches": "L14:marchés",
+    "lb.pays": "L14:pays",
+    "lb.savoir": "L14:savoir-faire",
+    "ho.trois": "L15:Trois",
+    "ho.stones": "L15:croissance",
+    "ho.banniere": "L15:bannière",
+    "ho.ack": "L16:Holding",
+    "se.go": "L17",
+    "se.tp": "L17:travaux",
+    "se.hydro": "L17:transport",
+    "se.log": "L17:logistique",
+    "se.man": "L17:manutention",
+    "se.port": "L17:portuaires",
+    "se.transit": "L17:transit",
+    "fa.go": "L18",
+    "fa.mille": "L18:mille",
+    "fa.sal": "L18:salariés",
+    "fa.fam": "L18:familles",
+    "ce.go": "L19",
+    "ce.cercle": "L19:cercle",
+    "ce.cap": "L19:capitaux",
+    "ce.oyima": "L19:Oyima",
+    "ce.bik": "L19:Bikalou",
+    "re.go": "L20",
+    "re.cinq": "L20:Cinquième",
+    "re.pres": "L20:Oligui",
+    "re.scene": "L20:scène",
+    "ca.acae": "L21:Acaé",
+    "ca.lib": "L21:Libreville",
+    "ca.owendo": "L21:Owendo",
+    "ca.zones": "L21:Zones",
+    "ca.equip": "L21:équipements",
+    "ca.stat": "L21:stationnement",
+    "ca.cdg": "L22:échangeur",
+    "ca.mer": "L22:érosion",
+    "ca.sport": "L22:complexe",
+    "ca.visage": "L23:visage",
+    "in.go": "L24",
+    "in.coll": "L24:collectif",
+    "in.inst": "L24:institutions",
+    "fg.pairs": "L25:confiance",
+    "fg.unanime": "L25:unanime",
+    "fg.feg": "L25:Fédération",
+    "fg.succ": "L25:succède",
+    "fg.patron": "L26:patron",
+    "fg.voix": "L26:voix",
+    "fu.juin": "L27:juin",
+    "fu.hci": "L27:Haut",
+    "fu.27": "L27:vingt-sept",
+    "fu.palais": "L27:palais",
+    "fu.gef": "L27:Gabon",
+    "fu.total": "L28:total",
+    "fu.258": "L28:deux",
+    "fu.feuille": "L28:feuille",
+    "fi.miroir": "L29:miroir",
+    "fi.autre": "L29:autre",
+    "fi.definir": "L29:définir",
+    "fi.wall": "L30-0.35",
+    "fi.nom": "L30:nom",
+    "fi.endcard": "L30:modèle",
+    "ce.banq": "L19:banquier",
+    "ce.jb": "L19:Jean-Baptiste",
+    "re.imp": "L20:impulsion",
+    "re.amb": "L20:ambitions",
+    "in.indiv": "L24:individuelle",
+    "in.rig": "L24:rigueur",
+    "in.resp": "L24:responsabilités",
+    "fu.theme": "L27:Forum$",
+    "fu.218": "L28:recommandations",
+    "fu.env": "L28:environnement",
+    "lb.decroche": "L14:décrochent",
+    "fg.appele": "L25:appelé",
+    "rw.name": "L09:Alain-Claude"
   },
-  {
-   "id": "question",
-   "at": "L07",
-   "pre": 0.45,
-   "act": "Acte I · L'impensable",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "rewind",
-   "at": "L08",
-   "pre": 0.3,
-   "act": "Acte II · Les premières armes",
-   "stamp": "Gabon · 1959"
-  },
-  {
-   "id": "route",
-   "at": "L10",
-   "pre": 0.4,
-   "act": "Acte II · Les premières armes",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "triptyque",
-   "at": "L11",
-   "pre": 0.2,
-   "act": "Acte II · Les premières armes",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "services",
-   "at": "L12",
-   "pre": 0.35,
-   "act": "Acte II · Les premières armes",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "lambarene",
-   "at": "L13",
-   "pre": 0.45,
-   "act": "Acte II · Les premières armes",
-   "stamp": "Lambaréné · 2009"
-  },
-  {
-   "id": "holding",
-   "at": "L15",
-   "pre": 0.5,
-   "act": "Acte III · La bannière",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "secteurs",
-   "at": "L17",
-   "pre": 0.4,
-   "act": "Acte III · La bannière",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "familles",
-   "at": "L18",
-   "pre": 0.4,
-   "act": "Acte III · La bannière",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "cercle",
-   "at": "L19",
-   "pre": 0.4,
-   "act": "Acte III · La bannière",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "republique",
-   "at": "L20",
-   "pre": 0.55,
-   "act": "Acte IV · Le nouveau visage de la capitale",
-   "stamp": "Libreville · V^e République"
-  },
-  {
-   "id": "capitale",
-   "at": "L21",
-   "pre": 0.45,
-   "act": "Acte IV · Le nouveau visage de la capitale",
-   "stamp": "Libreville · V^e République"
-  },
-  {
-   "id": "institutions",
-   "at": "L24",
-   "pre": 0.55,
-   "act": "Acte V · Le patron des patrons",
-   "stamp": "Gabon"
-  },
-  {
-   "id": "feg",
-   "at": "L25",
-   "pre": 0.45,
-   "act": "Acte V · Le patron des patrons",
-   "stamp": "Libreville"
-  },
-  {
-   "id": "forums",
-   "at": "L27",
-   "pre": 0.45,
-   "act": "Acte V · Le patron des patrons",
-   "stamp": "Libreville · 2026"
-  },
-  {
-   "id": "fin",
-   "at": "L29",
-   "pre": 0.6,
-   "act": "Épilogue · Un nom",
-   "stamp": ""
+  "sfx": [
+    {
+      "id": "sfx-porte",
+      "src": "assets/sfx/impact-bass-2.mp3",
+      "at": "fo.ctrl",
+      "offset": 0.0,
+      "dur": 2.59,
+      "volume": 0.06
+    },
+    {
+      "id": "sfx-rewind",
+      "src": "assets/sfx/whoosh-cinematic.mp3",
+      "at": "rw.year",
+      "offset": -2.5,
+      "dur": 5.54,
+      "volume": 0.14
+    },
+    {
+      "id": "sfx-pin-lb",
+      "src": "assets/sfx/pop.mp3",
+      "at": "lb.lamb",
+      "offset": -0.12,
+      "dur": 0.72,
+      "volume": 0.3
+    },
+    {
+      "id": "sfx-feu1",
+      "src": "assets/sfx/pop.mp3",
+      "at": "lb.fetes",
+      "offset": 0.15,
+      "dur": 0.72,
+      "volume": 0.16
+    },
+    {
+      "id": "sfx-feu2",
+      "src": "assets/sfx/pop.mp3",
+      "at": "lb.fetes",
+      "offset": 0.55,
+      "dur": 0.72,
+      "volume": 0.13
+    },
+    {
+      "id": "sfx-feu3",
+      "src": "assets/sfx/pop.mp3",
+      "at": "lb.fetes",
+      "offset": 1.0,
+      "dur": 0.72,
+      "volume": 0.16
+    },
+    {
+      "id": "sfx-tampon1",
+      "src": "assets/sfx/stamp.wav",
+      "at": "lb.decroche",
+      "offset": 0.02,
+      "dur": 0.32,
+      "volume": 0.16
+    },
+    {
+      "id": "sfx-tampon2",
+      "src": "assets/sfx/stamp.wav",
+      "at": "lb.decroche",
+      "offset": 0.46,
+      "dur": 0.32,
+      "volume": 0.14
+    },
+    {
+      "id": "sfx-tampon3",
+      "src": "assets/sfx/stamp.wav",
+      "at": "lb.decroche",
+      "offset": 0.9,
+      "dur": 0.32,
+      "volume": 0.16
+    },
+    {
+      "id": "sfx-cle",
+      "src": "assets/sfx/impact-bass-1.mp3",
+      "at": "ho.ack",
+      "offset": 0.22,
+      "dur": 2.11,
+      "volume": 0.09
+    },
+    {
+      "id": "sfx-scene",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "re.scene",
+      "offset": -0.3,
+      "dur": 0.57,
+      "volume": 0.2
+    },
+    {
+      "id": "sfx-pin-a",
+      "src": "assets/sfx/pop.mp3",
+      "at": "ca.acae",
+      "offset": -0.17,
+      "dur": 0.72,
+      "volume": 0.25
+    },
+    {
+      "id": "sfx-pin-c",
+      "src": "assets/sfx/pop.mp3",
+      "at": "ca.cdg",
+      "offset": 0.08,
+      "dur": 0.72,
+      "volume": 0.25
+    },
+    {
+      "id": "sfx-pin-m",
+      "src": "assets/sfx/pop.mp3",
+      "at": "ca.mer",
+      "offset": 0.78,
+      "dur": 0.72,
+      "volume": 0.25
+    },
+    {
+      "id": "sfx-coche1",
+      "src": "assets/sfx/tick.wav",
+      "at": "ca.cdg",
+      "offset": -1.85,
+      "dur": 0.26,
+      "volume": 0.28
+    },
+    {
+      "id": "sfx-coche2",
+      "src": "assets/sfx/tick.wav",
+      "at": "ca.cdg",
+      "offset": 0.3,
+      "dur": 0.26,
+      "volume": 0.28
+    },
+    {
+      "id": "sfx-coche3",
+      "src": "assets/sfx/tick.wav",
+      "at": "ca.mer",
+      "offset": 0.9,
+      "dur": 0.26,
+      "volume": 0.28
+    },
+    {
+      "id": "sfx-coche4",
+      "src": "assets/sfx/tick.wav",
+      "at": "ca.sport",
+      "offset": -0.05,
+      "dur": 0.26,
+      "volume": 0.28
+    },
+    {
+      "id": "sfx-stylo",
+      "src": "assets/sfx/pen.wav",
+      "at": "fu.27",
+      "offset": -0.15,
+      "dur": 1.15,
+      "volume": 0.18
+    },
+    {
+      "id": "sfx-sceau",
+      "src": "assets/sfx/stamp.wav",
+      "at": "fu.env",
+      "offset": 1.13,
+      "dur": 0.32,
+      "volume": 0.25
+    },
+    {
+      "id": "sfx-miroir",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "fi.definir",
+      "offset": -0.3,
+      "dur": 0.57,
+      "volume": 0.15
+    },
+    {
+      "id": "sfx-mur",
+      "src": "assets/sfx/paper.wav",
+      "at": "fi.wall",
+      "offset": 0.0,
+      "dur": 0.42,
+      "volume": 0.25
+    },
+    {
+      "id": "sfx-envol",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "fi.wall",
+      "offset": 0.5,
+      "dur": 0.57,
+      "volume": 0.3
+    },
+    {
+      "id": "sfx-tx-porte",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:nom",
+      "offset": -0.45,
+      "dur": 0.57,
+      "volume": 0.09
+    },
+    {
+      "id": "sfx-tx-file",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:rewind",
+      "offset": -0.12,
+      "dur": 0.57,
+      "volume": 0.12
+    },
+    {
+      "id": "sfx-tx-bascule",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:triptyque",
+      "offset": 0.08,
+      "dur": 0.57,
+      "volume": 0.09
+    },
+    {
+      "id": "sfx-tx-vignette",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:lambarene",
+      "offset": 0.25,
+      "dur": 0.57,
+      "volume": 0.09
+    },
+    {
+      "id": "sfx-tx-points",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:holding",
+      "offset": -0.55,
+      "dur": 0.57,
+      "volume": 0.07
+    },
+    {
+      "id": "sfx-tx-arche",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:secteurs",
+      "offset": 0.4,
+      "dur": 0.57,
+      "volume": 0.11
+    },
+    {
+      "id": "sfx-tx-repli",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:familles",
+      "offset": -0.4,
+      "dur": 0.57,
+      "volume": 0.07
+    },
+    {
+      "id": "sfx-tx-anneau",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:cercle",
+      "offset": -0.55,
+      "dur": 0.57,
+      "volume": 0.06
+    },
+    {
+      "id": "sfx-tx-plongee",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:republique",
+      "offset": 0.4,
+      "dur": 0.57,
+      "volume": 0.1
+    },
+    {
+      "id": "sfx-tx-rideau",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:capitale",
+      "offset": -0.5,
+      "dur": 0.57,
+      "volume": 0.07
+    },
+    {
+      "id": "sfx-tx-lumiere",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:institutions",
+      "offset": -0.6,
+      "dur": 0.57,
+      "volume": 0.06
+    },
+    {
+      "id": "sfx-tx-bandes",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:feg",
+      "offset": 0.05,
+      "dur": 0.57,
+      "volume": 0.09
+    },
+    {
+      "id": "sfx-tx-panoramique",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:forums",
+      "offset": -0.12,
+      "dur": 0.57,
+      "volume": 0.12
+    },
+    {
+      "id": "sfx-tx-miroir",
+      "src": "assets/sfx/whoosh-short.mp3",
+      "at": "scene:fin",
+      "offset": -0.7,
+      "dur": 0.57,
+      "volume": 0.07
+    }
+  ],
+  "music": {
+    "offset": 0,
+    "duck": 0.27,
+    "gap": 0.5,
+    "intro": 0.55,
+    "end": 0.5,
+    "swellGap": 1.4,
+    "fadeIn": 0.6,
+    "src": "assets/music/crossing-the-divide-long.mp3",
+    "length": 229.773,
+    "fadeOut": 1.5,
+    "duckMap": [
+      {
+        "until": "L17",
+        "v": 0.4
+      },
+      {
+        "until": "L20",
+        "v": 0.32
+      }
+    ]
   }
- ],
- "anchors": {
-  "fo.forts": "L01:forteresses",
-  "fo.impr": "L01:imprenables",
-  "fo.colas": "L02:Colas",
-  "fo.imp": "L03:impensable",
-  "fo.homme": "L03:homme",
-  "fo.ctrl": "L03:contrôle",
-  "fo.op": "L04:simple",
-  "fo.opx": "L04:financière$",
-  "fo.souv": "L04:souveraineté",
-  "nm.k": "L05",
-  "nm.name": "L05:Alain-Claude",
-  "nm.pres": "L06:Président",
-  "nm.patron": "L06:patron",
-  "q.go": "L07",
-  "q.modestes": "L07:modestes",
-  "q.groupe": "L07:groupe",
-  "q.cent": "L07:cent",
-  "rw.l8": "L08",
-  "rw.go": "L08:remonter",
-  "rw.year": "L09:cinquante-neuf$",
-  "rw.rep": "L09:République",
-  "rw.jour": "L09:jour",
-  "rt.modestes": "L10:modestes",
-  "rt.card": "L10:Mika-0.3",
-  "rt.transports": "L10:Mika",
-  "rt.petrole": "L10:pétroliers",
-  "rt.gaz": "L10:gaz",
-  "tp.1": "L11:apprend#1",
-  "tp.terrain": "L11:terrain",
-  "tp.2": "L11:apprend#2",
-  "tp.humilite": "L11:humilité",
-  "tp.3": "L11:apprend#3",
-  "tp.patience": "L11:patience",
-  "sv.go": "L12",
-  "sv.services": "L12:Mika",
-  "sv.hydro": "L12:hydrocarbures",
-  "sv.btp": "L12:BTP",
-  "lb.go": "L13",
-  "lb.year": "L13:Deux",
-  "lb.lamb": "L13:Lambaréné",
-  "lb.fetes": "L13:fêtes",
-  "lb.marches": "L14:marchés",
-  "lb.pays": "L14:pays",
-  "lb.savoir": "L14:savoir-faire",
-  "ho.trois": "L15:Trois",
-  "ho.stones": "L15:croissance",
-  "ho.banniere": "L15:bannière",
-  "ho.ack": "L16:Holding",
-  "se.go": "L17",
-  "se.tp": "L17:travaux",
-  "se.hydro": "L17:transport",
-  "se.log": "L17:logistique",
-  "se.man": "L17:manutention",
-  "se.port": "L17:portuaires",
-  "se.transit": "L17:transit",
-  "fa.go": "L18",
-  "fa.mille": "L18:mille",
-  "fa.sal": "L18:salariés",
-  "fa.fam": "L18:familles",
-  "ce.go": "L19",
-  "ce.cercle": "L19:cercle",
-  "ce.cap": "L19:capitaux",
-  "ce.oyima": "L19:Oyima",
-  "ce.bik": "L19:Bikalou",
-  "re.go": "L20",
-  "re.cinq": "L20:Cinquième",
-  "re.pres": "L20:Oligui",
-  "re.scene": "L20:scène",
-  "ca.acae": "L21:Acaé",
-  "ca.lib": "L21:Libreville",
-  "ca.owendo": "L21:Owendo",
-  "ca.zones": "L21:Zones",
-  "ca.equip": "L21:équipements",
-  "ca.stat": "L21:stationnement",
-  "ca.cdg": "L22:échangeur",
-  "ca.mer": "L22:érosion",
-  "ca.sport": "L22:complexe",
-  "ca.visage": "L23:visage",
-  "in.go": "L24",
-  "in.coll": "L24:collectif",
-  "in.inst": "L24:institutions",
-  "fg.pairs": "L25:confiance",
-  "fg.unanime": "L25:unanime",
-  "fg.feg": "L25:Fédération",
-  "fg.succ": "L25:succède",
-  "fg.patron": "L26:patron",
-  "fg.voix": "L26:voix",
-  "fu.juin": "L27:juin",
-  "fu.hci": "L27:Haut",
-  "fu.27": "L27:vingt-sept",
-  "fu.palais": "L27:palais",
-  "fu.gef": "L27:Gabon",
-  "fu.total": "L28:total",
-  "fu.258": "L28:deux",
-  "fu.feuille": "L28:feuille",
-  "fi.miroir": "L29:miroir",
-  "fi.autre": "L29:autre",
-  "fi.definir": "L29:définir",
-  "fi.wall": "L30-0.35",
-  "fi.nom": "L30:nom",
-  "fi.endcard": "L30:modèle",
-  "ce.banq": "L19:banquier",
-  "ce.jb": "L19:Jean-Baptiste",
-  "re.imp": "L20:impulsion",
-  "re.amb": "L20:ambitions",
-  "in.indiv": "L24:individuelle",
-  "in.rig": "L24:rigueur",
-  "in.resp": "L24:responsabilités",
-  "fu.theme": "L27:Forum$",
-  "fu.218": "L28:recommandations",
-  "fu.env": "L28:environnement",
-  "lb.decroche": "L14:décrochent",
-  "fg.appele": "L25:appelé"
- },
- "sfx": [
-  {
-   "id": "sfx-porte",
-   "src": "assets/sfx/impact-bass-2.mp3",
-   "at": "fo.ctrl",
-   "offset": 0.0,
-   "dur": 2.59,
-   "volume": 0.06
-  },
-  {
-   "id": "sfx-rewind",
-   "src": "assets/sfx/whoosh-cinematic.mp3",
-   "at": "rw.year",
-   "offset": -2.5,
-   "dur": 5.54,
-   "volume": 0.14
-  },
-  {
-   "id": "sfx-pin-lb",
-   "src": "assets/sfx/pop.mp3",
-   "at": "lb.lamb",
-   "offset": -0.12,
-   "dur": 0.72,
-   "volume": 0.3
-  },
-  {
-   "id": "sfx-feu1",
-   "src": "assets/sfx/pop.mp3",
-   "at": "lb.fetes",
-   "offset": 0.15,
-   "dur": 0.72,
-   "volume": 0.16
-  },
-  {
-   "id": "sfx-feu2",
-   "src": "assets/sfx/pop.mp3",
-   "at": "lb.fetes",
-   "offset": 0.55,
-   "dur": 0.72,
-   "volume": 0.13
-  },
-  {
-   "id": "sfx-feu3",
-   "src": "assets/sfx/pop.mp3",
-   "at": "lb.fetes",
-   "offset": 1.0,
-   "dur": 0.72,
-   "volume": 0.16
-  },
-  {
-   "id": "sfx-tampon1",
-   "src": "assets/sfx/stamp.wav",
-   "at": "lb.decroche",
-   "offset": 0.02,
-   "dur": 0.32,
-   "volume": 0.16
-  },
-  {
-   "id": "sfx-tampon2",
-   "src": "assets/sfx/stamp.wav",
-   "at": "lb.decroche",
-   "offset": 0.46,
-   "dur": 0.32,
-   "volume": 0.14
-  },
-  {
-   "id": "sfx-tampon3",
-   "src": "assets/sfx/stamp.wav",
-   "at": "lb.decroche",
-   "offset": 0.9,
-   "dur": 0.32,
-   "volume": 0.16
-  },
-  {
-   "id": "sfx-cle",
-   "src": "assets/sfx/impact-bass-1.mp3",
-   "at": "ho.ack",
-   "offset": 0.22,
-   "dur": 2.11,
-   "volume": 0.09
-  },
-  {
-   "id": "sfx-scene",
-   "src": "assets/sfx/whoosh-short.mp3",
-   "at": "re.scene",
-   "offset": -0.3,
-   "dur": 0.57,
-   "volume": 0.2
-  },
-  {
-   "id": "sfx-pin-a",
-   "src": "assets/sfx/pop.mp3",
-   "at": "ca.acae",
-   "offset": -0.17,
-   "dur": 0.72,
-   "volume": 0.25
-  },
-  {
-   "id": "sfx-pin-c",
-   "src": "assets/sfx/pop.mp3",
-   "at": "ca.cdg",
-   "offset": 0.08,
-   "dur": 0.72,
-   "volume": 0.25
-  },
-  {
-   "id": "sfx-pin-m",
-   "src": "assets/sfx/pop.mp3",
-   "at": "ca.mer",
-   "offset": 0.78,
-   "dur": 0.72,
-   "volume": 0.25
-  },
-  {
-   "id": "sfx-coche1",
-   "src": "assets/sfx/tick.wav",
-   "at": "ca.cdg",
-   "offset": -1.85,
-   "dur": 0.26,
-   "volume": 0.28
-  },
-  {
-   "id": "sfx-coche2",
-   "src": "assets/sfx/tick.wav",
-   "at": "ca.cdg",
-   "offset": 0.3,
-   "dur": 0.26,
-   "volume": 0.28
-  },
-  {
-   "id": "sfx-coche3",
-   "src": "assets/sfx/tick.wav",
-   "at": "ca.mer",
-   "offset": 0.9,
-   "dur": 0.26,
-   "volume": 0.28
-  },
-  {
-   "id": "sfx-coche4",
-   "src": "assets/sfx/tick.wav",
-   "at": "ca.sport",
-   "offset": -0.05,
-   "dur": 0.26,
-   "volume": 0.28
-  },
-  {
-   "id": "sfx-stylo",
-   "src": "assets/sfx/pen.wav",
-   "at": "fu.27",
-   "offset": -0.15,
-   "dur": 1.15,
-   "volume": 0.18
-  },
-  {
-   "id": "sfx-sceau",
-   "src": "assets/sfx/stamp.wav",
-   "at": "fu.env",
-   "offset": 1.13,
-   "dur": 0.32,
-   "volume": 0.25
-  },
-  {
-   "id": "sfx-miroir",
-   "src": "assets/sfx/whoosh-short.mp3",
-   "at": "fi.definir",
-   "offset": -0.3,
-   "dur": 0.57,
-   "volume": 0.15
-  },
-  {
-   "id": "sfx-mur",
-   "src": "assets/sfx/paper.wav",
-   "at": "fi.wall",
-   "offset": 0.0,
-   "dur": 0.42,
-   "volume": 0.25
-  },
-  {
-   "id": "sfx-envol",
-   "src": "assets/sfx/whoosh-short.mp3",
-   "at": "fi.wall",
-   "offset": 0.5,
-   "dur": 0.57,
-   "volume": 0.3
-  }
- ],
- "music": {
-  "offset": 0,
-  "duck": 0.27,
-  "gap": 0.5,
-  "intro": 0.55,
-  "end": 0.5,
-  "swellGap": 1.4,
-  "fadeIn": 0.6,
-  "src": "assets/music/crossing-the-divide-long.mp3",
-  "length": 229.773,
-  "fadeOut": 1.5,
-  "duckMap": [
-   {
-    "until": "L17",
-    "v": 0.4
-   },
-   {
-    "until": "L20",
-    "v": 0.32
-   }
-  ]
- }
 }

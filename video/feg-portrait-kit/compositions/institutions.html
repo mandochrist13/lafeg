@@ -82,11 +82,11 @@
     </div>
     <div id="in-lbl">institutions sociales du pays</div>
     <div id="in-p1" class="plaque in-pl" style="top: 400px">
-      <span class="tile">CNSS</span><span class="nm">Administrateur</span><span class="rl">Sécurité sociale</span>
+      <span class="tile img"><img src="assets/img/logos/cnss.png" alt="CNSS" /></span><span class="nm">Administrateur</span><span class="rl">Sécurité sociale</span>
       <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
     </div>
     <div id="in-p2" class="plaque in-pl" style="top: 580px">
-      <span class="tile">CNAMGS</span><span class="nm">Président du C.A.</span><span class="rl">Assurance maladie</span>
+      <span class="tile img"><img src="assets/img/logos/cnamgs.png" alt="CNAMGS" /></span><span class="nm">Président du C.A.</span><span class="rl">Assurance maladie</span>
       <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
     </div>
   </div>
@@ -143,8 +143,9 @@
         tR = S.A("in.rig"),
         tP = S.A("in.resp"),
         tN = S.A("in.inst");
-      // seul dans la lumière
-      tl.to(["#in-beam", "#in-spot"], { opacity: 1, duration: 0.8, ease: "power1.out" }, Math.max(0.1, tGo - 0.3));
+      // seul dans la lumière (v2 : le cercle de lumière de la ville devient le projecteur, déjà allumé)
+      if (S.prev === "capitale") gsap.set(["#in-beam", "#in-spot"], { opacity: 1 });
+      else tl.to(["#in-beam", "#in-spot"], { opacity: 1, duration: 0.8, ease: "power1.out" }, Math.max(0.1, tGo - 0.3));
       tl.fromTo("#in-world", { scale: 1.12 }, { scale: 1.0, duration: Math.max(1, tC - 0.3), ease: "sine.inOut" }, 0);
       K.blurIn(tl, "#in-card", tI - 0.55, 0.32, 8);
       K.blurIn(tl, "#in-card .k", tI - 0.5, 0.35);

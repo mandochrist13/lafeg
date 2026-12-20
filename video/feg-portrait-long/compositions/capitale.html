@@ -94,6 +94,11 @@
       <span class="t">le nouveau visage<br />de la capitale</span>
     </div>
     <div id="ca-credit" class="credit" data-layout-ignore>© les contributeurs d'OpenStreetMap</div>
+    <!-- sortie vers la FEG (court, v2) : la ville s'éteint, il n'en reste que des points (ceux du logo) -->
+    <svg id="ca-fx" class="full" viewBox="0 0 1920 1080" style="z-index: 40" data-layout-ignore>
+      <rect id="ca-dim" width="1920" height="1080" fill="#0b1622" opacity="0" />
+      <g id="ca-fd"></g>
+    </svg>
   </div>
   <script>
     (function () {
@@ -196,6 +201,9 @@
         tl.fromTo("#ca-reveal", { attr: { r: 0 } }, { attr: { r: 1200 }, duration: d, ease: "power2.inOut", immediateRender: false }, t);
       }
       K.blurIn(tl, "#ca-credit", 0.2, 0.5, 4);
+      // entrée (v2) : court, on traverse l'arche de la Holding ; long, le rideau rouge s'ouvre sur la carte
+      if (S.xin && S.prev === "holding") K.tx.shape(tl, S, { pts: K.tx.archPts(1.035), cx: 960, cy: 790, s0: 1, s1: 4.2, d: S.xin, ease: "power3.in" });
+      if (S.xin && S.prev === "republique") K.tx.seam(tl, S, { x: 960, d: S.xin, ease: "power3.inOut" });
 
       if (!long) {
         // court : léger rapprochement ; trois chantiers ; la ville s'allume
@@ -260,6 +268,13 @@
         K.blurIn(tl, "#ca-cB", tB - 0.1, 0.32, 8);
         K.blurIn(tl, "#ca-cB .k", tB - 0.05, 0.35);
         check("#ca-i1", tB + 0.35);
+        // (v2) la caméra va chercher chaque chantier nommé, puis recule pour les montrer ensemble
+        // (C1 : Camp de Gaulle vers (1150, 380) ; M1 : front de mer vers (1180, 560) ; échelle 1,6)
+        var C1 = { x: cg.x - 50 / 1.6, y: cg.y + 160 / 1.6, s: 1.6 },
+          M1 = { x: sm.x - 80 / 1.6, y: sm.y - 20 / 1.6, s: 1.6 };
+        cam.move(tl, V1, C1, tC - 0.6, 1.6, "power2.inOut");
+        cam.move(tl, C1, M1, tM - 0.7, 1.6, "power2.inOut");
+        cam.move(tl, M1, V1, tSp - 0.4, 1.8, "power2.inOut");
         K.dropPin(tl, pC, tC - 0.1);
         chipIn("#ca-chC", tC + 0.15);
         check("#ca-i2", tC + 0.3);
@@ -280,6 +295,29 @@
         K.blurIn(tl, "#ca-cC .k", tV - 0.5, 0.35);
         K.blurIn(tl, "#ca-cC .t", tV - 0.1, 0.4, 12);
         roads(tV, 2.2);
+      }
+      // sorties (v2)
+      if (S.next === "feg") {
+        // court : la carte s'éteint ; restent 71 points d'or, exactement là où le plan suivant les prend
+        // pour composer le logo de la FEG (même graine, même calcul que feg.html)
+        var FD = window.FEG_DOTS || [],
+          rr = K.rng(71),
+          fdG = document.getElementById("ca-fd"),
+          tX = S.dur - 0.75;
+        FD.forEach(function (q, i) {
+          var a = rr() * Math.PI * 2,
+            dd = 380 + rr() * 420;
+          rr();
+          var x = 230 + q[0] * 0.6 + Math.cos(a) * dd,
+            y = 250 + q[1] * 0.6 + Math.sin(a) * dd;
+          var c = K.svg("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 10.2, fill: "#aeae7d", opacity: 0 }, fdG);
+          tl.fromTo(c, { opacity: 0, attr: { r: 2 } }, { opacity: 1, attr: { r: 10.2 }, duration: 0.3, ease: "back.out(2)", immediateRender: false }, tX + 0.15 + (i % 12) * 0.025);
+        });
+        tl.to("#ca-dim", { opacity: 1, duration: 0.55, ease: "power1.inOut" }, tX);
+      } else if (S.next === "institutions") {
+        // long : la ville se referme en un cercle de lumière qui glisse jusqu'à l'homme seul sous le projecteur
+        var pm = [F[0] + (sm.x - V1.x) * V1.s, F[1] + (sm.y - V1.y) * V1.s];
+        K.tx.irisOut(tl, S, { x: pm[0], y: pm[1], x1: 960, y1: 800, r1: 175, d: 0.7 });
       }
       K.end(tl, S);
       window.__timelines["capitale"] = tl;

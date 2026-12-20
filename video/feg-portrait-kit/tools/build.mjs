@@ -72,9 +72,17 @@ const scenes = film.scenes.map((sc, i) => ({ ...sc, start: i === 0 ? 0 : r3(at(s
 scenes.forEach((sc, i) => {
   sc.end = i < scenes.length - 1 ? scenes[i + 1].start : total;
   sc.dur = r3(sc.end - sc.start);
+  // transition : « xin » (s) = la scène suivante s'ouvre par-dessus celle-ci, qui continue de jouer dessous
+  // pendant xin secondes (sa « traîne », tail) ; la scène qui entre découpe son cadre (masque, rideau, bandes…)
+  sc.xin = r3(sc.xin ?? 0);
+  sc.tail = i < scenes.length - 1 ? r3(scenes[i + 1].xin ?? 0) : 0;
+  // « xover » sur la scène suivante : c'est la scène qui sort qui reste au-dessus pendant la traîne
+  // (elle rétrécit, s'envole… et découvre la suivante, déjà en place dessous)
+  sc.over = i < scenes.length - 1 && !!scenes[i + 1].xover;
   sc.actNew = i === 0 || scenes[i - 1].act !== sc.act;
   sc.stampNew = i === 0 || scenes[i - 1].stamp !== sc.stamp;
   if (sc.dur <= 0) throw new Error("scène vide : " + sc.id);
+  if (i < scenes.length - 1 && sc.tail >= scenes[i + 1].end - scenes[i + 1].start) throw new Error("traîne plus longue que la scène suivante : " + sc.id);
 });
 
 const cues = {
@@ -83,7 +91,7 @@ const cues = {
   order,
   lines,
   anchors,
-  sc: Object.fromEntries(scenes.map((o) => [o.id, { start: o.start, dur: o.dur, act: o.act, stamp: o.stamp, actNew: o.actNew, stampNew: o.stampNew }])),
+  sc: Object.fromEntries(scenes.map((o) => [o.id, { start: o.start, dur: o.dur, xin: o.xin, tail: o.tail, over: o.over, act: o.act, stamp: o.stamp, actNew: o.actNew, stampNew: o.stampNew }])),
 };
 writeFileSync(join(ROOT, "assets/cues.js"), `// Généré par feg-portrait-kit/tools/build.mjs depuis tools/film.json : ne pas éditer à la main.\nwindow.__CUES = ${JSON.stringify(cues)};\n`);
 
@@ -127,7 +135,10 @@ if (M && has(M.src)) {
 (film.sfx || []).forEach((s, i) => {
   if (!has(s.src)) return;
   // s.at : une ancre nommée du film (« lb.lamb ») ou la grammaire des phrases (« L13:Lambaréné+0.2 »)
-  const tAbs = r3((s.at in anchors ? anchors[s.at] : at(s.at)) + (s.offset || 0));
+  // « scene:<id> » : le début d'une scène (raccords v2)
+  const sc0 = s.at.startsWith("scene:") ? scenes.find((o) => o.id === s.at.slice(6)) : null;
+  if (s.at.startsWith("scene:") && !sc0) throw new Error("scène inconnue pour un son : " + s.at);
+  const tAbs = r3((sc0 ? sc0.start : s.at in anchors ? anchors[s.at] : at(s.at)) + (s.offset || 0));
   audio.push(`      <audio id="${s.id}" src="${s.src}" data-start="${tAbs}" data-duration="${s.dur}" data-track-index="${60 + (i % 6)}" data-volume="${s.volume}"></audio>`);
 });
 
@@ -140,7 +151,7 @@ const hosts = scenes
   .filter((o) => (!ONLY.length || ONLY.includes(o.id)) && has(`compositions/${o.id}.html`))
   .map(
     (o, i) =>
-      `      <div id="sc-${o.id}" data-composition-id="${o.id}" data-composition-src="compositions/${o.id}.html" data-start="${o.start}" data-duration="${o.dur}" data-track-index="${1 + (i % 2)}" data-track-kind="graphics" data-width="1920" data-height="1080"></div>`,
+      `      <div id="sc-${o.id}"${o.over ? ' style="z-index: 3"' : ""} data-composition-id="${o.id}" data-composition-src="compositions/${o.id}.html" data-start="${o.start}" data-duration="${r3(o.dur + o.tail)}" data-track-index="${1 + (i % 2)}" data-track-kind="graphics" data-width="1920" data-height="1080"></div>`,
   )
   .join("\n");
 const extra = (film.overlays || [])

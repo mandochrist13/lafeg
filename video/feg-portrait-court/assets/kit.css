@@ -344,3 +344,44 @@ svg.full {
   white-space: nowrap;
   z-index: 50;
 }
+
+/* logos réels (v2) : sur plaque blanche, couleurs d'origine, jamais redessinés */
+.card .lg {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  height: 70px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.chip.logo-chip {
+  height: 60px;
+  padding: 6px 12px;
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+.chip.logo-chip img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.plaque .tile.img {
+  padding: 7px;
+  background: #ffffff;
+}
+.plaque .tile.img img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}

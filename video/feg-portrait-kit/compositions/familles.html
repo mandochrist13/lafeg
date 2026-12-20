@@ -82,6 +82,9 @@
       <span class="s">salariés</span>
     </div>
     <div id="fa-fam" class="statement">des milliers de <b>familles gabonaises</b></div>
+    <svg class="full" viewBox="0 0 1920 1080" style="z-index: 30" data-layout-ignore>
+      <circle id="fa-ring" cx="1376" cy="545" r="1480" fill="none" stroke="#d9c48a" stroke-width="3" opacity="0" />
+    </svg>
   </div>
   <script>
     (function () {
@@ -104,6 +107,16 @@
       tl.to("#fa-people", { opacity: 0, duration: 0.9, ease: "power1.inOut" }, tF - 0.1);
       tl.to("#fa-houses", { opacity: 1, duration: 1.0, ease: "power1.inOut" }, tF - 0.2);
       K.blurIn(tl, "#fa-fam", tF + 0.05, 0.4, 10);
+      // sortie (v2) : la ville des familles se resserre dans un cercle d'or, celui du « cercle restreint »
+      // (plan suivant : même centre, même rayon à l'écran), puis s'éteint à l'intérieur
+      if (S.next === "cercle" && S.root) {
+        var tX = S.dur - 0.72;
+        K.tx.clip(tl, S.root, tX, 0.6, "power3.inOut", function (p) {
+          return "circle(" + (1480 + (490 - 1480) * p).toFixed(1) + "px at 1376px 545px)";
+        }, true);
+        tl.fromTo("#fa-ring", { attr: { r: 1478 }, opacity: 0 }, { attr: { r: 488 }, opacity: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, tX);
+        tl.to(["#fa-world", "#fa-fam", "#fa-card"], { opacity: 0, duration: 0.2, ease: "power1.in" }, S.dur - 0.2);
+      }
       K.end(tl, S);
       window.__timelines["familles"] = tl;
     })();

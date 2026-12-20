@@ -1,5 +1,7 @@
 <template>
-  <!-- Le nom : la silhouette sous un projecteur (comme Jensen Huang dans la référence), la carte du nom.
+  <!-- Le nom (v2) : la lumière de la porte de la forteresse emplit l'écran, puis se resserre en projecteur.
+       Dans le faisceau, la silhouette du président à contre-jour (son vrai contour, ses lunettes rondes qui
+       accrochent la lumière) ; sur son nom, la lumière de face révèle la photo officielle (site de la FEG).
        Court : « Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons. »
        Long : « Cet homme, c'est Alain-Claude Kouakoua. » « Président de la FEG… le patron des patrons. » -->
   <style>
@@ -10,7 +12,7 @@
       background: #0b1622;
     }
     #nm-world {
-      transform-origin: 860px 700px;
+      transform-origin: 690px 640px;
     }
     #nm-card .t {
       font-size: 112px;
@@ -29,6 +31,24 @@
       font-size: 48px;
       color: #d9c48a;
     }
+    /* le buste : 1120 × 881 à l'échelle 0,795 (890 × 700), posé sur le bas du cadre, centré sur x = 690 */
+    .nm-bust {
+      position: absolute;
+      left: 245px;
+      top: 380px;
+      width: 890px;
+      height: 700px;
+    }
+    #nm-photo {
+      --nm-wipe: -30%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 var(--nm-wipe), transparent calc(var(--nm-wipe) + 26%));
+      mask-image: linear-gradient(to bottom, #000 0%, #000 var(--nm-wipe), transparent calc(var(--nm-wipe) + 26%));
+    }
+    #nm-flood {
+      position: absolute;
+      inset: 0;
+      background: #f3cf8e;
+    }
   </style>
   <div id="root" data-composition-id="nom" data-width="1920" data-height="1080">
     <div id="nm-world" class="world">
@@ -39,16 +59,16 @@
             <stop offset="1" stop-color="#14263a" />
           </linearGradient>
           <linearGradient id="nm-cone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f4efe6" stop-opacity="0.2" />
-            <stop offset="1" stop-color="#f4efe6" stop-opacity="0.05" />
+            <stop offset="0" stop-color="#f4efe6" stop-opacity="0.22" />
+            <stop offset="1" stop-color="#f4efe6" stop-opacity="0.06" />
           </linearGradient>
           <radialGradient id="nm-pool" cx="0.5" cy="0.5" r="0.5">
             <stop offset="0" stop-color="#f4efe6" stop-opacity="0.32" />
             <stop offset="1" stop-color="#f4efe6" stop-opacity="0" />
           </radialGradient>
           <radialGradient id="nm-green" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0.55" stop-color="#4fc27a" stop-opacity="0" />
-            <stop offset="0.8" stop-color="#4fc27a" stop-opacity="0.28" />
+            <stop offset="0.6" stop-color="#4fc27a" stop-opacity="0" />
+            <stop offset="0.86" stop-color="#4fc27a" stop-opacity="0.22" />
             <stop offset="1" stop-color="#4fc27a" stop-opacity="0" />
           </radialGradient>
         </defs>
@@ -57,45 +77,97 @@
         <path d="M0 790 L1920 790 L1920 1080 L0 1080 Z" fill="#101e2b" />
         <line x1="0" y1="790" x2="1920" y2="790" stroke="#1f3346" stroke-width="2" />
         <g id="nm-light">
-          <polygon points="780,-10 940,-10 1150,915 570,915" fill="url(#nm-cone)" />
-          <ellipse cx="860" cy="912" rx="330" ry="58" fill="url(#nm-pool)" />
+          <polygon points="610,-10 770,-10 980,915 400,915" fill="url(#nm-cone)" />
+          <ellipse cx="690" cy="912" rx="330" ry="58" fill="url(#nm-pool)" />
         </g>
+        <!-- la FEG : un anneau vert, en halo derrière le président -->
         <g id="nm-ring">
-          <ellipse cx="860" cy="912" rx="420" ry="80" fill="url(#nm-green)" />
-          <ellipse cx="860" cy="912" rx="300" ry="54" fill="none" stroke="#4fc27a" stroke-width="3" stroke-opacity="0.75" />
-          <ellipse cx="860" cy="912" rx="360" ry="66" fill="none" stroke="#4fc27a" stroke-width="1.5" stroke-opacity="0.35" />
+          <circle cx="690" cy="610" r="420" fill="url(#nm-green)" />
+          <circle cx="690" cy="610" r="338" fill="none" stroke="#4fc27a" stroke-width="3" stroke-opacity="0.75" />
+          <circle cx="690" cy="610" r="372" fill="none" stroke="#4fc27a" stroke-width="1.5" stroke-opacity="0.35" />
         </g>
-        <g id="nm-man"></g>
+      </svg>
+      <img id="nm-sil" class="nm-bust" src="assets/img/president-silhouette.png" alt="" />
+      <img id="nm-photo" class="nm-bust" src="assets/img/president-cut.png" alt="Alain-Claude Kouakoua, président de la FEG" />
+      <svg class="full" viewBox="0 0 1920 1080" data-layout-ignore>
+        <defs>
+          <radialGradient id="nm-glint" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="0.3" stop-color="#c9d8ff" stop-opacity="0.45" />
+            <stop offset="1" stop-color="#c9d8ff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <!-- reflet sur les verres (le projecteur accroche les lunettes) -->
+        <ellipse id="nm-glint1" cx="655" cy="580" rx="34" ry="34" fill="url(#nm-glint)" />
       </svg>
     </div>
     <div id="nm-hdr" class="hdr" data-layout-ignore></div>
     <div id="nm-stamp" class="stamp" data-layout-ignore></div>
-    <div id="nm-card" class="card bare" style="left: 1130px; top: 286px">
+    <div id="nm-card" class="card bare" style="left: 1120px; top: 286px">
       <span id="nm-k" class="k">cet homme, c'est</span>
       <span id="nm-t" class="t">Alain-Claude<br />Kouakoua</span>
       <span id="nm-s" class="s">Président de la Fédération<br />des Entreprises du Gabon</span>
       <span id="nm-k2">le patron des patrons</span>
     </div>
+    <div id="nm-flood" data-layout-ignore></div>
   </div>
   <script>
     (function () {
       var S = K.scene("nom");
       var tl = gsap.timeline({ paused: true });
-      K.ack(document.getElementById("nm-man"), { id: "nm-p", x: 860, y: 912, s: 1.05 });
-      gsap.set(["#nm-k", "#nm-t", "#nm-s", "#nm-k2", "#nm-ring", "#nm-light", "#nm-p"], { opacity: 0 });
+      gsap.set(["#nm-k", "#nm-t", "#nm-s", "#nm-k2", "#nm-ring", "#nm-glint1"], { opacity: 0 });
       S.header(tl, "nm");
-      K.drift(tl, "#nm-world", S.dur, { s0: 1.0, s1: 1.05 });
-      // le projecteur s'allume, la silhouette sort de l'ombre
-      tl.to("#nm-light", { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.05);
-      tl.to("#nm-p", { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.1);
+      K.drift(tl, "#nm-world", S.dur, { s0: 1.0, s1: 1.045 });
+
+      // entrée : la lumière de la porte (fin de la forteresse) emplit l'écran, puis se resserre dans le
+      // faisceau du projecteur (polygone du cône) et s'y dissout
+      var flood = document.getElementById("nm-flood");
+      var FULL = [
+          [0, 0],
+          [1920, 0],
+          [1920, 1080],
+          [0, 1080],
+        ],
+        CONE = [
+          [610, -10],
+          [770, -10],
+          [980, 915],
+          [400, 915],
+        ];
+      var fl = { p: 0 };
+      function drawFlood() {
+        var q = K.tx.ease.io(Math.min(1, fl.p));
+        flood.style.clipPath =
+          "polygon(" +
+          FULL.map(function (a, i) {
+            var b = CONE[i];
+            return (a[0] + (b[0] - a[0]) * q).toFixed(1) + "px " + (a[1] + (b[1] - a[1]) * q).toFixed(1) + "px";
+          }).join(",") +
+          ")";
+      }
+      drawFlood();
+      tl.fromTo(fl, { p: 0 }, { p: 1, duration: 0.5, ease: "none", onUpdate: drawFlood }, 0.04);
+      tl.fromTo(flood, { opacity: 1 }, { opacity: 0, duration: 0.55, ease: "power2.in" }, 0.24);
+      // les verres accrochent la lumière quand le faisceau se pose
+      tl.fromTo("#nm-glint1", { opacity: 0, scale: 0.4, svgOrigin: "655 580" }, { opacity: 0.9, scale: 1.2, svgOrigin: "655 580", duration: 0.22, ease: "power2.out" }, 0.5);
+      tl.to("#nm-glint1", { opacity: 0, scale: 0.6, svgOrigin: "655 580", duration: 0.5, ease: "power2.in" }, 0.72);
+
       var tK = S.A("nm.k", 0.4);
       K.blurIn(tl, "#nm-k", tK, 0.4);
-      K.blurIn(tl, "#nm-t", S.A("nm.name") - 0.05, 0.45, 16);
-      // la FEG : l'anneau vert se pose au sol, la fonction s'écrit
+      // « Alain-Claude Kouakoua » : la lumière de face descend sur lui, la silhouette devient la photo
+      var tN = S.A("nm.name");
+      K.blurIn(tl, "#nm-t", tN - 0.05, 0.45, 16);
+      tl.fromTo("#nm-photo", { "--nm-wipe": "-30%" }, { "--nm-wipe": "100%", duration: 0.9, ease: "power2.inOut" }, tN - 0.2);
+      tl.to("#nm-sil", { opacity: 0, duration: 0.3, ease: "none" }, tN + 0.5);
+      // la FEG : l'anneau vert s'ouvre en halo, la fonction s'écrit
       var tP = S.A("nm.pres");
-      tl.fromTo("#nm-ring", { opacity: 0, scale: 0.85, svgOrigin: "860 912" }, { opacity: 1, scale: 1, svgOrigin: "860 912", duration: 0.7, ease: "power2.out" }, tP);
+      tl.fromTo("#nm-ring", { opacity: 0, scale: 0.85, svgOrigin: "690 610" }, { opacity: 1, scale: 1, svgOrigin: "690 610", duration: 0.7, ease: "power2.out" }, tP);
       K.blurIn(tl, "#nm-s", tP - 0.25, 0.4);
       K.blurIn(tl, "#nm-k2", S.A("nm.patron") - 0.1, 0.45, 12);
+
+      // sortie : court, filé vers la droite (on remonte le temps) ; long, mise au point qui décroche (question)
+      if (S.film === "court") K.tx.whip(tl, S, { out: true, dx: 1700, d: 0.34, blur: 70 });
+      else tl.to(S.root, { filter: "blur(16px)", opacity: 0.35, duration: 0.38, ease: "power2.in" }, S.dur - 0.36);
       K.end(tl, S);
       window.__timelines["nom"] = tl;
     })();

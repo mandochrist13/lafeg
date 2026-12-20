@@ -8,6 +8,12 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
+      background: transparent;
+    }
+    /* le fond est un calque (v2) : au raccord court, les cartes passent d'abord sur le plan précédent */
+    #fi-bg {
+      position: absolute;
+      inset: 0;
       background: radial-gradient(ellipse 75% 85% at 50% 50%, #14283a 0%, #0d1b28 60%, #0a1520 100%);
     }
     .fi-card {
@@ -61,6 +67,7 @@
     }
   </style>
   <div id="root" data-composition-id="fin" data-width="1920" data-height="1080">
+    <div id="fi-bg"></div>
     <svg id="fi-svg" class="full" viewBox="0 0 1920 1080">
       <defs>
         <radialGradient id="fi-glass" cx="0.45" cy="0.35" r="0.75">
@@ -95,7 +102,7 @@
     <div id="fi-stamp" class="stamp" data-layout-ignore></div>
     <div id="fi-wall" data-layout-allow-overlap>
       <div class="card fi-card" style="left: 160px; top: 140px"><span class="k">filiale du groupe Bouygues</span><span class="t">Colas Gabon</span></div>
-      <div class="card fi-card" style="left: 730px; top: 118px"><span class="k">comme la jeune République</span><span class="t">1959</span></div>
+      <div class="card fi-card" style="left: 730px; top: 118px"><span class="k">né en</span><span class="t">1959</span></div>
       <div class="card fi-card" style="left: 1210px; top: 150px"><span class="k">des débuts modestes</span><span class="t">Mika Transports</span></div>
       <div class="card fi-card" style="left: 196px; top: 420px"><span class="k">hydrocarbures · BTP</span><span class="t">Mika Services</span></div>
       <div class="card fi-card" style="left: 704px; top: 410px"><span class="k">fêtes de l'indépendance</span><span class="t">Lambaréné · 2009</span></div>
@@ -143,7 +150,11 @@
         K.ack(document.getElementById("fi-man"), { id: "fi-m", x: 960, y: 930, s: 1.0 });
         gsap.set(["#fi-refl2", "#fi-alone", "#fi-wall"], { opacity: 0 });
         gsap.set("#fi-mirror", { opacity: 0 });
-        K.blurIn(tl, "#fi-mirror", 0.1, 0.6, 8);
+        // (v2) venant des forums, le miroir est déjà là (la feuille de route s'y est changée) ; le reflet apparaît
+        if (S.prev === "forums") {
+          gsap.set("#fi-mirror", { opacity: 1 });
+          tl.fromTo("#fi-refl1", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.out" }, 0.05);
+        } else K.blurIn(tl, "#fi-mirror", 0.1, 0.6, 8);
         // le reflet s'approche, un reflet de lumière glisse sur le verre
         var tA0 = S.A("fi.autre");
         tl.fromTo("#fi-refl1", { scale: 1, svgOrigin: "960 900" }, { scale: 1.07, svgOrigin: "960 900", duration: Math.max(1, tA0 - 0.5), ease: "sine.inOut" }, 0.3);
@@ -160,6 +171,17 @@
         tl.set("#fi-wall", { opacity: 1 }, tWall);
       } else {
         gsap.set(["#fi-mirror", "#fi-alone"], { opacity: 0 });
+        // (v2) court : les cartes du parcours arrivent en vol sur le plan de la FEG, puis le fond se pose
+        if (S.xin) {
+          var fly = [4, 1, 7, 3, 5, 0, 2, 6, 8];
+          fly.forEach(function (ci, k) {
+            var c = cards[ci];
+            var dx = (parseFloat(c.style.left) + 230 - 960) * 0.5,
+              dy = (parseFloat(c.style.top) + 70 - 540) * 0.5;
+            tl.fromTo(c, { opacity: 0, x: dx, y: dy + 40, scale: 1.7, filter: "blur(6px)" }, { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.02 + k * 0.03);
+          });
+          tl.fromTo("#fi-bg", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, S.xin - 0.35);
+        }
       }
       // les cartes se décollent une à une (de la plus lointaine au centre)
       var tPeel = long ? tWall + 0.5 : S.A("fi.name") + 0.05;

@@ -378,6 +378,47 @@
         z-index: 50;
       }
 
+      /* logos réels (v2) : sur plaque blanche, couleurs d'origine, jamais redessinés */
+      .card .lg {
+        display: flex;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        height: 70px;
+        padding: 9px 14px;
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      }
+      .logo img {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+      .chip.logo-chip {
+        height: 60px;
+        padding: 6px 12px;
+        background: #ffffff;
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .chip.logo-chip img {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+      .plaque .tile.img {
+        padding: 7px;
+        background: #ffffff;
+      }
+      .plaque .tile.img img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+      }
+
     </style>
   </head>
   <body>
@@ -386,18 +427,18 @@
       <div id="sc-forteresse" data-composition-id="forteresse" data-composition-src="compositions/forteresse.html" data-start="0" data-duration="22.518" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-nom" data-composition-id="nom" data-composition-src="compositions/nom.html" data-start="22.518" data-duration="9.986" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-question" data-composition-id="question" data-composition-src="compositions/question.html" data-start="32.504" data-duration="6.308" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-rewind" data-composition-id="rewind" data-composition-src="compositions/rewind.html" data-start="38.812" data-duration="11.959" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-route" data-composition-id="route" data-composition-src="compositions/route.html" data-start="50.771" data-duration="11.01" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-triptyque" data-composition-id="triptyque" data-composition-src="compositions/triptyque.html" data-start="61.781" data-duration="6.655" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-services" data-composition-id="services" data-composition-src="compositions/services.html" data-start="68.436" data-duration="6.92" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-lambarene" data-composition-id="lambarene" data-composition-src="compositions/lambarene.html" data-start="75.356" data-duration="11.915" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-holding" data-composition-id="holding" data-composition-src="compositions/holding.html" data-start="87.271" data-duration="11.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-rewind" data-composition-id="rewind" data-composition-src="compositions/rewind.html" data-start="38.812" data-duration="9.729" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-route" data-composition-id="route" data-composition-src="compositions/route.html" data-start="48.541" data-duration="11.96" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-triptyque" data-composition-id="triptyque" data-composition-src="compositions/triptyque.html" data-start="60.001" data-duration="7.105" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-services" style="z-index: 3" data-composition-id="services" data-composition-src="compositions/services.html" data-start="67.106" data-duration="8.27" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-lambarene" data-composition-id="lambarene" data-composition-src="compositions/lambarene.html" data-start="74.576" data-duration="12.265" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-holding" data-composition-id="holding" data-composition-src="compositions/holding.html" data-start="86.841" data-duration="12.73" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-secteurs" data-composition-id="secteurs" data-composition-src="compositions/secteurs.html" data-start="98.871" data-duration="8.641" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-familles" data-composition-id="familles" data-composition-src="compositions/familles.html" data-start="107.512" data-duration="7.064" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-cercle" data-composition-id="cercle" data-composition-src="compositions/cercle.html" data-start="114.576" data-duration="10.705" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-republique" data-composition-id="republique" data-composition-src="compositions/republique.html" data-start="125.281" data-duration="10.804" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-cercle" data-composition-id="cercle" data-composition-src="compositions/cercle.html" data-start="114.576" data-duration="11.405" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-republique" data-composition-id="republique" data-composition-src="compositions/republique.html" data-start="125.281" data-duration="11.404" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-capitale" data-composition-id="capitale" data-composition-src="compositions/capitale.html" data-start="136.085" data-duration="26.632" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="sc-institutions" data-composition-id="institutions" data-composition-src="compositions/institutions.html" data-start="162.717" data-duration="10.522" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sc-institutions" data-composition-id="institutions" data-composition-src="compositions/institutions.html" data-start="162.717" data-duration="11.222" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-feg" data-composition-id="feg" data-composition-src="compositions/feg.html" data-start="173.239" data-duration="19.886" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-forums" data-composition-id="forums" data-composition-src="compositions/forums.html" data-start="193.125" data-duration="17.661" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="sc-fin" data-composition-id="fin" data-composition-src="compositions/fin.html" data-start="210.786" data-duration="16.575" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
@@ -410,14 +451,14 @@
       <audio id="vo-L06" src="assets/voice/L06.wav" data-start="26.466" data-duration="5.488" data-track-index="41" data-volume="0.71"></audio>
       <audio id="vo-L07" src="assets/voice/L07.wav" data-start="32.954" data-duration="5.558" data-track-index="40" data-volume="0.71"></audio>
       <audio id="vo-L08" src="assets/voice/L08.wav" data-start="39.112" data-duration="1.984" data-track-index="41" data-volume="0.71"></audio>
-      <audio id="vo-L09" src="assets/voice/L09.wav" data-start="42.696" data-duration="7.575" data-track-index="40" data-volume="0.71"></audio>
-      <audio id="vo-L10" src="assets/voice/L10.wav" data-start="51.171" data-duration="10.21" data-track-index="41" data-volume="0.71"></audio>
-      <audio id="vo-L11" src="assets/voice/L11.wav" data-start="61.981" data-duration="6.205" data-track-index="40" data-volume="0.71"></audio>
-      <audio id="vo-L12" src="assets/voice/L12.wav" data-start="68.786" data-duration="6.12" data-track-index="41" data-volume="0.71"></audio>
-      <audio id="vo-L13" src="assets/voice/L13.wav" data-start="75.806" data-duration="3.875" data-track-index="40" data-volume="0.71"></audio>
-      <audio id="vo-L14" src="assets/voice/L14.wav" data-start="80.381" data-duration="5.79" data-track-index="41" data-volume="0.71"></audio>
-      <audio id="vo-L15" src="assets/voice/L15.wav" data-start="87.771" data-duration="8.25" data-track-index="40" data-volume="0.71"></audio>
-      <audio id="vo-L16" src="assets/voice/L16.wav" data-start="96.821" data-duration="1.45" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-L09" src="assets/voice/L09.wav" data-start="42.696" data-duration="4.745" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-L10" src="assets/voice/L10.wav" data-start="48.941" data-duration="10.21" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-L11" src="assets/voice/L11.wav" data-start="60.201" data-duration="6.205" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-L12" src="assets/voice/L12.wav" data-start="67.456" data-duration="6.12" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-L13" src="assets/voice/L13.wav" data-start="75.026" data-duration="3.875" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-L14" src="assets/voice/L14.wav" data-start="79.601" data-duration="5.79" data-track-index="41" data-volume="0.71"></audio>
+      <audio id="vo-L15" src="assets/voice/L15.wav" data-start="87.341" data-duration="8.25" data-track-index="40" data-volume="0.71"></audio>
+      <audio id="vo-L16" src="assets/voice/L16.wav" data-start="96.391" data-duration="1.45" data-track-index="41" data-volume="0.71"></audio>
       <audio id="vo-L17" src="assets/voice/L17.wav" data-start="99.271" data-duration="7.841" data-track-index="40" data-volume="0.71"></audio>
       <audio id="vo-L18" src="assets/voice/L18.wav" data-start="107.912" data-duration="6.264" data-track-index="41" data-volume="0.71"></audio>
       <audio id="vo-L19" src="assets/voice/L19.wav" data-start="114.976" data-duration="9.255" data-track-index="40" data-volume="0.71"></audio>
@@ -432,17 +473,17 @@
       <audio id="vo-L28" src="assets/voice/L28.wav" data-start="203.53" data-duration="6.056" data-track-index="41" data-volume="0.71"></audio>
       <audio id="vo-L29" src="assets/voice/L29.wav" data-start="211.386" data-duration="5.53" data-track-index="40" data-volume="0.71"></audio>
       <audio id="vo-L30" src="assets/voice/L30.wav" data-start="217.716" data-duration="5.445" data-track-index="41" data-volume="0.71"></audio>
-      <audio id="bgm" src="assets/music/crossing-the-divide-long.mp3" data-start="0" data-duration="227.361" data-media-start="0" data-track-index="50" data-volume="1" data-fade-in="0.6" data-fade-out="1.5" data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.55},{"t":0.75,"v":0.55},{"t":1.15,"v":0.4},{"t":4.371,"v":0.4},{"t":4.771,"v":0.4},{"t":10.385,"v":0.4},{"t":10.785,"v":0.4},{"t":16.657,"v":0.4},{"t":17.057,"v":0.4},{"t":22.518,"v":0.4},{"t":22.918,"v":0.4},{"t":26.016,"v":0.4},{"t":26.416,"v":0.4},{"t":32.504,"v":0.4},{"t":32.904,"v":0.4},{"t":38.662,"v":0.4},{"t":39.062,"v":0.4},{"t":41.176,"v":0.4},{"t":41.596,"v":0.5},{"t":42.246,"v":0.5},{"t":42.646,"v":0.4},{"t":50.721,"v":0.4},{"t":51.121,"v":0.4},{"t":61.531,"v":0.4},{"t":61.931,"v":0.4},{"t":68.336,"v":0.4},{"t":68.736,"v":0.4},{"t":75.356,"v":0.4},{"t":75.756,"v":0.4},{"t":79.931,"v":0.4},{"t":80.331,"v":0.4},{"t":86.251,"v":0.4},{"t":86.671,"v":0.5},{"t":87.321,"v":0.5},{"t":87.721,"v":0.4},{"t":96.371,"v":0.4},{"t":96.771,"v":0.4},{"t":98.821,"v":0.4},{"t":99.221,"v":0.32},{"t":107.462,"v":0.32},{"t":107.862,"v":0.32},{"t":114.526,"v":0.32},{"t":114.926,"v":0.32},{"t":124.311,"v":0.32},{"t":124.731,"v":0.5},{"t":125.381,"v":0.5},{"t":125.781,"v":0.27},{"t":136.085,"v":0.27},{"t":136.485,"v":0.27},{"t":147.9,"v":0.27},{"t":148.3,"v":0.27},{"t":156.751,"v":0.27},{"t":157.151,"v":0.27},{"t":161.747,"v":0.27},{"t":162.167,"v":0.5},{"t":162.817,"v":0.5},{"t":163.217,"v":0.27},{"t":173.239,"v":0.27},{"t":173.639,"v":0.27},{"t":185.991,"v":0.27},{"t":186.391,"v":0.27},{"t":193.125,"v":0.27},{"t":193.525,"v":0.27},{"t":203.08,"v":0.27},{"t":203.48,"v":0.27},{"t":209.666,"v":0.27},{"t":210.086,"v":0.5},{"t":210.936,"v":0.5},{"t":211.336,"v":0.27},{"t":217.266,"v":0.27},{"t":217.666,"v":0.27},{"t":223.241,"v":0.27},{"t":223.661,"v":0.5}]}]}'></audio>
+      <audio id="bgm" src="assets/music/crossing-the-divide-long.mp3" data-start="0" data-duration="227.361" data-media-start="0" data-track-index="50" data-volume="1" data-fade-in="0.6" data-fade-out="1.5" data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.55},{"t":0.75,"v":0.55},{"t":1.15,"v":0.4},{"t":4.371,"v":0.4},{"t":4.771,"v":0.4},{"t":10.385,"v":0.4},{"t":10.785,"v":0.4},{"t":16.657,"v":0.4},{"t":17.057,"v":0.4},{"t":22.518,"v":0.4},{"t":22.918,"v":0.4},{"t":26.016,"v":0.4},{"t":26.416,"v":0.4},{"t":32.504,"v":0.4},{"t":32.904,"v":0.4},{"t":38.662,"v":0.4},{"t":39.062,"v":0.4},{"t":41.176,"v":0.4},{"t":41.596,"v":0.5},{"t":42.246,"v":0.5},{"t":42.646,"v":0.4},{"t":47.521,"v":0.4},{"t":47.941,"v":0.5},{"t":48.491,"v":0.5},{"t":48.891,"v":0.4},{"t":59.751,"v":0.4},{"t":60.151,"v":0.4},{"t":67.006,"v":0.4},{"t":67.406,"v":0.4},{"t":73.656,"v":0.4},{"t":74.076,"v":0.5},{"t":74.576,"v":0.5},{"t":74.976,"v":0.4},{"t":79.151,"v":0.4},{"t":79.551,"v":0.4},{"t":85.471,"v":0.4},{"t":85.891,"v":0.5},{"t":86.891,"v":0.5},{"t":87.291,"v":0.4},{"t":95.941,"v":0.4},{"t":96.341,"v":0.4},{"t":97.921,"v":0.4},{"t":98.341,"v":0.5},{"t":98.821,"v":0.5},{"t":99.221,"v":0.32},{"t":107.462,"v":0.32},{"t":107.862,"v":0.32},{"t":114.526,"v":0.32},{"t":114.926,"v":0.32},{"t":124.311,"v":0.32},{"t":124.731,"v":0.5},{"t":125.381,"v":0.5},{"t":125.781,"v":0.27},{"t":136.085,"v":0.27},{"t":136.485,"v":0.27},{"t":147.9,"v":0.27},{"t":148.3,"v":0.27},{"t":156.751,"v":0.27},{"t":157.151,"v":0.27},{"t":161.747,"v":0.27},{"t":162.167,"v":0.5},{"t":162.817,"v":0.5},{"t":163.217,"v":0.27},{"t":173.239,"v":0.27},{"t":173.639,"v":0.27},{"t":185.991,"v":0.27},{"t":186.391,"v":0.27},{"t":193.125,"v":0.27},{"t":193.525,"v":0.27},{"t":203.08,"v":0.27},{"t":203.48,"v":0.27},{"t":209.666,"v":0.27},{"t":210.086,"v":0.5},{"t":210.936,"v":0.5},{"t":211.336,"v":0.27},{"t":217.266,"v":0.27},{"t":217.666,"v":0.27},{"t":223.241,"v":0.27},{"t":223.661,"v":0.5}]}]}'></audio>
       <audio id="sfx-porte" src="assets/sfx/impact-bass-2.mp3" data-start="14.865" data-duration="2.59" data-track-index="60" data-volume="0.06"></audio>
       <audio id="sfx-rewind" src="assets/sfx/whoosh-cinematic.mp3" data-start="42.346" data-duration="5.54" data-track-index="61" data-volume="0.14"></audio>
-      <audio id="sfx-pin-lb" src="assets/sfx/pop.mp3" data-start="76.951" data-duration="0.72" data-track-index="62" data-volume="0.3"></audio>
-      <audio id="sfx-feu1" src="assets/sfx/pop.mp3" data-start="78.206" data-duration="0.72" data-track-index="63" data-volume="0.16"></audio>
-      <audio id="sfx-feu2" src="assets/sfx/pop.mp3" data-start="78.606" data-duration="0.72" data-track-index="64" data-volume="0.13"></audio>
-      <audio id="sfx-feu3" src="assets/sfx/pop.mp3" data-start="79.056" data-duration="0.72" data-track-index="65" data-volume="0.16"></audio>
-      <audio id="sfx-tampon1" src="assets/sfx/stamp.wav" data-start="81.301" data-duration="0.32" data-track-index="60" data-volume="0.16"></audio>
-      <audio id="sfx-tampon2" src="assets/sfx/stamp.wav" data-start="81.741" data-duration="0.32" data-track-index="61" data-volume="0.14"></audio>
-      <audio id="sfx-tampon3" src="assets/sfx/stamp.wav" data-start="82.181" data-duration="0.32" data-track-index="62" data-volume="0.16"></audio>
-      <audio id="sfx-cle" src="assets/sfx/impact-bass-1.mp3" data-start="97.221" data-duration="2.11" data-track-index="63" data-volume="0.09"></audio>
+      <audio id="sfx-pin-lb" src="assets/sfx/pop.mp3" data-start="76.171" data-duration="0.72" data-track-index="62" data-volume="0.3"></audio>
+      <audio id="sfx-feu1" src="assets/sfx/pop.mp3" data-start="77.426" data-duration="0.72" data-track-index="63" data-volume="0.16"></audio>
+      <audio id="sfx-feu2" src="assets/sfx/pop.mp3" data-start="77.826" data-duration="0.72" data-track-index="64" data-volume="0.13"></audio>
+      <audio id="sfx-feu3" src="assets/sfx/pop.mp3" data-start="78.276" data-duration="0.72" data-track-index="65" data-volume="0.16"></audio>
+      <audio id="sfx-tampon1" src="assets/sfx/stamp.wav" data-start="80.521" data-duration="0.32" data-track-index="60" data-volume="0.16"></audio>
+      <audio id="sfx-tampon2" src="assets/sfx/stamp.wav" data-start="80.961" data-duration="0.32" data-track-index="61" data-volume="0.14"></audio>
+      <audio id="sfx-tampon3" src="assets/sfx/stamp.wav" data-start="81.401" data-duration="0.32" data-track-index="62" data-volume="0.16"></audio>
+      <audio id="sfx-cle" src="assets/sfx/impact-bass-1.mp3" data-start="96.791" data-duration="2.11" data-track-index="63" data-volume="0.09"></audio>
       <audio id="sfx-scene" src="assets/sfx/whoosh-short.mp3" data-start="133.641" data-duration="0.57" data-track-index="64" data-volume="0.2"></audio>
       <audio id="sfx-pin-a" src="assets/sfx/pop.mp3" data-start="139.065" data-duration="0.72" data-track-index="65" data-volume="0.25"></audio>
       <audio id="sfx-pin-c" src="assets/sfx/pop.mp3" data-start="150.57" data-duration="0.72" data-track-index="60" data-volume="0.25"></audio>
@@ -456,6 +497,20 @@
       <audio id="sfx-miroir" src="assets/sfx/whoosh-short.mp3" data-start="215.856" data-duration="0.57" data-track-index="62" data-volume="0.15"></audio>
       <audio id="sfx-mur" src="assets/sfx/paper.wav" data-start="217.366" data-duration="0.42" data-track-index="63" data-volume="0.25"></audio>
       <audio id="sfx-envol" src="assets/sfx/whoosh-short.mp3" data-start="217.866" data-duration="0.57" data-track-index="64" data-volume="0.3"></audio>
+      <audio id="sfx-tx-porte" src="assets/sfx/whoosh-short.mp3" data-start="22.068" data-duration="0.57" data-track-index="65" data-volume="0.09"></audio>
+      <audio id="sfx-tx-file" src="assets/sfx/whoosh-short.mp3" data-start="38.692" data-duration="0.57" data-track-index="60" data-volume="0.12"></audio>
+      <audio id="sfx-tx-bascule" src="assets/sfx/whoosh-short.mp3" data-start="60.081" data-duration="0.57" data-track-index="61" data-volume="0.09"></audio>
+      <audio id="sfx-tx-vignette" src="assets/sfx/whoosh-short.mp3" data-start="74.826" data-duration="0.57" data-track-index="62" data-volume="0.09"></audio>
+      <audio id="sfx-tx-points" src="assets/sfx/whoosh-short.mp3" data-start="86.291" data-duration="0.57" data-track-index="63" data-volume="0.07"></audio>
+      <audio id="sfx-tx-arche" src="assets/sfx/whoosh-short.mp3" data-start="99.271" data-duration="0.57" data-track-index="64" data-volume="0.11"></audio>
+      <audio id="sfx-tx-repli" src="assets/sfx/whoosh-short.mp3" data-start="107.112" data-duration="0.57" data-track-index="65" data-volume="0.07"></audio>
+      <audio id="sfx-tx-anneau" src="assets/sfx/whoosh-short.mp3" data-start="114.026" data-duration="0.57" data-track-index="60" data-volume="0.06"></audio>
+      <audio id="sfx-tx-plongee" src="assets/sfx/whoosh-short.mp3" data-start="125.681" data-duration="0.57" data-track-index="61" data-volume="0.1"></audio>
+      <audio id="sfx-tx-rideau" src="assets/sfx/whoosh-short.mp3" data-start="135.585" data-duration="0.57" data-track-index="62" data-volume="0.07"></audio>
+      <audio id="sfx-tx-lumiere" src="assets/sfx/whoosh-short.mp3" data-start="162.117" data-duration="0.57" data-track-index="63" data-volume="0.06"></audio>
+      <audio id="sfx-tx-bandes" src="assets/sfx/whoosh-short.mp3" data-start="173.289" data-duration="0.57" data-track-index="64" data-volume="0.09"></audio>
+      <audio id="sfx-tx-panoramique" src="assets/sfx/whoosh-short.mp3" data-start="193.005" data-duration="0.57" data-track-index="65" data-volume="0.12"></audio>
+      <audio id="sfx-tx-miroir" src="assets/sfx/whoosh-short.mp3" data-start="210.086" data-duration="0.57" data-track-index="60" data-volume="0.07"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {};

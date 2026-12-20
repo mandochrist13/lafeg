@@ -33,8 +33,17 @@
     #q-text .gold {
       color: #d9c48a;
     }
+    /* raccord (v2) : le portrait du plan précédent, flou, qui s'éloigne pendant que la question se fait nette */
+    #q-ghost {
+      position: absolute;
+      left: 245px;
+      top: 380px;
+      width: 890px;
+      height: 700px;
+    }
   </style>
   <div id="root" data-composition-id="question" data-width="1920" data-height="1080">
+    <img id="q-ghost" src="assets/img/president-cut.png" alt="" data-layout-ignore />
     <svg class="full" viewBox="0 0 1920 1080">
       <g id="q-bld"></g>
     </svg>
@@ -78,6 +87,13 @@
         gsap.set(p[0], { opacity: 0 });
       });
       S.header(tl, "q");
+      // entrée (v2) : mise au point. Le portrait du plan « nom » (flou, à 35 %) recule et s'éteint ;
+      // la question, elle, passe du flou au net
+      tl.fromTo("#q-ghost", { scale: 1.045, opacity: 0.35, filter: "blur(16px)", transformOrigin: "445px 260px" }, { scale: 0.84, opacity: 0, filter: "blur(30px)", transformOrigin: "445px 260px", duration: 0.95, ease: "power2.in" }, 0);
+      if (S.root) {
+        tl.fromTo(S.root, { filter: "blur(12px)" }, { filter: "blur(0px)", duration: 0.5, ease: "power2.out" }, 0);
+        tl.set(S.root, { filter: "none" }, 0.5);
+      }
       K.blurIn(tl, "#q-k", S.A("q.go") - 0.1, 0.4);
       spans.forEach(function (p) {
         K.blurIn(tl, p[0], p[1] - 0.08, 0.38, 12);
@@ -108,6 +124,8 @@
       K.svg("rect", { x: 962, y: 680, width: 54, height: 12, fill: "#fcd116" }, fl);
       K.svg("rect", { x: 962, y: 692, width: 54, height: 12, fill: "#3a75c4" }, fl);
       tl.fromTo("#q-flag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, tC + 0.1);
+      // sortie (v2) : filé vers la droite, on remonte le temps (rewind entre par la gauche)
+      K.tx.whip(tl, S, { out: true, dx: 1700, d: 0.34, blur: 70 });
       K.end(tl, S);
       window.__timelines["question"] = tl;
     })();

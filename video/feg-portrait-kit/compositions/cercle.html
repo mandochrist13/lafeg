@@ -72,7 +72,7 @@
         <text id="ce-lbl" text-anchor="middle" opacity="0" data-layout-ignore><textPath href="#ce-arc" startOffset="50%">CERCLE RESTREINT</textPath></text>
       </svg>
       <div id="ce-p1" class="plaque ce-pl me" style="top: 290px">
-        <span class="tile">ACK</span><span class="nm">Alain-Claude Kouakoua</span><span class="rl">Holding A.C.K.</span>
+        <span class="tile img"><img src="assets/img/logos/holding-ack.png" alt="Holding ACK" /></span><span class="nm">Alain-Claude Kouakoua</span><span class="rl">Holding A.C.K.</span>
         <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
       </div>
       <div id="ce-p2" class="plaque ce-pl" style="top: 470px">
@@ -115,8 +115,9 @@
         tB = S.A("ce.banq"),
         tJ = S.A("ce.jb");
       K.drift(tl, "#ce-world", S.dur, { s0: 1.04, s1: 1.0 });
-      // l'anneau se trace, les graduations et le nom du cercle
-      tl.to("#ce-ring", { attr: { "stroke-dashoffset": 0 }, duration: 1.6, ease: "power2.inOut" }, tGo);
+      // l'anneau se trace (v2 : il arrive déjà tracé du plan des familles), les graduations et le nom du cercle
+      if (S.prev === "familles") gsap.set("#ce-ring", { attr: { "stroke-dashoffset": 0 } });
+      else tl.to("#ce-ring", { attr: { "stroke-dashoffset": 0 }, duration: 1.6, ease: "power2.inOut" }, tGo);
       tl.to("#ce-ticks", { opacity: 1, duration: 0.8, ease: "power1.out" }, tGo + 0.9);
       tl.to("#ce-glow", { opacity: 0.1, duration: 0.8, ease: "power1.out" }, tGo + 1.2);
       K.blurIn(tl, "#ce-lbl", tC + 0.1, 0.45, 8);
@@ -133,6 +134,11 @@
       plaque("#ce-p2", tB - 0.1);
       plaque("#ce-p3", tJ - 0.15);
       tl.to("#ce-glow", { opacity: 0.22, duration: 0.6, ease: "power1.inOut", yoyo: true, repeat: 1 }, tJ + 0.4);
+      // sortie (v2) : les plaques s'effacent ; la caméra plonge dans l'anneau, la République s'ouvre dedans
+      if (S.tail) {
+        tl.to(["#ce-p1", "#ce-p2", "#ce-p3", "#ce-lbl"], { opacity: 0, duration: 0.3, ease: "power1.in" }, S.dur - 0.32);
+        K.tx.push(tl, S, { x: 1360, y: 545, s: 3.4, d: S.tail, t: S.dur, blur: 2, ease: "power3.in" });
+      }
       K.end(tl, S);
       window.__timelines["cercle"] = tl;
     })();

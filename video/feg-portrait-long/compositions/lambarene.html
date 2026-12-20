@@ -32,7 +32,14 @@
   </style>
   <div id="root" data-composition-id="lambarene" data-width="1920" data-height="1080">
     <svg class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow>
+      <defs>
+        <linearGradient id="lb-darkg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b1622" />
+          <stop offset="1" stop-color="#16293c" />
+        </linearGradient>
+      </defs>
       <g id="lb-cam"><g id="lb-map"></g></g>
+      <rect id="lb-dark" width="1920" height="1080" fill="url(#lb-darkg)" opacity="0" />
       <g id="lb-ui">
         <g id="lb-rings"></g>
         <g id="lb-dots"></g>
@@ -84,7 +91,7 @@
         var gg = K.svg("g", {}, document.getElementById("lb-dots"));
         cam.at(c.x, c.y)(gg);
         var dot = K.svg("circle", { cx: 0, cy: 0, r: 9, fill: "#d5532a", stroke: "#f4efe6", "stroke-width": 3, opacity: 0 }, gg);
-        dots.push({ el: dot, d: Math.hypot(c.x - LB.x, c.y - LB.y) });
+        dots.push({ el: dot, d: Math.hypot(c.x - LB.x, c.y - LB.y), c: c });
       });
       cam.apply();
 
@@ -125,7 +132,9 @@
 
       if (!long) {
         // court : léger rapprochement, l'épingle, puis l'onde gagne le pays
-        cam.move(tl, { x: 1150, y: 560, s: 1 }, { x: 1000, y: 540, s: 1.15 }, 0.1, Math.max(1.2, tL + 0.4), "power2.inOut");
+        // (v2) la carte reste immobile pendant que la vignette du chantier s'y pose (traîne de la route)
+        var t0c = Math.max(0.1, S.xin);
+        cam.move(tl, { x: 1150, y: 560, s: 1 }, { x: 1000, y: 540, s: 1.15 }, t0c, Math.max(1.2, tL + 0.4 - t0c + 0.1), "power2.inOut");
         K.blurIn(tl, "#lb-s", tP - 0.05, 0.4);
         waves(tP + 0.05);
         tl.fromTo("#lb-sf", { color: "#e8e2d4" }, { color: "#d9c48a", duration: 0.35, ease: "power1.out", immediateRender: false }, tSv - 0.05);
@@ -175,6 +184,42 @@
         cam.move(tl, Z, W, tP - 0.35, 1.4, "power2.inOut");
         waves(tP + 0.9);
         K.blurIn(tl, "#lb-m2", tSv - 0.05, 0.4);
+      }
+      // sortie (v2) : la carte s'éteint, les villes allumées glissent et deviennent les huit points des
+      // sociétés sur l'arche de la Holding (plan suivant, mêmes positions à l'écran)
+      if (S.next === "holding") {
+        var tX = S.dur - 0.8;
+        var cE = long ? W : { x: 1000, y: 540, s: 1.15 };
+        var SL = [0, 8, 1, 7, 2, 6, 3, 5];
+        var TG = SL.map(function (sl) {
+          var a = ((170 - 20 * sl) * Math.PI) / 180;
+          return [960 + 292 * Math.cos(a), 860 - 292 * Math.sin(a)];
+        });
+        var pool = dots.map(function (o) {
+          return { el: o.el, p: [F[0] + (o.c.x - cE.x) * cE.s, F[1] + (o.c.y - cE.y) * cE.s] };
+        });
+        var used = [];
+        TG.forEach(function (T, k) {
+          var best = -1,
+            bd = 1e9;
+          pool.forEach(function (o, j) {
+            if (used.indexOf(j) >= 0) return;
+            var dd = Math.hypot(o.p[0] - T[0], o.p[1] - T[1]);
+            if (dd < bd) {
+              bd = dd;
+              best = j;
+            }
+          });
+          if (best < 0) return;
+          used.push(best);
+          var o = pool[best];
+          tl.to(o.el, { attr: { cx: T[0] - o.p[0], cy: T[1] - o.p[1], r: 7, stroke: "#ffffff" }, duration: 0.72, ease: "power3.inOut" }, tX + k * 0.012);
+        });
+        pool.forEach(function (o, j) {
+          if (used.indexOf(j) < 0) tl.to(o.el, { opacity: 0, duration: 0.3, ease: "power1.in" }, tX);
+        });
+        tl.to(["#lb-cam", "#lb-rings", "#lb-fx", "#lb-docs", "#lb-pins", "#lb-credit", "#lb-card", "#lb-hdr", "#lb-stamp", "#lb-veil"], { opacity: 0, duration: 0.45, ease: "power1.in" }, tX);
+        tl.to("#lb-dark", { opacity: 1, duration: 0.5, ease: "power1.inOut" }, tX);
       }
       K.end(tl, S);
       window.__timelines["lambarene"] = tl;

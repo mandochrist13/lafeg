@@ -35,8 +35,10 @@ Mika Transports à la Holding ACK, de Libreville à la FEG) et une image : le b�
   - ordre du texte : surtitre, titre, sous-ligne, détail.
 - Pastille : fond #1c252e, texte Plex Mono 17 px en capitales crème #e8e2d4, reliée par un tireté de 1,5 px
   (5/4) à une épingle de 16 px rouge-orangé, cerclée de blanc sur 3 px, avec un halo de 36 px.
-- Personnages : silhouettes sans visage (bleu nuit #0f1c26, liseré de lumière or). Le seul visage du film est
-  la photo officielle du président, à la fin.
+- Personnages : silhouettes sans visage (bleu nuit #0f1c26, liseré de lumière or).
+- Le président (v2) : dans la scène `nom`, sa vraie silhouette, lunettes comprises, détourée de sa photo
+  officielle (lafeg.ga), d'abord en contre-jour puis révélée en photo. La photo officielle revient en entier
+  à la fin. Ailleurs, sa figure dessinée garde des lunettes et l'épinglette.
 
 ## OBJECTS
 Forteresse (remparts crème, donjon, porte, fanion), silhouette, projecteurs, piste de latérite et forêt,
@@ -50,7 +52,10 @@ logo FEG, grille des 258 recommandations (218 HCI et 40 GEF), feuille de route, 
   surtitre, titre, sous-ligne et détail décalés de 0,08 s. Sortie : fondu de 0,25 s.
 - Épingle : pop de 0,3 s (back.out(2)), tireté tracé en 0,3 s, pastille floue puis nette en 0,25 s.
 - Dérive de plan : échelle de 1,00 à 1,04 et 0 à 24 px sur la durée du plan (sine.inOut).
-- Coupes franches entre les scènes. Les événements tombent sur le mot de la voix (temps des mots,
+- Raccords (v2, Cinetic Studio v3) : chaque passage d'une scène à l'autre transporte une forme, un objet ou
+  un mouvement (cache qui avance, couture, bandes, mise au point, vignette qui se pose, points qui migrent,
+  passage à travers l'arche, iris, rideaux, filé). Chevauchement de 0,5 à 0,8 s (`xin` dans `film.json`).
+  La liste des raccords est dans `REVIEW.md`. Les événements tombent sur le mot de la voix (temps des mots,
   `assets/cues.js`).
 
 ## SHOTS
@@ -60,7 +65,7 @@ Court (une phrase par scène) :
 | --- | --- | --- |
 | forteresse | C01–C02 | forteresse dans la nuit, carte « COLAS GABON », silhouette, la porte s'ouvre |
 | nom | C03 | silhouette sous projecteur, carte du nom, « LE PATRON DES PATRONS » |
-| rewind | C04 | lignes vert-jaune-bleu, compteur 2026 → 1959, drapeau |
+| rewind | C04 | lignes neutres, compteur 2026 → 1959 ; les lignes se couchent en horizon, le jour se lève (v2) |
 | route | C05 | piste rouge, camion Mika Transports, puis chantier Mika Services |
 | lambarene | C06 | carte du Gabon, épingle Lambaréné, carte « 2009 » |
 | holding | C07 | arche de huit pierres, clé de voûte « HOLDING A.C.K. » |
@@ -73,8 +78,12 @@ Long : les mêmes scènes, plus `question` (L07–L08), `triptyque` (L11), `serv
 Le tableau complet est dans `video/feg-portrait-long/tools/film.json`.
 
 ## BANNED
-- Aucun logo de Colas, Bouygues ou des sociétés du groupe : des étiquettes typographiques seulement.
-- Aucun visage dessiné ; aucune photo du Président de la République.
+- Logos (v2) : seulement les vrais logos, trouvés sur les sites officiels ou Wikimedia, sur plaque blanche,
+  jamais redessinés ; une étiquette typographique quand aucun logo officiel n'a été trouvé.
+- Aucun visage dessiné à la main (seule la photo officielle du président, détourée) ; aucune photo du
+  Président de la République.
+- 1959 est l'année de naissance du président, sans lien avec la République gabonaise (née en 1960) :
+  ni « comme la jeune République », ni drapeau sur cette date (v2, demande du client).
 - Pas de dégradé dans le texte, pas de confettis, pas de rebond sur le texte, pas d'émoji.
 - Pas de lueur ou de particules hors de l'usage qu'en fait la référence (halo d'épingle, projecteur).
 - Aucun fait absent de la biographie ; les doutes vont dans « À valider » de `REVIEW.md`.

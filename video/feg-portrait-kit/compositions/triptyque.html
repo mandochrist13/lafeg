@@ -116,16 +116,22 @@
       K.drift(tl, "#tp-p1 svg", t2, { s0: 1.08, s1: 1.0 });
       K.blurIn(tl, "#tp-p1 .k", 0.05, 0.3);
       K.blurIn(tl, "#tp-p1 .t", Math.min(S.A("tp.terrain") - 0.1, t2 - 0.8), 0.35, 12);
-      // plan 2 (coupe franche)
-      tl.set("#tp-p1", { opacity: 0 }, t2);
-      tl.set("#tp-p2", { opacity: 1 }, t2);
+      // entrée (v2) : suite de la bascule de la route (la piste vue de dessus)
+      if (S.xin) K.tx.tilt(tl, S, { out: false, dir: 1 });
+      // plan 2 (v2) : la caméra remonte du sol au mur (une seule bande verticale)
+      tl.set("#tp-p2", { opacity: 1 }, t2 - 0.3);
+      tl.fromTo("#tp-p1", { y: 0 }, { y: 1080, duration: 0.5, ease: "power2.inOut", immediateRender: false }, t2 - 0.3);
+      tl.fromTo("#tp-p2", { y: -1080 }, { y: 0, duration: 0.5, ease: "power2.inOut", immediateRender: false }, t2 - 0.3);
+      tl.set("#tp-p1", { opacity: 0 }, t2 + 0.2);
       K.blurIn(tl, "#tp-p2 .k", t2 + 0.02, 0.3);
       K.blurIn(tl, "#tp-p2 .t", S.A("tp.humilite") - 0.1, 0.35, 12);
       K.blurIn(tl, "#tp-p2 .s", S.A("tp.humilite") + 0.35, 0.35);
       tl.fromTo("#tp-bubble", { attr: { cx: 1090 } }, { attr: { cx: 1010 }, duration: Math.max(0.6, t3 - t2 - 0.4), ease: "elastic.out(1, 0.5)" }, t2 + 0.15);
-      // plan 3 (coupe franche) : le soleil traverse, le jour tombe
-      tl.set("#tp-p2", { opacity: 0 }, t3);
-      tl.set("#tp-p3", { opacity: 1 }, t3);
+      // plan 3 (v2) : le niveau s'étire et devient la ligne d'horizon ; le soleil traverse, le jour tombe
+      tl.to("#tp-wall", { opacity: 0, duration: 0.3, ease: "power1.in" }, t3 - 0.32);
+      tl.to("#tp-level", { scaleX: 2.6, scaleY: 0.35, y: -12, svgOrigin: "1010 738", duration: 0.45, ease: "power2.in" }, t3 - 0.32);
+      tl.fromTo("#tp-p3", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.inOut", immediateRender: false }, t3 - 0.12);
+      tl.set("#tp-p2", { opacity: 0 }, t3 + 0.2);
       K.blurIn(tl, "#tp-p3 .k", t3 + 0.02, 0.3);
       K.blurIn(tl, "#tp-p3 .t", S.A("tp.patience") - 0.1, 0.35, 12);
       var d3 = Math.max(1, S.dur - t3);

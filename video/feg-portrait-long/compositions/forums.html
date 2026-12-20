@@ -194,6 +194,7 @@
       <span class="k">27 juin 2026 · palais des congrès</span>
       <span class="t w">Gabon Economic<br />Forum</span>
       <span class="q">« Des entreprises fortes pour une croissance<br />durable et une prospérité partagée »</span>
+      <span id="fu-gefl" class="lg"><span class="logo"><img src="assets/img/logos/gef.png" alt="Gabon Economic Forum" /></span></span>
     </div>
     <div id="fu-page"><span class="pt">Feuille de route</span><span class="ps">Environnement des affaires</span><span class="rule"></span></div>
     <svg id="fu-gsvg" class="full" viewBox="0 0 1920 1080" data-layout-allow-overflow><g id="fu-grid"></g></svg>
@@ -252,8 +253,10 @@
         CL = circ.getTotalLength();
       gsap.set(circ, { attr: { "stroke-dasharray": CL.toFixed(1), "stroke-dashoffset": CL.toFixed(1) } });
       gsap.set(["#fu-l1", "#fu-l2"], { opacity: 0 });
-      gsap.set(["#fu-cal", "#fu-tint", "#fu-hci", "#fu-hci .k", "#fu-hci .t", "#fu-hci .s", "#fu-gef", "#fu-gef .k", "#fu-gef .t", "#fu-gef .q", "#fu-tot", "#fu-tot .k", "#fu-n", "#fu-tot .s", "#fu-road", "#fu-road .k", "#fu-road .s", "#fu-leg1", "#fu-leg2", "#fu-page", "#fu-seal"], { opacity: 0 });
+      gsap.set(["#fu-gefl", "#fu-cal", "#fu-tint", "#fu-hci", "#fu-hci .k", "#fu-hci .t", "#fu-hci .s", "#fu-gef", "#fu-gef .k", "#fu-gef .t", "#fu-gef .q", "#fu-tot", "#fu-tot .k", "#fu-n", "#fu-tot .s", "#fu-road", "#fu-road .k", "#fu-road .s", "#fu-leg1", "#fu-leg2", "#fu-page", "#fu-seal"], { opacity: 0 });
       S.header(tl, "fu");
+      // entrée (v2) : suite du panoramique vertical (le plan arrive d'en haut)
+      if (S.prev === "feg") K.tx.whip(tl, S, { out: false, axis: "y", dy: 1300, d: 0.36, blur: 60 });
       var tJ = S.A("fu.juin"),
         tH = S.A("fu.hci"),
         t27 = S.A("fu.27"),
@@ -282,10 +285,11 @@
       K.blurIn(tl, "#fu-gef .k", tG - 0.7, 0.35);
       K.blurIn(tl, "#fu-gef .t", tG - 0.1, 0.4, 12);
       K.blurIn(tl, "#fu-gef .q", tG - 0.05, 0.45);
+      K.blurIn(tl, "#fu-gefl", tG + 0.4, 0.4, 3);
       // B. le total : la page A s'efface, la grille des 258
       K.out(tl, ["#fu-cal", "#fu-hci", "#fu-ink"], tT - 0.3, 0.3);
       // la carte du GEF (à droite, loin du total) garde son thème un peu plus longtemps
-      K.out(tl, "#fu-gef", tT - 0.15, 0.3);
+      K.out(tl, "#fu-gef", tT + 0.05, 0.3);
       K.blurIn(tl, "#fu-tot", tT - 0.08, 0.32, 8);
       K.blurIn(tl, "#fu-tot .k", tT - 0.03, 0.35);
       K.blurIn(tl, "#fu-n", t258 - 0.15, 0.3, 10);
@@ -310,6 +314,15 @@
       K.blurIn(tl, "#fu-road .s", tE - 0.1, 0.35);
       tl.fromTo("#fu-seal", { opacity: 0, scale: 1.6 }, { opacity: 0.92, scale: 1, duration: 0.28, ease: "power4.in" }, tE + 0.85);
       tl.to("#fu-page", { x: -4, y: 3, duration: 0.06, ease: "power1.out", yoyo: true, repeat: 1 }, tE + 1.13);
+      // sortie (v2) : la feuille de route se vide et devient le miroir ovale du plan suivant (même place)
+      if (S.next === "fin") {
+        var tX = S.dur - 0.85;
+        K.out(tl, ["#fu-tot", "#fu-road"], tX, 0.3);
+        tl.to(["#fu-gsvg", "#fu-seal", "#fu-page .pt", "#fu-page .ps", "#fu-page .rule"], { opacity: 0, duration: 0.3, ease: "power1.in" }, tX);
+        // page : centre (1330, 560), 620 × 820 → verre du miroir : centre (960, 520), 392 × 540, cadre doré de 14 px
+        tl.set("#fu-page", { boxShadow: "0 0 0 0px rgba(201,180,124,0), 0 30px 60px rgba(0,0,0,0.5)" }, tX + 0.04);
+        tl.to("#fu-page", { x: -370, y: -40, scaleX: 0.632, scaleY: 0.659, borderRadius: "50%", backgroundColor: "#2a4050", boxShadow: "0 0 0 21px #c9b47c, 0 30px 60px rgba(0,0,0,0.45)", duration: 0.75, ease: "power3.inOut" }, tX + 0.05);
+      }
       K.end(tl, S);
       window.__timelines["forums"] = tl;
     })();

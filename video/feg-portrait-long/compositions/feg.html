@@ -92,6 +92,9 @@
       gsap.set("#fg-dots circle", { opacity: 0 });
       S.header(tl, "fg");
       var tF = S.A("fg.feg");
+      var fromMap = S.prev === "capitale";
+      // entrée (v2, long) : la FEG descend sur la scène des institutions en six bandes
+      if (S.xin && S.prev === "institutions") K.tx.bands(tl, S, { n: 6, axis: "y", dir: 1, lag: 0.5, d: S.xin });
       if (long) {
         // les pairs : 24 silhouettes en arc ; chacune envoie trois points vers le logo
         var peers = document.getElementById("fg-peers");
@@ -103,7 +106,9 @@
           K.mini(pg, x, y, 2.3, k % 3 === 0 ? "#c9b47c" : "#8f9aa3");
         }
         var tP = S.A("fg.pairs");
-        for (k = 0; k < N; k++) tl.fromTo("#fg-pe" + k, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, tP - 0.3 + k * 0.03);
+        // v2 : après les bandes, les pairs montent déjà pendant que les bandes du bas se posent (pas de cadre vide)
+        var tRow = S.xin && S.prev === "institutions" ? Math.min(tP - 0.3, S.xin * 0.45) : tP - 0.3;
+        for (k = 0; k < N; k++) tl.fromTo("#fg-pe" + k, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, tRow + k * 0.03);
         var tU = S.A("fg.unanime");
         dots.forEach(function (c, i) {
           var k2 = i % N;
@@ -120,7 +125,11 @@
             d = 380 + rnd() * 420;
           var cx = +c.getAttribute("cx"),
             cy = +c.getAttribute("cy");
-          tl.fromTo(c, { attr: { cx: cx + Math.cos(a) * d, cy: cy + Math.sin(a) * d }, opacity: 0 }, { attr: { cx: cx, cy: cy }, opacity: 1, duration: 0.9, ease: "power3.out" }, tF - 0.5 + rnd() * 0.5);
+          // (v2) venant de la carte de Libreville, les points sont déjà là, dispersés : ils se mettent en
+          // mouvement aussitôt (plus lentement) et arrivent avec le mot « FEG »
+          var t0 = tF - 0.5 + rnd() * 0.5;
+          if (fromMap) tl.fromTo(c, { attr: { cx: cx + Math.cos(a) * d, cy: cy + Math.sin(a) * d }, opacity: 1 }, { attr: { cx: cx, cy: cy }, opacity: 1, duration: 1.55, ease: "power2.inOut" }, Math.max(0.05, t0 - 0.65));
+          else tl.fromTo(c, { attr: { cx: cx + Math.cos(a) * d, cy: cy + Math.sin(a) * d }, opacity: 0 }, { attr: { cx: cx, cy: cy }, opacity: 1, duration: 0.9, ease: "power3.out" }, t0);
         });
       }
       tl.to("#fg-logo", { opacity: 1, duration: 0.6, ease: "power1.out" }, tF + 0.5);
@@ -173,6 +182,10 @@
         K.blurIn(tl, "#fg-c3t", tPa - 0.05, 0.4, 14);
         K.blurIn(tl, "#fg-c3s", tV - 0.7, 0.4);
       }
+      // sortie (v2, court) : les cartes du mur passent par-dessus ; l'en-tête s'efface pour laisser celui de l'épilogue
+      if (S.next === "fin" && S.tail) tl.to(["#fg-hdr", "#fg-stamp"], { opacity: 0, duration: 0.2, ease: "power1.in" }, S.dur - 0.05);
+      // sortie (v2, long) : panoramique vertical vers le calendrier des forums
+      if (S.next === "forums") K.tx.whip(tl, S, { out: true, axis: "y", dy: 1300, d: 0.36, blur: 60 });
       K.end(tl, S);
       window.__timelines["feg"] = tl;
     })();

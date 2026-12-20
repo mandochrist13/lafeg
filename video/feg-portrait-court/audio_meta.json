@@ -191,8 +191,8 @@
   },
   "C04": {
    "path": "assets/voice/C04.wav",
-   "duration": 3.767,
-   "text": "Né en mille neuf cent cinquante-neuf, comme la jeune République gabonaise,",
+   "duration": 1.4,
+   "text": "Né en mille neuf cent cinquante-neuf,",
    "words": [
     {
      "text": "Né",
@@ -222,32 +222,7 @@
     {
      "text": "cinquante-neuf,",
      "start": 0.734,
-     "end": 1.05
-    },
-    {
-     "text": "comme",
-     "start": 1.05,
-     "end": 1.2
-    },
-    {
-     "text": "la",
-     "start": 1.25,
-     "end": 1.51
-    },
-    {
-     "text": "jeune",
-     "start": 1.71,
-     "end": 1.85
-    },
-    {
-     "text": "République",
-     "start": 1.85,
-     "end": 2.52
-    },
-    {
-     "text": "gabonaise,",
-     "start": 2.52,
-     "end": 3.16
+     "end": 1.22
     }
    ]
   },
@@ -835,6 +810,7 @@
   }
  ],
  "manual_fixes": {
-  "C10": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier"
+  "C10": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier",
+  "C04": "v2 : coupé après « cinquante-neuf, » (1,40 s, fondu de 0,12 s), d'après l'enveloppe du fichier ; 1959 n'est plus rattaché à la République. Original : 3,767 s."
  }
 }

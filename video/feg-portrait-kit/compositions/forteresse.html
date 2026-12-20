@@ -67,6 +67,7 @@
       <span class="k">filiale du puissant groupe français</span>
       <span class="t">Colas Gabon</span>
       <span class="m">Groupe Bouygues · France</span>
+      <span class="x lg"><span class="logo"><img src="assets/img/logos/colas.png" alt="Colas" /></span><span class="logo"><img src="assets/img/logos/bouygues.png" alt="Bouygues" /></span></span>
     </div>
     <div id="fo-c3" class="card bare" style="left: 150px; top: 150px">
       <span class="k">ce que beaucoup tenaient pour</span>
@@ -77,6 +78,8 @@
       <span class="k">un acte de</span>
       <span class="t">souveraineté<br />économique</span>
     </div>
+    <!-- la lumière de la porte qui envahit le cadre (raccord avec l'ouverture du nom) -->
+    <div id="fo-flood" class="full" style="--fo-r: 40px; background: radial-gradient(circle at 960px 880px, #f3cf8e 0px, #f3cf8e calc(var(--fo-r) * 0.45), rgba(243, 207, 142, 0) var(--fo-r)); z-index: 40" data-layout-ignore></div>
   </div>
   <script>
     (function () {
@@ -145,7 +148,7 @@
       var lab = K.svg("text", { x: 960, y: 736, "text-anchor": "middle", fill: "#d9c48a", "font-family": "Oswald", "font-weight": 600, "font-size": 19, "letter-spacing": "3.5" }, fort);
       lab.textContent = "COLAS GABON";
       lab.setAttribute("data-layout-ignore", "");
-      // l'homme : silhouette sans visage, costume bleu nuit
+      // l'homme : le président (crâne rasé, barbiche blanche, lunettes rondes), de loin
       K.ack(document.getElementById("fo-man"), { id: "fo-p", s: 0.3 });
       gsap.set("#fo-man", { x: 640, y: 960, opacity: 0 });
       gsap.set("#fo-penga", { scaleY: 0, svgOrigin: "962 330" });
@@ -204,6 +207,13 @@
         tl.to("#fo-penga", { scaleY: 1, duration: 0.5, ease: "back.out(1.8)" }, tS);
         K.card(tl, "#fo-c4", tS - 0.15);
       }
+      // sortie (v2) : la caméra pousse vers la porte ouverte, sa lumière chaude envahit le cadre ;
+      // le nom s'ouvre dans cette même lumière, qui se resserre en projecteur
+      var tF = S.dur - 0.62;
+      K.tx.push(tl, S, { x: 960, y: 880, s: 2.4, d: 0.62, t: tF, blur: 0, ease: "power2.in" });
+      // une lumière douce (dégradé radial) qui grandit depuis la porte jusqu'à couvrir tout le cadre
+      tl.fromTo("#fo-flood", { "--fo-r": "60px" }, { "--fo-r": "3200px", duration: 0.6, ease: "power3.in" }, tF + 0.02);
+      tl.fromTo("#fo-flood", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, tF);
       K.end(tl, S);
       window.__timelines["forteresse"] = tl;
     })();

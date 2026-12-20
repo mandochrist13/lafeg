@@ -176,7 +176,7 @@
       var cur = document.getElementById("re-curtains");
       function curtain(side) {
         var m = side < 0 ? function (v) { return v; } : function (v) { return 1920 - v; };
-        var g = K.svg("g", {}, cur);
+        var g = K.svg("g", { id: side < 0 ? "re-cl" : "re-cr" }, cur);
         K.svg("path", { d: "M" + m(-20) + " 0 L" + m(330) + " 0 C" + m(300) + " 260 " + m(250) + " 520 " + m(244) + " 640 C" + m(262) + " 760 " + m(300) + " 860 " + m(320) + " 1000 L" + m(-20) + " 1000 Z", fill: "#7a2026" }, g);
         for (var i = 0; i < 6; i++) {
           var x0 = 20 + i * 50,
@@ -213,6 +213,8 @@
       gsap.set("#re-cr1", { scaleY: 0, svgOrigin: "620 820" });
       gsap.set("#re-cr2", { scaleY: 0, svgOrigin: "1290 820" });
       S.header(tl, "re");
+      // entrée (v2) : la nuit de Libreville s'ouvre dans l'anneau du cercle restreint (même centre, même rayon)
+      if (S.xin && S.prev === "cercle") K.tx.iris(tl, S, { x: 1360, y: 545, r0: 466, r1: 466 * 3.4, d: S.xin, ease: "power3.in" });
       var tGo = S.A("re.go"),
         tV = S.A("re.cinq"),
         tI = S.A("re.imp"),
@@ -251,6 +253,12 @@
       K.blurIn(tl, "#re-scene", tS - 0.1, 0.45, 10);
       tl.fromTo("#re-scene b", { color: "#f4efe6" }, { color: "#ffd88a", duration: 0.4, ease: "power1.out" }, tA - 0.05);
       tl.to(["#re-hdr", "#re-stamp"], { opacity: 0, duration: 0.4, ease: "power1.in" }, tS - 0.2);
+      // sortie (v2) : le rideau tombe sur la scène (les deux pans se rejoignent au centre)
+      if (S.next === "capitale" && S.tail) {
+        tl.to("#re-cl", { scaleX: 3.1, svgOrigin: "-20 0", duration: 0.6, ease: "power2.inOut" }, S.dur - 0.6);
+        tl.to("#re-cr", { scaleX: 3.1, svgOrigin: "1940 0", duration: 0.6, ease: "power2.inOut" }, S.dur - 0.6);
+        tl.to(["#re-beam", "#re-spot"], { opacity: 0, duration: 0.4, ease: "power1.in" }, S.dur - 0.45);
+      }
       K.end(tl, S);
       window.__timelines["republique"] = tl;
     })();

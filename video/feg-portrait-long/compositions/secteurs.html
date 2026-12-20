@@ -49,7 +49,17 @@
     }
   </style>
   <div id="root" data-composition-id="secteurs" data-width="1920" data-height="1080">
-    <svg class="full" viewBox="0 0 1920 1080"><g id="se-rays" opacity="0.14"></g></svg>
+    <svg class="full" viewBox="0 0 1920 1080">
+      <defs>
+        <radialGradient id="se-warm" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffd88a" stop-opacity="0.5" />
+          <stop offset="0.6" stop-color="#ffd88a" stop-opacity="0.1" />
+          <stop offset="1" stop-color="#ffd88a" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse id="se-glow" cx="960" cy="560" rx="760" ry="560" fill="url(#se-warm)" opacity="0" />
+      <g id="se-rays" opacity="0.14"></g>
+    </svg>
     <div id="se-hdr" class="hdr" data-layout-ignore></div>
     <div id="se-stamp" class="stamp" data-layout-ignore></div>
     <div id="se-card" class="card bare" style="left: 150px; top: 150px">
@@ -140,6 +150,12 @@
       gsap.set(["#se-card .k", "#se-card .t"], { opacity: 0 });
       gsap.set(".se-tile", { opacity: 0 });
       S.header(tl, "se");
+      // entrée (v2) : on traverse l'arche de la Holding (ouverture découpée), sa lueur devient les rayons
+      if (S.xin && S.prev === "holding") {
+        K.tx.shape(tl, S, { pts: K.tx.archPts(1.035), cx: 960, cy: 790, s0: 1, s1: 4.2, d: S.xin, ease: "power3.in" });
+        tl.fromTo("#se-glow", { opacity: 1 }, { opacity: 0, duration: 1.4, ease: "power1.inOut" }, S.xin * 0.6);
+        tl.fromTo("#se-rays", { opacity: 0.5 }, { opacity: 0.14, duration: 1.4, ease: "power1.inOut" }, S.xin * 0.6);
+      }
       tl.fromTo("#se-rays", { rotation: -4, svgOrigin: "960 360" }, { rotation: 4, svgOrigin: "960 360", duration: S.dur, ease: "sine.inOut" }, 0);
       K.blurIn(tl, "#se-card .k", 0.15, 0.4);
       K.blurIn(tl, "#se-card .t", S.A("se.tp") - 0.6, 0.4, 12);
@@ -148,6 +164,21 @@
         tl.fromTo("#se-t" + n, { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, t);
         tl.fromTo("#se-t" + n + " i", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power2.out" }, t + 0.1);
       });
+      // sortie (v2) : les six secteurs se replient au centre, là où la foule des salariés s'ouvre (plan suivant)
+      if (S.next === "familles") {
+        var tX = S.dur - 0.62;
+        [
+          [465, 516],
+          [960, 516],
+          [1455, 516],
+          [465, 736],
+          [960, 736],
+          [1455, 736],
+        ].forEach(function (c, n) {
+          tl.to("#se-t" + n, { x: 960 - c[0], y: 570 - c[1], scale: 0.08, opacity: 0, duration: 0.5, ease: "power3.in" }, tX + [0.06, 0, 0.06, 0.1, 0.04, 0.1][n]);
+        });
+        tl.to(["#se-card", "#se-rays"], { opacity: 0, duration: 0.35, ease: "power1.in" }, tX);
+      }
       K.end(tl, S);
       window.__timelines["secteurs"] = tl;
     })();
