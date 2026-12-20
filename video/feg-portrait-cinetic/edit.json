@@ -1,0 +1,382 @@
+[
+ {
+  "frame": 0,
+  "kind": "context",
+  "label": "La forteresse se monte, rangée par rangée",
+  "carry": "les points de la forteresse",
+  "motion": "build"
+ },
+ {
+  "frame": 60,
+  "kind": "context",
+  "label": "Il y a des forteresses",
+  "line": "Il y a des forteresses",
+  "role": "accroche",
+  "readable": 66,
+  "read_until": 137,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 137,
+  "kind": "action",
+  "label": "que l'on croit imprenables.",
+  "line": "que l'on croit imprenables.",
+  "role": "accroche",
+  "readable": 143,
+  "read_until": 242,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 246,
+  "kind": "effect",
+  "label": "Coupe en gros pixels vers l'organigramme",
+  "carry": "les blocs de pixels",
+  "motion": "cut"
+ },
+ {
+  "frame": 264,
+  "kind": "context",
+  "label": "Organigramme : le logo Colas se pose",
+  "carry": "le logo Colas",
+  "motion": "slide"
+ },
+ {
+  "frame": 273,
+  "kind": "context",
+  "label": "Colas Gabon",
+  "line": "Colas Gabon",
+  "role": "contexte",
+  "readable": 279,
+  "read_until": 325,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 325,
+  "kind": "context",
+  "label": "filiale du groupe Bouygues",
+  "line": "filiale du groupe Bouygues",
+  "role": "contexte",
+  "readable": 331,
+  "read_until": 474,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 474,
+  "kind": "action",
+  "label": "Un homme en a pris le contrôle.",
+  "line": "Un homme en a pris le contrôle.",
+  "role": "bascule",
+  "readable": 480,
+  "read_until": 643,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 627,
+  "kind": "effect",
+  "label": "Bandes horizontales autour du point orange",
+  "carry": "le point orange",
+  "motion": "wipe"
+ },
+ {
+  "frame": 651,
+  "kind": "action",
+  "label": "Le point orange devient le portrait",
+  "carry": "le point orange",
+  "motion": "grow"
+ },
+ {
+  "frame": 779,
+  "kind": "result",
+  "label": "Alain-Claude Kouakoua",
+  "line": "Alain-Claude Kouakoua",
+  "role": "nom",
+  "readable": 785,
+  "read_until": 899,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 899,
+  "kind": "result",
+  "label": "le patron des patrons",
+  "line": "le patron des patrons",
+  "role": "titre",
+  "readable": 913,
+  "read_until": 1008,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1011,
+  "kind": "effect",
+  "label": "Le portrait redevient un point, le cercle devient la route",
+  "carry": "les points du cercle",
+  "motion": "travel"
+ },
+ {
+  "frame": 1063,
+  "kind": "context",
+  "label": "Né en 1959",
+  "line": "Né en 1959",
+  "role": "date",
+  "readable": 1069,
+  "read_until": 1215,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1244,
+  "kind": "action",
+  "label": "Débuts modestes",
+  "line": "Débuts modestes",
+  "role": "étape",
+  "readable": 1250,
+  "read_until": 1337,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1337,
+  "kind": "action",
+  "label": "Mika Transports",
+  "line": "Mika Transports",
+  "role": "étape",
+  "readable": 1343,
+  "read_until": 1559,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1559,
+  "kind": "result",
+  "label": "Mika Services",
+  "line": "Mika Services",
+  "role": "étape",
+  "readable": 1573,
+  "read_until": 1764,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1769,
+  "kind": "effect",
+  "label": "Front lumineux depuis le point Mika",
+  "carry": "le point orange",
+  "motion": "wipe"
+ },
+ {
+  "frame": 1799,
+  "kind": "context",
+  "label": "Carte du Gabon en points",
+  "carry": "le point orange",
+  "motion": "hold"
+ },
+ {
+  "frame": 1825,
+  "kind": "context",
+  "label": "2009 · Lambaréné",
+  "line": "2009 · Lambaréné",
+  "role": "date et lieu",
+  "readable": 1831,
+  "read_until": 1953,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1953,
+  "kind": "result",
+  "label": "le pays découvre son savoir-faire",
+  "line": "le pays découvre son savoir-faire",
+  "role": "preuve",
+  "readable": 1959,
+  "read_until": 2144,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2148,
+  "kind": "effect",
+  "label": "Pixels depuis Lambaréné vers les logos",
+  "carry": "les pixels",
+  "motion": "dissolve"
+ },
+ {
+  "frame": 2172,
+  "kind": "action",
+  "label": "Défilé des logos des sociétés",
+  "carry": "les logos",
+  "motion": "cut"
+ },
+ {
+  "frame": 2177,
+  "kind": "action",
+  "label": "Trois ans plus tard",
+  "line": "Trois ans plus tard",
+  "role": "étape",
+  "readable": 2183,
+  "read_until": 2272,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2272,
+  "kind": "result",
+  "label": "ses sociétés sous une seule bannière",
+  "line": "ses sociétés sous une seule bannière",
+  "role": "preuve",
+  "readable": 2278,
+  "read_until": 2518,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2527,
+  "kind": "effect",
+  "label": "Colonnes vers Libreville",
+  "carry": "les colonnes",
+  "motion": "wipe"
+ },
+ {
+  "frame": 2551,
+  "kind": "context",
+  "label": "Carte de Libreville",
+  "carry": "les points de la ville",
+  "motion": "reveal"
+ },
+ {
+  "frame": 2575,
+  "kind": "result",
+  "label": "Carrefour Acaé",
+  "line": "Carrefour Acaé",
+  "role": "chantier",
+  "readable": 2581,
+  "read_until": 2637,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2637,
+  "kind": "result",
+  "label": "Échangeur du Camp de Gaulle",
+  "line": "Échangeur du Camp de Gaulle",
+  "role": "chantier",
+  "readable": 2643,
+  "read_until": 2738,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2738,
+  "kind": "result",
+  "label": "Front de mer",
+  "line": "Front de mer",
+  "role": "chantier",
+  "readable": 2744,
+  "read_until": 2804,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2833,
+  "kind": "result",
+  "label": "le nouveau visage de la capitale",
+  "line": "le nouveau visage de la capitale",
+  "role": "preuve",
+  "readable": 2839,
+  "read_until": 2986,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 2982,
+  "kind": "effect",
+  "label": "Les points de la ville rejoignent le logo FEG",
+  "carry": "les points",
+  "motion": "travel"
+ },
+ {
+  "frame": 3006,
+  "kind": "result",
+  "label": "Logo FEG",
+  "carry": "les points du logo",
+  "motion": "hold"
+ },
+ {
+  "frame": 3019,
+  "kind": "result",
+  "label": "À la tête de la FEG",
+  "line": "À la tête de la FEG",
+  "role": "titre",
+  "readable": 3025,
+  "read_until": 3187,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 3187,
+  "kind": "action",
+  "label": "il porte la voix des entreprises",
+  "line": "il porte la voix des entreprises",
+  "role": "rôle",
+  "readable": 3193,
+  "read_until": 3311,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 3311,
+  "kind": "result",
+  "label": "258 recommandations en 2026",
+  "line": "258 recommandations en 2026",
+  "role": "preuve",
+  "readable": 3317,
+  "read_until": 3538,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 3543,
+  "kind": "effect",
+  "label": "Coupe en gros pixels vers le médaillon",
+  "carry": "les blocs de pixels",
+  "motion": "cut"
+ },
+ {
+  "frame": 3551,
+  "kind": "brand",
+  "label": "Alain-Claude Kouakoua",
+  "line": "Alain-Claude Kouakoua",
+  "role": "nom",
+  "readable": 3557,
+  "read_until": 3649,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 3649,
+  "kind": "brand",
+  "label": "Un nom qui suffit à lui-même.",
+  "line": "Un nom qui suffit à lui-même.",
+  "role": "signature",
+  "readable": 3655,
+  "read_until": 3793,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 3793,
+  "kind": "brand",
+  "label": "Alain-Claude Kouakoua",
+  "line": "Alain-Claude Kouakoua",
+  "role": "nom",
+  "readable": 3809,
+  "read_until": 3912,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ }
+]
