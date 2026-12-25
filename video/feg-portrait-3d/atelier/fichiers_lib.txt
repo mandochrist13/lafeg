@@ -1179,7 +1179,7 @@
 4957847 ./texture/p2_mur/p2_mur_diff_3k.jpg
 6463232 ./texture/p2_mur/p2_mur_nor_gl_3k.jpg
 983321 ./texture/p2_mur/p2_mur_rough_2k.jpg
-5513385 ./texture/p3/carte_p2.exr
+5515493 ./texture/p3/carte_p2.exr
 21018 ./texture/p3/p3_carte.npz
 6136633 ./texture/p3/p3_piece.hdr
 897708 ./texture/p3/p3_plan.png

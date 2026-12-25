@@ -31,7 +31,8 @@ for p in sorted(glob.glob(B + "file/fait/*.sh")): ecrire("rendus/" + os.path.bas
 for n in ("place.sh", "film_livrer.sh", "file.sh", "preparer_complet.sh", "finir_complet.sh"):
     if os.path.exists(B + n): ecrire(n, lire(n).replace(BR + "/", "").replace(BR, "."), True)
 for n in ("film.py", "planche_film.py", "legendes.py"): ecrire(n, propre(B + n, 0))
-if os.path.exists(B + "plans/greffe_fenetres.py"): ecrire("plans/greffe_fenetres.py", propre(B + "plans/greffe_fenetres.py", 1))
+for n in ("greffe_fenetres.py", "greffe.py", "p3_net.py"):                          # chaîne et anneaux retirés de p2, p3 et n1 : fenêtres recalculées puis greffées
+    if os.path.exists(B + "plans/" + n): ecrire("plans/" + n, propre(B + "plans/" + n, 1))
 for f in glob.glob(D + "fiches/*"): os.remove(f)
 for p in sorted(glob.glob(B + "fiches/*.md")): ecrire("fiches/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace("/home/user/lafeg/", ""))
 ecrire("SPEC-complet.md", lire("SPEC3D-complet.md").replace(BR + "/", "").replace("/home/user/lafeg/", ""))

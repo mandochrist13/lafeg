@@ -1,4 +1,4 @@
-"""n9c_salle.py : la salle de pierre du plan 2, copiée de plans/p2.py (murs, piliers, arcades, sol, marche, porte et ferrures, chaîne, gravats, feuilles mortes), sans l'homme ni les feuilles mortes qui volent.
+"""n9c_salle.py : la salle de pierre du plan 2, copiée de plans/p2.py (murs, piliers, arcades, sol, marche, porte et ferrures, gravats, feuilles mortes), sans l'homme ni les feuilles mortes qui volent.
 Même tirage au hasard que p2 : chaque pierre est à la même place. Seul le sol est plus sec (le chemin de papier doit s'en détacher). À importer depuis n9c.py après p2_commun."""
 import sys, os
 _H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(_H, "..", "tools"), _H]
@@ -373,7 +373,7 @@ for s in (-1, 1):
         z += BAS; P += [cylindre((s * AXE[0], AXE[1], z - .20), (s * AXE[0], AXE[1], z + .13), .026), boite((s * (AXE[0] + .12), AXE[1] + .01, z - .13), (.13, .024, .030), .005), boite((s * (AXE[0] + .24), AXE[1] + .06, z - .13), (.026, .07, .030), .005)]
 V, F = solide(P); maille("gonds", V, F, FER, None, True)
 
-# ================================================================ détails : barre de la porte, chaîne, anneau, gravats, feuilles mortes
+# ================================================================ détails : barre de la porte, gravats, feuilles mortes
 def poser(o, loc, rot=(0, 0, 0)): o.location, o.rotation_euler = loc, rot; return o
 
 

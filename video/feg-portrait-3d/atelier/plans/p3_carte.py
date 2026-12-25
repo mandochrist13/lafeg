@@ -3,7 +3,7 @@ usage : venv/bin/python plans/p3_carte.py <image finie du plan 2.png> [sortie.ex
         venv/bin/python plans/p3_carte.py --compare <image finie du plan 2.png> <image 1 finie du plan 3.png>   → mesure du raccord
 L'image (1920 x 1080 avec ses bandes, ou déjà au format 2,39) est remise en lumière linéaire par l'inverse exact de la courbe de finition,
 et entourée d'une marge sombre (MARGE) pour que les bords du verre n'en voient jamais la fin.
-Pas de retournement ici : p3.py pose la carte dans le repère de l'image vue (vérifié : la chaîne du plan 2 reste à gauche)."""
+Pas de retournement ici : p3.py pose la carte dans le repère de l'image vue (vérifié : la gauche du plan 2 reste à gauche)."""
 import os, sys
 import numpy as np, cv2, OpenEXR
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "tools"))
