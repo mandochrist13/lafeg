@@ -3,7 +3,7 @@
   "plan": "n5",
   "de": 1959,
   "a": 2009,
-  "chiffres_arrivent": 32.05,
+  "chiffres_arrivent": 31.93,
   "roulement": 32.42,
   "crans": [
    32.489,
@@ -60,18 +60,18 @@
   "declic": 33.12,
   "lignes": [
    {
-    "texte": "Lambaréné, fêtes tournantes de l’indépendance",
+    "texte": "Lambaréné, fêtes de l’indépendance",
     "debut": 33.1,
-    "pose": 33.36
+    "pose": 33.3
    },
    {
     "texte": "une série de marchés publics",
-    "debut": 33.27,
-    "pose": 33.54
+    "debut": 33.14,
+    "pose": 33.34
    }
   ],
-  "disparition": 36.34,
-  "parti": 36.56
+  "disparition": 36.5,
+  "parti": 36.7
  },
  "B": {
   "plan": "n6",
