@@ -13,3 +13,7 @@
 18:13:34 début 02d3_n9c
 18:19:14 fin 02d3_n9c (fait, code 0, 340 s)
 18:19:14 début 02e_n9a
+18:36:28 fin 02e_n9a (fait, code 0, 1034 s)
+18:36:28 début 02f_n9a_fin
+18:39:31 fin 02f_n9a_fin (fait, code 0, 183 s)
+18:39:31 début 03_n2
