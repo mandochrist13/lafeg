@@ -67,7 +67,11 @@ def matieres_site():
     M = dict(jaune=peinture("jaune_engin", (.80, .40, .012)), jaune2=peinture("jaune_engin2", (.70, .33, .015), .5, .7), gris=peinture("gris_engin", (.10, .10, .10), .55), noir=peinture("noir_engin", (.020, .019, .018), .6, .5), blanc=peinture("blanc", (.66, .66, .63), .35, .42), acier=peinture("acier", (.34, .33, .32), .38, .35, metal=.8), chrome=material("chrome", (.7, .7, .7), .15, 1.),
              verre=material("vitre_engin", (.012, .016, .020), .06, Specular_IOR_Level=.9), orange=material("gyrophare", (.9, .22, .01), .3), pneu=peinture("pneu", (.022, .020, .019), .85, .75), jante=peinture("jante", (.62, .33, .02), .5, .6), jante2=peinture("jante2", (.45, .45, .43), .5, .6),
              c_bleu=peinture("cont_bleu", (.035, .090, .190), .5, .5, .35), c_rouille=peinture("cont_rouille", (.20, .055, .026), .6, .4, .6), c_gris=peinture("cont_gris", (.33, .34, .33), .5, .45, .3), c_vert=peinture("cont_vert", (.035, .110, .075), .5, .5, .4), beton=peinture("beton", (.37, .355, .33), .88, .30), rouille=peinture("fers", (.30, .125, .060), .75, .25, .5), bois=peinture("bois", (.30, .19, .10), .85, .3), bache=peinture("bache", (.055, .150, .34), .5, .35), plast=peinture("cuve", (.030, .032, .036), .45, .55))
-    t = pbr("terre_tas", "red_laterite_soil_stones", 2.4, coords="Object", normal=1.3, blend=.3, tint=(1.05, .95, .90)); M["terre"] = t; g = pbr("gravier", "red_laterite_soil_stones", 1.1, coords="Object", normal=1.6, blend=.3); n = Nd(g); src = n.p.inputs["Base Color"].links[0].from_socket; hs = n.N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .34; hs.inputs["Value"].default_value = 1.05; n.L.new(src, hs.inputs["Color"]); n.L.new(hs.outputs[0], n.p.inputs["Base Color"]); M["gravier"] = g; return M
+    t = pbr("terre_tas", "red_laterite_soil_stones", 2.4, coords="Object", normal=1.3, blend=.3, tint=(1.05, .95, .90)); M["terre"] = t; g = pbr("gravier", "red_laterite_soil_stones", 1.1, coords="Object", normal=1.6, blend=.3); n = Nd(g); src = n.p.inputs["Base Color"].links[0].from_socket; hs = n.N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = .34; hs.inputs["Value"].default_value = 1.05; n.L.new(src, hs.inputs["Color"]); n.L.new(hs.outputs[0], n.p.inputs["Base Color"]); M["gravier"] = g
+    for k, creux in (("terre", (.60, .55, .52)), ("gravier", (.62, .62, .64))):                        # les tas : crête plus claire et sèche, flancs et pied plus sombres (repère de l'objet : z = hauteur)
+        m = M[k].copy(); m.name = k + "_tas"; n = Nd.__new__(Nd); n.m, n.nt, n.N, n.L = m, m.node_tree, m.node_tree.nodes, m.node_tree.links; n.p = next(q for q in n.N if q.type == "BSDF_PRINCIPLED"); P = n.obj(); z = n.xyz(P)[2]; nz = n.xyz(n.N.new("ShaderNodeNewGeometry").outputs["True Normal"])[2]; src = n.p.inputs["Base Color"].links[0].from_socket
+        h = n.rampe(n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", n.bruit(P, 1.1, 4., .6), .5), .9)), .05, 1.75); pente = n.rampe(nz, .70, .97); q = n.math("MULTIPLY", h, n.rampe(pente, 0., 1., .62, 1., doux=False)); n.L.new(n.mix(1., src, n.mix(q, creux, (1.30, 1.24, 1.18)), "MULTIPLY"), n.p.inputs["Base Color"]); M[k + "_tas"] = m
+    return M
 
 
 def bosse_terre(B, x0, x1, y0, y1, z0, h, m, rng, n=14, p=1.0):
@@ -185,6 +189,18 @@ def tas(nom, R, H, m, rng, n=170, etire=1.25):
     for q in range(7): a = rng.random() * math.tau; e = (.15 if q == 0 else rng.uniform(.25, .62)) * R; cx, cy, h = e * math.cos(a) * etire, e * math.sin(a) * .8, H * (1. if q == 0 else rng.uniform(.55, .90)); d = np.hypot(X + .7 * wx - cx, Y + .7 * wy - cy); Z = np.maximum(Z, h - talus * (np.sqrt(d * d + (.16 * R) ** 2) - .10 * R))
     pied = np.clip(1 - np.abs(Z) / (.30 * H), 0, 1); Z = np.where(Z > .02, Z, .02 + (Z - .02) * .55); Z = Z + grumeaux(n, 8, rng, 5, .60) * (.035 + .085 * pied) * np.clip(Z / .12 + 1, 0, 1); bord = np.maximum(np.abs(X) / (1.4 * R * etire), np.abs(Y) / (1.4 * R)); Z = np.where(bord > .90, -.5, Z)
     V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)[None]).ravel(); return mesh(nom, V, np.stack([i, i + 1, i + 1 + n, i + n], 1).tolist(), m, True)
+
+
+def eboulis(o, R, M, k, i, n=190):
+    """cailloux et mottes roulés au pied d'un tas (objet o déjà posé), sur un mètre environ"""
+    import bmesh; g = np.random.default_rng(300 + i); V = np.array([v.co for v in o.data.vertices]); r = np.hypot(V[:, 0], V[:, 1]); p = V[(V[:, 2] > .0) & (V[:, 2] < .16) & (r > .55 * R)]
+    if not len(p): return
+    p = p[g.integers(len(p), size=n)]; u = p[:, :2] / np.hypot(p[:, 0], p[:, 1])[:, None]; q = p[:, :2] + u * (g.exponential(.42, n) - .25)[:, None] + g.normal(0, .12, (n, 2)); a = o.rotation_euler[2]; q = np.c_[q[:, 0] * math.cos(a) - q[:, 1] * math.sin(a), q[:, 0] * math.sin(a) + q[:, 1] * math.cos(a)] + [o.location[0], o.location[1]]; Q = []
+    for j in range(4):
+        b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=1, radius=1.); s = g.uniform(.6, 1.1, 3) * [1, 1, .7]
+        for v in b.verts: v.co = Vector([c * f * (1 + g.uniform(-.18, .18)) for c, f in zip(v.co, s)])
+        me = bpy.data.meshes.new("motte%d_%d" % (i, j)); b.to_mesh(me); b.free(); me.materials.append(M[k]); Q.append(bpy.data.objects.new(me.name, me))
+    e = (.055 * np.exp(g.exponential(.45, n))).clip(0, .24); scatter("eboulis%d" % i, Q, np.c_[q, e * .25], rot=np.c_[g.normal(0, .3, (n, 2)), g.random(n) * math.tau], scale=e)
 
 
 def divers(M, rng, nom="divers"):

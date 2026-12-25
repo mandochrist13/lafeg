@@ -147,7 +147,7 @@ for sg in (-1, 1):
     for i in range(6): lie(cyl("diode_r", .0165, .006, LUEUR, "y", 0, 16), b_, (-.135+i*.054, -.0245, 0))
     lie(box("bride", (.05, .14, .012), (0, 0, 0), SOMBRE, .003), ROUL, (sg*.93, -.385, 1.470)); SP = spot((sg*.93, -.50, 1.41), (sg*.45, -2.6, 0), E_("DIODE", 70), 110, ROUL)
 # ---- deux petits feux sous la lèvre, tournés vers l'acier : lumière rasante qui fait briller l'eau
-for x in (-.62, .40): lie(cyl("feu_acier", .028, .05, SOMBRE, "z", .004, 20), ROUL, (x, -.62, 1.385), (math.radians(-28), 0, 0)); spot((x, -.635, 1.345), (x+.06, -.56, .30), E_("WEAU", 13), 80, ROUL, (1, .91, .78), .022)
+for x in (-.80, .84): lie(cyl("feu_acier", .028, .05, SOMBRE, "z", .004, 20), ROUL, (x, -.62, 1.385), (math.radians(-28), 0, 0)); spot((x, -.635, 1.345), (x+.06, -.56, .30), E_("WEAU", 13), 80, ROUL, (1, .91, .78), .022)
 # ---- rampe d'arrosage et racleur
 lie(tube("rampe", [(-1.03, -.43, 1.395), (-.3, -.43, 1.392), (.3, -.43, 1.396), (1.03, -.43, 1.395)], .016, ACIERB), ROUL)
 for x in (-1.0, -.34, .33, 1.0): lie(box("patte", (.035, .20, .008), (0, 0, 0), SOMBRE, .002), ROUL, (x, -.345, 1.412), (math.radians(4), 0, 0))

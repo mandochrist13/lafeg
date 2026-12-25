@@ -157,8 +157,8 @@ def public(rgb, P, o):
     g = 1 - table * (1 - E_("TABLES", .32)) - (h < .69) * dans * (1 - E_("FACADES", .72)); rgb = rgb * g[..., None]
     m = (gens * dans).astype(np.float32); q = rgb.shape[1] / 1600; b = rgb + (m * E_("MASSE", .008) * (1 - rampe(rgb @ LUM, .003, .018)))[..., None] * np.array([.80, .86, 1.0], np.float32); w = rampe(C.RF - R, 5, 9); M = sum(cv2.GaussianBlur(b * m[..., None], (0, 0), t * q) / (cv2.GaussianBlur(m, (0, 0), t * q)[..., None] + .02) * v[..., None] for t, v in ((4, 1 - w), (8, w)))
     rgb = rgb + ((b + (M - b) * E_("RONDEUR", .60)) * (part * E_("GENS", 1.6))[..., None] + (part * haut * E_("LISERE", .034))[..., None] * np.array([.70, .82, 1.0], np.float32) + (part * rampe(h, 1.03, 1.12) * E_("TETES", .014))[..., None] * np.array([1.0, .74, .60], np.float32)) * m[..., None]      # des corps pleins et arrondis : visages et vestes sombres ne creusent plus d'anneaux
-    L = rgb @ LUM; porte = (R > C.RF - .45) & (np.abs(a + C.ALLEE) * R < 1.3) & (z > C.ZF - .1) & (z < C.ZF + 2.4); rgb = rgb * (1 - porte * rampe(L, .25, .9) * (1 - E_("PORTE", .36)))[..., None]
-    e = (a + C.ALLEE) * R; n = np.exp(-((e - .05) / .42) ** 2) * np.exp(-np.maximum(C.RF - R, 0) / 1.9) * (h < .45) * (np.clip(N[..., 2], 0, 1) + .35 * np.clip(-(N[..., 0] * s + N[..., 1] * c), 0, 1)); return rgb + (n * E_("NAPPE", .75))[..., None] * np.array([1, .66, .36], np.float32)
+    L = rgb @ LUM; porte = (R > C.RF - .45) & (np.abs(a + C.ALLEE) * R < 1.3) & (z > C.ZF - .1) & (z < C.ZF + 2.4); foyer = porte * rampe(L, .12, .40); rgb = rgb * (1 - foyer * (1 - E_("PORTE", .26) * (1.7 - 1.25 * rampe(z - C.ZF, .35, 2.15))))[..., None]      # plus claire près du sol, éteinte vers le linteau
+    e = (a + C.ALLEE) * R; n = np.exp(-((e - .05) / .42) ** 2) * np.exp(-np.maximum(C.RF - R, 0) / 1.9) * (h < .45) * (np.clip(N[..., 2], 0, 1) + .35 * np.clip(-(N[..., 0] * s + N[..., 1] * c), 0, 1)); return rgb + (n * E_("NAPPE", .75))[..., None] * np.array([1, .66, .36], np.float32), foyer
 
 
 # ------------------------------------------------------------------ reprises sur l'orateur et son pupitre
@@ -187,7 +187,18 @@ def segment(P, a, b):
 BONNETTES = [(lambda q, x: (q - x * .037, q + x * .029))(np.array(q), np.array(x) / np.linalg.norm(x)) for q, x in (((.150, .470, 1.512), (-.35, -.86, .36)), ((.222, .520, 1.470), (-.50, -.80, .30)))]
 
 
-def reprises(Q, Ph, a, W, g):
+_gr = {}
+def grain_cheveux(Ph, f):
+    """grain fin des cheveux ras (mèches de 3 à 6 mm, un peu couchées), accroché au crâne et suivant ses petits mouvements : bruit lisse, centré sur 0"""
+    if not _gr: v = np.random.default_rng(31).normal(size=(48, 48, 48)).astype(np.float32); _gr["v"] = v / v.std()
+    v, t = _gr["v"], f / 24; c, s = math.cos(-math.radians(.9 * math.sin(t * .9 + 2.2))), math.sin(-math.radians(.9 * math.sin(t * .9 + 2.2))); x, y = Ph[:, 0] - .004 * math.sin(t * .83 + .4), Ph[:, 1] - .003 * math.sin(t * 1.1); p = np.stack([x * c - y * s, x * s + y * c, Ph[:, 2]], -1); out = 0
+    for e, k in ((.0030, .75), (.0058, .55)):
+        u = p / np.array([e, e, e * 1.5]) + 100; i = np.floor(u).astype(int); w = u - i; w = w * w * (3 - 2 * w)
+        for b in range(8): o = np.array([b & 1, b >> 1 & 1, b >> 2]); j = (i + o) % 48; out = out + k * np.prod(np.where(o, w, 1 - w), -1) * v[j[:, 0], j[:, 1], j[:, 2]]
+    return out
+
+
+def reprises(Q, Ph, a, W, g, f):
     """bois sombre et veiné sous un vernis moins luisant, lampe de lecture baissée, bonnettes de mousse noire, col adouci, manche bleu nuit. Q : couleur de l'orateur ; → couleur, masques des deux bonnettes"""
     q = W / 1600; x, y, z = Ph[..., 0], Ph[..., 1], Ph[..., 2]; ok = a > .02; L = Q @ LUM
     # --- pupitre
@@ -198,15 +209,24 @@ def reprises(Q, Ph, a, W, g):
     # --- lampe de lecture
     d, _ = segment(Ph, LT, LT + (LT - LV) / np.linalg.norm(LT - LV) * .05); k = (loin & (d < .055)) * rampe(L, .35, 1.6); Q = Q * (1 - k[..., None] * (1 - E_("LAMPE", .28) * np.array([1.0, .84, .62], np.float32)))
     # --- mousse des micros
-    M = []
-    for A, D in BONNETTES: d, _ = segment(Ph, A, D); m = (loin & (d < .0225)).astype(np.float32); M.append(m); Q = Q * (1 - m * (1 - E_("MOUSSE", .42) / (1 + 1.6 * np.maximum(L, 0))))[..., None]
+    M = []; ax = (BONNETTES[0][1] - BONNETTES[0][0]); ax = ax / np.linalg.norm(ax); v_ = Ph - np.array(C.MICRO); t_ = -(v_ @ ax); rr = np.linalg.norm(v_ + t_[..., None] * ax, axis=-1); an = (loin & (np.abs(t_) < .0046) & (rr > .0092) & (rr < .0175)).astype(np.float32)      # l'anneau calculé, au col de la première bonnette : un croissant net que la mousse ne doit pas éteindre
+    for A, D in BONNETTES: d, _ = segment(Ph, A, D); m = (loin & (d < .0225)).astype(np.float32); M.append(m); Q = Q * (1 - m * (1 - E_("MOUSSE", .42) / (1 + 1.6 * np.maximum(L, 0)) * (1 - .62 * min(g, 1))))[..., None]      # sa mousse reste noire quand il s'allume
+    Q = Q * (1 - an * min(g, 1))[..., None] + (an * np.clip(a, 0, 1) * g * E_("ANNEAU", 5.0))[..., None] * np.array([1, .80, .50], np.float32)
     # --- col de chemise
     t = 6 * q * 1.75 / max(.6, float(_dc[0])); L = Q @ LUM; m = ok & (y < .075) & (x < .125) & (z > 1.500) & (z < 1.592) & (Q[..., 2] > .80 * Q[..., 0]); m = cv2.GaussianBlur(m * rampe(L, .045, .095), (0, 0), .8 * q); b = cv2.GaussianBlur(m, (0, 0), t); pli = 1 + .09 * np.sin(x * 118 + z * 210) + .07 * np.sin(x * 47 - z * 130 + 1.1)
     Q = Q * (1 - m[..., None] * (1 - (E_("COL", .52) * (.42 + .70 * np.clip((b - .35) / .5, 0, 1)) * pli)[..., None] * np.array([1.10, 1.0, .86], np.float32)))
+    # --- cheveux : la bande que la poursuite éclaire paraît lisse dès que la caméra s'éloigne ; un grain fin l'y rompt
+    k = ok & (z > 1.662) & (y < .12); k[k] = L[k] > .06; e = E_("GRAIN_CHEVEUX", .24) * float(rampe(_dc[0], 1.5, 2.3))
+    if e > 0 and k.any(): n = np.zeros_like(L); n[k] = np.clip(grain_cheveux(Ph[k], f), -2.2, 1.8) * rampe(L[k], .06, .20); Q = Q * np.exp(e * n)[..., None]
     # --- veston : la lumière de la poursuite reste celle d'un drap bleu nuit, à bord doux, et s'éteint vers le coude
     L = Q @ LUM; ve = (ok & (y < .27) & ((z < 1.50) | ((z < 1.60) & (np.abs(x - .03) > .105) & (y < .06)))).astype(np.float32) * (1 - m); w = cv2.GaussianBlur(ve, (0, 0), 1.3 * t) + 1e-3; D = cv2.GaussianBlur(Q * ve[..., None], (0, 0), 1.3 * t) / w[..., None]; Ld = D @ LUM; wc = cv2.GaussianBlur(ve, (0, 0), 3.2 * t) + 1e-3; bas = (ve * (1 - rampe(z, 1.38, 1.47)))[..., None]; D = D * (1 - bas) + cv2.GaussianBlur(Q * ve[..., None], (0, 0), 3.2 * t) / wc[..., None] * bas; Ld = D @ LUM; k = ve * np.maximum(rampe(Ld, .018, .070), rampe(L, .018, .050)); k = np.maximum(k, ve * bas[..., 0] * rampe(x, .215, .262)); bas2 = 1 - bas[..., 0] * (1 - rampe(y, -.014, .024)); dt = (.35 - .20 * bas); Q2 = Q * dt + D * (1 - dt) * a[..., None]; L2 = np.maximum(Q2 @ LUM, 1e-5)
     n = E_("MANCHE", 1.3) * (.42 + .58 * rampe(z, 1.22, 1.47)) * bas2 * L2 / (1 + 1.2 * L2); T = Q2 / L2[..., None] * .40 + np.array([.86, 1.0, 1.42], np.float32) * .60; Q = Q * (1 - k[..., None]) + T * n[..., None] * k[..., None]
-    return np.maximum(Q, 0).astype(np.float32), M
+    return np.maximum(Q, 0).astype(np.float32), M + [cv2.dilate(an, np.ones((3, 3), np.uint8))]
+
+
+def couches(q, loin, W):
+    """le pupitre, puis l'homme : la limite entre les deux, franche au pixel près dans la passe, est lissée sur un pixel et demi (la manche ne fait plus de marches contre le bois)"""
+    g = lambda x: cv2.GaussianBlur(x, (0, 0), .9 * W / 1600); occ = (q[..., 3] > .02).astype(np.float32); h, p = (~loin).astype(np.float32) * occ, loin.astype(np.float32) * occ; s = np.where(occ > 0, g(h) / np.maximum(g(occ), 1e-3), 0)[..., None]; ext = lambda m: np.where(m[..., None] > 0, q, g(q * m[..., None]) / np.maximum(g(m), 1e-3)[..., None] * (g(m) > .02)[..., None]); return ext(p) * np.maximum(loin[..., None], (s < .985) * occ[..., None]), ext(h) * s
 
 
 _dc = [1.4]
@@ -256,26 +276,30 @@ def eclat(shape, cam, dist, foc):
 
 def fini(E, cam, f, d):
     rgb, P = E["rgb"].astype(np.float32), E["pos"].astype(np.float32); H, W = rgb.shape[:2]; M = np.asarray(cam["matrix"], np.float32); o = M[:3, 3]; dist = np.linalg.norm(P - o, axis=-1).astype(np.float32); prof = np.maximum(-((P - o) @ M[:3, :3])[..., 2], 1.0); foc = C.chemin(f)[2]
-    rgb = public(rgb * E_("SALLE", 1.0), P, o); A = passe_anneaux(E, d, f, cam)
-    if A is not None: rgb = rgb + A * (allumage(P, f) * E_("LUEUR", 1.0))[..., None]
-    rgb = flou(vie(rgb, cam, f, dist, foc), cercle_salle(prof, foc, W)); G = anneaux((H, W), cam, f, dist, foc); rgb = rgb + G + halo(G, W) * E_("HALO", 1.0) + logo((H, W), cam, f, dist)
+    rgb, foyer = public(rgb * E_("SALLE", 1.0), P, o); A = passe_anneaux(E, d, f, cam)
+    if A is not None: rgb = rgb + A * (allumage(P, f) * (1 - foyer) * E_("LUEUR", .75))[..., None]      # la porte garde le même éclat du début à la fin
+    rgb = flou(vie(rgb, cam, f, dist, foc), cercle_salle(prof, foc, W)); G = anneaux((H, W), cam, f, dist, foc); rgb = rgb + G + halo(G, W) * E_("HALO", .80) + logo((H, W), cam, f, dist)
     k = 1 - np.exp(-prof * .0125); rgb = rgb * (1 - k[..., None]) + k[..., None] * np.array([.024, .040, .080], np.float32) * E_("AIR", 1.0)
     F = poursuite(cam, dist, f, d) * E_("FAISCEAU", 1.0) * .014; F = F[..., None] if F.ndim == 2 else F; rgb = rgb + F * np.array([1, .77, .50], np.float32)
     rgb = rgb + eclat((H, W), cam, dist, foc) + poussieres((H, W), cam, f, dist, foc); Ho = orateur(d, f)
     if Ho is not None:
-        a = np.clip(Ho["alpha"], 0, 1)[..., None]; Ph = plein((Ho["pos"] / np.maximum(a, 1e-3)).astype(np.float32), a[..., 0]); _dc[0] = float(np.linalg.norm(np.array([.03, .03, 1.55]) - o)); Qh, bonnette = reprises(Ho["rgb"].astype(np.float32), Ph, a[..., 0], W, C.mon_micro(f)); q = np.concatenate([Qh, a], -1).astype(np.float32); loin = (Ph[..., 1] > .28) & (a[..., 0] > .02); zp, zh = max(.5, float(-((np.array([.25, .6, 1.4]) - o) @ M[:3, :3])[2])), max(.5, float(-((np.array([.03, .03, 1.6]) - o) @ M[:3, :3])[2]))
-        for m, z in ((loin, zp), (~loin, zh)):                                # le pupitre et ses micros, puis l'homme devant
-            c = float(cercle(z, foc, W)); x = q * m[..., None]; x = cv2.filter2D(x, -1, disque(c), borderType=cv2.BORDER_REPLICATE) if c > 1.05 else x; rgb = rgb * (1 - x[..., 3:]) + x[..., :3]
+        a = np.clip(Ho["alpha"], 0, 1)[..., None]; Ph = plein((Ho["pos"] / np.maximum(a, 1e-3)).astype(np.float32), a[..., 0]); _dc[0] = float(np.linalg.norm(np.array([.03, .03, 1.55]) - o)); Qh, bonnette = reprises(Ho["rgb"].astype(np.float32), Ph, a[..., 0], W, C.mon_micro(f), f); q = np.concatenate([Qh, a], -1).astype(np.float32); loin = (Ph[..., 1] > .28) & (a[..., 0] > .02); zp, zh = max(.5, float(-((np.array([.25, .6, 1.4]) - o) @ M[:3, :3])[2])), max(.5, float(-((np.array([.03, .03, 1.6]) - o) @ M[:3, :3])[2]))
+        for x, z in zip(couches(q, loin, W), (zp, zh)):                       # le pupitre et ses micros, puis l'homme devant
+            c = float(cercle(z, foc, W)); x = cv2.filter2D(x, -1, disque(c), borderType=cv2.BORDER_REPLICATE) if c > 1.05 else x; rgb = rgb * (1 - x[..., 3:]) + x[..., :3]
         g = C.mon_micro(f)
         if g > .002:                                                          # quand son micro s'ouvre, un filet doré le borde du côté du micro : large et doux sur la joue, le cou et l'épaule droite, presque rien à gauche
             q = W / 1600; A_ = a[..., 0].astype(np.float32); m = cv2.GaussianBlur((~loin).astype(np.float32), (0, 0), 1.2 * q) * A_; G4 = cv2.GaussianBlur(A_, (0, 0), 4 * q, borderType=cv2.BORDER_REPLICATE); gx, gy = cv2.Sobel(G4, cv2.CV_32F, 1, 0), cv2.Sobel(G4, cv2.CV_32F, 0, 1); n = np.maximum(np.hypot(gx, gy), 1e-4); vx, vy = -gx / n, -gy / n; xm, ym, _ = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); dx, dy = xm - X, ym - 60 * q - Y; dm = np.hypot(dx, dy) + 1
-            cote = np.clip((vx * dx + vy * dy) / dm * .75 + .25, 0, 1) ** 1.4 / (1 + (dm / (150 * q)) ** 2); fin, large = (1 - cv2.GaussianBlur(A_, (0, 0), s * q, borderType=cv2.BORDER_REPLICATE) for s in (1.3, 4.5)); bord = np.clip(fin * 2, 0, 1) ** 1.6 * .55 + np.clip(large * 2, 0, 1) ** 2.2 * .75
-            rgb = rgb + (cv2.GaussianBlur(bord * m * cote, (0, 0), .8 * q) * g * E_("CERNE", 3.2))[..., None] * np.array([1, .62, .26], np.float32)
+            cote = np.clip((vx * dx + vy * dy) / dm * .75 + .25, 0, 1) ** 1.4 / (1 + (dm / (150 * q)) ** 2); fin, large = (1 - cv2.GaussianBlur(A_, (0, 0), s * q, borderType=cv2.BORDER_REPLICATE) for s in (1.7, 4.5)); bord = np.clip(fin * 2, 0, 1) ** 1.6 * .55 + np.clip(large * 2, 0, 1) ** 2.2 * .75
+            rgb = rgb + (cv2.GaussianBlur(bord * m * cote, (0, 0), 1.4 * q) * g * E_("CERNE", 2.4))[..., None] * np.array([1, .62, .26], np.float32)
         rgb = rgb + F * .16 * a * np.array([1, .77, .50], np.float32)
     g = C.mon_micro(f)
     if g > .002:                                                              # la lueur de son anneau, dorée, devant tout le reste : un éclat à l'allumage, puis elle tient ; sa mousse reste noire, bordée d'or
         g *= 1 + E_("ECLAT_SIEN", .45) * math.exp(-((f - C.F_MICRO - 1.6) / 1.7) ** 2)
-        x, y, z = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); q = W / 1600; X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); R = np.hypot(X - x, Y - y) / q; co = 1.6 * np.exp(-(R / 5.5) ** 2); L = .30 * np.exp(-(R / 17) ** 2) + .34 / (1 + (R / 34) ** 2) ** 1.5 + .075 / (1 + (R / 110) ** 2) ** 1.5; b, b2 = bonnette if Ho is not None else [np.zeros((H, W), np.float32)] * 2; bb = cv2.GaussianBlur(b, (0, 0), 1.0 * q); lis = np.clip((1 - cv2.GaussianBlur(b, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb * .9
+        x, y, z = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); q = W / 1600; X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); R = np.hypot(X - x, Y - y) / q; co = .95 * np.exp(-(R / 5.5) ** 2); L = .42 * np.exp(-(R / 15) ** 2) + .30 / (1 + (R / 30) ** 2) ** 1.5 + .055 / (1 + (R / 110) ** 2) ** 1.5; b, b2, anneau = bonnette if Ho is not None else [np.zeros((H, W), np.float32)] * 3; bb = cv2.GaussianBlur(b, (0, 0), 1.0 * q); lis = np.clip((1 - cv2.GaussianBlur(b, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb * (.22 + 1.0 / (1 + (R / 13) ** 2)); bb2 = cv2.GaussianBlur(b2, (0, 0), 1.0 * q); lis += np.clip((1 - cv2.GaussianBlur(b2, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb2 * .8 / (1 + (R / 26) ** 2) ** 1.5
         lui = cv2.GaussianBlur(((~loin) * a[..., 0]).astype(np.float32), (0, 0), 1.2 * q) if Ho is not None else 0 * b
-        rgb = rgb + ((L * (1 - .88 * bb) * (1 - .78 * lui) * (1 - .55 * cv2.GaussianBlur(b2, (0, 0), 1.0 * q)) + co * (1 - .85 * bb) + lis) * g * E_("SIEN", 1.55))[..., None] * np.array([1, .53, .11], np.float32)
-    rgb = bloom(rgb, .12, (3, 10, 34, 110)); return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))
+        rgb = rgb + ((L * (1 - .95 * bb) * (1 - .78 * lui) * (1 - .90 * bb2) + co * (1 - .97 * bb) + lis) * g * E_("SIEN", 1.55))[..., None] * np.array([1, .53, .11], np.float32)
+    rgb = bloom(rgb, .12, (3, 10, 34, 110))
+    if g > .002 and Ho is not None: rgb = rgb * (1 - min(g, 1) * E_("NOIR_MOUSSE", .45) * cv2.GaussianBlur(np.clip(cv2.erode(np.maximum(b, b2), np.ones((3, 3), np.uint8)) - anneau, 0, 1), (0, 0), 1.0 * W / 1600))[..., None]      # le cœur des deux mousses reste noir sous la diffusion de l'objectif
+    v = E_("NOIRS", .006) * float(rampe(f, 66, 95))                             # la salle allumée ne voile pas les noirs : pied de courbe qui suit l'onde, sans effet sur les bulles, le logo ni le doré
+    if v > 0: L_ = cv2.GaussianBlur(np.maximum(rgb @ LUM, 0), (0, 0), 1.0 * W / 1600); lui = 0 if Ho is None else a[..., 0]; rgb = rgb * (L_ / (L_ + v * (1 - .5 * lui) + 1e-6))[..., None]
+    return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))

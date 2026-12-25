@@ -81,6 +81,7 @@ def fini(E, cam, f, d):
             q_ = Mi[:3, :3]@p_+Mi[:3, 3]
             if q_[2] < 0: yy, xx = np.ogrid[:h, :w]; tete |= np.hypot(xx-(.5-q_[0]/q_[2]*cam["fx"])*w, yy-(h/2+q_[1]/q_[2]*cam["fx"]*w)) < 60*k
         c_ = np.where(((c_@LUM > 3*(md@LUM)+.02) & (M < .02) & ~tete & (R[..., 2] > .005))[..., None], md, c_)
+        g_ = cv2.resize(cv2.medianBlur(cv2.medianBlur(cv2.resize(np.minimum(c_, 40).astype(f4), (w//4, h//4), interpolation=cv2.INTER_AREA), 5), 5), (w, h), interpolation=cv2.INTER_LINEAR); ly, lg = c_@LUM, 4.*(g_@LUM)+.05; ha = pas(R[..., 2], .05, .09)*(M < .02)*(1-tete); c_ = c_*(1-ha*(1-np.minimum(1, lg/np.maximum(ly, 1e-5))))[..., None]      # feuilles isolées qui éblouissent dans le noir
         r = c_+(1-al)[..., None]*fond; r = ondule(r, M, cam, f); am = K.ciel_nuit(np.zeros((1, 1)))[0, 0].astype(f4)
         def voile(D): Tr = np.exp(-sig*1.4*D*bas)[..., None]; return r*Tr+(1-Tr)*am+halo(R, o, D, sig)*((.75+.5*n)*bas)[..., None]
         a, b = voile(Dm), voile(Db); (T0, L0), (T1, L1) = vapeur(cam, f, h//4, w//4); up = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC); m = M[..., None]; r = m*(a*up(T0)[..., None]+up(L0))+(1-m)*(b*up(T1)[..., None]+up(L1)); r = np.maximum(r, 0)

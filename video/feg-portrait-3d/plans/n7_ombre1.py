@@ -4,7 +4,7 @@ L = []
 for a in sys.argv[2:]:
     g, _, k = a.partition(":"); K = dict((q.split("=")[0], float(q.split("=")[1])) for q in k.split("+")) if k else {}; O._c.clear()
     for p in FA.membres(g):
-        d = O.charge(p["nom"]); O.TE.reprendre(d, p["a"])
+        d = O.charge(p["nom"]); O.TE.reprendre(d, p["a"], nom=p["nom"])
         for c, v in K.items():
             if c in list(d["cles"]): d["v2"] = d["v2"] + v * d["d2"][list(d["cles"]).index(c)]
     G = FA.GROUPES.get(g); L.append(O.groupe(g))

@@ -18,17 +18,17 @@
 Ajoutés le 25/12 à 16 h : `TABLES` (0,32 : part gardée des plateaux), `GENS` (1,6), `LISERE`, `MASSE` et `TETES` (haut des corps, vestes sombres, têtes), `RONDEUR` (masses arrondies), `PORTE` (0,36), `NAPPE` (lumière de la porte sur les marches), `BOIS` et `VEINE` (plateau du pupitre), `LAMPE` (0,28 : part gardée de la lampe de lecture), `MOUSSE`, `COL` (0,52), `MANCHE`, `ECLAT_SIEN` (pointe aux images 95 à 98).
 
 ## Rendu final
-La salle est immobile, sans objet proche, et toujours floue : une image sur quatre suffit (28 images), les autres sont recalées par la position de chaque point, pour la salle comme pour la lueur des anneaux. L'orateur et son pupitre bougent : ils sont calculés à toutes les images (107), jamais recalés. Une seule commande calcule les trois passes, puis la finition :
-1. `cd /tmp/claude-0/s/484716051818/scratchpad/b3d && ./rendu.sh n9a 1-107 4 1600x670 12 4500` → `final/n9a/` et ses dossiers `homme/`, `anneaux/` (attendre `TERMINE` dans `out/n9a_final.log`)
+La salle est immobile, sans objet proche, et toujours floue : une image sur huit suffit (15 images : 1, 9, … 105, plus 107), les autres sont recalées par la position de chaque point, pour la salle comme pour la lueur des anneaux (essai du 25/12 à 16 h 20 : écart moyen de 0,7 niveau sur 255 avec une image sur quatre, invisible). L'orateur et son pupitre bougent : ils sont calculés à toutes les images (107), jamais recalés. Une seule commande calcule les trois passes, puis la finition :
+1. `cd /tmp/claude-0/s/484716051818/scratchpad/b3d && ./rendu.sh n9a 1-107 8 1600x670 12 4500` → `final/n9a/` et ses dossiers `homme/`, `anneaux/` (attendre `TERMINE` dans `out/n9a_final.log`)
 2. `venv/bin/python tools/suite.py n9a 1-107 final/n9a fini/n9a --mode fixe --jobs 2`
 
-Vérification avant la finition : `ls final/n9a/homme | wc -l` doit donner 107, `ls final/n9a/anneaux | wc -l` et `ls final/n9a/*.exr | wc -l` 28. Si `final/n9a` contient des images d'avant le 25/12 à 15 h (ancienne caméra), les écarter d'abord. Une reprise après coupure garde ce qui est déjà fait.
+Vérification avant la finition : `ls final/n9a/homme | wc -l` doit donner 107, `ls final/n9a/anneaux | wc -l` et `ls final/n9a/*.exr | wc -l` 15. Une image de `homme/` absente donnerait une salle sans orateur. Une reprise après coupure garde ce qui est déjà fait.
 
-Épreuves : `./ep.sh n9a 6,80,107 960x402 8` ; mouvement : `./bout.sh n9a 1-107 4`.
+Épreuves : `./ep.sh n9a 6,80,107 960x402 8` ; mouvement : `./bout.sh n9a 1-107 4` (long quand la machine est partagée : arrêt automatique à 25 minutes).
 
 ## Temps et mémoire (machine partagée, 1600x670, 12 échantillons)
-- orateur : 12 à 13 s par image quand la machine est peu chargée, 16 à 30 s sinon (six images mesurées) ; lueur des anneaux : 12 à 19 s ; salle : 20 à 27 s ;
-- total : 107 × 13 + 28 × 15 + 28 × 23 s ≈ 41 min de calcul, soit 23 s par image du film ; 60 à 80 min si la machine est très partagée ;
+- orateur : 12 à 13 s par image quand la machine est peu chargée, 16 à 30 s sinon ; lueur des anneaux : 12 à 19 s ; salle : 20 à 28 s ;
+- total : 107 × 13 + 15 × 15 + 15 × 25 s ≈ 33 min de calcul, soit 19 s par image du film ; 50 à 70 min si la machine est très partagée ;
 - finition : 5 à 7 s par image ; mémoire de Blender : 2,1 Go.
 
 ## Repères pour le son (seconde du plan)

@@ -176,7 +176,7 @@ def matieres_familles():
 
 def proche(nom, mats, tissu, cles=True, angle=0., large=None):
     """un objet Blender pour une personne des familles ; pieds au sol, mètres, face au soleil pour un angle nul"""
-    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v, d_ = TE.reprendre(d, angle, large); me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
+    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v, d_ = TE.reprendre(d, angle, large, nom); me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
     me.vertices.add(nv); me.vertices.foreach_set("co", v.ravel()); me.loops.add(nl); me.loops.foreach_set("vertex_index", d["li"].astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set("loop_start", d["ls"].astype(np.int32)); me.update(calc_edges=True); me.uv_layers.new(name="UVMap").data.foreach_set("uv", d["uv"].ravel()); me.attributes.new("rp", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d["rp"].ravel())
     for m in (mats["peau"], tissu(h, "c_haut"), tissu(h, "c_bas"), mats["gilet"], mats["soulier"], mats["casque"], mats["cheveux"], mats["papier"], mats["canne"], mats["autre"], mats["jupe"], mats["petit_bas"]): me.materials.append(m)
     me.polygons.foreach_set("material_index", d["mt"].astype(np.int32)); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)

@@ -14,10 +14,10 @@ def m_sol():
     m = material("sol", (.2, .08, .04), .85, Specular_IOR_Level=.3); n = Nd(m); P = n.obj(); mp = n.N.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (-x0 / (x1 - x0), -y0 / (y1 - y0), 0); mp.inputs["Scale"].default_value = (1 / (x1 - x0), 1 / (y1 - y0), 1); n.L.new(P, mp.inputs["Vector"]); uv = mp.outputs[0]
     def carte(taille, rot):
         q = n.N.new("ShaderNodeMapping"); q.inputs["Scale"].default_value = (1 / taille,) * 3; q.inputs["Rotation"].default_value[2] = rot; n.L.new(P, q.inputs["Vector"]); return q.outputs[0]
-    mac = n.img(TEX + "sol_couleur.jpg", uv, False, "EXTEND").outputs[0]; msk = n.img(TEX + "sol_masques.png", uv, True, "EXTEND").outputs[0]; sep = n.N.new("ShaderNodeSeparateColor"); n.L.new(msk, sep.inputs[0]); hum, prof, veg = sep.outputs[0], sep.outputs[1], sep.outputs[2]; fla = n.rampe(n.math("ADD", prof, n.math("MULTIPLY", n.math("SUBTRACT", n.bruit(P, 9., 3., .6), .5), .05)), .475, .53); fond = n.rampe(prof, .50, .95); L_ = LIB + "/texture/red_laterite_soil_stones/red_laterite_soil_stones_"
+    mac = n.img(TEX + "sol_couleur.jpg", uv, False, "EXTEND").outputs[0]; msk = n.img(TEX + "sol_masques.png", uv, True, "EXTEND").outputs[0]; sep = n.N.new("ShaderNodeSeparateColor"); n.L.new(msk, sep.inputs[0]); hum, prof, veg = sep.outputs[0], sep.outputs[1], sep.outputs[2]; pr = n.math("ADD", prof, n.math("MULTIPLY", n.math("SUBTRACT", n.bruit(P, 3.2, 4., .6), .5), .14)); fla = n.rampe(pr, .30, .56); boue = n.math("MULTIPLY", n.rampe(pr, .0, .30), n.math("SUBTRACT", 1., fla)); fond = n.rampe(prof, .50, .95); L_ = LIB + "/texture/red_laterite_soil_stones/red_laterite_soil_stones_"
     u1, u2 = carte(2.05, .35), carte(1.62, 2.23); k = n.rampe(n.bruit(P, .9, 3., .6), .44, .56); d1, d2 = n.img(L_ + "diff_2k.jpg", u1, False).outputs[0], n.img(L_ + "diff_2k.jpg", u2, False).outputs[0]; det = n.mix(1., n.mix(k, d1, d2), (1 / .130, 1 / .049, 1 / .0275), "MULTIPLY")
-    col = n.mix(.80, mac, n.mix(1., mac, det, "MULTIPLY")); n.L.new(n.mix(fla, col, n.mix(fond, (.075, .036, .021), (.030, .017, .012))), n.p.inputs["Base Color"])
-    ru = n.rampe(hum, 0., 1., .88, .52, doux=False); n.L.new(n.math("ADD", n.math("MULTIPLY", ru, n.math("SUBTRACT", 1., fla)), n.math("MULTIPLY", fla, .035)), n.p.inputs["Roughness"]); n.L.new(n.rampe(fla, 0., 1., .28, 1.), n.p.inputs["Specular IOR Level"]); n.L.new(n.mix(fla, (1., 1., 1.), (1., .86, .70)), n.p.inputs["Specular Tint"]); n.L.new(n.rampe(n.math("MULTIPLY", fla, n.rampe(fond, 0., 1., .45, 1.)), 0., 1., 1.5, 1.85), n.p.inputs["IOR"])
+    col = n.mix(.80, mac, n.mix(1., mac, det, "MULTIPLY")); col = n.mix(1., col, n.mix(boue, (1., 1., 1.), (.74, .70, .67)), "MULTIPLY"); n.L.new(n.mix(fla, col, n.mix(fond, (.155, .068, .034), (.095, .042, .022))), n.p.inputs["Base Color"])      # flaques : eau trouble, ocre au bord, brune au centre, large liseré de boue mouillée
+    ru = n.rampe(hum, 0., 1., .88, .52, doux=False); n.L.new(n.math("ADD", n.math("MULTIPLY", ru, n.math("SUBTRACT", 1., fla)), n.math("MULTIPLY", fla, .035)), n.p.inputs["Roughness"]); n.L.new(n.rampe(fla, 0., 1., .28, .5), n.p.inputs["Specular IOR Level"]); n.L.new(n.rampe(fla, 0., 1., 1.5, 1.33), n.p.inputs["IOR"])
     nm = n.N.new("ShaderNodeNormalMap"); n.L.new(n.math("MULTIPLY", n.math("SUBTRACT", 1., fla), 1.25), nm.inputs["Strength"]); n.L.new(n.mix(k, n.img(L_ + "nor_gl_2k.jpg", u1).outputs[0], n.img(L_ + "nor_gl_2k.jpg", u2).outputs[0]), nm.inputs["Color"])
     n.L.new(n.bosse(n.img(TEX + "sol_relief.png", uv, True, "EXTEND", "Cubic").outputs[0], .16, 1., nm.outputs[0]), n.p.inputs["Normal"]); return m
 
@@ -38,7 +38,7 @@ def cailloux():
 dit("sol, %d cailloux" % cailloux())
 
 # ------------------------------------------------------------------ les familles
-semis = np.load(F.N7 + "/semis.npz"); P, rz, num, final = semis["P"], semis["rz"], semis["num"], semis["gid"] >= 10000; N = len(P); mats, tissu = F.matieres_familles(); NOMS = [p["nom"] for p in FA.PERSONNES]
+semis = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "n7_semis.npz")); P, rz, num, final = semis["P"], semis["rz"], semis["num"], semis["gid"] >= 10000; N = len(P); mats, tissu = F.matieres_familles(); NOMS = [p["nom"] for p in FA.PERSONNES]
 GENS = [F.proche(p["nom"], mats, tissu, angle=p["a"]) for p in FA.PERSONNES]; dit("%d personnages" % len(GENS)); loin = np.clip((np.hypot(P[:, 0], 1.6 * P[:, 1]) - 13) / 14, 0, 1); coul = F.vetir([NOMS[i] for i in num], final, loin, np.random.default_rng(17)); ech = np.where(final, 1., np.random.default_rng(6).normal(1., .025, N).clip(.94, 1.06)) * (1 + .20 * loin)
 CASQUES = [i for i, p in enumerate(FA.PERSONNES) if p.get("casque")]; LOINS = [F.proche(NOMS[i], mats, tissu, cles=False, angle=FA.PERSONNES[i]["a"], large=1.13) for i in CASQUES]; num2 = np.array([len(GENS) + CASQUES.index(i) if i in CASQUES and l > .25 else i for i, l in zip(num, loin)])      # au loin, les casques restent un peu plus larges que nature
 FOULE = F.semer("foule", GENS + LOINS, np.c_[P, np.zeros(N)], rz, ech, num2, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
@@ -51,8 +51,8 @@ for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
 _f = pose(G.fers(M, np.random.default_rng(5), 5, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3
-for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6
-dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60.))
+for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k + "_tas"], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6; G.eboulis(o, R, M, k, i)
+dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60., evite=[(x, y, R * 1.45) for k, x, y, R, _ in K.TAS if k == "gravier"]))
 
 
 # ------------------------------------------------------------------ lumière : un ciel couvert, un peu plus clair au zénith, une fente chaude à l'horizon du côté du soleil ; le soleil, à part
@@ -64,14 +64,14 @@ FORCE_CIEL = float(os.environ.get("CIEL", 1.)); fc = ciel(); fc.default_value = 
 # ------------------------------------------------------------------ caméra et vie : tout est immobile jusqu'à l'image K.GESTES - 1, puis chacun respire et l'enfant fait signe
 GO = K.GESTES; T0 = (GO - 2) / K.IPS
 def signe(t):
-    """poids des poses du salut : le bras se lève en 0,42 s, puis l'avant-bras bat"""
-    V = dict.fromkeys(("s1", "s2", "s3", "s4", "s5", "s6"), 0.); u = (t - K.T_SIGNE) / .42
+    """poids des poses du salut : le bras se lève en K.LEVE secondes, puis l'avant-bras bat"""
+    V = dict.fromkeys(("s1", "s2", "s3", "s4", "s5", "s6"), 0.); u = (t - K.T_SIGNE) / K.LEVE
     if u <= 0: return V
     if u < 1: q = K.doux(u) * 4; i = min(3, int(q)); V["s%d" % (i + 1)] = q - i; 
     if 0 < u < 1:
         if i: V["s%d" % i] = 1 - (q - i)
         return V
-    b = math.sin((t - K.T_SIGNE - .42) * math.tau / .40) * min(1., (t - K.T_SIGNE - .42) / .10); V["s5" if b > 0 else "s6"] = abs(b); V["s4"] = 1 - abs(b); return V
+    b = math.sin((t - K.T_SIGNE - K.LEVE) * math.tau / .40) * min(1., (t - K.T_SIGNE - K.LEVE) / .10); V["s5" if b > 0 else "s6"] = abs(b); V["s4"] = 1 - abs(b); return V
 
 
 def vie(f, cle=True):

@@ -22,7 +22,7 @@ def place(p, gx=0., gy=0., ga=0., miroir=False, cle=None):
     """sommets de la personne p dans le monde ; groupe posé en (gx, gy), tourné de ga degrés"""
     d = charge(p["nom"])
     if d is None: return None
-    v, dd = TE.reprendre(d, p["a"]); v = v.astype(np.float64)
+    v, dd = TE.reprendre(d, p["a"], nom=p["nom"]); v = v.astype(np.float64)
     if cle: v = v + dd[list(d["cles"]).index(cle)]
     v = v - [0, 0, v[:, 2].min()]; a = math.radians(p["a"]); x = v[:, 0] * math.cos(a) - v[:, 1] * math.sin(a) + p["x"]; y = v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a) + p["y"]; g = math.radians(ga); return np.c_[x * math.cos(g) - y * math.sin(g) + gx, x * math.sin(g) + y * math.cos(g) + gy, v[:, 2]]
 

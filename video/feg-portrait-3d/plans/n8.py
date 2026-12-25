@@ -26,7 +26,7 @@ def image(nt, vec, aid, cle, data=False):
     return t.outputs[0]
 def relief(nt, h, dist, nor=None, force=1.0): e = {"Height": h, "Distance": dist, "Strength": force}; e.update({"Normal": nor} if nor else {}); return nd(nt, "ShaderNodeBump", e).outputs[0]
 # ================================================================ matières
-def fil(nom, aid, size=.42, teinte=(1, 1, 1), rug=(.40, .20), uv=False, vernis=.0, tranche=None, grain=1.0, sature=1.0, pore=.35, feuille=0.0):
+def fil(nom, aid, size=.42, teinte=(1, 1, 1), rug=(.40, .20), uv=False, vernis=.0, tranche=None, grain=1.0, sature=1.0, pore=.35, feuille=0.0, calme=0.0):
     """bois en long : photo de placage ; uv : pièces massives (coordonnées en mètres réels, ton propre à chaque pièce) ; sinon plaque plane, fil donné par la couleur de l'objet.
     tranche : ce qu'on voit sur les côtés d'une plaque (« brule » : découpe laser ; « plis » : contreplaqué ; « lame » : lamellé)."""
     m, nt, p = neuf(nom); geo = nd(nt, "ShaderNodeNewGeometry")
@@ -34,7 +34,7 @@ def fil(nom, aid, size=.42, teinte=(1, 1, 1), rug=(.40, .20), uv=False, vernis=.
     else:
         oi = nd(nt, "ShaderNodeObjectInfo"); co = nd(nt, "ShaderNodeSeparateColor", {0: oi.outputs["Color"]}); r = nd(nt, "ShaderNodeVectorRotate", {"Vector": nd(nt, "ShaderNodeTexCoord").outputs["Object"], "Angle": ma(nt, "MULTIPLY", co.outputs[0], math.tau)}, rotation_type="Z_AXIS").outputs[0]
         v = nd(nt, "ShaderNodeVectorMath", {0: nd(nt, "ShaderNodeVectorMath", {0: r, 1: (1/size,)*3}, operation="MULTIPLY").outputs[0], 1: nd(nt, "ShaderNodeCombineXYZ", {0: ma(nt, "MULTIPLY", oi.outputs["Random"], 37.0), 1: ma(nt, "MULTIPLY", oi.outputs["Random"], 91.0)}).outputs[0]}, operation="ADD").outputs[0]
-    c = image(nt, v, aid, "diff"); c = mel(nt, 1.0, c, teinte, "MULTIPLY"); g = nd(nt, "ShaderNodeRGBToBW", {0: c}).outputs[0]
+    c = image(nt, v, aid, "diff"); c = mel(nt, calme, c, (.421, .304, .208)) if calme else c; c = mel(nt, 1.0, c, teinte, "MULTIPLY"); g = nd(nt, "ShaderNodeRGBToBW", {0: c}).outputs[0]      # calme : part de la teinte moyenne du frêne
     po = rampe(nt, bruit(nt, nd(nt, "ShaderNodeMapping", {0: v, 3: (150*size, 2700*size, 1)}).outputs[0], 1.0, 2.0, .55), .56, .70); c = mel(nt, ma(nt, "MULTIPLY", po, pore), c, mel(nt, 1.0, c, (.42, .34, .28), "MULTIPLY")); g = ma(nt, "SUBTRACT", g, ma(nt, "MULTIPLY", po, pore*.5))      # pores : tirets d'un demi-millimètre, à l'échelle vraie
     if feuille:                                                             # feuilles de placage jointives, chacune son ton
         y = ma(nt, "DIVIDE", ma(nt, "MULTIPLY", nd(nt, "ShaderNodeSeparateXYZ", {0: v}).outputs[1], size), feuille); k = nd(nt, "ShaderNodeTexWhiteNoise", {"W": ma(nt, "FLOOR", y)}, noise_dimensions="1D").outputs[0]; c = nd(nt, "ShaderNodeHueSaturation", {"Value": ma(nt, "ADD", .86, ma(nt, "MULTIPLY", k, .28)), "Color": c}).outputs[0]; c = mel(nt, ma(nt, "MULTIPLY", ma(nt, "LESS_THAN", ma(nt, "FRACT", y), .00022/feuille), .75), c, (.02, .012, .008))
@@ -85,9 +85,10 @@ def tourne(P):
     r = np.random.default_rng(58)
     for d in P:
         if d["m"] == "vert": d.update(m="pelouse", fil=r.uniform(0, math.pi))
-        elif d["m"] in ("sol0", "sol1", "sol2", "nu"): d["fil"] = math.radians(r.choice((0, 24, -31, 90, 63))+r.normal(0, 7))
+        elif d["m"] in ("sol0", "sol1", "sol2", "nu"): d.update(m=d["m"]+"_doux", fil=math.radians(r.choice((0, 24, -31, 90, 63))+r.normal(0, 7)))
     return P
 def matieres():
+    doux = dict(pore=float(os.environ.get("PORE", .22)), grain=float(os.environ.get("FIL", .45)), calme=float(os.environ.get("CALME", .45))); [M.update({n+"_doux": fil(n+"_doux", "ash_veneer", z, t, (.46, .16), tranche="plis", feuille=f, **doux)}) for n, z, t, f in (("sol0", .44, (1.06, 1.30, 1.40), .19), ("sol1", .44, (1.14, 1.39, 1.50), .19), ("sol2", .44, (1.21, 1.48, 1.59), .19), ("nu", .60, (.92, 1.11, 1.20), .21))]      # sols des vues A et B : pores fins, sans rainures de tôle ondulée
     sol = lambda n, t: fil(n, "ash_veneer", .44, t, (.46, .16), tranche="plis", pore=.75, grain=1.3, feuille=.19); rue = lambda n: fil(n, "ash_veneer", .50, (.78, .82, .88), (.48, .16), tranche="plis", pore=.7)
     M.update(socle=rue("socle"), marche=rue("marche"), quai=rue("quai"), sol0=sol("sol0", (1.06, 1.30, 1.40)), sol1=sol("sol1", (1.14, 1.39, 1.50)), sol2=sol("sol2", (1.21, 1.48, 1.59)),
              nu=fil("nu", "ash_veneer", .60, (.92, 1.11, 1.20), (.46, .16), tranche="plis", pore=.7, feuille=.21), blanc=fil("blanc", "white_maple_veneer", .45, (1.08, 1.14, 1.28), (.50, .18), tranche="lame", grain=.8, pore=.15),

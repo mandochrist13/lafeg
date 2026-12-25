@@ -45,11 +45,32 @@ def essai(N):
     P, rz, num, gid = np.r_[P[k], FIX[:, :2]], np.r_[rz[k], FIX[:, 2]], np.r_[num[k], FIX[:, 3]].astype(int), np.r_[gid[k], np.concatenate([np.full(len(FA.membres(g)), (9000 if g[0] == "+" else 10000) + j) for j, (g, *_) in enumerate(K.FINALE)])]; cas = np.array([bool(FA.PERSONNES[n].get("casque")) for n in num]); vu = (np.abs(P[:, 0] - CX) < L1) & (np.abs(P[:, 1] - CY) < H1); return P, rz, num, gid, cas, int((cas & vu).sum())
 
 
-if __name__ == "__main__":
+def resserrer():
+    """garde la foule validée (plans/n7_semis_base.npz), y remet les groupes de K.FINALE et comble les trous contre la place réservée : le centre cesse de ressembler à une scène vide"""
+    S = np.load(H + "/n7_semis_base.npz"); k = S["gid"] < 9000; P, rz, num, gid = S["P"][k], S["rz"][k], S["num"][k], S["gid"][k]; r = np.random.default_rng(23); x0, x1, y0, y1 = K.SERRE; J = [t for t in range(len(TOUS)) if len(TOUS[t]) <= 2 and CAS[t] and TOUS[t] != ["epaules_pere"]]
+    g = np.stack(np.meshgrid(np.arange(-24., 24., .22), np.arange(-15.5, 13., .22)), -1).reshape(-1, 2); g = g + r.uniform(-.1, .1, g.shape); d = np.hypot(np.maximum(np.maximum(x0 - g[:, 0], g[:, 0] - x1), 0), np.maximum(np.maximum(y0 - g[:, 1], g[:, 1] - y1), 0)); rec = 1.5 * np.clip(.5 + .5 * np.sin(.95 * g[:, 0] + 1.9) * np.where(np.abs(g[:, 1] + 1.5) > 6.3, 1, 0) + .5 * np.sin(1.25 * g[:, 1] + np.where(g[:, 0] > 0, .4, 2.2)) * np.where(np.abs(g[:, 1] + 1.5) > 6.3, 0, 1), 0, 1); q = (d > rec) & libre(g, .1); g, d = g[q], d[q]; n = 0
+    seuil = 1.30 + .060 * np.clip(d - .5, 0, 9) + .28 * np.sin(1.3 * g[:, 0] + .8) * np.sin(1.1 * g[:, 1] + 2.) + np.where(d > 7.5, 9., 0.)                                              # écart voulu entre voisins : serré au bord de la place, comme ailleurs à 5 m, irrégulier
+    for _ in range(4000):
+        e = cKDTree(np.r_[P, FIX[:, :2]]).query(g)[0] - seuil; e = e + r.normal(0, .10, len(e)); i = int(np.argmax(e))
+        if e[i] < 0: break
+        for _t in range(12):
+            t = int(r.choice(J)); 
+            if len(TOUS[t]) > 1 and r.random() < .35: continue
+            a = math.radians(float(np.clip(r.normal(0, 13), -26, 26))); L = OFF[t] @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]]) + g[i]; m = cKDTree(np.r_[P, FIX[:, :2]]).query(L)[0].min(); dd = ((L[:, 0] < x0) | (L[:, 0] > x1) | (L[:, 1] < y0) | (L[:, 1] > y1)).all()
+            if m > .74 and dd and libre(L, .1).all(): break
+        else: seuil[i] = 99.; continue
+        nn = np.array([FA.RANG[q] for q in TOUS[t]]); P = np.r_[P, L]; num = np.r_[num, nn]; rz = np.r_[rz, a + np.radians([FA.PERSONNES[q]["a"] for q in nn])]; gid = np.r_[gid, np.full(len(L), 6000 + n)]; n += 1
+    b = len(S["P"][k]); gf = np.concatenate([np.full(len(FA.membres(g)), (9000 if g[0] == "+" else 10000) + j) for j, (g, *_) in enumerate(K.FINALE)]); ins = lambda A, F_: np.concatenate([A[:b], F_, A[b:]])                # les ajouts à la fin : tailles et couleurs tirées au sort ne changent pour personne d'autre
+    P, rz, num, gid = ins(P, FIX[:, :2]), ins(rz, FIX[:, 2]), ins(num, FIX[:, 3]).astype(int), ins(gid, gf); cas = np.array([bool(FA.PERSONNES[q].get("casque")) for q in num]); np.savez(H + "/n7_semis.npz", P=P, rz=rz, num=num, gid=gid, casque=cas)
+    vu = (np.abs(P[:, 0] - CX) < L1) & (np.abs(P[:, 1] - CY) < H1); print("ajoutés : %d groupes, %d personnes ; %d casques dans le premier cadre, %d personnes" % (n, int((gid[gid < 9000] >= 6000).sum()), int((cas & vu).sum()), len(P)))
+
+
+if __name__ == "__main__" and "base" not in sys.argv: resserrer(); sys.exit()
+if __name__ == "__main__":                                                                             # « base » : refait toute la foule (elle remplace alors la foule validée)
     a, b, best = 600, 1700, None
     for _ in range(9):
         N = (a + b) // 2; r = essai(N); print(N, "groupes →", r[-1], "casques dans le premier cadre,", len(r[0]), "personnes", flush=True); best = r if best is None or abs(r[-1] - VISE) < abs(best[-1] - VISE) else best; a, b = (N, b) if r[-1] < VISE else (a, N)
-    P, rz, num, gid, cas, vus = best; np.savez(H + "/../lib/n7/semis.npz", P=P, rz=rz, num=num, gid=gid, casque=cas); d = np.sort(cKDTree(P[cas]).query(P[cas], 2)[0][:, 1]); print("retenu : %d casques visibles, %d personnes ; casque le plus proche : médiane %.2f m, moyenne %.2f m" % (vus, len(P), np.median(d), d.mean()))
+    P, rz, num, gid, cas, vus = best; np.savez(H + "/n7_semis_base.npz", P=P, rz=rz, num=num, gid=gid, casque=cas); d = np.sort(cKDTree(P[cas]).query(P[cas], 2)[0][:, 1]); print("retenu : %d casques visibles, %d personnes ; casque le plus proche : médiane %.2f m, moyenne %.2f m" % (vus, len(P), np.median(d), d.mean()))
     e = 13.; im = np.full((int(72 * e), int(144 * e), 3), (60, 90, 150), np.uint8); px = lambda x, y: (int((x + 72) * e), int((36 - y) * e))
     for (x, y), c in zip(P, cas): cv2.circle(im, px(x, y), 3 if not c else 4, (40, 40, 60) if not c else (120, 235, 250), -1, cv2.LINE_AA)
     for x, y, a_, b_, an in R: q = cv2.boxPoints(((float((x + 72) * e), float((36 - y) * e)), (2 * a_ * e, 2 * b_ * e), -float(an))); cv2.polylines(im, [q.astype(int)], True, (0, 0, 0), 1)

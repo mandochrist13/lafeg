@@ -78,7 +78,7 @@ def reunis(name, objs):
     return o
 
 
-def foret(lisiere, y0=-31., y1=31., x1=66., densite=1.0):
+def foret(lisiere, y0=-31., y1=31., x1=66., densite=1.0, evite=()):
     G = [leaf_mat("feuille%d" % i, a, b, .45) for i, (a, b) in enumerate([((.020, .050, .012), (.060, .115, .022)), ((.030, .065, .014), (.105, .150, .026)), ((.014, .038, .016), (.040, .085, .026)), ((.055, .075, .016), (.170, .165, .035))])]; bark = material("ecorce", (.062, .052, .042), .95); pal = leaf_mat("palme", (.030, .070, .014), (.085, .135, .024), .35); ble = leaf_mat("herbe", (.060, .072, .018), (.190, .170, .050), .3)
     A = [reunis("arbre%d" % i, tree("a%d" % i, R, H, int(n * densite), lf, G[g], bark, fl, lo, op)) for i, (R, H, n, lf, g, fl, lo, op) in enumerate([(4.6, 13, 34000, .115, 0, .62, (11, 15), .05), (3.7, 11, 26000, .105, 1, .70, (9, 13), .10), (5.6, 16, 42000, .125, 2, .52, (13, 18), .04), (3.0, 9, 20000, .10, 3, .75, (8, 11), .18), (4.2, 14, 30000, .11, 1, .60, (10, 14), .08)])]
     A += [reunis("palme%d" % i, palme("p%d" % i, h, n, pal, bark)) for i, (h, n) in enumerate([(6.5, 21), (4.2, 17)])]; B = [reunis("buisson%d" % i, tree("b%d" % i, R, H, int(n * densite), .075, G[g], bark, .85, (6, 9), .10)) for i, (R, H, n, g) in enumerate([(1.35, 1.9, 7000, 1), (1.0, 1.4, 5200, 3), (1.7, 2.6, 8000, 0)])]; He = [herbe("touffe%d" % i, 90, h, r, ble) for i, (h, r) in enumerate([(.55, .18), (.8, .25), (.38, .16)])]
@@ -88,4 +88,4 @@ def foret(lisiere, y0=-31., y1=31., x1=66., densite=1.0):
         if all((x - a) ** 2 + (y - b) ** 2 > (.68 * (R + c)) ** 2 for a, b, c, _ in T): T.append((x, y, R, i))
         if len(T) > 95: break
     T = np.array(T); n = len(T); s = scatter("arbres", A, np.c_[T[:, :2], np.zeros(n)], scale=r.uniform(.82, 1.12, n), pick=T[:, 3].astype(int))
-    y = r.uniform(y0 - 2, y1 + 2, 330); x = np.array([lisiere(q) for q in y]) + r.normal(1.4, 1.9, 330) + r.exponential(1.2, 330); scatter("buissons", B, np.c_[x, y, np.zeros(330)], scale=r.uniform(.45, 1.05, 330)); m = 5200; y = r.uniform(y0 - 2, y1 + 2, m); x = np.array([lisiere(q) for q in y]) + r.normal(-.6, 2.1, m); k = (x > 21) & ((x - np.array([lisiere(q) for q in y])) > -7); scatter("herbes", He, np.c_[x, y, np.zeros(m)][k], scale=r.uniform(.6, 1.35, m)[k]); return n
+    y = r.uniform(y0 - 2, y1 + 2, 330); x = np.array([lisiere(q) for q in y]) + r.normal(1.4, 1.9, 330) + r.exponential(1.2, 330); scatter("buissons", B, np.c_[x, y, np.zeros(330)], scale=r.uniform(.45, 1.05, 330)); m = 5200; y = r.uniform(y0 - 2, y1 + 2, m); x = np.array([lisiere(q) for q in y]) + r.normal(-.6, 2.1, m); k = (x > 21) & ((x - np.array([lisiere(q) for q in y])) > -7) & np.array([all(math.hypot(a - c, b - d) > e for c, d, e in evite) for a, b in zip(x, y)]); scatter("herbes", He, np.c_[x, y, np.zeros(m)][k], scale=r.uniform(.6, 1.35, m)[k]); return n
