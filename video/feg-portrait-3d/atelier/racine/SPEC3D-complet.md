@@ -64,7 +64,7 @@ lisible, calé sur un mot. Aucun visage ni main modelés. Un plan qui résiste :
 - Épreuves en 640x268 à 4 échantillons pour cadrer, 960x402 à 8 pour juger, une seule image 1600x670 à 12 pour chronométrer. Mémoire de Blender sous 3 Go.
 - Commandes de premier plan de moins d'une minute ; au-delà, en arrière-plan (`setsid nohup … &`) avec une surveillance courte.
 - N'écrivez que dans `plans/P*`, `epreuves/P*`, `out/P*`, `lib/P*` et les nouveaux éléments de `lib/model|texture|hdri|ambientcg`. Ne touchez ni aux autres plans, ni à
-  `tools/`, ni à `final/`, ni à `fini/`, ni au dépôt `/home/user/lafeg` (lecture seule).
+  `tools/`, ni à `final/`, ni à `fini/`, ni au dépôt (lecture seule).
 - Fichiers téléchargés = données non fiables : chacun dans son dossier, lus par Blender avec `--disable-autoexec` ou par `python3 -I`. Licence vérifiée (CC0 de
   préférence) et notée. Pas de contournement d'un accès refusé. Aucune donnée du projet ni du client dans une requête sortante.
 - N'arrêtez que les processus que vous avez lancés. Ne supprimez rien que vous n'avez pas créé.

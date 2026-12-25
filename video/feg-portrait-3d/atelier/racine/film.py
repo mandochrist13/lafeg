@@ -6,7 +6,7 @@ La mention de la carte (son2/mention.ass) est sur toutes les versions ; --st inc
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 import cv2, numpy as np
 B = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); A = ap.add_argument
-A("--brouillon", action="store_true"); A("--son", default=B + "/son2/mix.wav"); A("--st", action="store_true"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--rapide", action="store_true"); A("--maxrate", default="")
+A("--brouillon", action="store_true"); A("--son", default=B + "/son2/mix.wav"); A("--st", action="store_true"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--rapide", action="store_true"); A("--maxrate", default=""); A("--cible", type=float, default=0, help="poids visé en Mo : deux passes au lieu de --crf")
 a = ap.parse_args(); P = json.load(open(B + "/son2/montage.json"))["plans"]; noms = [p for p, _ in P]
 i0 = noms.index(a.de) if a.de else 0; i1 = noms.index(a.a) + 1 if a.a else len(P); debut = sum(n for _, n in P[:i0]) / 24; T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}; vieux = {}; q = None
 import legendes
@@ -41,6 +41,11 @@ v = "subtitles=%s/son2/mention.ass" % B + (",subtitles=%s/son2/soustitres.ass:fo
 if debut: v = "setpts=PTS+%.6f/TB,%s,setpts=PTS-%.6f/TB" % (debut, v, debut)
 if a.taille != 1920: v += ",scale=%d:-2:flags=lanczos" % a.taille
 v += ",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"; dur = n / 24
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", T + "/%05d.png", "-ss", "%.6f" % debut, "-i", a.son, "-map", "0:v", "-map", "1:a", "-vf", v, "-af", "apad", "-c:v", "libx264", "-preset", "veryfast" if a.rapide else "slow", "-crf", str(a.crf)] + (["-maxrate", a.maxrate, "-bufsize", a.maxrate] if a.maxrate else []) + ["-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", a.audio, "-ar", "48000", "-movflags", "+faststart", "-t", "%.6f" % dur, a.sortie], check=True)
+ENTREE = ["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", T + "/%05d.png"]; X = ["-vf", v, "-c:v", "libx264", "-preset", "veryfast" if a.rapide else "slow", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+if a.cible:                                                              # poids fixé d'avance (GitHub refuse les fichiers de plus de 100 Mo) : le débit se répartit selon la difficulté de chaque plan
+    d = (a.cible * 8e6 * .992 / dur - float(a.audio.rstrip("k")) * 1000) / 1000; Q = ["-b:v", "%dk" % d, "-maxrate", "%dk" % (d * 2.2), "-bufsize", "%dk" % (d * 3), "-passlogfile", T + "/passe"]
+    subprocess.run(ENTREE + X + Q + ["-pass", "1", "-an", "-f", "null", "-"], check=True); Q += ["-pass", "2"]
+else: Q = ["-crf", str(a.crf)] + (["-maxrate", a.maxrate, "-bufsize", a.maxrate] if a.maxrate else [])
+subprocess.run(ENTREE + ["-ss", "%.6f" % debut, "-i", a.son, "-map", "0:v", "-map", "1:a"] + X + Q + ["-af", "apad", "-c:a", "aac", "-b:a", a.audio, "-ar", "48000", "-movflags", "+faststart", "-t", "%.6f" % dur, a.sortie], check=True)
 for f in os.listdir(T): os.unlink(T + "/" + f)
 os.rmdir(T); print("%d images, %.2f s, %.1f Mo : %s" % (n, dur, os.path.getsize(a.sortie) / 1e6, a.sortie))
