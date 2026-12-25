@@ -24,6 +24,7 @@ Depuis `/tmp/claude-0/s/484716051818/scratchpad/b3d`, dans l'ordre :
 1. La page, presque immobile, une image sur deux (14 images) : `./rendu.sh n9c 1-27 2 1600x670 12 4500`
 2. Le mouvement, toutes les images (50 images, dont 15 reprises de l'ancien rendu) : `./rendu.sh n9c 28-77 1 1600x670 12 4500`
 3. Finition des 77 images : `venv/bin/python tools/suite.py n9c 1-77 final/n9c fini/n9c --mode fixe --jobs 2`
+   (images 38 à 65 refaites le 25/12 à 20 h 43 : une dent blanche de 8 x 10 pixels restait collée au bord haut, sur le vantail gauche, de 53 à 63. Cause : dans `tools/reproj.py`, la première ligne de l'image lisait la dernière ; corrigé pour tous les plans)
 
 `lib/n9c/cote.npz` est prêt ; le refaire (1 s) seulement si n10b change de forêt : `venv/bin/python plans/n9c_cote.py <image EXR de n10b>`.
 

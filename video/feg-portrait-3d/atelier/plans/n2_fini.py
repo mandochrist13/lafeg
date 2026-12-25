@@ -12,7 +12,7 @@ def dessin():
     return _D["e"]
 _doux = {}
 def dessin_doux():
-    """le dessin adouci avant d'être réduit 5 à 7 fois : sans cela, le bord des chiffres est en escalier et les filets fourmillent"""
+    """le dessin adouci avant d'être réduit 5 à 7 fois : sans cela, le bord des chiffres est en escalier et les filets fourmillent. Il sert à peindre, jamais à mesurer : ses filets sont trop pâles et l'anneau des minutes se romprait"""
     if 0 not in _doux: _doux[0] = cv2.GaussianBlur(dessin(), (0, 0), 2.6)
     return _doux[0]
 def masque_encre(cam, h, w, doux=False):
@@ -25,9 +25,9 @@ def marche(x, a, b): x = min(1., max(0., (x - a) / (b - a))); return x * x * (3 
 def encre(im, E, cam, f):
     debut = marche(f, 7, 10.5) * (1 - marche(f, 44.5, 49)); fin = marche(f, 83, 87)
     if debut + fin <= 0: return im
-    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); m = np.mean([masque_encre(c, h, w, debut > 0) for c in [entre(cam, a, .25 * k / 5) for k in range(5, 0, -1)] + [cam] + [entre(cam, b, .25 * k / 5) for k in range(1, 6)]], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
+    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); cs = [entre(cam, a, .25 * k / 5) for k in range(5, 0, -1)] + [cam] + [entre(cam, b, .25 * k / 5) for k in range(1, 6)]; m = np.mean([masque_encre(c, h, w) for c in cs], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
     if debut > 0:
-        m1 = cv2.GaussianBlur(m, (0, 0), .55 + 5 * (1 - marche(f, 7, 10.5))); r, bl = cv2.GaussianBlur(im[..., 0], (0, 0), 1), cv2.GaussianBlur(im[..., 2], (0, 0), 1); bleu = cv2.dilate(np.clip((bl - r - .035) / .07, 0, 1), np.ones((3, 3), np.uint8)); eclat = np.clip((cv2.GaussianBlur(L, (0, 0), 1.2) - .93) / .05, 0, 1); libre = (1 - bleu) * (1 - eclat)
+        m1 = cv2.GaussianBlur(np.mean([masque_encre(q_, h, w, True) for q_ in cs], 0).astype(np.float32), (0, 0), .55 + 5 * (1 - marche(f, 7, 10.5))); r, bl = cv2.GaussianBlur(im[..., 0], (0, 0), 1), cv2.GaussianBlur(im[..., 2], (0, 0), 1); bleu = cv2.dilate(np.clip((bl - r - .035) / .07, 0, 1), np.ones((3, 3), np.uint8)); eclat = np.clip((cv2.GaussianBlur(L, (0, 0), 1.2) - .93) / .05, 0, 1); libre = (1 - bleu) * (1 - eclat)
         def dose(X, but):
             """de combien foncer : clarté de l'encre divisée par celle de l'émail voisin, mesurée autour de chaque chiffre"""
             L = X @ np.array([.2126, .7152, .0722], np.float32); s = 9.; p, q = (m > .75) * libre, (m < .02) * libre; G = lambda z: cv2.GaussianBlur(z.astype(np.float32), (0, 0), s); I, F_ = G(L * p) / (G(p) + 1e-4), G(L * q) / (G(q) + 1e-4); ok = np.clip(G(p) / .02, 0, 1); R = np.where(F_ > .02, I / np.maximum(F_, .02), 1.)

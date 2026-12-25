@@ -95,3 +95,4 @@ Dernière étape : `venv/bin/python tools/retouche_n9a.py out/n9a_v2 final/n9a_v
 | Logo de la FEG | Fédération des Entreprises du Gabon | marque du client | fichier du dépôt |
 
 Salle, sièges, micros, pupitre, cheveux, projecteur : fabriqués pour ce plan.
+À 20 h 43, images 89 et 91 à 94 : quand les anneaux verts s'allument, le point vire au bleu et l'outil le manquait ; il cherche maintenant, sur ces cinq images, ce qui est clair et plus petit que cinq pixels.

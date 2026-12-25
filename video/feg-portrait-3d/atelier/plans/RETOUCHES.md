@@ -11,7 +11,7 @@ Chaque outil lit un dossier, écrit dans un autre et s'applique **une seule fois
 | p2 | `tools/retouche_p2.py E S` | 56, 58, 60 | Tache noire dans un joint du dallage |
 | p3 | `plans/p3_net.py` | 1 à 40 | La chaîne et l'anneau, dans le reflet |
 | p3 | `tools/retouche_p3.py S`, puis `tools/retouche_p3b.py E S` | 1 à 9, puis 2 à 45 | Dernier relief de la chaîne ; l'avancée de p2 ne s'arrête plus net à la coupe |
-| p5 | `tools/retouche_p5.py E <caméras> S` | selon la visibilité | Filet noir au pied d'un K, point près du logo |
+| p5 | `tools/retouche_p5.py E <caméras> S 36-138` | 36 à 138 (le point : dès 46) | Filet noir au pied d'un K, point près du logo |
 | n1 | `tools/retouche_n1.py E S` | 1 à 96 | Intérieur de l'arche, ombre des contreforts, éclat dans un coin |
 | n4 | `plans/n4_blanc.py fini/n4` | 75 à 77 | Le passage du blanc vers la brume de n5 |
 | n5 | `tools/retouche_n5.py E S`, puis `tools/retouche_n5b.py E S` | 42 à 122 | Sillage, pont, bancs de sable, arrivée des aigrettes |
