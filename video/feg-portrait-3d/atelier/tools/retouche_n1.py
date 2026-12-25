@@ -1,13 +1,13 @@
 """retouche_n1.py <dossier d'origine> <dossier de sortie> [images a-b,c…] — corrections de n1 sur les images finies (les images brutes n'existent plus). À appliquer UNE fois.
   1. jambage() : images 1 à 53, l'intérieur droit de l'arche était noir et se lisait comme un trou ; il reçoit sa propre pierre (lib/n1/passage_coul.png), projetée par la caméra, au ton des claveaux voisins, plus sombre vers la porte.
-  2. ombre()   : images 50 à 96, dans l'ombre des contreforts, le bas restait bleu et le haut rose, séparés par la limite crénelée du soleil ; la marche devient un dégradé (la muraille est un plan : l'endroit est exact).
+  2. ombre()   : images 50 à 96, dans l'ombre des contreforts, le bas restait bleu et le haut rose, séparés par la limite crénelée du soleil ; la marche devient un dégradé jusqu'à la porte et sur le flanc du contrefort (la muraille est un plan : l'endroit est exact).
   3. coin()    : images paires 24 à 36, éclat blanc dans le coin haut droit, une image sur deux ; la pierre des voisines le remplace.
 (Les deux petits oiseaux des images 45 à 62 restent : les effacer sur une partie seulement des images les ferait clignoter. Le fil orange sur l'arête droite de l'arche reste aussi : c'est le jambage, qui fait face au soleil.)"""
 import sys, os; sys.dont_write_bytecode = True
 H_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [H_ + "/plans", H_ + "/tools"]
-import numpy as np, cv2, n1_commun as G
+import json, numpy as np, cv2, n1_commun as G
 cv2.setNumThreads(1); f32 = np.float32; W, H, Y0 = 1920, 804, 138
-SRC, DST = sys.argv[1], sys.argv[2]
+SRC, DST = sys.argv[1], sys.argv[2]; FACT = None
 def doux(x): t = np.clip(x, 0, 1); return t * t * (3 - 2 * t)
 def flou(x, s): return cv2.GaussianBlur(np.asarray(x, f32), (0, 0), s)
 def lire(i): return cv2.imread(f"{SRC}/fini_{i:04d}.png")[Y0:Y0 + H].astype(f32)
@@ -39,20 +39,38 @@ def jambage(im, p, d, P, f):
     e = arche(P); cl = (P[..., 0] > .4) & (e > .06) & (e < .34) & (P[..., 2] > 1) & (P[..., 2] < G.pchip(NIVEAU, f) - .5)
     if cl.sum() < 200: return im
     ton = np.median(im[cl], 0); prof = np.clip((y + 1.2) / 1.2, 0, 1); k = .60 * (1 - .80 * prof ** .9); pose = flou(tex * ton * k[..., None], 1.1 if f < 30 else .8) + grain(f, 1.5); return im * (1 - w[..., None]) + pose * w[..., None]
-def contreforts(p, d):
+def contreforts(p, d, m1=.08, m2=.09, m3=.10, n=9):
     """pixels où un contrefort passe devant la muraille : le rayon traverse son volume (face à 1,35 m du mur, glacis qui remonte vers le mur)"""
     o = np.zeros(d.shape[:2], bool)
-    for k in np.linspace(0, 1, 9):
-        t = (G.YW - G.CF_P * k - p[1]) / d[..., 1]; x = np.abs(p[0] + t * d[..., 0]); z = p[2] + t * d[..., 2]; o |= (x > G.CF_X - .08) & (x < G.CF_X + G.CF_L + .09) & (z < G.CF_Z[1] + (G.CF_Z[0] - G.CF_Z[1]) * k + .10)
+    for k in np.linspace(0, 1, n):
+        t = (G.YW - G.CF_P * k - p[1]) / d[..., 1]; x = np.abs(p[0] + t * d[..., 0]); z = p[2] + t * d[..., 2]; o |= (x > G.CF_X - m1) & (x < G.CF_X + G.CF_L + m2) & (z < G.CF_Z[1] + (G.CF_Z[0] - G.CF_Z[1]) * k + m3)
     return o
+clair = lambda im: flou(im @ np.array([.0722, .7152, .2126], f32), 1.2)
+def au_dessus(x, z, f): return z - G.pchip(NIVEAU, f) - marches(x - .010 * (f - 40), f)      # hauteur au-dessus de la limite du soleil
+def facteurs():
+    """teinte du bas divisée par celle du haut, de part et d'autre de la limite du soleil, dans l'ombre de chaque contrefort : mesurée sur les images 50 à 96, puis lissée dans le temps (sinon elle varie de 1 à 2 % d'une image à l'autre). Gardée dans tools/retouche_n1_ombre.json"""
+    q = H_ + "/tools/retouche_n1_ombre.json"
+    if os.path.exists(q): return {int(k): np.array(v) for k, v in json.load(open(q)).items()}
+    F = list(range(50, 97)); R = np.full((len(F), 2, 3), np.nan)
+    for i, f in enumerate(F):
+        im = lire(f); p, d = rayons(f); P = mur(p, d); x, z = P[..., 0], P[..., 2]; v = au_dessus(x, z, f); L = clair(im); libre = ~contreforts(p, d)
+        for c, (x0, x1) in enumerate(((-5.36, -2.52), (7.72, 14))):
+            zone = libre & (x > x0) & (x < x1) & (z > .35) & (z < 6.9) & (L < 112); h_, b_ = zone & (v > .12) & (v < .55), zone & (v < -.12) & (v > -.55)
+            if h_.sum() >= 80 and b_.sum() >= 80: R[i, c] = np.median(im[b_], 0) / np.median(im[h_], 0)
+    S = np.ones_like(R)
+    for c in (0, 1):
+        ok = ~np.isnan(R[:, c, 0])
+        if ok.any():
+            for i in range(len(F)): k = np.exp(-.5 * ((np.array(F)[ok] - F[i]) / 3.5) ** 2) + 1e-12; S[i, c] = (R[ok, c] * k[:, None]).sum(0) / k.sum()
+    json.dump({f: S[i].round(5).tolist() for i, f in enumerate(F)}, open(q, "w")); return {f: S[i] for i, f in enumerate(F)}
 def ombre(im, p, d, P, f, haut=2.6):
     dose = float(doux((f - 49) / 7.0))
     if dose <= 0: return im
-    x, z = P[..., 0], P[..., 2]; v = z - G.pchip(NIVEAU, f) - marches(x - .010 * (f - 40), f); L = flou(im @ np.array([.0722, .7152, .2126], f32), 1.2); o = doux((128 - L) / 34 + .5); m = flou(doux(v / .11 + .5), .8); out = im.copy(); libre = ~contreforts(p, d)
-    for x0, x1 in ((-5.36, -2.52), (7.72, 14)):
-        zone = libre & (x > x0) & (x < x1) & (z > .35) & (z < 6.9); h_, b_ = zone & (v > .12) & (v < .55) & (L < 112), zone & (v < -.12) & (v > -.55) & (L < 112)
-        if h_.sum() < 80 or b_.sum() < 80: continue
-        r = np.median(im[b_], 0) / np.median(im[h_], 0); w = (1 - doux(v / haut)) * m * o * flou(zone, 1.0) * dose; out *= 1 + (r - 1) * w[..., None]
+    global FACT; FACT = FACT or facteurs(); r = FACT[f]; x, z = P[..., 0], P[..., 2]; o = doux((128 - clair(im)) / 34 + .5); v = au_dessus(x, z, f); e = arche(P); libre = ~contreforts(p, d, .0, .02, .04, 25); hors = e > np.where(z > G.ZS, G.ANN + .03, 0.); out = im.copy()      # jusqu'à la porte, sans toucher les claveaux
+    t = (-G.CF_X - p[0]) / d[..., 0]; Q = p + t[..., None] * d; prof = (G.YW - Q[..., 1]) / G.CF_P; flanc = (t > 0) & (prof > 0) & (prof < 1) & (Q[..., 2] > .3) & (Q[..., 2] < G.CF_Z[0] + (G.CF_Z[1] - G.CF_Z[0]) * (1 - prof))      # flanc intérieur du contrefort gauche : la hauteur de l'ombre s'y trouve en suivant le rayon du soleil jusqu'au mur
+    k = (G.YW - Q[..., 1]) / G.SOLEIL[1]; vf = au_dessus(Q[..., 0] + k * G.SOLEIL[0], Q[..., 2] + k * G.SOLEIL[2], f); bas = (z > .35) & (z < 6.9)
+    for zone, v_, rr in ((libre & (x > -5.42) & (x < 0) & hors & bas & ~flanc, v, r[0]), (flanc, vf, r[0]), (libre & (x > 7.6) & (x < 14) & bas, v, r[1])):
+        w = (1 - doux(v_ / haut)) * flou(doux(v_ / .11 + .5), .8) * o * flou(zone, .7) * dose; out *= 1 + (np.asarray(rr, f32) - 1) * w[..., None]
     return out
 def coin(im, f):
     """images paires 24 à 36 : le coin haut droit, absent des deux voisines au moment du calcul, était rempli de blanc ; il reprend la pierre de l'image suivante, puis de la précédente"""

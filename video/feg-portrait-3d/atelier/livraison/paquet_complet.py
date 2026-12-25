@@ -27,6 +27,8 @@ for n in sorted(os.listdir(B + "plans")):                                       
     if n not in ("n9b.py", "n2_b.py") and sauf.search(n) and re.match(r"n\d", n) and n.endswith(".py") and any(re.search(r"\b%s\b" % re.escape(n[:-3]), s) for m, s in T.items() if not m.endswith(".md")): N.append(n); print("gardé car appelé :", n)
 for n in N: ecrire("plans/" + n, propre(B + "plans/" + n, 1), n.endswith(".sh"))
 # --------------------------------------------------------------- outils et scripts communs
+for p in sorted(glob.glob(B + "tools/retouche_*.py")) + [B + "tools/%s.py" % n for n in ("bords", "clignotements", "n2_flash", "vue")]: ecrire("tools/" + os.path.basename(p), propre(p, 1))      # retouches sur les images finies, et contrôles
+ecrire("tools/retouche_n1_ombre.json", lire("tools/retouche_n1_ombre.json")); ecrire("plans/RETOUCHES.md", net(lire("plans/RETOUCHES.md")))
 for n in ("inventaire", "revue_film"): ecrire("tools/%s.py" % n, propre(B + "tools/%s.py" % n, 1))
 ecrire("tools/credits.py", propre(B + "tools/credits_complet.py", 1)); ecrire("tools/credits_plans.json", lire("tools/credits_plans.json"))
 os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, net(lire("flux/" + n))) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_brouillon.js", "corriger.js", "revue_film.js")]

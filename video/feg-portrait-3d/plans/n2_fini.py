@@ -10,17 +10,22 @@ _R = np.array([[1, 0, 0], [0, math.cos(_i), -math.sin(_i)], [0, math.sin(_i), ma
 def dessin():
     if not _D: e = cv2.resize(cv2.imread(_H + "/lib/n2/cadran.png")[..., 2], (2600, 2600), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; _D["e"] = 1 - e if e.mean() > .5 else e
     return _D["e"]
-def masque_encre(cam, h, w):
+_doux = {}
+def dessin_doux():
+    """le dessin adouci avant d'être réduit 5 à 7 fois : sans cela, le bord des chiffres est en escalier et les filets fourmillent"""
+    if 0 not in _doux: _doux[0] = cv2.GaussianBlur(dessin(), (0, 0), 2.6)
+    return _doux[0]
+def masque_encre(cam, h, w, doux=False):
     """couverture d'encre (0 à 1) de chaque pixel : rayon de la caméra jusqu'au plan du cadran, lecture du dessin (52 mm de côté)"""
     M = np.asarray(cam["matrix"], float); sx, sy = cam.get("shift", (0, 0)); x, y = np.meshgrid(np.arange(w, dtype=np.float64), np.arange(h, dtype=np.float64)); d = np.stack([((x + .5) / w - .5 + sx) / cam["fx"], ((h / 2 - y - .5) / w + sy) / cam["fx"], -np.ones_like(x)], -1) @ M[:3, :3].T
     o = (M[:3, 3] - np.array([0, 0, _tz])) @ _R; dl = d @ _R; t = -o[2] / dl[..., 2]; n = dessin().shape[0]; u, v = (o[0] + t * dl[..., 0]) * 1000, (o[1] + t * dl[..., 1]) * 1000
-    return cv2.remap(dessin(), ((u + 26) / 52 * n - .5).astype(np.float32), ((26 - v) / 52 * n - .5).astype(np.float32), cv2.INTER_AREA if False else cv2.INTER_LINEAR, borderValue=0)
+    return cv2.remap(dessin_doux() if doux else dessin(), ((u + 26) / 52 * n - .5).astype(np.float32), ((26 - v) / 52 * n - .5).astype(np.float32), cv2.INTER_AREA if False else cv2.INTER_LINEAR, borderValue=0)
 def entre(a, b, k): return {**a, "matrix": (np.asarray(a["matrix"], float) * (1 - k) + np.asarray(b["matrix"], float) * k).tolist(), "fx": a["fx"] * (1 - k) + b["fx"] * k}
 def marche(x, a, b): x = min(1., max(0., (x - a) / (b - a))); return x * x * (3 - 2 * x)
 def encre(im, E, cam, f):
     debut = marche(f, 7, 10.5) * (1 - marche(f, 44.5, 49)); fin = marche(f, 83, 87)
     if debut + fin <= 0: return im
-    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); m = np.mean([masque_encre(c, h, w) for c in [entre(cam, a, .25 * k / 5) for k in range(5, 0, -1)] + [cam] + [entre(cam, b, .25 * k / 5) for k in range(1, 6)]], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
+    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); m = np.mean([masque_encre(c, h, w, debut > 0) for c in [entre(cam, a, .25 * k / 5) for k in range(5, 0, -1)] + [cam] + [entre(cam, b, .25 * k / 5) for k in range(1, 6)]], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
     if debut > 0:
         m1 = cv2.GaussianBlur(m, (0, 0), .55 + 5 * (1 - marche(f, 7, 10.5))); r, bl = cv2.GaussianBlur(im[..., 0], (0, 0), 1), cv2.GaussianBlur(im[..., 2], (0, 0), 1); bleu = cv2.dilate(np.clip((bl - r - .035) / .07, 0, 1), np.ones((3, 3), np.uint8)); eclat = np.clip((cv2.GaussianBlur(L, (0, 0), 1.2) - .93) / .05, 0, 1); libre = (1 - bleu) * (1 - eclat)
         def dose(X, but):
