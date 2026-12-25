@@ -1,64 +1,119 @@
-"""Finition du plan n9a : salle + lumière des anneaux (rang par rang) → mise au point de la salle → anneaux en bulles → air → orateur → optique."""
+"""Finition du plan n9a. Ordre : salle + lumière des anneaux, dosée place par place selon l'instant → mise au point de la salle → anneaux en bulles → air et poursuite → orateur → optique.
+Suite (tools/suite.py --mode fixe) : la salle et la lumière des anneaux, immobiles, sont recalées d'une image à l'autre ; l'orateur est calculé à toutes les images (homme/)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *
 import numpy as np, cv2, n9a_commun as C, reproj as RP
 GRAIN = .012
 E_ = lambda k, d: float(os.environ.get(k, d))
-AMBRE = np.array([1.0, .47, .10], np.float32)
+AMBRE = np.array([1.0, .44, .085], np.float32); LUM = np.array([.2126, .7152, .0722], np.float32)
+A0 = np.array(C.POURSUITE, np.float32); AX = np.array(C.VISE, np.float32) - A0; L0 = float(np.linalg.norm(AX)); AX /= L0; DEMI = math.tan(math.radians(3.25))
+doux = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 
 
+# ------------------------------------------------------------------ mise au point
 def disque(d):
     """noyau rond adouci de diamètre d (pixels)"""
     r = d / 2; n = int(math.ceil(r + 1)); y, x = np.mgrid[-n:n + 1, -n:n + 1].astype(np.float32); k = np.clip(r + .5 - np.hypot(x, y), 0, 1); return k / k.sum()
 
 
 def cercle(z, foc, W, N=None):
-    """diamètre du cercle de confusion en pixels, à la distance z"""
-    F = C.FOCALE / 1000; N = N or C.OUVERTURE; return F * F / (N * (foc - F)) * np.abs(z - foc) / z / .036 * W
+    """diamètre du cercle de confusion en pixels, à la profondeur z"""
+    F = C.FOCALE / 1000; return F * F / ((N or C.OUVERTURE) * (foc - F)) * np.abs(z - foc) / z / .036 * W
 
 
 def flou(rgb, c):
-    """flou de mise au point : quelques disques de tailles croissantes, mélangés selon le cercle de confusion de chaque pixel"""
-    lo, hi = max(.8, float(np.percentile(c, .5))), max(.9, float(np.percentile(c, 99.5))); n = max(2, int(math.ceil(math.log(hi / lo) / math.log(1.32))) + 1) if hi / lo > 1.05 else 1; D = np.geomspace(lo, hi, n) if n > 1 else np.array([hi]); out = np.zeros_like(rgb); k = np.clip(np.log(np.clip(c, lo, hi) / lo) / max(1e-6, math.log(hi / lo)) * (n - 1), 0, n - 1) if n > 1 else np.zeros(c.shape, np.float32)
+    """quelques disques de tailles croissantes, mélangés selon le cercle de confusion de chaque pixel"""
+    lo, hi = max(.8, float(np.percentile(c, .5))), max(.9, float(np.percentile(c, 99.5))); n = max(2, int(math.ceil(math.log(hi / lo) / math.log(1.35))) + 1) if hi / lo > 1.05 else 1; D = np.geomspace(lo, hi, n) if n > 1 else np.array([hi]); out = np.zeros_like(rgb)
+    k = np.clip(np.log(np.clip(c, lo, hi) / lo) / math.log(hi / lo) * (n - 1), 0, n - 1) if n > 1 else np.zeros(c.shape, np.float32)
     for i, d in enumerate(D):
         w = np.clip(1 - np.abs(k - i), 0, 1).astype(np.float32)
-        if w.max() <= 0: continue
-        b = rgb if d < 1.0 else cv2.filter2D(rgb, -1, disque(d), borderType=cv2.BORDER_REPLICATE); out += b * w[..., None]
+        if w.max() > 0: out += (rgb if d < 1.05 else cv2.filter2D(rgb, -1, disque(d), borderType=cv2.BORDER_REPLICATE)) * w[..., None]
     return out
 
 
+# ------------------------------------------------------------------ lecture des passes
+_it, _ac = {}, {}
 def lire(d, nom, f):
     p = "%s/%s/%04d.exr" % (d, nom, f); return read_exr(p) if os.path.exists(p) else None
 
 
+def passe_anneaux(E, d, f, cam):
+    """lumière des anneaux, tous allumés ; pour une image sautée, recalée depuis ses deux voisines comme la salle"""
+    if "suite" not in E: A = lire(d, "anneaux", f); return None if A is None else A["rgb"].astype(np.float32)
+    have = sorted(int(x[:4]) for x in os.listdir(d + "/anneaux") if x[4:] == ".exr" and x[:4].isdigit()); cams = _it.setdefault("cams", json.load(open(d + "/cams.json")))
+    def item(k):
+        if k < 0 or k >= len(have): return None
+        if k not in _it:
+            Q = lire(d, "anneaux", have[k]); c = cams[str(have[k])]; P, miss = RP.fill_pos(Q, c); _it[k] = {"rgba": np.concatenate([Q["rgb"], np.ones(Q["rgb"].shape[:2] + (1,), np.float32)], -1).astype(np.float32), "P": P, "miss": miss, "cam": c, "f": have[k]}
+            for q in [q for q in _it if isinstance(q, int) and abs(q - k) > 6]: del _it[q]
+        return _it[k]
+    def acc(k):
+        if k not in _ac:
+            L = [item(q) for q in range(k - 2, k + 3)]; _ac[k] = {**L[2], "rgba": RP.accum(L, 2, 2, .16)}
+            for q in [q for q in _ac if abs(q - k) > 2]: del _ac[q]
+        return _ac[k]
+    a = max([k for k, x in enumerate(have) if x <= f], default=0); b = min([k for k, x in enumerate(have) if x >= f], default=len(have) - 1)
+    if a == b: return acc(a)["rgba"][..., :3]
+    X, Y = acc(a), acc(b); h, w = X["rgba"].shape[:2]; return np.maximum(RP.middle(X, Y, cam, h, w, (f - have[a]) / (have[b] - have[a]))["rgba"][..., :3], 0)
+
+
+# ------------------------------------------------------------------ anneaux
 def allumage(P, f):
-    """éclat de l'anneau le plus proche, pour chaque point de la salle"""
+    """éclat de l'anneau le plus proche, pour chaque point de la salle : la lueur suit son micro, place par place"""
     x, y = P[..., 0], P[..., 1] - C.YC; R = np.hypot(x, y); a = np.arctan2(x, y); i = np.clip(np.round((R - C.R0 - .12) / C.PAS), 0, C.N - 1).astype(np.int32); out = np.zeros(R.shape, np.float32)
     for r in range(C.N):
         k = C.P_["rang"] == r; m = i == r
-        if not m.any(): continue
-        A, e = C.P_["a"][k], C.allume(f, C.P_["f"][k]); out[m] = np.interp(a[m], A, e)
+        if m.any(): out[m] = np.interp(a[m], C.P_["a"][k], C.allume(f, C.P_["f"][k]))
     return out
 
 
-def anneaux(rgb, cam, f, z, foc):
-    """chaque anneau : disque de lumière de la taille du cercle de confusion, coupé par les bords de l'objectif, caché par ce qui passe devant"""
-    H, W = rgb.shape[:2]; e = C.allume(f, C.P_["f"]) * (~C.P_["vide"]); x, y, d = RP.project(C.ANNEAUX, cam, H, W); out = np.zeros_like(rgb); q = W / 1600; o = np.asarray(cam["matrix"], np.float32)[:3, 3]; D = np.linalg.norm(C.ANNEAUX - o, axis=1)
-    for k in np.flatnonzero((e > .002) & (x > -40 * q) & (x < W + 40 * q) & (y > -40 * q) & (y < H + 40 * q)):
-        i, j = int(np.clip(round(float(x[k])), 0, W - 1)), int(np.clip(round(float(y[k])), 0, H - 1)); w = z[max(0, j - 1):j + 2, max(0, i - 1):i + 2]; vu = float(np.mean(w > D[k] - .10))
-        if vu <= 0: continue
-        c = float(cercle(d[k], foc, W)); r0 = .0115 / d[k] * cam["fx"] * W; r = math.hypot(c / 2, r0); n = int(math.ceil(r + 2)); X, Y = np.meshgrid(np.arange(int(x[k]) - n, int(x[k]) + n + 2), np.arange(int(y[k]) - n, int(y[k]) + n + 2)); g = np.hypot(X - x[k], Y - y[k]); m = np.clip(r + .5 - g, 0, 1); m = m * (.82 + .30 * np.clip(g / r, 0, 1) ** 3); m /= max(m.sum(), 1e-6)
-        E = E_("ECLAT", 1.0) * 95 * e[k] * vu * (8 / d[k]) ** 2 * q * q; ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); out[Y[ok], X[ok]] += (m[ok] * E)[:, None] * AMBRE
-    return rgb + out
+def anneaux(shape, cam, f, dist, foc):
+    """chaque anneau : disque de lumière de la taille du cercle de confusion, rogné vers les bords (œil-de-chat), caché par ce qui passe devant"""
+    H, W = shape; e = C.allume(f, C.P_["f"]) * (~C.P_["vide"]); x, y, d = RP.project(C.ANNEAUX, cam, H, W); out = np.zeros((H, W, 3), np.float32); q = W / 1600; o = np.asarray(cam["matrix"], np.float32)[:3, 3]; D = np.linalg.norm(C.ANNEAUX - o, axis=1); m_ = 45 * q
+    for k in np.flatnonzero((e > .002) & (x > -m_) & (x < W + m_) & (y > -m_) & (y < H + m_)):
+        i, j = int(np.clip(round(float(x[k])), 0, W - 1)), int(np.clip(round(float(y[k])), 0, H - 1)); n = max(1, round(2 * q)); w = dist[max(0, j - n):j + n + 1, max(0, i - n):i + n + 1]; vu = float(np.mean(w > D[k] - .12))
+        if vu <= .02: continue
+        r0 = .0118 / d[k] * cam["fx"] * W; r = math.hypot(float(cercle(d[k], foc, W)) / 2, r0); n = int(math.ceil(r + 2)); X, Y = np.meshgrid(np.arange(int(x[k]) - n, int(x[k]) + n + 2), np.arange(int(y[k]) - n, int(y[k]) + n + 2)); g = np.hypot(X - x[k], Y - y[k]); m = np.clip(r + .5 - g, 0, 1)
+        if r > 3: dx, dy = (W / 2 - x[k]) / (W / 2), (H / 2 - y[k]) / (W / 2); m = m * np.clip(1.18 * r + .5 - np.hypot(X - x[k] - dx * r * .55, Y - y[k] - dy * r * .55), 0, 1)
+        m = m * (.80 + .34 * np.clip(g / r, 0, 1) ** 4); E = E_("ECLAT", 1.0) * 150 * e[k] * vu * (8 / d[k]) ** 1.7 * q * q / max(float(np.clip(r + .5 - g, 0, 1).sum()), 1e-6); ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); out[Y[ok], X[ok]] += (m[ok] * E)[:, None] * (AMBRE * (.94 + .12 * C.P_["alea"][k, 2]))
+    return out
+
+
+# ------------------------------------------------------------------ air et poursuite
+_om = {}
+def ombre(d):
+    """silhouette de l'orateur et du pupitre, vue du projecteur (plan y = .05), de plus en plus floue"""
+    if d not in _om:
+        p = d + "/homme_ombre.npz"
+        if not os.path.exists(p): _om[d] = None
+        else: z = np.load(p); m = z["m"].astype(np.float32); _om[d] = (np.stack([cv2.GaussianBlur(m, (0, 0), s) for s in (.6, 1.5, 3, 6, 12)]), float(z["p"]), float(z["x0"]), float(z["z0"]))
+    return _om[d]
+
+
+def poursuite(cam, dist, f, d, n=64, sc=4):
+    """lumière de la poursuite diffusée par l'air, le long de chaque rayon : cône doux, volutes lentes, ombre portée de l'orateur"""
+    H, W = dist.shape; h, w = H // sc, W // sc; R, o = cam_rays(cam, h, w); R = R.astype(np.float32); D = np.minimum(cv2.resize(dist, (w, h), interpolation=cv2.INTER_NEAREST), 26.0); jit = np.random.default_rng(50 + f).random((h, w), np.float32); L = np.zeros((h, w), np.float32); vol = noise3(4); S = ombre(d); mu = np.clip(-(R @ AX), -1, 1); g = .72; ph = .18 + .82 * (1 - g * g) / np.power(1 + g * g - 2 * g * mu, 1.5) / 6.0
+    for i in range(n):
+        a, b = (i / n) ** 1.8, ((i + 1) / n) ** 1.8; s = D * (a + (b - a) * jit); ds = D * (b - a); q = o + R * s[..., None]; v = q - A0; t = v @ AX; rho = np.sqrt(np.maximum((v * v).sum(-1) - t * t, 0)); k = doux((1 - rho / np.maximum(t * DEMI, .02)) / .55) * (L0 / np.maximum(t, 1.5)) ** 2
+        fum = sample3(vol, (q + np.array([.010, .003, -.006], np.float32) * f) / 3.4 * 64) * .6 + sample3(vol, (q * 2.9 + np.array([.016, -.006, -.014], np.float32) * f) / 3.4 * 64 + 17) * .4; k = k * (.35 + 1.3 * fum)
+        if S is not None:
+            P, p, x0, z0 = S; m = q[..., 1] < .05; c = np.where(m, (.05 - A0[1]) / np.minimum(v[..., 1], -1e-3), 1.0); X, Z = A0[0] + v[..., 0] * c, A0[2] + v[..., 2] * c; u = np.clip((X - x0) / p, 0, P.shape[2] - 1).astype(np.int32); j = np.clip((Z - z0) / p, 0, P.shape[1] - 1).astype(np.int32); niv = np.clip((.05 - q[..., 1]) * 1.6, 0, 4).astype(np.int32); k = k * (1 - np.where(m, P[niv, j, u], 0))
+        L += k * ds
+    L = L * ph; ld = np.log1p(D); L = joint_blur(L[..., None], ld, 4, .25); return cv2.resize(cv2.GaussianBlur(L, (0, 0), 1.0), (W, H), interpolation=cv2.INTER_CUBIC)
 
 
 def fini(E, cam, f, d):
-    rgb, P = E["rgb"].astype(np.float32), E["pos"].astype(np.float32); H, W = rgb.shape[:2]; o = np.asarray(cam["matrix"], np.float32)[:3, 3]; M = np.asarray(cam["matrix"], np.float32); z = np.linalg.norm(P - o, axis=-1); prof = -((P - o) @ M[:3, :3])[..., 2]; prof = np.maximum(prof, 1.0); foc = C.chemin(f)[2]
-    A = lire(d, "anneaux", f)
-    if A is not None: rgb = rgb + A["rgb"] * (allumage(P, f) * E_("LUEUR", 1.0))[..., None]
-    rgb = flou(rgb, cercle(prof, foc, W)); rgb = anneaux(rgb, cam, f, z, foc)
-    k = 1 - np.exp(-prof * .012); rgb = rgb * (1 - k[..., None]) + k[..., None] * np.array([.030, .045, .085], np.float32) * E_("AIR", 1.0)
+    rgb, P = E["rgb"].astype(np.float32), E["pos"].astype(np.float32); H, W = rgb.shape[:2]; M = np.asarray(cam["matrix"], np.float32); o = M[:3, 3]; dist = np.linalg.norm(P - o, axis=-1).astype(np.float32); prof = np.maximum(-((P - o) @ M[:3, :3])[..., 2], 1.0); foc = C.chemin(f)[2]
+    A = passe_anneaux(E, d, f, cam)
+    if A is not None: rgb = rgb + A * (allumage(P, f) * E_("LUEUR", 1.0))[..., None] * np.array([1, .88, .80], np.float32)
+    rgb = flou(rgb, cercle(prof, foc, W)); rgb = rgb + anneaux((H, W), cam, f, dist, foc)
+    k = 1 - np.exp(-prof * .0125); rgb = rgb * (1 - k[..., None]) + k[..., None] * np.array([.024, .040, .080], np.float32) * E_("AIR", 1.0)
+    F = poursuite(cam, dist, f, d) * E_("FAISCEAU", 1.0) * .020; F = F[..., None] if F.ndim == 2 else F; rgb = rgb + F * np.array([1, .80, .56], np.float32)
     Ho = lire(d, "homme", f)
-    if Ho is not None: a = np.clip(Ho["alpha"], 0, 1)[..., None]; q = np.concatenate([Ho["rgb"], a], -1); c = float(cercle(2.6 if f > C.F_VOIX else foc, foc, W)); q = cv2.filter2D(q, -1, disque(c), borderType=cv2.BORDER_REPLICATE) if c > 1.2 else q; rgb = rgb * (1 - q[..., 3:]) + q[..., :3]
-    rgb = bloom(rgb, .10); return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))
+    if Ho is not None:
+        a = np.clip(Ho["alpha"], 0, 1)[..., None]; q = np.concatenate([Ho["rgb"], a], -1).astype(np.float32); Ph = Ho["pos"] / np.maximum(a, 1e-3); loin = (Ph[..., 1] > .28) & (a[..., 0] > .02); zp, zh = max(.5, float(-((np.array([.25, .6, 1.4]) - o) @ M[:3, :3])[2])), max(.5, float(-((np.array([.03, .03, 1.6]) - o) @ M[:3, :3])[2]))
+        for m, z in ((loin, zp), (~loin, zh)):                                # le pupitre et ses micros, puis l'homme devant
+            c = float(cercle(z, foc, W)); x = q * m[..., None]; x = cv2.filter2D(x, -1, disque(c), borderType=cv2.BORDER_REPLICATE) if c > 1.05 else x; rgb = rgb * (1 - x[..., 3:]) + x[..., :3]
+        rgb = rgb + F * .16 * a * np.array([1, .80, .56], np.float32)
+    rgb = bloom(rgb, .12, (3, 10, 34, 110)); return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))

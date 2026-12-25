@@ -105,37 +105,84 @@ v, f, u = fusion(LM); salle(maille("tiges", v, f, TIGE, None, True)); v, f, u = 
 v, f, u = fusion([pave(C.monde(np.array(rayon(I[k]) - .115), np.array(A[k]), gradin(I[k]) + .751), (.045, .030, .011), -A[k], .004) for k in range(NP)]); salle(maille("socles", v, f, NOIR))
 
 # personnes
-def buste_simple(graine):
-    g = np.random.default_rng(graine); L = []
-    def boule(c, r, n=18, m=12):
-        t = np.linspace(-math.pi / 2, math.pi / 2, m); v, f, u = tour(np.c_[np.maximum(np.cos(t), .02), np.sin(t)], n); return v * r + c, f, u
-    L += [boule((0, -.02, 1.23), (.078, .098, .118)), boule((0, 0, 1.09), (.055, .055, .10)), boule((0, .03, .84), (.19 + .02 * g.random(), .115, .27)), boule((0, .02, .985), (.215, .09, .085))]
-    for s in (-1, 1): L += [tube([(s * .20, .02, 1.0), (s * .26, -.05, .80), (s * .22, -.30, .775), (s * .08, -.40, .77)], [.055, .05, .042, .03], 10)]
-    return fusion(L)
+def matiere_gens(nom, palette, motif=False):
+    """une seule matière pour toutes les variantes : peau, cheveux, foulard, étoffe et chemise par attributs de sommet ; teintes tirées au sort pour chaque personne"""
+    m = bpy.data.materials.new(nom); m.use_nodes = True; t = m.node_tree; p = principled(m); at = nd(t, "ShaderNodeAttribute", attribute_name="part"); q = nd(t, "ShaderNodeSeparateColor", {0: at.outputs["Color"]}); tissu = at.outputs["Alpha"]; coul = nd(t, "ShaderNodeAttribute", attribute_name="coul"); rnd = nd(t, "ShaderNodeObjectInfo").outputs["Random"]
+    M = lambda op, a, b=0., c=0.: nd(t, "ShaderNodeMath", {0: a, 1: b, 2: c}, operation=op).outputs[0]; alea = lambda k: M("FRACT", M("MULTIPLY_ADD", rnd, k, .137))
+    def rampe(v, C_):
+        r = nd(t, "ShaderNodeValToRGB", {0: v}); e = r.color_ramp; e.interpolation = "CONSTANT"; e.elements[0].position, e.elements[0].color = 0, (*C_[0], 1); e.elements[1].position, e.elements[1].color = 1 / len(C_), (*C_[1], 1)
+        for k in range(2, len(C_)): x = e.elements.new(k / len(C_)); x.color = (*C_[k], 1)
+        return r.outputs[0]
+    def mix(f, a, b, mode="MIX"):
+        n = nd(t, "ShaderNodeMix", {0: f}, data_type="RGBA", blend_type=mode)
+        for k, v in ((6, a), (7, b)):
+            if isinstance(v, bpy.types.NodeSocket): t.links.new(v, n.inputs[k])
+            else: n.inputs[k].default_value = (*v, 1)
+        return n.outputs[2]
+    etoffe = rampe(alea(7.31), palette)
+    if motif:                                                                # une étoffe sur quatre est imprimée (pagne) : grands motifs, deux tons
+        g = nd(t, "ShaderNodeTexCoord").outputs["Object"]; v = nd(t, "ShaderNodeTexVoronoi", {"Vector": g, "Scale": 17.0, "Randomness": .35}).outputs["Distance"]; f = M("MULTIPLY", M("GREATER_THAN", alea(23.7), .68), M("GREATER_THAN", M("FRACT", M("MULTIPLY", v, 2.6)), .52)); etoffe = mix(f, etoffe, rampe(alea(41.3), [(.62, .36, .05), (.55, .50, .42), (.02, .10, .22), (.42, .06, .03)]))
+    peau = mix(alea(13.9), (.135, .070, .042), (.040, .021, .014)); c = mix(tissu, coul.outputs["Color"], mix(1., coul.outputs["Color"], etoffe, "MULTIPLY")); c = mix(q.outputs[1], c, (.010, .009, .009)); c = mix(q.outputs[2], c, rampe(alea(5.7), [(.30, .03, .04), (.05, .02, .16), (.42, .22, .04), (.02, .12, .10)]))
+    v = nd(t, "ShaderNodeValue"); v.outputs[0].default_value = 1.0; v.name = "PEAU"; c = mix(q.outputs[0], c, mix(1., peau, nd(t, "ShaderNodeCombineColor", {0: v.outputs[0], 1: v.outputs[0], 2: v.outputs[0]}).outputs[0], "MULTIPLY")); t.links.new(c, p.inputs["Base Color"]); t.links.new(M("MULTIPLY_ADD", q.outputs[0], -.32, .82), p.inputs["Roughness"]); p.inputs["Sheen Weight"].default_value = .12; return m
 def gens():
-    p = LIB + "/n9a/gens.npz"; HAB = [material("habit_%d" % k, c, .8) for k, c in enumerate(((.010, .012, .020), (.016, .016, .018), (.35, .36, .40), (.07, .012, .015), (.02, .05, .10)))]
-    return [maille("buste%d" % k, *buste_simple(k)[:2], HAB[k % 5], None, True, lier=False) for k in range(10)]
-G_ = gens(); k = np.flatnonzero(PL); al = Q["alea"][k]; pos = C.monde(rayon(I[k]) + C.TETE_R + (al[:, 0] - .5) * .08, A[k] + (al[:, 1] - .5) * .08 / rayon(I[k]), gradin(I[k])); vers = np.arctan2(-pos[:, 0], pos[:, 1]); rz = .6 * vers + .4 * (-A[k]) + (al[:, 2] - .5) * .30; e = .95 + .10 * al[:, 3]
-o = scatter("public", G_, pos, rz, np.c_[e, e, .96 + .08 * al[:, 2]]); salle(o)
+    d = LIB + "/n9a"; H = matiere_gens("hommes", [(.012, .017, .042), (.028, .028, .031), (.010, .010, .012), (.045, .029, .019), (.075, .076, .082), (.016, .030, .080), (.020, .020, .024), (.13, .115, .095)]); F = matiere_gens("femmes", [(.110, .014, .028), (.012, .060, .042), (.018, .034, .16), (.014, .014, .017), (.34, .30, .25), (.26, .11, .025), (.20, .018, .09), (.030, .030, .036)], True); L = []
+    for f in sorted(x for x in os.listdir(d) if x.startswith("g_") and x.endswith(".npz")):
+        z = np.load(d + "/" + f); c = np.where(z["h"][:, None], np.clip(z["c"], 0, 3), 1.0); o = maille(f[:-4], z["v"], z["f"], F if z["femme"] else H, None, True, lier=False); me = o.data; me.validate()
+        for nom, v in (("part", z["a"]), ("coul", np.c_[c, np.ones(len(c))])): me.attributes.new(nom, "FLOAT_COLOR", "POINT").data.foreach_set("color", v.astype(np.float32).ravel())
+        o["femme"] = bool(z["femme"]); L.append(o)
+    return L, [H, F]
+G_, GMAT = gens(); k = np.flatnonzero(PL); al = Q["alea"][k]; fem = np.array([o["femme"] for o in G_]); g2 = np.random.default_rng(31); choix = np.zeros(len(k), int); prev = {}
+for j, q in enumerate(k):                                                    # une femme sur trois ; jamais deux fois la même variante côte à côte ni juste derrière
+    vois = [prev.get(q - 1), prev.get(q - 2)] + [prev.get(p) for p in np.flatnonzero((I == I[q] - 1) & (np.abs(A - A[q]) * rayon(I[q]) < 1.1))]; C_ = [n for n in np.flatnonzero(fem == (al[j, 4] < .35)) if n not in vois]; choix[j] = prev[q] = g2.choice(C_)
+pos = C.monde(rayon(I[k]) + C.TETE_R + (al[:, 0] - .5) * .10, A[k] + (al[:, 1] - .5) * .10 / rayon(I[k]), gradin(I[k]) - .012 * al[:, 5]); vers = np.arctan2(-pos[:, 0], pos[:, 1]); rz = .6 * vers + .4 * (-A[k]) + (al[:, 2] - .5) * .34; e = .95 + .09 * al[:, 3]; mir = np.where(g2.random(len(k)) < .5, -1, 1)
+o = scatter("public", G_, pos, rz, np.c_[e * mir, e, .97 + .06 * al[:, 2]], pick=choix); salle(o)
+# feuilles et verres d'eau sur les tables
+def sur_table(k, r, dx, rz, L): p = C.monde(np.array(rayon(I[k]) + r), np.array(A[k] + dx / rayon(I[k])), gradin(I[k]) + .7405); return L[0] @ np.array(Matrix.Rotation(rz - A[k], 3, "Z")).T + p, L[1], L[2]
+fe = pave((0, 0, .001), (.105, .1485, .0009), 0, .0002); ve = tour([(.0, .002), (.026, .002), (.030, .006), (.033, .115), (.0318, .115), (.029, .012), (.0, .012)], 14); LP, LV = [], []
+for q in np.flatnonzero(PL):
+    h = Q["alea"][q]; r_ = np.random.default_rng(q)
+    if h[4] > .25: LP.append(sur_table(q, .02 + .05 * r_.random(), .04 + .10 * r_.random(), r_.normal(0, .16), fe))
+    if h[4] > .80: LP.append(sur_table(q, .03, -.20 + .05 * r_.random(), r_.normal(0, .3), place(fe, Matrix.Translation((0, 0, .001)))))
+    if h[5] > .55: LV.append(sur_table(q, -.13 + .05 * r_.random(), (.20 + .06 * r_.random()) * (1 if h[3] > .4 else -1), 0, ve))
+v, f, u = fusion(LP); salle(maille("papiers", v, f, PAPIER, u)); VER = bpy.data.materials.new("verre_mince"); VER.use_nodes = True; t = VER.node_tree; t.nodes.clear(); t.links.new(nd(t, "ShaderNodeMixShader", {0: nd(t, "ShaderNodeMapRange", {0: nd(t, "ShaderNodeFresnel", {0: 1.5}).outputs[0], 1: 0., 2: 1., 3: .03, 4: 1.}).outputs[0], 1: nd(t, "ShaderNodeBsdfTransparent", {0: (.86, .90, .92, 1)}).outputs[0], 2: nd(t, "ShaderNodeBsdfGlossy", {"Roughness": .03}).outputs[0]}).outputs[0], nd(t, "ShaderNodeOutputMaterial").inputs[0]); v, f, u = fusion(LV); salle(maille("verres", v, f, VER, None, True), shadow=False)
 # fauteuils
 v1 = pave((0, .30, .80), (.235, .030, .20), 0, .02); v2 = pave((0, .05, .47), (.24, .23, .045), 0, .02); fa = maille("fauteuil_src", *fusion([v1, v2])[:2], ASSISE, lier=False)
 salle(scatter("fauteuils", [fa], C.monde(rayon(I) + .42, A, gradin(I)), -A + (Q["alea"][:, 3] - .5) * .3 * (1 + 2 * Q["vide"]), pick=np.zeros(NP, int)))
 
-# mur du fond, portes, régie
-RF = rayon(N - 1) + PAS + .55; ZF = gradin(N - 1); salle(maille("palier", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(rayon(N - 1) + PAS - .36, ZF), (RF + .3, ZF)], a_))))
-v, f, u = nappe([(RF, ZF), (RF, ZF + 7)], a_); salle(maille("mur_fond", v, f, BOIS_M, u))
-salle(maille("plafond", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(-6, 9.2), (RF, 9.2)], a_))))
+# marches des allées et leur filet de lumière
+LS, LN = [], []
+for sg in (-1, 1):
+    for i in range(N - 1):
+        h = gradin(i + 1) - gradin(i); R = rayon(i) - .36 + PAS; a = sg * ALLEE; c_ = C.monde(np.array(R - .15), np.array(a), gradin(i) + h / 4); LS.append(pave(c_, (C.LARG_A - .01, .15, h / 4), -a, .006))
+        for r, z in ((R - .302, gradin(i) + h / 2 - .022), (R - .004, gradin(i + 1) - .022)): LN.append(pave(C.monde(np.array(r), np.array(a), z), (C.LARG_A - .05, .0025, .004), -a, .0008))
 def emission(nom, c, e): m = material(nom, (0, 0, 0)); p = principled(m); p.inputs["Emission Color"].default_value = (*c, 1); p.inputs["Emission Strength"].default_value = e; return m
-def panneau(nom, R, a, z0, z1, l, mat):
-    c, s = math.cos(a), math.sin(a); x, y = R * s, YC + R * c; h = l / 2; return salle(maille(nom, [(x - h * c, y + h * s, z0), (x + h * c, y - h * s, z0), (x + h * c, y - h * s, z1), (x - h * c, y + h * s, z1)], np.array([(0, 1, 2, 3)]), mat))
-panneau("porte_jour", RF - .03, ALLEE + .010, ZF, ZF + 2.25, .55, emission("foyer", (1, .74, .46), 3.0))
+salle(maille("marches", *(lambda t: (t[0], t[1], MOQ, t[2]))(fusion(LS)))); FILET = emission("filet_marche", (1, .66, .34), E_("MARCHES", .55)); v, f, u = fusion(LN); salle(maille("filets", v, f, FILET))
+# mur du fond à lames, portes au bout des allées
+RF, ZF = C.RF, C.ZF; salle(maille("palier", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(rayon(N - 1) + PAS - .36, ZF), (RF + .3, ZF)], a_)))); LARG_P, HAUT_P = .82, 2.15
+trous = [(s_ * ALLEE - LARG_P / RF, s_ * ALLEE + LARG_P / RF) for s_ in (-1, 1)]; bords = [-OUV - .1, trous[0][0], trous[0][1], trous[1][0], trous[1][1], OUV + .1]; LM_, LB = [], []
+for a, b in zip(bords[::2], bords[1::2]): LM_.append(nappe([(RF, ZF), (RF, ZF + 7)], np.linspace(a, b, max(3, int((b - a) * RF / .5)))))
+for a, b in trous: LM_.append(nappe([(RF, ZF + HAUT_P), (RF, ZF + 7)], np.linspace(a, b, 4)))
+for a in np.arange(-OUV, OUV, .125 / RF):
+    ds = [abs(a - s_ * ALLEE) * RF for s_ in (-1, 1)]; z0 = ZF + .10 if min(ds) > LARG_P + .10 else ZF + HAUT_P + .10; LB.append(pave(C.monde(np.array(RF - .025), np.array(a), (z0 + ZF + 7) / 2), (.030, .022, (ZF + 7 - z0) / 2), -a, .003))
+v, f, u = fusion(LM_); salle(maille("mur_fond", v, f, material("mur_noir", (.022, .018, .015), .8), u)); v, f, u = fusion(LB); salle(maille("lames", v, f, BOIS_M, u[:, :, ::-1]))
+def au_mur(a, x, y, z): c, s_ = math.cos(a), math.sin(a); return (RF * s_ + x * c + y * s_, YC + RF * c - x * s_ + y * c, ZF + z)
+LO, HU = [], []
+for sg, ang in ((-1, (6, 38)), (1, (1.0, 0.6))):                              # au bout de l'allée de gauche, un battant entrouvert sur le foyer éclairé ; à droite, porte fermée
+    a = sg * ALLEE
+    for x, z, hx, hz in ((-LARG_P - .04, HAUT_P / 2, .045, HAUT_P / 2 + .05), (LARG_P + .04, HAUT_P / 2, .045, HAUT_P / 2 + .05), (0, HAUT_P + .04, LARG_P + .085, .045)): HU.append(pave(au_mur(a, x, 0, z), (hx, .06, hz), -a, .006))
+    for cote, th in zip((-1, 1), ang):
+        t = math.radians(th) * -cote; L = pave((-cote * (LARG_P / 2 - .004), 0, HAUT_P / 2), (LARG_P / 2 - .006, .022, HAUT_P / 2 - .006), 0, .004); M_ = Matrix.Translation(au_mur(a, cote * (LARG_P - .002), .05, 0)) @ Matrix.Rotation(-a - t, 4, "Z"); LO.append(place(L, M_)); HU.append(place(pave((-cote * (LARG_P - .11), -.045, 1.05), (.011, .011, .16), 0, .003), M_))
+v, f, u = fusion(LO); salle(maille("portes", v, f, BOIS_F, u)); v, f, u = fusion(HU); salle(maille("huisserie", v, f, NOIR))
+a = -ALLEE; FOYER = emission("foyer", (1, .70, .40), E_("FOYER", 2.2)); salle(maille("foyer", [au_mur(a, -1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, 2.7), au_mur(a, -1.6, 1.6, 2.7)], np.array([(0, 1, 2, 3)]), FOYER))
+salle(maille("plafond", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(-6, 9.4), (RF, 9.4)], a_))))
 
 # ================================================================ lumière de la salle
 LAMPES_S, LAMPES_A = [], []
 def lampe(o, L): L.append(o); return o
 lampe(area((0, YC + RF - 1.5, 8.3), (0, 9, 0), 16, E_("BLEU", 420), (.42, .60, 1.0), "contre_bleu", size_y=1.2), LAMPES_S)
 lampe(area((0, 6, 9.0), (0, 13, 0), 10, E_("BLEU2", 90), (.36, .52, 1.0), "plafond_bleu", size_y=8), LAMPES_S)
-a = ALLEE; lampe(area((RF * .985 * math.sin(a), YC + RF * .985 * math.cos(a), ZF + 1.2), (6, 12, 0), .55, 55, (1, .74, .46), "porte", size_y=2.1), LAMPES_S)
+lampe(area(au_mur(-ALLEE, .05, .70, 1.25), au_mur(-ALLEE, .10, -4, 0.2), .9, E_("PORTE", 60), (1, .70, .40), "porte", size_y=1.9), LAMPES_S)                         # le foyer éclaire l'allée par l'entrebâillement
+for a in np.radians((-52, -12, 12, 40)): lampe(area(C.monde(np.array(RF - .55), np.array(a), ZF + 6.6), C.monde(np.array(RF - .10), np.array(a), ZF + .5), 3.6, E_("MUR", 26), (1, .66, .36), "lave_mur", size_y=.12), LAMPES_S)
 for k in np.flatnonzero(PL | (Q["f"] < 0)):
     l = bpy.data.lights.new("anneau", "POINT"); l.energy, l.color, l.shadow_soft_size = 1.0, (1, .52, .13), .012; o = bpy.data.objects.new("anneau", l); o.location = anneau[k]; lampe(link(o), LAMPES_A)
 W = bpy.data.worlds.new("nuit"); S.world = W; W.use_nodes = True; bg = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.30, .45, 1, 1); bg.inputs[1].default_value = .004
@@ -149,13 +196,16 @@ def orateur():
         if o.parent is None: o.parent = e
         for m in o.modifiers:
             if m.type == "SUBSURF": m.levels = m.render_levels = 1
+    for n_ in ("H_Laine", "H_Laine_col", "H_Laine_pantalon"):
+        m = bpy.data.materials.get(n_)
+        if m: q = principled(m).inputs["Base Color"]; h = nd(m.node_tree, "ShaderNodeHueSaturation", {"Color": q.links[0].from_socket}) if q.links else None
+        if m and h: h.inputs["Saturation"].default_value, h.inputs["Value"].default_value = .70, .70; m.node_tree.links.new(h.outputs[0], q)
     return e
 HOM = orateur()
-pup = [pave((0, .53, 1.10), (.36, .24, .018), 0, .006), pave((0, .60, .56), (.30, .16, .55), 0, .01)]
-v, f, u = fusion(pup); HOMME.append(maille("pupitre", v, f, BOIS_T, u))
-for s in (-1, 1): HOMME.append(maille("col_de_cygne", *tube([(s * .17, .70, 1.12), (s * .17, .70, 1.25), (s * .15, .66, 1.36), (s * .11, .58, 1.42)], .005, 10)[:2], TIGE, None, True)); HOMME.append(maille("bonnette", *tube([(s * .11, .58, 1.42), (s * .108, .576, 1.424), (s * .095, .55, 1.44), (s * .085, .53, 1.45), (s * .083, .527, 1.452)], [.008, .016, .019, .016, .006], 16)[:2], NOIR, None, True))
-HOMME.append(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]))
-l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 90000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector((0, .1, 1.25)) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
+from n9a_pupitre import pupitre
+PUP, LP_ = pupitre({"maille": maille, "fusion": fusion, "pave": pave, "tube": tube, "tour": tour}); HOMME += PUP; LAMPES_H += LP_
+HOMME.append(sans(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]), camera=False))
+l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 60000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
 lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 16), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 130), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
 
 # ================================================================ caméra et passes
@@ -170,8 +220,18 @@ def passe(nom):
     for o in LAMPES_A: o.hide_render = not a_
     for o in LAMPES_H: o.hide_render = not h_
     bg.inputs[1].default_value = .004 if s_ else 0. if a_ else .010; S.render.film_transparent = h_
+    for m in GMAT: m.node_tree.nodes["PEAU"].outputs[0].default_value = .35 if a_ else 1.0                                    # sous la lueur des anneaux, les visages restent dans l'ombre
 def before(out):
-    """les deux passes supplémentaires, avant celle de la salle"""
+    """silhouette de l'orateur vue du projecteur (pour les rayons dans l'air), puis les deux passes supplémentaires, avant celle de la salle"""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); V, F, n0 = [], [], 0
+    for o in HOMME:
+        if o.type != "MESH" or o.name.startswith("estrade"): continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); M_ = o.matrix_world; V += [M_ @ v.co for v in me.vertices]; me.calc_loop_triangles(); F += [tuple(i + n0 for i in t.vertices) for t in me.loop_triangles]; n0 += len(me.vertices); e.to_mesh_clear()
+    T = BVHTree.FromPolygons(V, F); p, nx, nz = .010, 150, 200; x0, z0 = -.72, .05; m_ = np.zeros((nz, nx), np.uint8); a = Vector(C.POURSUITE)
+    for j in range(nz):
+        for i in range(nx): b = Vector((x0 + (i + .5) * p, .05, z0 + (j + .5) * p)); r = (b - a).normalized(); m_[j, i] = T.ray_cast(b - r * 1.3, r, 1.9)[0] is not None
+    np.savez(os.path.join(out, "homme_ombre.npz"), m=m_, p=p, x0=x0, z0=z0)
     fr = [int(x) for x in A_.still.split(",")] if A_.still else (lambda a, b: (list(range(a, b + 1, A_.step)), list(range(a, b + 1, 1 if A_.step <= 2 else A_.step))))(*(int(x) for x in A_.frames.split("-"))) if A_.frames else [1]
     for nom, L, spp in (("homme", fr[1] if isinstance(fr, tuple) else fr, 2), ("anneaux", fr[0] if isinstance(fr, tuple) else fr, 1)):
         passe(nom); d = os.path.join(out, nom); os.makedirs(d, exist_ok=True); S.cycles.samples = int(A_.spp * spp)

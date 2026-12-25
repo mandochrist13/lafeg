@@ -107,11 +107,12 @@ M.put("amb", suit(filt(seg(son("camion-cahots", repli="chaine-lourde_pret_1"), N
 M.put("amb", filt(seg(son("foret-aube-atwea", 6), N3, N4, .2, .1), 500, 6000), N3, -9)
 b = son("bouteilles-gaz", repli="metal-barre-bois"); ab = attaque(b)
 for dt, gn, p_ in ((3.05, -18, -.3), (4.72, -14, .25), (5.35, -20, .1)): pose(M, "fx", pan(fade(filt(b, 200, 7000), .002, .2), p_), N3 + dt, gn, ab)
-# ---------------------------------------------------------------- n4 le rouleau : moteur grave qui approche, vapeur, grains écrasés, puis le noir
-r_ = son("rouleau-compacteur", repli="camion-omnia"); L4_ = N5 - N4; M.put("fx", suit(filt(seg(r_, N4, N5 + .06, .02, .06), 30, 5000), [(0, -12), (1.5, -8), (2.6, -3), (L4_ - .15, 0), (L4_ + .05, -3)]), N4, 0)
-M.put("amb", suit(filt(seg(son("vapeur", repli="souffle-grave-1"), N4, N5, .05, .1), 900, 11000), [(0, -16), (1.5, -10), (2.8, -14)]), N4, 0)
-M.put("fx", suit(filt(seg(son("gravier-ecrase", repli="piste-pneus-gravier"), N4 + .8, N5, .3, .05), 150, 6500), [(0, -14), (2.0, -4)]), N4 + .8, 0)
-pose(M, "fx", filt(pitch(son("souffle-grave-6"), .75), 24, 700), N5 - .02, -6, .881 / .75)                 # noir, puis l'air
+# ---------------------------------------------------------------- n4 le rouleau passe à côté de nous ; l'eau touche l'enrobé brûlant, la vapeur emplit tout et devient la brume de n5
+r_ = son("rouleau-compacteur", repli="camion-omnia"); L4_ = N5 - N4; r_ = filt(seg(r_, N4, N5 + .30, .02, .30), 30, 5000)
+M.put("fx", pan(suit(r_, [(0, -11), (1.4, -7), (2.35, 0), (2.8, -3), (L4_, -12), (L4_ + .3, -22)]), np.interp(np.arange(len(r_)) / SR, [0, 1.5, 2.5, 3.2], [.05, .15, .55, .8])), N4, 0)
+va = son("vapeur", repli="souffle-grave-1"); x = filt(seg(va, N4 + 1.44, N5 + .7, .03, .6), 700, 11000); M.put("fx", suit(x, [(0, -7), (.35, -13), (1.05, -9), (1.75, -3), (2.0, -8), (2.4, -22)]), N4 + 1.44, 0)
+M.put("fx", suit(filt(seg(son("gravier-ecrase", repli="piste-pneus-gravier"), N4 + .6, N5 - .1, .3, .3), 150, 6500), [(0, -14), (1.7, -5), (2.4, -12)]), N4 + .6, 0)
+pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1600), N5 - .10, -13, .79 / .9)                  # la vapeur nous enveloppe
 # ---------------------------------------------------------------- n5 Lambaréné : de l'air, le fleuve, des oiseaux loin
 M.put("amb", suit(filt(seg(son("vent-altitude", repli="vent-atacama"), N5, N6 + .04, .10, .04), 70, 3500), [(0, -4), (1.6, -7), (5, -10)]), N5, 0)
 M.put("amb", suit(filt(seg(son("fleuve", repli="eau-port"), N5 + 1.2, N6 + .04, .9, .04), 150, 5000), [(0, -16), (1.8, -7), (3.9, -7)]), N5 + 1.2, 0)
@@ -124,11 +125,12 @@ for i, t in enumerate(K["IMPACTS"]):
     k = i % 4; r = 1.10 + .035 * i + .02 * rng.uniform(-1, 1); x = fade(filt(pitch(pl[k], r), 90, 9000), .001, .25); pose(M, "fx", room(pan(x, -.12 + .03 * i), .9, .16, 4200), N6 + t, -9 + .45 * i, ap_[k] / r)
     s_ = fade(filt(son("metal-raclage", .2, .30), 700, 7000), .06, .02); pose(M, "fx", s_, N6 + t - .02, -27, .28)      # la plaque glisse dans ses rails
 x = pitch(pl[3], .62); pose(M, "fx", room(filt(x, 28, 6500), 2.6, .32, 2600), N6 + K["IMPACT_ENTETE"], -2, ap_[3] / .62); pose(M, "fx", filt(pitch(son("souffle-grave-1"), .8), 28, 600), N6 + K["IMPACT_ENTETE"] + .02, -9, .79 / .8)
-# ---------------------------------------------------------------- n7 la foule : tout près, puis de plus en plus haut
-fo = son("foule-dehors", repli="foret-tutu"); L7 = N8 - N7
-M.put("amb", suit(filt(seg(fo, N7, N8 + .02, .02, .02), 140, 7000), [(0, -2), (1.5, -3), (4.7, -10), (6.4, -13)]), N7, 0)
-M.put("amb", suit(filt(seg(son("foule-pas", repli="piste-pneus-gravier"), N7, N8, .02, .3), 120, 6500), [(0, -9), (1.5, -12), (3.5, -24), (6.3, -30)]), N7, 0)
-M.put("amb", suit(filt(seg(son("vent-altitude", 5, repli="vent-atacama"), N7 + .8, N8 + .02, 1.5, .02), 70, 2600), [(0, -18), (3.8, -8), (5.5, -8)]), N7 + .8, 0)
+# ---------------------------------------------------------------- n7 mille casques vus du ciel ; le soleil revient, les familles apparaissent ; on descend parmi elles, un enfant fait signe
+K = commun("n7", T_SOLEIL=2.75, T_SIGNE=5.45); sol = N7 + K["T_SOLEIL"]; L7 = N8 - N7
+M.put("amb", suit(filt(seg(son("vent-altitude", 5, repli="vent-atacama"), N7, N7 + 4.2, .02, 1.2), 70, 3000), [(0, -6), (2.2, -10), (4.2, -22)]), N7, 0)
+fo = son("foule-dehors", repli="foret-tutu"); M.put("amb", suit(filt(seg(fo, N7, N8 + .02, .02, .05), 140, 7000), [(0, -15), (1.8, -10), (3.4, -5), (5.2, -6), (6.4, -9)]), N7, 0)
+en = son("enfants", repli="foule-dehors"); M.put("amb", suit(filt(seg(en, sol + .2, N8 + .05, .7, .1), 300, 8000), [(0, -14), (1.6, -8), (2.6, -3), (3.6, -6)]), sol + .2, 0)
+pose(M, "fx", filt(pitch(son("souffle-grave-1"), .85), 35, 1800), sol + .45, -12, .79 / .85)               # la lumière balaie le sol
 # ---------------------------------------------------------------- n8 la maquette : trois lampes, trois déclics
 K = commun("n8", LAMPES=[5, 33, 72]); M.put("amb", filt(seg(son("bureau-calme", 3), N8, P4 + .2, .03, .2), 60, 2500), N8, 2)
 il = son("interrupteur-lampe", repli="lampe-disjoncteur")

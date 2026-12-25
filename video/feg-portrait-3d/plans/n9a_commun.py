@@ -17,7 +17,9 @@ H_TABLE = .74                            # dessus de table
 MIC_R, MIC_Z = -.030, 1.055              # l'anneau d'un micro : écart au rayon de la rangée, hauteur au-dessus du gradin
 TETE_R = .42                             # la tête d'une personne assise, derrière la table
 rayon = lambda i: R0 + PAS * i
-gradin = lambda i: SOL + .30 * i + .0055 * i * i
+gradin = lambda i: SOL + .285 * i + .0055 * i * i
+RF = rayon(N - 1) + PAS + .55            # mur du fond
+ZF = gradin(N - 1)
 
 
 def monde(R, a, z):
@@ -31,7 +33,7 @@ def troncons(i):
 
 
 def places():
-    """toutes les places : rang, angle, occupée, tirage aléatoire (4 nombres), instant d'allumage"""
+    """toutes les places : rang, angle, occupée, tirage aléatoire (6 nombres), instant d'allumage"""
     rng = np.random.default_rng(909)
     I, A = [], []
     for i in range(N):
@@ -43,7 +45,7 @@ def places():
             A += list(a + (b - a) * u)
     I, A = np.array(I), np.array(A)
     n = len(I)
-    T = rng.random((n, 4))
+    T = rng.random((n, 6))
     vide = rng.random(n) < .035 + .05 * (I / (N - 1)) ** 2 + .22 * np.clip((np.abs(A) - math.radians(50)) / math.radians(30), 0, 1)
     P = monde(rayon(I), A, 0)
     d = np.hypot(P[:, 0], P[:, 1])       # distance à l'orateur : l'onde part de lui
@@ -70,10 +72,11 @@ def allume(f, t):
 
 
 # ---------------------------------------------------------------- lumière
-POURSUITE = (3.4, 22.6, 7.3)             # lentille du projecteur, dans la régie, au-dessus du dernier rang
+POURSUITE = (3.6, 22.4, 7.6)             # lentille du projecteur, dans la régie, au-dessus du dernier rang
+VISE = (.02, .10, 1.30)                  # ce qu'il éclaire
 
 # ---------------------------------------------------------------- caméra
-FOCALE, OUVERTURE = 35.0, 1.6
+FOCALE, OUVERTURE = 33.0, 1.6
 
 
 def _s(t):
@@ -89,10 +92,9 @@ def chemin(f):
     """→ position, point visé, distance de mise au point (m)"""
     t = (f - 1) / (LAST - 1)
     k = .30 * t + .70 * _s((t + .10) / 1.14)            # déjà en marche à la coupe, freine à la fin
-    k = k * 1.0
-    p = _mix((.60, -1.12, 1.60), (1.02, -2.45, 2.02), k)
+    p = _mix((.62, -1.26, 1.63), (.98, -2.28, 2.02), k)
     p = (p[0] + .10 * math.sin(math.pi * k), p[1], p[2])
-    v = _mix((-.10, 8.0, .92), (-1.75, 12.0, .92), k)
+    v = _mix((-.15, 8.0, 1.00), (-1.70, 12.0, 1.00), k)
     q = _s((f - (F_VOIX - 3)) / 24)
     d0 = math.dist(p, (.02, .03, 1.62))
     # mise au point de l'orateur vers le milieu de la salle (progression en dioptries, comme une bague)

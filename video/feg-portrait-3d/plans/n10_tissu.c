@@ -34,7 +34,7 @@ int simule(const P *p, const R *U, const R *D, const R *Y, const R *noise, int n
         int a = ID(i,j), b = ID(i+1,j), c = ID(i+1,j+1), d = ID(i,j+1); R *A = x+3*a, *B = x+3*b, *C = x+3*c, *E = x+3*d; R e1[3], e2[3], cx[3], vc[3];
         for (int k = 0; k < 3; k++) { e1[k] = C[k]-A[k]; e2[k] = E[k]-B[k]; cx[k] = .25f*(A[k]+B[k]+C[k]+E[k]); vc[k] = .25f*(v[3*a+k]+v[3*b+k]+v[3*c+k]+v[3*d+k]); }
         R n[3] = { e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0] }; R l = sqrtf(n[0]*n[0]+n[1]*n[1]+n[2]*n[2])+1e-12f, ar = .5f*l; for (int k = 0; k < 3; k++) n[k] /= l;
-        R s_ = (i+.5f)*hx; R tau = (t - .55f*cx[0]/p->uc - .45f*s_/p->uc + p->tilt*cx[2] - p->tau0)/p->dtau; R u = lin(U, p->ntau, tau), dd = lin(D, p->ntau, tau), yy = lin(Y, p->ntau, tau); R wv[3] = { u*cosf(dd), u*sinf(dd), 0 };
+        R s_ = (i+.5f)*hx; R tau = (t - .55f*cx[0]/p->uc - .45f*s_/p->uc + p->tilt*cx[2] - p->tau0)/p->dtau; R u = lin(U, p->ntau, (t-p->x0k*(.55f*cx[0]+.45f*s_)/p->uc-p->tau0)/p->dtau), dd = lin(D, p->ntau, tau), yy = lin(Y, p->ntau, tau); R wv[3] = { u*cosf(dd), u*sinf(dd), 0 };
         wv[0] -= u*yy*sinf(dd); wv[1] += u*yy*cosf(dd);
         R tb[3]; vol(noise, nn, (cx[0]-p->uc*t)/p->tcell, cx[1]/p->tcell+3.3f+.05f*t, cx[2]/p->tcell+7.1f, tb); for (int k = 0; k < 3; k++) wv[k] += p->turb*u*tb[k];
         R r[3] = { wv[0]-vc[0], wv[1]-vc[1], wv[2]-vc[2] }; R V = sqrtf(r[0]*r[0]+r[1]*r[1]+r[2]*r[2]), vn = r[0]*n[0]+r[1]*n[1]+r[2]*n[2]; R kn = .5f*p->rho*p->cn*ar*V*vn, kt = .5f*p->rho*p->ct*ar*V;

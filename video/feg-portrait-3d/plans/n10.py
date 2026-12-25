@@ -5,7 +5,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from b3d import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import n10_commun as K, n10_pierre as PI
 import numpy as np
-S = reset(); rng = np.random.default_rng(11); LAST = K.LAST; TOP, Z1 = K.TOP, K.Z1; VUE = os.environ.get("VUE"); PASSE = os.environ.get("PASSE", ""); N10 = LIB+"/n10/"; TISSU = os.environ.get("TISSU", "s1")
+S = reset(); rng = np.random.default_rng(11); LAST = K.LAST; TOP, Z1 = K.TOP, K.Z1; VUE = os.environ.get("VUE"); PASSE = os.environ.get("PASSE", ""); N10 = LIB+"/n10/"; TISSU = os.environ.get("TISSU", "s8")
 CHEMIN = np.array([K.camera(f)[0] for f in range(1, LAST+1, 4)])
 def pres(p): return float(np.linalg.norm(CHEMIN-np.asarray(p, float)[None], axis=1).min())
 
@@ -16,10 +16,12 @@ def vnoise(x, y, f, seed):
     return (h(xi, yi)*(1-u)+h(xi+1, yi)*u)*(1-v)+(h(xi, yi+1)*(1-u)+h(xi+1, yi+1)*u)*v
 def fbm(x, y, f, seed, o=4): return sum(vnoise(x, y, f*2**k, seed+k)*.5**k for k in range(o))/sum(.5**k for k in range(o))
 def ground(x, y):
-    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x, y/1.35); R = np.hypot(x, y)
-    peak = 62*np.exp(-(r/118)**2.6); hills = 46*(fbm(x, y, 1/340, 3, 4)-.45)*np.clip(r/160, 0, 1)
-    ridge = 1-np.abs(2*fbm(x*.55+y*.25, y*1.0, 1/1250, 9, 4)-1); far = np.clip((R-800)/2600, 0, 1.5)*(330*np.clip(ridge-.62, 0, 1)/.38*.75+40*fbm(x, y, 1/420, 17, 3))
-    return peak+hills+far
+    """éperon de p1 et ses collines ; au-delà de 700 m : vallée basse, îlots, trois crêtes placées pour le cadre (voir n10_commun)"""
+    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x, y/1.35); peak = 62*np.exp(-(r/118)**2.6); hills = 46*(fbm(x, y, 1/340, 3, 4)-.45)*np.clip(r/160, 0, 1)
+    dx, dy = x-K.OEIL[0], y-K.OEIL[1]; R = np.hypot(dx, dy); cap = np.degrees(np.arctan2(dy, dx)); k = np.clip((R-650)/450, 0, 1); k = k*k*(3-2*k); loin = 20+44*(fbm(x, y, 1/330, 17, 4)-.42)
+    for c0, d0, h0, lc, ld in ((112.5, 1380, 66, 150, 210), (73, 1750, 74, 230, 260), (99, 2050, 40, 260, 240)): u = np.radians(cap-c0)*d0; loin = loin+h0*np.exp(-(u/lc)**2-((R-d0)/ld)**2)*(.8+.4*fbm(x, y, 1/140, 5, 3))
+    for d0, h0, am, ld, g in ((2650, 62, 95, 380, 3), (3900, 128, 170, 560, 8), (5500, 235, 280, 800, 14)): loin = np.maximum(loin, (h0+am*(K.crete(cap+d0*.01, g)-.5))*np.exp(-((R-d0*(1+.10*(K._bruit1(cap/13, g+40)-.5)))/ld)**2)+26*(fbm(x, y, 1/260, g, 3)-.5))
+    return peak+hills*(1-k)+loin*k
 def unit(v): return v/np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 # ---------------------------------------------------------------- matières de la pierre
@@ -84,13 +86,15 @@ def gabarit(n):
                     F.append([v(k) for k in q]); A.append(a*2+side); UV.append([[(G[b][k[b]]+1)/2, (G[c][k[c]]+1)/2] for k in q])
     return np.array(V), np.array(F), np.array(A), np.array(UV)
 RECT = np.array(PI.RECT, float)/1024.0                                    # mètres dans la photo (2 m)
-def blocs(name, C, D, ang, sous, n=(6, 4, 4), usure=.035, mat=None):
+def blocs(name, C, D, ang, sous, n=(6, 4, 4), usure=.035, mat=None, pente=None):
     """C : centres, D : (longueur, profondeur, hauteur), ang : direction de la longueur, sous : mètres sous le haut du mur."""
     C, D, ang = np.asarray(C, float), np.asarray(D, float), np.asarray(ang, float); N = len(C); T, F, A, UV = gabarit(n); nv = len(T); r_ = np.random.default_rng(N)
     P = T[None]*D[:, None]/2; r = (usure*r_.uniform(.6, 1.7, N))[:, None, None]; q = np.clip(P, -(D[:, None]/2-r), D[:, None]/2-r); e = P-q; l = np.linalg.norm(e, axis=-1, keepdims=True); d = e/np.maximum(l, 1e-6); P = q+d*r*(l > 1e-6)
     arete = ((np.abs(e) > r*.35).sum(-1) >= 2).astype(float); w = P+C[:, None]*3.7+r_.uniform(0, 60, (N, 1, 3))
     h = .016*(bruit3(w, 3.2)-.5)+.010*(bruit3(w, 8.5)-.5); eclat = np.clip(bruit3(w, 4.6)-.60, 0, 1)*.30*arete+np.clip(bruit3(w, 2.2)-.72, 0, 1)*.35; P = P+d*(h-eclat)[..., None]
-    a = ang+r_.normal(0, .010, N); g = r_.normal(0, .007, N); c, s = np.cos(a)[:, None], np.sin(a)[:, None]; x, y, z = P[..., 0], P[..., 1], P[..., 2]+P[..., 0]*g[:, None]; P = np.stack([x*c-y*s, x*s+y*c, z], -1)+C[:, None]
+    a = ang+r_.normal(0, .010, N); g = r_.normal(0, .007, N); c, s = np.cos(a)[:, None], np.sin(a)[:, None]; x, y, z = P[..., 0], P[..., 1], P[..., 2]+P[..., 0]*g[:, None]
+    if pente is not None: cp, sp_ = np.cos(pente)[:, None], np.sin(pente)[:, None]; y, z = y*cp-z*sp_, y*sp_+z*cp
+    P = np.stack([x*c-y*s, x*s+y*c, z], -1)+C[:, None]
     me = bpy.data.meshes.new(name); me.vertices.add(N*nv); me.vertices.foreach_set("co", P.astype(np.float32).ravel()); nf = len(F); FF = (F[None]+np.arange(N)[:, None, None]*nv).reshape(-1, 4); me.loops.add(FF.size); me.loops.foreach_set("vertex_index", FF.ravel().astype(np.int32)); me.polygons.add(N*nf); me.polygons.foreach_set("loop_start", np.arange(0, FF.size, 4))
     uv = np.empty((N, nf, 4, 2)); W0, H0 = RECT[:, 1]-RECT[:, 0]-.04, RECT[:, 3]-RECT[:, 2]-.04
     for fa in range(6):                                                   # chaque face reçoit une pierre de la photo, à l'échelle
@@ -106,22 +110,28 @@ def pile(larg, h, r_, lmin=.38, lmoy=.62):
     x, out = 0.0, []
     while x < larg-1e-6: w = float(np.clip(r_.normal(lmoy, .16), lmin, 1.05)); w = larg-x if larg-x-w < lmin else w; out.append((x, w)); x += w
     return out
-MERLONS = []                                                              # (centre au pied, angle, largeur, épaisseur, hauteur)
+TOUS = []; COEURS = []; MERLONS = []                                                              # (centre au pied, angle, largeur, épaisseur, hauteur)
 def merlons_blocs(name, L):
     C, D, A, Q = [], [], [], []; r_ = np.random.default_rng(len(L)+7)
     for c, a, w, dp, h in L:
-        t, m = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]); z, k = 0.0, 0; ruine = r_.random() < .14
+        t, m = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]); z, k = 0.0, 0; ruine = r_.random() < .14; hm = h*r_.uniform(.35, .7) if ruine else h; vide = []; COEURS.append((c, a, w-.26, dp-.26, hm-.12)); TOUS.append((c, a, w, dp, hm, ruine))
         while z < h-.10:
             hh = float(r_.uniform(.29, .42)); hh = h-z if h-z-hh < .24 else hh; dernier = z+hh >= h-.01
             prof = [(-dp/2, dp)] if (k % 3 == 2 or w < 1.1) else [(-dp/2, dp*.5+r_.normal(0, .05))]; prof = prof if len(prof) == 1 and prof[0][1] == dp else [prof[0], (prof[0][0]+prof[0][1], dp-prof[0][1])]
             for y0, dd in prof:
                 for x0, ww in pile(w, hh, r_, lmoy=.60 if k % 2 else .74):
-                    if (dernier and r_.random() < .10) or (ruine and z > h*.45 and r_.random() < .55): continue
+                    if any(abs(x0+ww/2-q0) < (ww+q1)/2-.05 for q0, q1 in vide): vide.append((x0+ww/2, ww)); continue                    # rien ne tient au-dessus d'une pierre tombée
+                    if (dernier and r_.random() < .08) or z+hh*.5 > hm: vide.append((x0+ww/2, ww)); continue
                     C.append(np.asarray(c)+t*(x0+ww/2-w/2)+m*(y0+dd/2)+np.array([0, 0, z+hh/2])+r_.normal(0, .009, 3)); D.append((ww-.014, dd-.012, hh-.012)); A.append(a); Q.append(h-z-hh/2)
             z += hh; k += 1
         if not ruine and r_.random() < .72:                                    # dalle de couverture, débordante
             for x0, ww in pile(w+.10, .13, r_, .5, .95): C.append(np.asarray(c)+t*(x0+ww/2-w/2-.05)+np.array([0, 0, h+.055])+r_.normal(0, .010, 3)); D.append((ww-.015, dp+.12, .13)); A.append(a); Q.append(0)
     if C: return blocs(name, C, D, A, Q)
+def coeurs(name):
+    V, F = [], []
+    for c, a, w, dp, h in COEURS:
+        t, m, i = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]), len(V); V += [np.asarray(c)+t*sx*w/2+m*sy*dp/2+np.array([0, 0, sz*h]) for sz in (0, 1) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F += [tuple(i+q for q in f) for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))]
+    COEURS.clear(); return mesh(name, V, F, MORTIER)
 def parement(name, pos, s0, s1, z0, z1, haut, prof=.34, n=(6, 3, 4)):
     """assises de pierres le long d'une courbe pos(s) → (point extérieur xy, angle de la tangente, normale extérieure) entre z0 et z1."""
     C, D, A, Q = [], [], [], []; r_ = np.random.default_rng(int(z1*10)+int(s1)); z = z1; k = 0
@@ -184,7 +194,7 @@ def donjon():
     DONJON.append(parement("donjon_parement", pos, math.radians(165)*R, math.radians(395)*R, 114.2, zt, zt+1.7))
     M, k = [], 15; rm = np.random.default_rng(4)
     for i in range(k): a = math.tau*(i+.22)/k; c = (cx+(R-.5)*math.cos(a), cy+(R-.5)*math.sin(a), zt-.01); M.append((c, a+math.pi/2, 1.9*(1+.05*rm.normal()), 1.0, 1.7*(1+.04*rm.normal())))
-    DONJON.append(merlons_blocs("donjon_merlons", M))
+    DONJON.append(merlons_blocs("donjon_merlons", M)); DONJON.append(coeurs("donjon_coeurs"))
 donjon()
 if not VUE:
     body = [(-13, -60), (13, -60), (43, -20), (50, 24), (30, 62), (-22, 66), (-54, 38), (-46, -14)]
@@ -193,11 +203,23 @@ if not VUE:
     curtain(circle(-52, 34, 13, 30), TOP-22, Z1+3, batter=.09, u0=51, name="tour_g", merlon=(1.9, 1.1, 2.0), gap=.8); curtain(circle(49, 22, 13.5, 30), TOP-22, Z1+2, batter=.09, u0=88, name="tour_d", merlon=(1.9, 1.1, 2.0), gap=.8)
     curtain([(-20, -14), (18, -18), (24, 22), (-16, 28)], Z1-6, Z1+17, batter=.03, rows=[(Z1+2, 1.2, 2.4, 6.0), (Z1+9, 1.2, 2.4, 6.0)], u0=31, name="logis")
     for poly, z, d in ((body, Z1-3.2, .75), (circle(0, -58, 17.5, 40), Z1+.6, .75), (circle(-52, 34, 13, 30), Z1-.4, .7), (circle(49, 22, 13.5, 30), Z1-1.4, .7), (body, TOP+20.5, 1.95)): curtain(grow(poly, d), z, z+.55, batter=0, rough=.03, merlon=None, name="cordon")
-    for x_, y_, z_ in ((-17.6, -61, Z1-5), (17.6, -61, Z1-5), (-47.5, -14.5, Z1-6), (44.5, -20.5, Z1-6)):                             # échauguettes
-        curtain(circle(x_, y_, 2.3, 20), z_, z_+8.6, batter=-.04, rough=.03, merlon=None, rows=[], name="echauguette")
-        for k_ in range(3): curtain(circle(x_, y_, 2.2-.62*k_, 20), z_-1.1*(k_+1), z_-1.1*k_, batter=-.25, rough=.02, merlon=None, name="cul_de_lampe")
-        for q_, (ra, rb, za, zb) in enumerate(((2.75, 2.75, 0, .5), (2.45, 2.1, .5, 1.5), (2.1, 1.35, 1.5, 2.3), (1.35, .25, 2.3, 2.75))): curtain(circle(x_, y_, rb, 20), z_+8.5+za, z_+8.5+zb, batter=(ra-rb)/max(.1, zb-za), rough=.02, merlon=None, name="calotte")
-    print("merlons taillés :", len(MERLONS)); merlons_blocs("merlons", MERLONS)
+    ep = lambda s_, z: ((17.5+(Z1+4-z)*.10)*math.cos(s_/17.5), -58+(17.5+(Z1+4-z)*.10)*math.sin(s_/17.5)); parement("eperon_parement", lambda s_, z: (ep(s_, z), s_/17.5+math.pi/2, (math.cos(s_/17.5), math.sin(s_/17.5))), math.radians(148)*17.5, math.radians(292)*17.5, 85, Z1+4, Z1+6, prof=.30)
+    def anneau(L, cx, cy, r, z, h, dp, long, phi=0.0, sous=2.0):              # une assise circulaire, inclinée de phi
+        n_ = max(5, round(math.tau*r/long)); a0 = rng.random()*6
+        for i in range(n_): a = a0+math.tau*i/n_; q = r*1.0-dp/2*math.cos(phi); L[0].append((cx+q*math.cos(a), cy+q*math.sin(a), z-dp/2*math.sin(phi))); L[1].append((math.tau*r/n_*.985, dp, h-.012)); L[2].append(a+math.pi/2); L[3].append(sous); L[4].append(-phi)
+    for q_e, (x_, y_, z_) in enumerate(((-17.6, -61, Z1-5), (17.6, -61, Z1-5), (-47.5, -14.5, Z1-6), (44.5, -20.5, Z1-6))):       # échauguettes
+        if q_e:
+            curtain(circle(x_, y_, 2.3, 20), z_, z_+8.6, batter=-.04, rough=.03, merlon=None, rows=[], name="echauguette")
+            for k_ in range(3): curtain(circle(x_, y_, 2.2-.62*k_, 20), z_-1.1*(k_+1), z_-1.1*k_, batter=-.25, rough=.02, merlon=None, name="cul_de_lampe")
+            for ra, rb, za, zb in ((2.75, 2.75, 0, .5), (2.45, 2.1, .5, 1.5), (2.1, 1.35, 1.5, 2.3), (1.35, .25, 2.3, 2.75)): curtain(circle(x_, y_, rb, 20), z_+8.5+za, z_+8.5+zb, batter=(ra-rb)/max(.1, zb-za), rough=.02, merlon=None, name="calotte")
+            continue
+        E = [[], [], [], [], []]; z = z_+8.5; curtain(circle(x_, y_, 2.0, 24), z_-1, z, batter=0, rough=.01, merlon=None, name="echauguette_coeur").data.materials[0] = MORTIER
+        while z > z_: h = float(rng.uniform(.30, .42)); anneau(E, x_, y_, 2.32+rng.normal(0, .008), z-h/2, h, .34, .62, 0, z_+8.8-z); z -= h
+        for r_e, dz, h, dp in ((2.72, 8.72, .40, .75), (2.55, 9.06, .26, .60), (2.50, -.22, .44, .7), (2.20, -.62, .38, .7), (1.80, -1.02, .40, .7), (1.32, -1.42, .40, .7), (.80, -1.84, .42, .62)): anneau(E, x_, y_, r_e, z_+dz, h, dp, .66, 0, 1.2)
+        for i in range(9): phi = math.radians(5+i*8.6); anneau(E, x_, y_, 2.42*math.cos(phi), z_+9.20+2.55*math.sin(phi), .375, .34, .52, phi, .6)
+        for r_e, dz, h, w_e in ((0, 11.82, .30, .62), (0, 12.10, .34, .34), (0, 12.42, .36, .40), (0, 12.68, .22, .20)): E[0].append((x_, y_, z_+dz)); E[1].append((w_e, w_e, h)); E[2].append(rng.random()); E[3].append(.3); E[4].append(0.0)
+        blocs("echauguette_pierres", E[0], E[1], E[2], E[3], (4, 3, 4), pente=np.array(E[4]))
+    print("merlons taillés :", len(MERLONS)); merlons_blocs("merlons", MERLONS); coeurs("coeurs")
 
 # ---------------------------------------------------------------- mât, drisse, drapeau
 MATS = []
@@ -282,10 +304,59 @@ if not VUE:
     D = np.hypot(x-P0[0], y-P0[1]); isg = (rng.random(len(x)) < .016) & (r > 130); isn = (D < 330) & ~isg; isf = (D > 1000) & ~isg; ism = ~isn & ~isg & ~isf; P = np.stack([x, y, z-1], -1); R3 = np.c_[rng.normal(0, .05, (len(x), 2)), rng.random(len(x))*6.283]
     for n_, o_, k_, e_ in (("proche", near, isn, 1), ("moyen", mid, ism, 1), ("loin", far, isf, 1.05), ("geants", giants, isg, .95)): scatter(n_, o_, P[k_], R3[k_], sc[k_]*e_)
     x2, y2 = field(-3300, 5000, 1500, 6300, 17); R_ = np.hypot(x2, y2); k_ = vu(x2, y2, 2) & (R_ >= 2400) & (R_ < 6400); x2, y2 = x2[k_], y2[k_]; far2 = [bpy.data.objects.new("l%d" % i, o.data) for i, o in enumerate(far)]; scatter("horizon", far2, np.stack([x2, y2, ground(x2, y2)-2], -1), None, rng.uniform(1.2, 2.1, len(x2)))
-    wb = []
-    for px, py in body+circle(0, -58, 17.5, 26):
-        for _ in range(3): wb.append((px*.985+rng.normal(0, 2), py*.985+rng.normal(0, 2), Z1-.8))
-    scatter("parapet", bush, np.array(wb), None, rng.uniform(.25, .7, len(wb))); print("arbres : %d proches, %d moyens, %d loin, %d à l'horizon" % (isn.sum(), ism.sum(), isf.sum(), len(x2)))
+    print("arbres : %d proches, %d moyens, %d loin, %d à l'horizon" % (isn.sum(), ism.sum(), isf.sum(), len(x2)))
+
+# ---------------------------------------------------------------- herbes, fougères et lierre dans la pierre ; oiseaux
+HERBE = [material("herbe%d" % i, c, .7, Subsurface_Weight=.0) for i, c in enumerate(((.085, .120, .026), (.200, .180, .070), (.050, .085, .022)))]
+def touffe(name, n, h, mat, ouv=.8):
+    r_ = np.random.default_rng(n+int(h*1000)); a, l, k = r_.random(n)*6.283, h*(.45+.75*r_.random(n)), ouv*(.15+.85*r_.random(n)); b = np.c_[.07*r_.normal(size=(n, 2)), np.full(n, -.03)]; d = np.c_[np.cos(a), np.sin(a), 0*a]; up = np.array([0, 0, 1.0]); s_ = np.c_[-np.sin(a), np.cos(a), 0*a]*.0045*(.7+.8*r_.random(n))[:, None]
+    p1 = b+d*(l*k*.30)[:, None]+up*(l*.58)[:, None]; p2 = b+d*(l*k*.95)[:, None]+up*(l*(1-.55*k*k))[:, None]; o = quads(name, np.concatenate([np.stack([b-s_, b+s_, p1+s_*.8, p1-s_*.8], 1), np.stack([p1-s_*.8, p1+s_*.8, p2+s_*.12, p2-s_*.12], 1)]), mat); return o
+def fougere(name, n, r, mat, chute=.7):
+    """plante de muraille : tiges arquées qui retombent, petites feuilles de part et d'autre"""
+    r_ = np.random.default_rng(n+17); Q = []
+    for _ in range(n):
+        a = r_.random()*6.283; l = r*(.5+.7*r_.random()); t = np.linspace(.12, 1, 11); P = np.c_[np.cos(a)*l*t, np.sin(a)*l*t, l*(.95*t-(.75+chute)*t*t)]; T = unit(np.gradient(P, axis=0)); S_ = unit(np.cross(T, [0, 0, 1.0]))
+        for i in range(len(t)):
+            for sg in (-1, 1): L_ = l*.20*(1.15-t[i]); d = unit(S_[i]*sg+T[i]*.55+r_.normal(0, .16, 3)); w = np.cross(d, r_.normal(0, .35, 3)+np.array([0, 0, 1.0])); w = w/np.linalg.norm(w)*L_*.24; c = P[i]; Q.append([c, c+d*L_*.5+w, c+d*L_, c+d*L_*.5-w])
+    return quads(name, np.array(Q), mat)
+TOUFFES = [touffe("touffe%d" % i, n, h, HERBE[m]) for i, (n, h, m) in enumerate(((46, .34, 0), (34, .26, 1), (60, .42, 1), (28, .20, 2), (40, .30, 0)))]
+FOUG = [fougere("fougere%d" % i, n, r, (GREEN if not VUE else HERBE)[m]) for i, (n, r, m) in enumerate(((16, .42, 0), (22, .55, 1), (13, .32, 2)))]
+P_, R_h, S_h, PF, RF, SF = [], [], [], [], [], []; rh = np.random.default_rng(5)
+def pose(L, p, tilt=0.0, vers=0.0, e=1.0): L[0].append(p); L[1].append((tilt+rh.normal(0, .12), rh.normal(0, .12), vers+math.pi/2+(rh.random()*6.28 if tilt == 0 else rh.normal(0, .3)))); L[2].append(e*rh.uniform(.6, 1.25))
+HH, FF_ = (P_, R_h, S_h), (PF, RF, SF)
+for c, a, w, dp, h, ruine in TOUS:                                         # sur les merlons et à leur pied
+    if pres(c) > 45: continue
+    t, m = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+    for _ in range(rh.integers(0, 4)): pose(HH, np.asarray(c)+t*rh.uniform(-.45, .45)*w+m*rh.uniform(-.42, .42)*dp+np.array([0, 0, h+(.10 if not ruine else .02)]), e=.8)
+    for _ in range(rh.integers(1, 5)): pose(HH, np.asarray(c)+t*(w/2+rh.uniform(.02, .7))*rh.choice([-1, 1])+m*rh.uniform(-.5, .4)*dp+np.array([0, 0, .0]), e=1.0)
+    if rh.random() < .16: pose(FF_, np.asarray(c)+t*(w/2+.12)*rh.choice([-1, 1])-m*dp*.50+np.array([0, 0, -.02]), .75, a-math.pi/2, .9)
+def joints(n_h, n_f, cx, cy, rayon, a0, a1, z0, z1):                       # dans les joints des murs ronds
+    for L, n_, e in ((HH, n_h, .7), (FF_, n_f, .85)):
+        for _ in range(n_): a = math.radians(rh.uniform(a0, a1)); z = z1-(z1-z0)*rh.random()**1.5; r = rayon(z); pose(L, np.array([cx+r*math.cos(a), cy+r*math.sin(a), z]), 1.05, a, e)
+joints(46, 15, 9, 8, lambda z: 7.5+(K.Z_DONJON-z)*.03-.01, 170, 390, 117, K.Z_DONJON-.5)
+if not VUE:
+    joints(80, 26, 0, -58, lambda z: 17.5+(Z1+4-z)*.10-.01, 155, 285, 87, Z1+3.5); joints(16, 5, -17.6, -61, lambda z: 2.32, 0, 360, Z1-4, Z1+3)
+    def lierre(name, w, h, n, graine):                                   # nappe de lierre : feuilles plaquées, bord déchiqueté ; repère : x le long du mur, z en haut, -y vers l'extérieur
+        r_ = np.random.default_rng(graine); x = r_.uniform(-w/2, w/2, n*3); z = -h*r_.random(n*3)**.8; k = fbm(x+graine*9, z, .55, graine, 5); bord = 1-np.abs(x)/(w/2)*.75-(-z/h)*.55; keep = k*bord > .19; x, z = x[keep][:n], z[keep][:n]; m = len(x); ep_ = .03+.17*r_.random(m)*np.clip(bord[keep][:n], .2, 1); c = np.c_[x, -ep_, z]
+        nn = unit(np.c_[r_.normal(0, .5, m), -np.ones(m), .55+r_.normal(0, .35, m)]); t = unit(np.cross(nn, r_.normal(size=(m, 3)))); b_ = np.cross(nn, t); s_ = (.055+.05*r_.random(m))[:, None]; return quads(name, np.stack([c-t*s_, c+b_*s_*.62, c+t*s_, c-b_*s_*.62], 1), GREEN[(graine) % 3])
+    for i, (x_, y_, z_, cap_, w, h, n_, g) in enumerate(((-25.6, -42.2, Z1-.2, -54.3, 9, 13, 26000, 1), (-38.5, -24.3, Z1-1.0, -54.3, 7, 9, 15000, 2), (15.9, -17.9, Z1+13.8, -6.0, 4.2, 12, 14000, 4), (-3.2, -76.3, Z1-1.2, 0, 8, 10, 18000, 7))): o = lierre("lierre%d" % i, w, h, n_, g); o.location = (x_, y_, z_); o.rotation_euler = (math.radians(4.8), 0, math.radians(cap_)); link(o) if o.name not in S.collection.objects else None
+scatter("herbes", TOUFFES, np.array(P_), np.array(R_h), np.array(S_h)); scatter("fougeres", FOUG, np.array(PF), np.array(RF), np.array(SF))
+HERBES = [o for o in S.collection.all_objects if o.name.startswith(("herbes", "fougeres"))]
+def oiseaux():
+    PLUME = material("plume", (.030, .028, .027), .7); L = []; r_ = np.random.default_rng(3)
+    for i in range(6):
+        V = [(-.26, 0, .01), (.0, .055, .02), (.0, -.055, .02), (.24, 0, .0), (-.36, .05, 0), (-.36, -.05, 0), (0, 0, .055)]; F = [(0, 1, 6), (6, 1, 3), (3, 2, 6), (6, 2, 0), (0, 2, 1), (1, 2, 3), (0, 4, 5)]
+        for sg in (1, -1): b = len(V); V += [(.10, sg*.04, .02), (-.10, sg*.04, .02), (.13, sg*.32, .02), (-.08, sg*.30, .02), (-.02, sg*.66, .02), (-.10, sg*.52, .02)]; F += [(b, b+1, b+3, b+2), (b+2, b+3, b+5, b+4)]
+        o = mesh("oiseau", V, F, PLUME); o.shape_key_add(name="base"); hb = [o.shape_key_add(name=n) for n in ("haut", "bas")]
+        for j, (x, y, z) in enumerate(V):
+            if j > 6: q = abs(y)/.66; hb[0].data[j].co = (x-.05*q, y*(1-.30*q), z+.42*q**1.3); hb[1].data[j].co = (x-.03*q, y*(1-.18*q), z-.30*q**1.4)
+        a0, ph, fr = r_.uniform(-6, 6, 3)*np.array([1.4, 1, .5]), r_.random()*6.28, r_.uniform(.115, .15)
+        for f in range(0, LAST+2, 1):
+            t = (f-100)/24; p = np.array([-12-9.0*t+a0[0]*1.8, 120+3.5*t+a0[1]*2, 146.5+.9*t+a0[2]*1.3+.35*math.sin(t*1.7+ph)]); o.location = p; o.rotation_euler = (.10*math.sin(t+ph), 0, math.radians(159)); bat = math.sin(f*fr*6.283+ph); plane = 1 if (f+i*37) % 90 < 56 else .12; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+            for kb, v in zip(hb, (max(0, bat)*plane+.10, max(0, -bat)*plane)): kb.value = v; kb.keyframe_insert("value", frame=f)
+        o.scale = (1.35,)*3; L.append(o)
+    return L
+OISEAUX = oiseaux(); MOBILES += OISEAUX
 
 # ---------------------------------------------------------------- lumière, caméra, passes
 SUN = Vector(K.SUN); CIEL_ECL, ROT = os.environ.get("CIEL", "rustig_koppie_puresky"), float(os.environ.get("ROT", "0"))
@@ -295,12 +366,12 @@ def ciel_lumiere():
     e.image = bpy.data.images.load(N10+"ciel_lumiere.hdr"); mp.inputs["Rotation"].default_value[2] = math.radians(K.ROT_CIEL); mi.operation = "MULTIPLY"; mi.inputs[1].default_value = K.TEINTE_CIEL; bg.inputs["Strength"].default_value = K.F_CIEL
     Lk.new(tc.outputs["Generated"], mp.inputs["Vector"]); Lk.new(mp.outputs[0], e.inputs[0]); Lk.new(e.outputs[0], mi.inputs[0]); Lk.new(mi.outputs[0], bg.inputs["Color"]); Lk.new(bg.outputs[0], out.inputs[0])
 ciel_lumiere(); sun(SUN, K.F_SOLEIL, K.C_SOLEIL, .55); C = camera(lens=40)
-def animate(f): p, t, l = K.camera(f); aim(C, p, t, lens=l, shake=.55, f=f)
+def animate(f): p, t, l = K.camera(150 if VUE == "2" else f); aim(C, p, t, lens=l, shake=.55, f=f)
 S.render.film_transparent = True
-DECOR = [o for o in S.collection.all_objects if o.type == "MESH" and o not in MOBILES]
+DECOR = [o for o in S.collection.all_objects if o.type == "MESH" and o not in MOBILES and not o.hide_render]
 from bpy_extras.object_utils import world_to_camera_view as wcv
 def cadre(scene, *_):                                                     # la passe du drapeau ne calcule que sa zone
-    r = scene.render; dg = bpy.context.evaluated_depsgraph_get(); ev = DRAPEAU.evaluated_get(dg); n = len(ev.data.vertices); q = np.empty(n*3, np.float32); ev.data.vertices.foreach_get("co", q); q = q.reshape(-1, 3)[::37]; M = np.array(ev.matrix_world); P = q@M[:3, :3].T+M[:3, 3]; P = np.r_[P, [[mx, my, 127], [mx, my, zm+.6]]]
+    r = scene.render; dg = bpy.context.evaluated_depsgraph_get(); ev = DRAPEAU.evaluated_get(dg); n = len(ev.data.vertices); q = np.empty(n*3, np.float32); ev.data.vertices.foreach_get("co", q); q = q.reshape(-1, 3)[::37]; M = np.array(ev.matrix_world); P = q@M[:3, :3].T+M[:3, 3]; P = np.r_[P, [[mx, my, 127], [mx, my, zm+.6]], [np.array(o.evaluated_get(dg).matrix_world)[:3, 3] for o in OISEAUX]]
     v = np.array([wcv(scene, C, Vector(p)) for p in P]); r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = max(0, v[:, 0].min()-.02), min(1, v[:, 0].max()+.02), max(0, v[:, 1].min()-.03), min(1, v[:, 1].max()+.03)
     if r.border_max_x <= r.border_min_x or r.border_max_y <= r.border_min_y: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, .01, 0, .01
 def passe(nom):

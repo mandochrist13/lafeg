@@ -7,6 +7,7 @@ LAST = 122; EAU = 21.0
 # ---------------------------------------------------------------- instants (images du plan ; image = seconde x 24 + 1), lus aussi par le mixage
 F_LAMBARENE = 41.6                                                      # 1,69 s : la brume se déchire
 F_DECOUVRE = 72.8                                                       # 2,99 s : tout est visible
+F_CRETE, F_PAYSAGE = 64, 34                                              # couche des cimes : images 1 à 64 ; paysage : à partir de l'image 34 (caché par la brume avant)
 # ---------------------------------------------------------------- repère
 LON0, LAT0 = 10.2316, -.6859
 KX, KY = 111319.5*math.cos(math.radians(LAT0)), 110574.0
@@ -27,7 +28,7 @@ def camera(f):
     """→ position (3), cap (degrés, 0 = nord, + vers l'est), assiette (degrés), roulis (degrés)"""
     t = (f-1)/(LAST-1); n = lambda k, w: math.sin(f*w+k)+.5*math.sin(f*w*2.17+2.3*k)+.25*math.sin(f*w*4.31+5.1*k)
     s = avance(f); p = FIN-AV*(COURSE-s)+np.array([0, 0, 6.0*(1-t)**2-2.0+.25*n(.4, .06)])
-    b = pas(f, 26, 92); return p, CAP+2.2*(1-pas(f, 1, 100))+.05*n(1.0, .07), -4.6*(1-b)-10.2*b+.045*n(2.7, .062), -1.3*(1-pas(f, 6, 96))+.08*n(6.3, .05)
+    b = pas(f, 20, 88); return p, CAP+2.2*(1-pas(f, 1, 100))+.05*n(1.0, .07), (1.0-.045*(f-1))*(1-b)-10.2*b+.045*n(2.7, .062), -1.3*(1-pas(f, 6, 96))+.08*n(6.3, .05)
 def axes(cap, ass, rou):
     a, p, r = (math.radians(v) for v in (cap, ass, rou))
     F = np.array([math.sin(a)*math.cos(p), math.cos(a)*math.cos(p), math.sin(p)]); R = np.array([math.cos(a), -math.sin(a), 0.0]); U = np.cross(R, F)

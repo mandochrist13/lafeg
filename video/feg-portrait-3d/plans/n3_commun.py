@@ -13,7 +13,7 @@ PLATEAU, LARG = 1.25, 1.225                                            # dessus 
 RID = (1.25, 1.858)                                                    # bas et haut de la ridelle
 SECT = ((-1.45, .50), (.58, 3.70))                                     # deux panneaux de ridelle : MIKA | TRANSPORTS
 # ---------------------------------------------------------------- avance : le camion part doucement, prend de l'élan, change de vitesse vers 1,5 s
-V0, V1 = 2.35, 7.6
+V0, V1 = 2.05, 7.2
 def vitesse(f):
     """m/s à l'image f (f peut être fractionnaire ou négative : le camion roulait déjà)."""
     t = np.clip((np.asarray(f, float)-1)/(LAST-1), 0, 1); s = t*t*(3-2*t)*.55+t*.45
@@ -33,6 +33,14 @@ def lis(x, a, b): t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1); return t*t*
 def axe(y):
     """abscisse de l'axe de la piste : droite sous le camion, puis elle tourne doucement vers la lumière."""
     y = np.asarray(y, float); return np.where(y > 42, .00088*(y-42)**2, 0)*1.0+.25*np.sin(y*.045)*lis(y, 36, 60)
+EAU_Z = -.128                                                          # niveau de l'eau dans les flaques
+FLAQUES = [(-2.25, 2.3, .62, .95), (-2.75, 6.6, .55, 1.5), (-2.1, 11.5, .5, 1.1), (-2.6, 17.5, .7, 1.7), (2.5, 23.5, .55, 1.4), (-.95, 37.6, .36, 1.5), (.98, 42.5, .40, 2.1), (.02, 47.5, .55, 1.3), (-.98, 53., .44, 2.6), (.90, 60., .46, 3.0), (-.4, 69., .95, 2.4), (1.1, 79., .8, 3.6), (-1.0, 90., .8, 4.0)]
+def flaque(q, x, y):
+    """0..1 : creux des flaques (ellipses au bord irrégulier) ; q = distance à l'axe."""
+    w = np.zeros(np.broadcast(q, y).shape); d = .55*(fbm(x, y, 1.7, 31, 3)-.5)
+    for fx, fy, ax, ay in FLAQUES:
+        r = np.hypot((q-fx)/ax, (y-fy)/ay); w = np.maximum(w, lis(1.32-r+d, 0, .62))
+    return w
 def sol(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); q = x-axis_(y); a = np.abs(q)
     bombe = .05*(1-(np.clip(a, 0, 3.4)/3.4)**2)
@@ -41,11 +49,11 @@ def sol(x, y):
     tole = .013*np.sin(y*2*math.pi/.66+1.5*np.sin(q*.9)+2.2*vnoise(x, y, .25, 7))*lis(vnoise(x, y, .10, 8), .38, .62)*np.exp(-(a/2.6)**6)
     nid = -.11*lis(vnoise(x, y, .27, 9), .72, .92)*np.exp(-(a/2.9)**4)
     grain = .045*(fbm(x, y, 1.1, 11, 4)-.5)+.018*(fbm(x, y, 5.5, 15, 3)-.5)
-    piste = bombe+orn+bourre+tole+nid
+    piste = bombe+orn+bourre+tole+nid; w = flaque(q, x, y); piste = piste*(1-w)-.185*w
     g, d = lis(-q, 3.1, 4.6), lis(q, 3.7, 5.3)                                                     # fossé puis talus à gauche ; à droite le terrain descend
     fosse = -.22*np.exp(-((q+4.0)/.55)**2)-.12*np.exp(-((q-4.7)/.6)**2)
-    talus = g*(.75*lis(-q, 4.2, 7.5)+np.clip(-q-6, 0, 60)*.10+1.2*(fbm(x, y, .11, 21, 4)-.5))
-    vallon = d*(.18-np.clip(q-6.5, 0, 200)*.075-1.8*lis(q, 9, 30)+.9*(fbm(x, y, .13, 25, 4)-.5))
+    talus = g*(.75*lis(-q, 4.2, 7.5)+np.clip(-q-6, 0, 90)*.13+1.2*(fbm(x, y, .11, 21, 4)-.5))
+    vallon = d*(.16-1.6*lis(q, 7.5, 16)-24*lis(q, 10, 62)+1.1*(fbm(x, y, .13, 25, 4)-.5)+15*lis(q, 60, 190)*(fbm(x, y, .011, 27, 3)-.35))
     return piste*(1-g)*(1-d)+fosse+talus+vallon+grain
 def axis_(y): return axe(y)
 def appui(x, y, demi=.13):
@@ -53,3 +61,6 @@ def appui(x, y, demi=.13):
     d = np.linspace(-demi, demi, 5); return float(np.mean([sol(x+dx, y+dy) for dx in (-.09, 0, .09) for dy in d])+.006)
 # ---------------------------------------------------------------- instants utiles au mixage (images du plan)
 SONS = {"moteur": 1, "vitesse": 37, "ridelle": 57, "futs": 76, "bouteilles": 116}
+def rayon(q):
+    """hauteur (m au-dessus de la piste) du rayon de soleil qui frôle le bas du flanc droit, à la distance q de l'axe : tout ce qui dépasse met le camion à l'ombre."""
+    return .35+np.maximum(np.asarray(q, float)-1.23, 0)/math.sin(math.radians(SUN_AZ))*math.tan(math.radians(SUN_EL))

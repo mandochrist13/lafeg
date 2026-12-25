@@ -6,7 +6,7 @@ import numpy as np
 LAST = 77; FIN = (LAST-1)/24                       # 3,167 s
 # ------------------------------------------------------------------ rouleau
 R, L = .70, 2.10                                    # rayon et largeur du cylindre
-X0 = .16                                            # axe du rouleau, un peu à droite de l'objectif
+X0 = .26                                            # axe du rouleau, un peu à droite de l'objectif
 V = 1.00                                            # m/s, constant (3,6 km/h)
 YF = .395                                           # axe du cylindre à la dernière image : l'acier touche l'objectif
 def seconde(f): return (f-1)/24
@@ -35,13 +35,13 @@ def pchip(keys, f):
 # ------------------------------------------------------------------ caméra : posée au ras de l'enrobé ; elle regarde le nom, puis baisse les yeux vers le bitume et attend
 FOCALE = 20.; OUVERTURE = 1.2
 def camera(f):
-    """position, tangage (degrés, + vers le haut), lacet (degrés, + vers la droite)"""
-    t = seconde(f); y = -.45*(1-smooth((t+.35)/2.6)); z = .145-.040*smooth((t-.3)/1.7)
-    return (0., y, z), pchip([(-.1, 12.2), (.55, 13.2), (1.05, 13.4), (2.05, 3.2), (3.3, 3.6)], t), pchip([(0, 1.0), (3.2, .5)], t)
+    """position, tangage (degrés, + vers le haut), lacet (degrés, + vers la droite) : elle glisse au ras du bitume vers la machine, s'arrête, puis lève les yeux sur l'acier"""
+    t = seconde(f); y = pchip([(-.3, -1.38), (0, -1.20), (1.15, -.47), (1.85, -.11), (2.45, 0), (3.4, 0)], t); z = pchip([(-.2, .150), (.4, .150), (1.8, .085), (2.4, .090), (3.2, .105)], t)
+    return (0., y, z), pchip([(-.2, 10.6), (.55, 12.2), (1.20, 16.0), (1.98, 5.2), (2.28, 10.5), (2.62, 25.), (2.90, 34.), (3.2, 38.)], t), pchip([(0, 1.0), (3.2, .5)], t)
 def point(f):
     """distance de mise au point : le nom, puis le bitume, puis l'acier qui entre dans la zone nette"""
-    t = seconde(f); (x, y, z), *_ = camera(f); nom = lambda q: y_axe(1+24*q)-.26-camera(1+24*q)[0][1]
-    return nom(t) if t < 1.10 else pchip([(1.10, nom(1.10)), (1.70, 1.02), (2.25, .78), (2.75, .40), (3.2, .16)], t)
+    t = seconde(f); nom = lambda q: y_axe(1+24*q)-.26-camera(1+24*q)[0][1]
+    return nom(t) if t < 1.12 else pchip([(1.12, nom(1.12)), (1.62, .80), (2.10, .62), (2.50, .52), (2.80, .30), (3.2, .14)], t)
 def tremble(f):
     """vibration du compacteur, plus forte à l'approche : décalages (x, z) en mètres et rotations en radians"""
     r = np.random.default_rng(400+f); d = max(.25, y_axe(f)-camera(f)[0][1]); a = min(1., .42/d)

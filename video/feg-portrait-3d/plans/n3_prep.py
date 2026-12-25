@@ -60,7 +60,7 @@ for yb, zb in B:
     rouille[b0:b1, a0:a1] = np.maximum(rouille[b0:b1, a0:a1], np.exp(-((gx-cx-3*np.sin(gy_*.02))/(w*(1-.5*t)))**2)*(1-t)**1.3*(gy_ > cy)*rng.uniform(.4, .95)); rouille[b0:b1, a0:a1] = np.maximum(rouille[b0:b1, a0:a1], .85*np.exp(-((gx-cx)**2+(gy_-cy)**2)/18.**2))
 rouille *= .55+.9*bruit(Hh, W, ((8, 1), (30, 1)), 12); C = C*(1-.80*np.clip(rouille, 0, 1)[..., None])+np.array([.13, .045, .014], np.float32)*.80*np.clip(rouille, 0, 1)[..., None]
 # coulures sombres, poussière de latérite (bas et creux), éclaboussures de boue près de la roue
-cou = sm(bruit(Hh, W, ((520, 1), (210, .5)), 14, .030), .60, .84)*sm(hz, .0, .9); C *= 1-.38*cou[..., None]
+cou = sm(bruit(Hh, W, ((520, 1), (210, .5)), 14, .030), .60, .84)*sm(hz, .0, .9); C *= 1-.20*cou[..., None]
 lat = np.array([.265, .098, .040], np.float32); ps = bruit(Hh, W, ((500, 1), (140, .8), (40, .6), (12, .4)), 15)
 pou = np.clip(sm(1-hz+.95*(ps-.5), .52, 1.22)*.74+.12+.55*sm(-relief, .015, .075), 0, .90); C = C*(1-pou[..., None]*.92)+lat*(.75+.5*ps[..., None])*pou[..., None]*.92
 ecl = np.zeros((Hh, W), np.float32)

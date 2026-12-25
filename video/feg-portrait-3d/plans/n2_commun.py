@@ -54,7 +54,7 @@ def tambours(y):
 
 
 # ---------------------------------------------------------------- aiguilles : 10 h 09 au départ, 1 h 50 à l'arrivée, soit 8 h 19 en arrière ; la grande tourne exactement 12 fois plus vite que la petite, la trotteuse 60 fois plus vite que la grande
-H0 = 10*60+9.0; DUREE = 8*60+19.0; S0 = 20.0           # minutes au départ ; minutes remontées ; seconde affichée à l'image 1
+M0 = 10*60+9.0; S0 = 20.0; FIN = 60+49+44/60           # minutes au départ (hors secondes) ; seconde affichée à l'image 1 ; heure d'arrivée, en minutes (trotteuse à 44 s : hors du cadre final)
 _vit = lambda x: lisse5(x, 0, .42)*(1-lisse5(x, .55, 1.0))
 _N = 2000; _cum = [0.0]
 for _i in range(_N): _cum.append(_cum[-1]+_vit((_i+.5)/_N))
@@ -62,17 +62,20 @@ def chemin(t):
     """0 → 1 entre RETOUR et CLIC : départ lourd, plateau, freinage"""
     x = min(1.0, max(0.0, (t-RETOUR)/(CLIC-RETOUR)))*_N; i = min(_N-1, int(x)); return (_cum[i]+(_cum[i+1]-_cum[i])*(x-i))/_cum[-1]
 def aiguilles(t):
-    """angles (radians, sens horaire depuis XII) de la petite, de la grande et de la trotteuse"""
-    if t < RETOUR:
-        n = sum(1 for b in BATTEMENTS[1:] if t >= b); last = BATTEMENTS[n]; s = S0+.2*n-.2*math.exp(-(t-last)/.012)*(n > 0)+.045*math.exp(-(t-last)/.022)*math.sin((t-last)*2*math.pi/.05)*(n > 0); m = H0
-    else: s = None; m = H0-DUREE*chemin(t)
-    if s is None: s = S0+1.2-60*DUREE*chemin(t)
-    return math.radians(m*.5), math.radians(m*6), math.radians(s*6)
+    """angles (radians, sens horaire depuis XII) de la petite, de la grande et de la trotteuse ; une seule variable, l'heure en secondes, donc rapports exacts 1 : 12 : 720"""
+    if t < RETOUR: n = sum(1 for b in BATTEMENTS[1:] if t >= b); q = t-BATTEMENTS[n]; s = S0+.2*n-(.2*math.exp(-q/.012)-.045*math.exp(-q/.022)*math.sin(q*2*math.pi/.05))*(n > 0)
+    else: a = M0*60+S0+1.2; s = a+(FIN*60-a)*chemin(t)-M0*60
+    m = M0+s/60; return math.radians(m*.5), math.radians(m*6), math.radians(m*360)
 
 
-# ---------------------------------------------------------------- la lumière : « heure » en jours, qui recule. u = partie fractionnaire : 0 lever, JOUR coucher, puis la nuit
-JOUR = .64; NUITS = 3
-U0, U1 = .30, .060              # heure au départ (matinée), à l'arrivée (juste après une aube : soleil bas et doré)
-_VL = [(1.36, 0.0), (1.62, .10), (1.90, .42), (2.20, 1.05), (2.52, 1.86), (2.85, 2.55), (3.15, 2.96), (3.45, 3.17), (3.85, 3.24), (4.71, 3.245)]
+# ---------------------------------------------------------------- la lumière : l'heure, comptée en jours, recule. u = partie fractionnaire : 0 lever, JOUR coucher, puis la nuit jusqu'à 1
+JOUR, NUITS = .62, 3
+U0, U1 = .475, .555             # heure au départ (après-midi, comme la fin de p3) ; à l'arrivée (juste avant un coucher : soleil bas et doré)
+_VL = [(1.36, 0.0), (1.60, .07), (1.90, .40), (2.20, 1.02), (2.52, 1.80), (2.85, 2.50), (3.12, 2.92), (3.40, 3.14), (3.70, 3.235), (4.05, 3.25)]
 _li = _pchip(_VL)
-def heure(t): return U0+NUITS-(_li(t) if t < 4.71 else _VL[-1][1])*(NUITS+U0-U1)/_VL[-1][1]
+def heure(t): return U0+NUITS-_li(t)*(NUITS+U0-U1)/_VL[-1][1]
+def ciel(t):
+    """état de la lumière à l'instant t : azimut du soleil (degrés, négatif = à gauche de la caméra), hauteur, force du soleil, jour (0 à 1), chaleur (0 blanc, 1 orange)"""
+    u = heure(t) % 1.0; x = u/JOUR; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))
+    az = 62-124*min(1.15, x) if x < 1.4 else 62-124*(u-1)/JOUR; so = lisse(x, .0, .10)*(1-lisse(x, .92, 1.0)); j = lisse(x, -.02, .20)*(1-lisse(x, .84, 1.06)) if x < 1.3 else 0.0
+    return {"u": u, "x": x, "az": az, "el": 15+27*b(x), "soleil": so, "jour": j, "chaud": 1-b(x)**.7 if x <= 1 else 1.0}

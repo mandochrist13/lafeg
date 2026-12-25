@@ -3,7 +3,7 @@ début du plan, fichier, début, fin dans le fichier, texte). Les cinq plans de 
 Écrit voix.wav et phrases.json (instants réels, pour le mixage et les sous-titres)."""
 import numpy as np, soundfile as sf, os, json
 from scipy.signal import resample_poly
-H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"; N = os.path.join(H, "..", "voix2", "assets", "voice") + "/"; SR = 48000
+H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"; N = os.path.join(H, "..", "voix2", "assets", "voice") + "/"; SR = 48000; N3 = os.path.join(H, "..", "voix3", "assets", "voice") + "/"
 C = V + "court/assets/voice/"; L = V + "long/assets/voice/"
 PHR = [("p1", 1.35, C + "C01.wav", 0.0, 2.52, "Il y a des forteresses que l'on croit imprenables."),
        ("n1", .32, C + "C02.wav", 0.0, 3.62, "Colas Gabon, filiale du puissant groupe français Bouygues."),
@@ -22,7 +22,7 @@ PHR = [("p1", 1.35, C + "C01.wav", 0.0, 2.52, "Il y a des forteresses que l'on c
        ("n9a", .12, C + "C09.wav", 0.0, 7.40, "À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : deux cent cinquante-huit recommandations en deux mille vingt-six."),
        ("n10", .22, N + "N10.wav", 0.0, 5.97, "Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique."),
        ("p5", .70, C + "C10.wav", 0.0, 1.36, "Alain-Claude Kouakoua."),
-       ("p5", 2.30, C + "C10.wav", 1.66, 3.183, "Un nom qui suffit à lui-même.")]
+       ("p5", 2.26, N3 + "N12.wav", .42, 2.08, "Un nom qui se suffit à lui-même.")]
 def fade(x, a=.008, b=.03):
     n, m = int(a*SR), int(b*SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n)**2; x[-m:] *= np.linspace(1, 0, m)**2; return x
 def niveau(s):

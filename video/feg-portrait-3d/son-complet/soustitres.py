@@ -4,12 +4,14 @@ import os, json
 from PIL import ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"
 META = {}
-for p in (V+"court/audio_meta.json", V+"long/audio_meta.json", H+"/../voix2/audio_meta.json"):
+for p in (V+"court/audio_meta.json", V+"long/audio_meta.json", H+"/../voix2/audio_meta.json", H+"/../voix3/audio_meta.json"):
+    if not os.path.exists(p): continue
     L_ = json.load(open(p))["lines"]
     for k, v in (L_.items() if isinstance(L_, dict) else [(q["id"], q) for q in L_]): META[k] = v
 F = json.load(open(H+"/montage.json"))["plans"]; DEB, n = {}, 0
 for k, c in F: DEB[k] = n/24; n += c
 DUR = n/24
+META.setdefault("N12", dict(words=[dict(text=m, start=a, end=b) for m, a, b in (("Un", .48, .62), ("nom", .62, .84), ("qui", .88, 1.0), ("se", 1.0, 1.14), ("suffit", 1.16, 1.50), ("à", 1.50, 1.62), ("lui-même.", 1.62, 2.02))]))      # mesuré sur le son ; remplacé par le minutage automatique s'il existe
 # (plan, fichier, premier mot, dernier mot, texte affiché)
 L = [("p1", "C01", 0, 8, "Il y a des forteresses que l’on croit imprenables."),
      ("n1", "C02", 0, 1, "Colas Gabon,"), ("n1", "C02", 2, 7, "filiale du puissant groupe français Bouygues."),
@@ -25,7 +27,7 @@ L = [("p1", "C01", 0, 8, "Il y a des forteresses que l’on croit imprenables.")
      ("p4", "L23", 1, 2, "chantier après chantier,"), ("p4", "L23", 3, 10, "le nouveau visage de la capitale se dessine."),
      ("n9a", "C09", 0, 9, "À la tête de la Fédération des Entreprises du Gabon,"), ("n9a", "C09", 10, 15, "il porte la voix des entreprises :"), ("n9a", "C09", 16, 23, "258 recommandations en 2026."),
      ("n10", "N10", 0, 1, "Colas Gabon."), ("n10", "N10", 2, 6, "Bien plus qu’une opération financière :"), ("n10", "N10", 7, 11, "un acte de souveraineté économique."),
-     ("p5", "C10", 0, 1, "Alain-Claude Kouakoua."), ("p5", "C10", 2, 7, "Un nom qui suffit à lui-même.")]
+     ("p5", "C10", 0, 1, "Alain-Claude Kouakoua."), ("p5", "N12", 0, 6, "Un nom qui se suffit à lui-même.")]
 PH = json.load(open(H+"/phrases.json")); COUPES = [i for i in DEB.values()]
 def temps(plan, fic, a, b):
     w = META[fic]["words"]; g = lambda i, k: w[i].get(k, w[i].get(k[0]))

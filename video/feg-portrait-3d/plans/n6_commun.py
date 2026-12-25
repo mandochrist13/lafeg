@@ -17,6 +17,17 @@ LEVRE = FACE-.0032                                                    # devant d
 T_DOS = LEVRE-.0010; T_FACE = T_DOS-T_EPAIS                           # bannière : devant les rails
 Z = [k*PAS for k in range(8)]+[8*PAS+.0002]                           # bas de chaque plaque une fois posée
 HAUT_TOTAL = Z[8]+T_HAUT
+# ---------------------------------------------------------------- rails, pattes, butée, pierre
+RAIL_INT, RAIL_EXT = .2905, .3075                                     # bord intérieur de la lèvre, flanc extérieur
+PATTES = (.060, .318, .640, 1.00); PATTE_X = .3265                    # altitude et écartement des pattes vissées
+BUTEE = (.322, .028, .030)                                            # demi-largeur, hauteur, saillie
+COIN = .620                                                           # fin du mur à droite : ensuite, la porte vitrée
+JOINT = .0030; RANGS = [(-.815, -.395), (-.395, .025), (.025, .445), (.445, .865), (.865, 1.285)]
+COUPES = [(-2.0, -.95, .10, COIN), (-1.48, -.43, COIN), (-1.98, -.98, .09, COIN), (-1.52, -.50, COIN), (-2.0, -.95, .10, COIN)]
+PANNEAUX = [(a, b, z0, z1) for (z0, z1), c in zip(RANGS, COUPES) for a, b in zip(c, c[1:])]
+PIERRE = (-1.10, .63, -.42, .90)                                      # zone peinte (x0, x1, z0, z1)
+COULURES = [(-.305, -.028, .030, .20, .55), (.300, -.028, .030, .17, .50), (.02, -.028, .22, .10, .16)]+[(s*PATTE_X, z-.015, .012, l, f) for s, z, l, f in ((-1, .318, .17, .50), (1, .318, .13, .42), (-1, .060, .09, .42), (1, .060, .11, .48))]      # x, départ, largeur, longueur, force
+HUMIDE = (.01, .42)                                                   # la pierre fonce vers le trottoir : début, étendue
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
 def smooth(t): t = clamp(t); return t*t*t*(t*(6*t-15)+10)
 def lerp(a, b, t): return a+(b-a)*t

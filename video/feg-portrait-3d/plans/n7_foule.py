@@ -3,7 +3,7 @@ import bpy, os, math, numpy as np
 from b3d import *
 N7 = os.path.join(LIB, "n7"); CLES = ["tete_g", "tete_d", "tete_b", "buste_g", "buste_d", "poids", "souffle", "geste"]
 TAILLE = {0: 1.76, 1: 1.72, 2: 1.81, 3: 1.70, 4: 1.78, 5: 1.74, 6: 1.79, 7: 1.77, 8: 1.73, 9: 1.75, 10: 1.69, 11: 1.82, 12: 1.76, 13: 1.71, 14: 1.72, 15: 1.75, 16: 1.65, 17: 1.61, 18: 1.69, 19: 1.63, 20: 1.68, 21: 1.60, 22: 1.66, 23: 1.70}
-TERRE = (.335, .118, .046)                                                      # poussière de latérite
+TERRE = (.235, .090, .043)                                                      # poussière de latérite
 
 
 class Nd:
@@ -42,9 +42,9 @@ class Nd:
     def obj(s): return s.N.new("ShaderNodeTexCoord").outputs["Object"]
 
 
-def poussiere(n, col, rp, haut=.62, fort=.85, dessus=.10):
+def poussiere(n, col, rp, haut=.42, fort=.55, dessus=.08):
     """latérite : bas des jambes et souliers, un voile sur ce qui regarde le ciel"""
-    z = n.xyz(rp)[2]; b = n.bruit(rp, 9., 4., w=n.math("MULTIPLY", n.alea(), 40.)); bas = n.rampe(n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", b, .5), .55)), haut, .03, 0., fort)
+    z = n.xyz(rp)[2]; b = n.bruit(rp, 9., 4., w=n.math("MULTIPLY", n.alea(), 40.)); bas = n.math("MULTIPLY", n.rampe(n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", b, .5), .60)), haut, .02, 0., fort), n.rampe(n.bruit(rp, 21., 3., .6), .30, .62, .35, 1.))
     col = n.mix(bas, col, TERRE); up = n.xyz(n.N.new("ShaderNodeNewGeometry").outputs["Normal"])[2]; return n.mix(n.math("MULTIPLY", n.rampe(up, .35, .95), n.rampe(b, .40, .66, 0., dessus * 2)), col, TERRE)
 
 
@@ -52,7 +52,7 @@ def m_tissu(nom, habit, canal):
     m = material(nom, (.2, .2, .2), .88, Sheen_Weight=.12, Specular_IOR_Level=.25); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; uv = n.N.new("ShaderNodeTexCoord").outputs["UV"]
     c = n.attr(canal, True).outputs["Color"]; r = n.math("MULTIPLY", n.alea(), 60.); ao = n.img("%s/tex/%s_ao.jpg" % (N7, habit), uv).outputs[0]; v = n.bruit(rp, 3.2, 5., .6, r); f = n.bruit(rp, 46., 2., .6, r)
     c = n.mix(1., c, n.mix(n.rampe(v, .30, .72), (.70, .72, .76), (1.16, 1.12, 1.06)), "MULTIPLY"); c = n.mix(1., c, n.mix(f, (.86, .86, .86), (1.12, 1.12, 1.12)), "MULTIPLY"); c = n.mix(.75, c, ao, "MULTIPLY")
-    c = poussiere(n, c, rp, .66 if canal == "c_bas" else .10); n.L.new(c, n.p.inputs["Base Color"])
+    c = poussiere(n, c, rp, .46 if canal == "c_bas" else .10); n.L.new(c, n.p.inputs["Base Color"])
     nm = n.N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.25; n.L.new(n.img("%s/tex/%s_nor.jpg" % (N7, habit), uv).outputs[0], nm.inputs["Color"])
     n.L.new(n.bosse(n.bruit(rp, 13., 3., .5, r), .010, .55, nm.outputs[0]), n.p.inputs["Normal"]); return m
 
@@ -63,16 +63,16 @@ def m_gilet():
     zz = n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", n.bruit(rp, 7., 2., .5, r), .5), .020)); h = n.math("MAXIMUM", bande(zz, 1.035, .027), bande(zz, 1.185, .027)); vert = n.math("MULTIPLY", bande(ax, .118, .026), n.rampe(z, 1.19, 1.21)); b = n.math("MAXIMUM", h, vert)
     lis = n.math("MULTIPLY", n.math("MAXIMUM", n.math("MAXIMUM", bande(zz, 1.035, .040), bande(zz, 1.185, .040)), n.math("MULTIPLY", bande(ax, .118, .038), n.rampe(z, 1.19, 1.21))), n.math("SUBTRACT", 1., b))
     c = n.attr("c_gilet", True).outputs["Color"]; v = n.bruit(rp, 4.5, 5., .6, r); c = n.mix(1., c, n.mix(n.rampe(v, .28, .74), (.66, .66, .68), (1.10, 1.08, 1.05)), "MULTIPLY"); c = n.mix(n.math("MULTIPLY", lis, .55), c, (.16, .16, .15))
-    zip_ = n.math("MULTIPLY", n.rampe(ax, .007, .004), n.rampe(y, -.02, -.05)); c = n.mix(n.math("MULTIPLY", zip_, .8), c, (.03, .03, .03)); c = n.mix(b, c, n.mix(v, (.50, .50, .48), (.86, .86, .83)))
+    zip_ = n.math("MULTIPLY", n.rampe(ax, .007, .004), n.rampe(y, -.02, -.05)); c = n.mix(n.math("MULTIPLY", zip_, .8), c, (.03, .03, .03)); c = n.mix(b, c, n.mix(v, (.27, .28, .28), (.50, .51, .50)))
     n.L.new(poussiere(n, c, rp, .1, .8, .14), n.p.inputs["Base Color"]); n.L.new(n.rampe(b, 0., 1., .74, .34), n.p.inputs["Roughness"])
     pli = n.math("ADD", n.bruit(rp, 7.5, 3., .5, r), n.math("MULTIPLY", n.bruit(rp, 26., 3., .55, r), .30)); n.L.new(n.bosse(pli, .030, .75), n.p.inputs["Normal"]); return m
 
 
 def m_casque():
-    m = material("casque", (.8, .6, .1), .33, Coat_Weight=.35, Coat_Roughness=.12); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; r = n.math("MULTIPLY", n.alea(), 80.); c = n.attr("c_casque", True).outputs["Color"]
+    m = material("casque", (.8, .6, .1), .36, Coat_Weight=.22, Coat_Roughness=.14); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; r = n.math("MULTIPLY", n.alea(), 80.); c = n.attr("c_casque", True).outputs["Color"]
     a, b, d = n.bruit(rp, 9., 5., .62, r), n.bruit(rp, 34., 5., .7, r), n.bruit(rp, 3.0, 2., .5, r); c = n.mix(1., c, n.mix(d, (.80, .80, .80), (1.12, 1.10, 1.06)), "MULTIPLY")
     c = n.mix(n.rampe(b, .60, .72, 0., .55), c, (.42, .40, .36)); c = n.mix(n.rampe(a, .46, .74, 0., .42), c, TERRE); c = n.mix(n.rampe(b, .33, .27, 0., .6), c, (.10, .07, .05)); n.L.new(c, n.p.inputs["Base Color"])      # éraflures, poussière rouge, traces de doigts
-    n.L.new(n.math("ADD", n.rampe(a, .35, .75, .24, .58), 0.), n.p.inputs["Roughness"]); n.L.new(n.rampe(a, .4, .65, .45, .0), n.p.inputs["Coat Weight"]); n.L.new(n.bosse(b, .0012, .5), n.p.inputs["Normal"]); return m
+    n.L.new(n.math("ADD", n.rampe(a, .35, .75, .24, .58), 0.), n.p.inputs["Roughness"]); n.L.new(n.rampe(a, .4, .65, .28, .0), n.p.inputs["Coat Weight"]); n.L.new(n.bosse(b, .0012, .5), n.p.inputs["Normal"]); return m
 
 
 def m_peau():
@@ -82,7 +82,7 @@ def m_peau():
 
 def matieres():
     H = {}; mats = {"gilet": m_gilet(), "casque": m_casque(), "peau": m_peau(), "cheveux": material("cheveux", (.012, .009, .008), .55, Specular_IOR_Level=.4), "papier": material("papier", (.70, .68, .62), .8), "noir": material("noir", (.03, .028, .026), .5)}
-    s = material("soulier", (.055, .034, .022), .6); n = Nd(s); n.L.new(poussiere(n, (.055, .034, .022), n.attr("rp").outputs["Vector"], .30, .95, .30), n.p.inputs["Base Color"]); mats["soulier"] = s
+    s = material("soulier", (.020, .015, .012), .55); n = Nd(s); n.L.new(poussiere(n, n.mix(n.rampe(n.alea(), .55, .60), (.018, .015, .013), (.060, .032, .016)), n.attr("rp").outputs["Vector"], .20, .62, .16), n.p.inputs["Base Color"]); mats["soulier"] = s
     def tissu(h, c):
         if (h, c) not in H: H[h, c] = m_tissu("%s_%s" % (h, c), h, c)
         return H[h, c]
@@ -101,7 +101,7 @@ def personne(i, nom, mats, tissu, cles=True):
     me.vertices.add(nv); me.vertices.foreach_set("co", v.astype(np.float32).ravel()); me.loops.add(nl); me.loops.foreach_set("vertex_index", d["li"].astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set("loop_start", d["ls"].astype(np.int32))
     me.update(calc_edges=True); me.uv_layers.new(name="UVMap").data.foreach_set("uv", d["uv"].ravel()); me.attributes.new("rp", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d["rp"].ravel())
     for m in (mats["peau"], tissu(h, "c_haut"), tissu(h, "c_bas"), mats["gilet"], mats["soulier"], mats["casque"], mats["cheveux"], mats["papier"], mats["noir"]): me.materials.append(m)
-    me.polygons.foreach_set("material_index", d["mt"].astype(np.int32)); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)
+    mt = d["mt"].astype(np.int32).copy(); cz = np.add.reduceat(d["rp"][d["li"], 2], d["ls"]) / d["lt"]; mt[(mt == 1) & (cz < .70)] = 2; me.polygons.foreach_set("material_index", mt); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)
     if cles:
         o.shape_key_add(name="base")
         for q, c in enumerate(CLES): s = o.shape_key_add(name=c); s.data.foreach_set("co", (v + d["d"][q].astype(np.float32) * k).astype(np.float32).ravel()); s.slider_min = -1.; s.slider_max = 1.5
@@ -126,10 +126,10 @@ def semer(nom, objs, P, rz, ech, num, couleurs, bouge=None):
 
 # ------------------------------------------------------------------ garde-robe par bande (valeurs linéaires)
 PEAUX = np.array([(.095, .050, .030), (.062, .034, .021), (.135, .076, .046), (.044, .025, .017), (.110, .062, .040), (.078, .043, .028)])
-CASQUES = np.array([(.006, .250, .085), (.900, .500, .012), (.022, .130, .560)])
-HAUTS = [np.array([(.020, .110, .055), (.030, .150, .070), (.055, .085, .050), (.20, .19, .16), (.34, .33, .30), (.045, .060, .060)]), np.array([(.36, .27, .13), (.42, .36, .24), (.20, .19, .17), (.40, .39, .36), (.62, .40, .07), (.10, .12, .15)]), np.array([(.030, .085, .30), (.022, .055, .19), (.060, .150, .40), (.16, .20, .27), (.36, .38, .40), (.040, .110, .34)])]
-BAS = [np.array([(.022, .070, .040), (.050, .060, .045), (.090, .085, .070), (.028, .036, .050)]), np.array([(.19, .15, .09), (.12, .11, .10), (.055, .070, .100), (.24, .19, .11)]), np.array([(.024, .060, .20), (.020, .040, .110), (.030, .080, .26), (.055, .065, .085)])]
-GILETS = [(np.array([(.30, .60, .035), (.060, .42, .080), (.86, .20, .012)]), (.42, .40, .18)), (np.array([(.90, .56, .015), (.88, .22, .012), (.50, .66, .035)]), (.48, .42, .10)), (np.array([(.035, .170, .66), (.055, .24, .70), (.86, .21, .012)]), (.56, .30, .14))]
+CASQUES = np.array([(.006, .230, .072), (.700, .345, .004), (.016, .110, .560)])
+HAUTS = [np.array([(.018, .105, .050), (.028, .150, .062), (.050, .092, .040), (.020, .080, .060), (.26, .25, .22), (.030, .120, .045)]), np.array([(.46, .29, .075), (.42, .33, .17), (.58, .35, .045), (.35, .25, .12), (.66, .41, .050), (.13, .12, .115)]), np.array([(.026, .080, .31), (.020, .052, .20), (.045, .130, .40), (.11, .17, .29), (.30, .33, .38), (.032, .100, .36)])]
+BAS = [np.array([(.022, .070, .040), (.045, .062, .038), (.080, .085, .062), (.024, .036, .042)]), np.array([(.20, .15, .075), (.11, .10, .085), (.055, .062, .080), (.26, .19, .085)]), np.array([(.022, .058, .21), (.018, .038, .115), (.028, .078, .27), (.045, .060, .095)])]
+GILETS = [(np.array([(.26, .58, .020), (.030, .40, .070), (.84, .19, .010)]), (.46, .46, .08)), (np.array([(.86, .47, .006), (.86, .22, .008), (.50, .62, .020)]), (.64, .28, .08)), (np.array([(.026, .150, .66), (.045, .22, .70), (.84, .19, .010)]), (.60, .34, .06))]
 
 
 def habiller(bande, rng):

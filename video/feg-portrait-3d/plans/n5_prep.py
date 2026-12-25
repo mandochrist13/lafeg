@@ -88,12 +88,12 @@ if not os.path.exists(DON+"/courant.png") or "--tout" in sys.argv:
     c = [np.clip(128+46*v, 0, 255).astype(np.uint8) for v in (.55*fin_+.6*moyen+.25*bruit((GF.H, GF.W), 30, 9), .75*moyen+.65*large, large)]; cv2.imwrite(DON+"/courant.png", np.dstack(c[::-1])); np.save(DON+"/flux.npy", VC.astype(np.float16)); dit("courants")
 CO = cv2.imread(DON+"/courant.png")[..., ::-1].astype(f4)/255
 # ---------------------------------------------------------------- bancs de sable : fuseaux couchés dans le courant (x, y, longueur, largeur, hauteur, graine)
-BANCS = [(330, 215, 760, 120, 1.0, 1), (1000, 905, 520, 74, .8, 2), (-60, 150, 330, 60, .8, 3), (1260, 1430, 460, 70, .7, 4), (560, -270, 420, 60, .7, 5), (-640, -900, 420, 46, .7, 6), (-1010, 330, 460, 44, .7, 7), (1905, 1210, 420, 95, .9, 8), (260, 760, 420, 52, .55, 9)]
+BANCS = [(345, 205, 820, 66, .62, 1), (1010, 900, 560, 44, .55, 2), (760, 560, 700, 40, .50, 3), (1890, 1235, 520, 60, .60, 4), (-640, -905, 480, 34, .5, 5), (-900, 350, 420, 30, .5, 6)]
 def sable(G):
-    X, Y = G.XY(); S = np.full(X.shape, -4.0, f4); n = fbm(G, 70, 80, 4)
+    X, Y = G.XY(); S = np.full(X.shape, -4.0, f4); n = fbm(G, 120, 80, 4)
     for x, y, lo, la, ha, gr in BANCS:
-        v = GF.lire(VC, np.array([x]), np.array([y]))[0]; t = np.array([v[0], -v[1]]); t /= np.hypot(*t); a, b = (X-x)*t[0]+(Y-y)*t[1], -(X-x)*t[1]+(Y-y)*t[0]; b = b+.00035*(gr % 2*2-1)*a*a*(260/lo); u = a/(lo/2); w = la/2*np.clip(1-u*u, .02, 1)**.75*(1+.35*u); r = np.hypot(np.maximum(np.abs(u)-.0, 0)**2.2, b/w); S = np.maximum(S, ha*(1.05-r*1.15)+.16*n*np.clip(1.6-r, 0, 1))
-    return np.maximum(S, -4)
+        v = GF.lire(VC, np.array([x]), np.array([y]))[0]; t = np.array([v[0], -v[1]]); t /= max(np.hypot(*t), 1e-6); a, b = (X-x)*t[0]+(Y-y)*t[1], -(X-x)*t[1]+(Y-y)*t[0]; b = b+(gr % 2*2-1)*la*.75*(1-(a/(lo/2))**2)+la*.10*n; u = np.clip(a/(lo/2), -1.2, 1.2); w = la/2*np.maximum(1-np.abs(u)**2.0, 0)**.8*(1+.45*u); S = np.maximum(S, np.where(np.abs(u) < 1, ha*(1-(b/np.maximum(w, .6))**2), -4))
+    return cv2.GaussianBlur(np.maximum(S, -1.2), (0, 0), 1.0)
 SF = sable(GF)
 # ---------------------------------------------------------------- bâti, routes
 BAT = []
@@ -140,8 +140,8 @@ def peindre(G, d, dens, cv, s, bt=None, g=None, l=None):
     if bt is not None: b = cv2.GaussianBlur((bt > 0).astype(f4), (0, 0), 6/G.m); mel(lisse(b, .04, .30)*(.75+.2*n3), (176, 142, 104))
     if l is not None: mel(cv2.GaussianBlur(l, (0, 0), .7).astype(f4)/255*(.92+.1*n3), (164, 98, 58)); mel(cv2.GaussianBlur(cv2.dilate(g, np.ones((3, 3), np.uint8)), (0, 0), 1.2).astype(f4)/255*.8, (158, 108, 70)); mel(cv2.GaussianBlur(g, (0, 0), .6).astype(f4)/255, (86, 84, 82))
     mel((1-lisse(d, 3, 10))*lisse(d, -8, 0)*(.75+.25*n1), (128, 104, 72)); mel(lisse(-d, 0, 3)*1.0, (120, 102, 70))
-    if s is not None: mel(lisse(s, -.25, .10)*(d < 2), (150, 126, 92)); mel(lisse(s+.05*n3, .08, .38)*(d < 2), (206, 186, 150)); mel(lisse(s+.10*n1, .45, .9)*(d < 2)*.5, (220, 204, 172))
-    C *= (1+.07*n3+.05*n1)[..., None]; cv2.imwrite(DON+"/sol_%s.png" % G.nom, C.clip(0, 255).astype(np.uint8)[..., ::-1])
+    if s is not None: mel(lisse(s, -.35, .05)*(d < 2), (128, 110, 82)); mel(lisse(s+.02*n1, .05, .34)*(d < 2), (196, 180, 150))
+    C *= (1+(.07*n3+.05*n1)*np.where((d < 2), .35, 1))[..., None]; cv2.imwrite(DON+"/sol_%s.png" % G.nom, C.clip(0, 255).astype(np.uint8)[..., ::-1])
 X, Y = GV.XY(); BV = bati(GV); gv, lv = voies(GV); r_ = lambda im: GF.lire(im, X, Y); peindre(GV, r_(DF), r_(DENS), r_(CV), r_(SF), BV, gv, lv); del X, Y; peindre(GF, DF, DENS, CV, SF, BF, g, l); peindre(GL, DL, np.zeros_like(DL), CL, None); dit("sols")
 # ---------------------------------------------------------------- vue : ne garder que ce que la caméra peut voir
 def vu(x, y, marge=37.5, rmin=250):
@@ -183,4 +183,4 @@ cv2.imwrite(DON+"/ciel.hdr", S[..., ::-1].astype(f4)); t = S[H_//4:H_//2+40]; cv
 im = cv2.imread(DON+"/sol_fleuve.png"); im[(DF < 0) & (SF < 0)] = (150, 140, 90); cc = cv2.imread(DON+"/courant.png"); k = (DF < 0) & (SF < 0); im[k] = (im[k]*.4+cc[k][:, 1:2]*.6).astype(np.uint8); im[BF > 0] = 235; cv2.imwrite(RACINE+"/epreuves/n5/sols.jpg", cv2.resize(im, None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA)); dit("FINI")
 # ---------------------------------------------------------------- brume basse : creux du relief, eaux dormantes, rives ; nappes étirées par la brise
 B = Grille("brume", *GRILLES["loin"][:4], 42.0); X, Y = B.XY(); z = GL.lire(cv2.GaussianBlur(ZL, (0, 0), 3), X, Y); creux = np.clip((cv2.GaussianBlur(z, (0, 0), 14)-z)/9, -1.2, 1.2); d = GL.lire(DL, X, Y); nn = .75*fbm(B, 1500, 201, 4)+.55*cv2.resize(fbm(B, 700, 205, 3)[:, ::2], (B.W, B.H), interpolation=cv2.INTER_CUBIC); de = cv2.GaussianBlur(GL.lire(cv2.GaussianBlur(np.zeros_like(DL), (0, 0), 1), X, Y), (0, 0), 1)
-vi = np.exp(-(np.hypot((X+700)/2300, (Y+900)/1700))**4); a = .30+.34*creux+.40*nn+.22*np.exp(-((d-20)/160)**2)-.55*vi; np.save(DON+"/brume.npy", np.clip(a, 0, 1.4).astype(f4)); cv2.imwrite(RACINE+"/epreuves/n5/brume.jpg", (np.clip(a, 0, 1.4)/1.4*255).astype(np.uint8)); dit("brume")
+vi = np.exp(-(np.hypot((X+700)/2300, (Y+900)/1700))**4); a = .30+.34*creux+.40*nn+.22*np.exp(-((d-20)/160)**2)-.75*vi; np.save(DON+"/brume.npy", np.clip(a, 0, 1.4).astype(f4)); cv2.imwrite(RACINE+"/epreuves/n5/brume.jpg", (np.clip(a, 0, 1.4)/1.4*255).astype(np.uint8)); dit("brume")

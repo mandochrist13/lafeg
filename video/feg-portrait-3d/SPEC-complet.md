@@ -13,15 +13,15 @@ planche : `out/planche_ex/planche.jpg`) et a répondu : « Ok, l'extrait me pla�
 | p3 (existe) | 132 | 12,75 | « Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons. » | Bureau en okoumé, lunettes, photo encadrée |
 | n2 | 113 | 18,25 | « Pour le comprendre, il faut remonter le temps. Né en 1959, » | Montre de gousset : les aiguilles et l'année reculent jusqu'à 1959 |
 | n3 | 138 | 22,96 | « il débute modestement, avec Mika Transports : produits pétroliers et gaz. » | Vieux camion sur une piste de latérite, à l'aube |
-| n4 | 77 | 28,71 | « Puis Mika Services : hydrocarbures et BTP. » | Rouleau d'acier sur le bitume brûlant |
+| n4 | 77 | 28,71 | « Puis Mika Services : hydrocarbures et BTP. » | Rouleau d'acier sur le bitume brûlant ; tout finit dans la vapeur blanche |
 | n5 | 122 | 31,92 | « En 2009, à Lambaréné, le pays découvre son savoir-faire. » | La brume s'ouvre sur l'Ogooué et la ville |
 | n6 | 153 | 37,00 | « Trois ans plus tard, il réunit ses sociétés sous une seule bannière : la Holding A.C.K. » | Huit plaques de laiton s'empilent, puis celle de la Holding ACK |
-| n7 | 153 | 43,38 | « Près de mille salariés. Et, derrière eux, des milliers de familles gabonaises. » | La foule dessine le Gabon |
+| n7 | 153 | 43,38 | « Près de mille salariés. Et, derrière eux, des milliers de familles gabonaises. » | Mille casques vus du ciel ; le soleil revient et leurs ombres sont celles de familles |
 | n8 | 107 | 49,75 | « Carrefour Acaé, échangeur du Camp de Gaulle, front de mer : » | Maquette de Libreville en bois : trois lieux s'allument |
 | p4 (existe) | 108 | 54,21 | « Chantier après chantier, le nouveau visage de la capitale se dessine. » | Libreville s'allume, vue de la mer |
 | n9a | 107 | 58,71 | « À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : » | Un homme de dos au pupitre ; les micros de la salle s'allument, rang après rang |
 | n9b | 77 | 63,17 | « 258 recommandations en 2026. » | Les pages défilent jusqu'à la 258e |
-| n10 | 153 | 66,38 | « Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique. » | La forteresse en plein soleil, le drapeau |
+| n10 | 153 | 66,38 | « Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique. » | La forteresse en plein soleil, le drapeau (n10) ; ou la côte qui dessine le drapeau (n10b) |
 | p5 (existe) | 138 | 72,75 | « Alain-Claude Kouakoua. Un nom qui suffit à lui-même. » | Son nom en lettres de laiton sur un mur de bois |
 
 **La lumière avance** : aube (p1, n1) → la porte s'ouvre (p2) → le jour sur le bureau (p3) → le temps recule (n2) → une journée entière, de l'aube des débuts (n3) au grand jour (n4, n5), à l'après-midi (n6),

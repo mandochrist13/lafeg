@@ -1,0 +1,237 @@
+"""Plan n6 « Une seule bannière » : à l'entrée d'un immeuble, sur un mur de travertin au soleil d'après-midi, huit plaques de laiton gravées tombent l'une après l'autre dans deux rails de bronze et s'empilent ;
+une neuvième, plus large et plus haute, HOLDING ACK, s'abat au sommet et verrouille l'ensemble. (24 i/s, 153 images)
+Mesures, instants, chutes et caméra : n6_commun.py. Préparation, une fois : n6_logos.py, n6_gravures.py, n6_textures.py → lib/n6/."""
+import sys, os; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(H_, "..", "tools"), H_]
+from b3d import *
+import numpy as np, n6_commun as C6
+from mathutils.geometry import tessellate_polygon
+S = reset(); rng = np.random.default_rng(606); L6 = os.path.join(LIB, "n6"); E_ = lambda k, d: float(os.environ.get(k, d)); LAST = C6.LAST
+S.render.use_texture_cache = S.render.use_auto_generate_texture_cache = not os.environ.get("SANS_TX")      # textures filtrées selon la distance : pas de grouillement
+# ---------------------------------------------------------------- nœuds
+def tree(m): nt = m.node_tree; return nt, nt.nodes, nt.links, principled(m)
+def node(nt, typ, inp=None, **pr):
+    n = nt.nodes.new(typ)
+    for k, v in pr.items(): setattr(n, k, v)
+    for k, v in (inp or {}).items():
+        if isinstance(v, bpy.types.NodeSocket): nt.links.new(v, n.inputs[k])
+        else: n.inputs[k].default_value = v
+    return n
+def math_(nt, op, a, b=0., c=0., clamp=False): return node(nt, "ShaderNodeMath", {0: a, 1: b, 2: c}, operation=op, use_clamp=clamp).outputs[0]
+def ramp(nt, v, a, b, lo=0., hi=1.): return node(nt, "ShaderNodeMapRange", {0: v, 1: a, 2: b, 3: lo, 4: hi}, clamp=True).outputs[0]
+def mixc(nt, f, a, b, mode="MIX"):
+    n = nt.nodes.new("ShaderNodeMix"); n.data_type, n.blend_type = "RGBA", mode
+    for k, v in ((0, f), (6, a), (7, b)):
+        if isinstance(v, bpy.types.NodeSocket): nt.links.new(v, n.inputs[k])
+        else: n.inputs[k].default_value = v if k == 0 else (*v, 1)
+    return n.outputs[2]
+def image(nt, path, vec, data=True, ext="EXTEND"):
+    im = bpy.data.images.load(path, check_existing=True)
+    if data: im.colorspace_settings.name = "Non-Color"
+    return node(nt, "ShaderNodeTexImage", {0: vec}, image=im, extension=ext).outputs[0]
+def rvb(nt, c): n = node(nt, "ShaderNodeSeparateColor", {0: c}); return n.outputs[0], n.outputs[1], n.outputs[2]
+def bruit(nt, vec, ech, detail=3., **k): return node(nt, "ShaderNodeTexNoise", {"Vector": vec, "Scale": ech, "Detail": detail, **k}).outputs[0]
+
+# ---------------------------------------------------------------- laiton massif brossé : reflet étiré en travers des rayures (lobe net) et voile des micro-rayures et de l'oxyde (lobe large), qui prend le soleil et l'ombre du palmier
+AT = json.load(open(L6+"/laiton.json"))
+def laiton(nom="laiton", clair=(.930, .665, .262), sombre=(.330, .215, .085), atlas=True):
+    m = material(nom, clair, .25, 1.0); nt, N, L, p = tree(m); out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); geo = node(nt, "ShaderNodeNewGeometry"); pres = ramp(nt, node(nt, "ShaderNodeCameraData").outputs["View Distance"], 1.1, 2.6, 1., .35)
+    if atlas: P, V, D = rvb(nt, image(nt, L6+"/laiton.png", node(nt, "ShaderNodeUVMap", uv_map="UV").outputs[0]))
+    else: q = node(nt, "ShaderNodeTexCoord").outputs["Object"]; P, V, D = ramp(nt, bruit(nt, q, 90., 5.), .3, .8, .2, .8), bruit(nt, q, 300., 3.), bruit(nt, q, 900., 2.)
+    c = mixc(nt, ramp(nt, P, .05, .95, 0, 1), clair, sombre); L.new(c, p.inputs["Base Color"])
+    rug = math_(nt, "ADD", math_(nt, "MULTIPLY_ADD", math_(nt, "SUBTRACT", V, .5), E_("CONTRASTE", .55), E_("RUG", .190)), math_(nt, "MULTIPLY", P, .10)); L.new(node(nt, "ShaderNodeClamp", {0: rug, 1: .10, 2: .75}).outputs[0], p.inputs["Roughness"])
+    fc = ramp(nt, math_(nt, "ABSOLUTE", node(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["True Normal"]}).outputs[1]), .55, .8); tg = node(nt, "ShaderNodeCombineXYZ", {1: math_(nt, "SUBTRACT", 1., fc), 2: fc}).outputs[0]
+    p.inputs["Anisotropic"].default_value = E_("ANISO", .82); L.new(tg, p.inputs["Tangent"])
+    b = node(nt, "ShaderNodeBump", {"Height": D, "Distance": E_("RELIEF", .000014), "Strength": pres}); L.new(b.outputs[0], p.inputs["Normal"])
+    v = node(nt, "ShaderNodeBsdfMetallic") if False else node(nt, "ShaderNodeBsdfAnisotropic", {"Color": mixc(nt, .35, c, (.62, .50, .30)), "Roughness": .62, "Normal": b.outputs[0]}, distribution="GGX")
+    dif = node(nt, "ShaderNodeBsdfDiffuse", {"Color": mixc(nt, .5, c, (.42, .31, .16)), "Roughness": .6, "Normal": b.outputs[0]})
+    m1 = node(nt, "ShaderNodeMixShader", {0: E_("VOILE", .17), 1: p.outputs[0], 2: v.outputs[0]}); m2 = node(nt, "ShaderNodeMixShader", {0: math_(nt, "MULTIPLY_ADD", P, .16, E_("OXYDE", .030)), 1: m1.outputs[0], 2: dif.outputs[0]}); L.new(m2.outputs[0], out.inputs["Surface"]); return m
+LAITON = laiton()
+def noir():
+    m = material("email_noir", (.012, .011, .010), .42, 0.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeTexCoord").outputs["Object"]; n = bruit(nt, q, 700., 4.); L.new(ramp(nt, n, .3, .7, .30, .60), p.inputs["Roughness"]); L.new(mixc(nt, ramp(nt, bruit(nt, q, 160., 5.), .5, .8), (.011, .010, .009), (.040, .034, .024)), p.inputs["Base Color"]); return m
+NOIR = noir()
+def bronze(nom="bronze", c0=(.125, .080, .046), c1=(.045, .030, .020), usure=(.56, .38, .20)):
+    """bronze patiné, gras : sombre dans les creux, poli par le frottement sur les arêtes (attribut « bord »)."""
+    m = material(nom, c0, .4, 1.0); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; n1, n2 = bruit(nt, q, 38., 6.), bruit(nt, q, 420., 3.)
+    b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]; us = math_(nt, "MULTIPLY", ramp(nt, math_(nt, "MULTIPLY_ADD", n1, .9, math_(nt, "SUBTRACT", b, .55)), .30, .75), b); c = mixc(nt, ramp(nt, n1, .32, .70), c1, c0); L.new(mixc(nt, us, c, usure), p.inputs["Base Color"])
+    L.new(math_(nt, "ADD", ramp(nt, n1, .3, .7, .30, .52), math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n2, .5), .22)), p.inputs["Roughness"]); L.new(node(nt, "ShaderNodeBump", {"Height": n2, "Distance": .00006, "Strength": .8}).outputs[0], p.inputs["Normal"]); return m
+BRONZE = bronze()
+
+# ---------------------------------------------------------------- géométrie : contours extrudés, arêtes cassées, gravure en creux
+def decale(p, d):
+    """contour décalé de d vers sa gauche (vers l'intérieur pour un contour direct)."""
+    e = np.roll(p, -1, 0)-p; e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12); n1 = np.stack([-e[:, 1], e[:, 0]], 1); n0 = np.roll(n1, 1, 0); m = (n0+n1)/np.maximum(1+(n0*n1).sum(1), .30)[:, None]; return p+m*d
+def rect(l, h, r=.0016, n=5, cx=0., cz=0.):
+    a = np.linspace(0, np.pi/2, n+1); return np.concatenate([np.stack([cx+sx*(l/2-r)+r*np.cos(a+t), cz+sz*(h/2-r)+r*np.sin(a+t)], 1) for sx, sz, t in ((1, 1, 0), (-1, 1, np.pi/2), (-1, -1, np.pi), (1, -1, 1.5*np.pi))])
+def cercle(r, n=28, cx=0., cz=0.): a = np.arange(n)*math.tau/n; return np.stack([cx+r*np.cos(a), cz+r*np.sin(a)], 1)
+class Solide:
+    def __init__(s): s.V, s.F, s.N, s.M, s.B = [], [], [], [], []
+    def anneau(s, P, y): i = len(s.V); s.V += [(q[0], y, q[1]) for q in P]; return i
+    def face(s, idx, nrm, m, b=0.): s.F.append(tuple(idx)); s.N.append(nrm); s.M.append(m); s.B.append(b)
+    def plan(s, polys, dep, ny, m):
+        """face plane (triangles) limitée par polys[0], percée par les autres."""
+        flat = np.concatenate(polys); idx = [i0+j for P, i0 in zip(polys, dep) for j in range(len(P))]
+        for a, b, c in tessellate_polygon([[Vector((q[0], q[1], 0)) for q in P] for P in polys]):
+            ar = (flat[b][0]-flat[a][0])*(flat[c][1]-flat[a][1])-(flat[c][0]-flat[a][0])*(flat[b][1]-flat[a][1])
+            if abs(ar) > 1e-13: s.face((idx[a], idx[b], idx[c]), [(0, ny, 0)]*3, m)
+    def paroi(s, P, niveaux, m, bord=None):
+        """parois le long d'un contour ; niveaux : (décalage, y, inclinaison de la normale vers l'avant en degrés). Normale vers la DROITE du contour (dehors)."""
+        n = len(P); e = np.roll(P, -1, 0)-P; e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12); en = np.stack([e[:, 1], -e[:, 0]], 1); pn = np.roll(en, 1, 0); vif = (en*pn).sum(1) < math.cos(math.radians(26)); av = en+pn; av /= np.maximum(np.linalg.norm(av, axis=1, keepdims=True), 1e-9)
+        na = np.where(vif[:, None], en, av); nb = np.where(np.roll(vif, -1)[:, None], en, np.roll(av, -1, 0)); R = [s.anneau(decale(P, d) if d else P, y) for d, y, _ in niveaux]
+        for i, ((r0, (_, _, t0)), (r1, (_, _, t1))) in enumerate(zip(zip(R, niveaux), zip(R[1:], niveaux[1:]))):
+            c0, s0, c1, s1 = math.cos(math.radians(t0)), -math.sin(math.radians(t0)), math.cos(math.radians(t1)), -math.sin(math.radians(t1)); mm = m[i] if isinstance(m, (list, tuple)) else m
+            for j in range(n): k = (j+1) % n; a, b = na[j], nb[j]; s.face((r0+j, r0+k, r1+k, r1+j), [(a[0]*c0, s0, a[1]*c0), (b[0]*c0, s0, b[1]*c0), (b[0]*c1, s1, b[1]*c1), (a[0]*c1, s1, a[1]*c1)], mm, bord if bord and i else 0.)
+        return R
+    def bloc(s, P, y0, y1, bis, m=0, nb=3, dos=True, trous=(), bordv=1.):
+        """prisme plein de contour P (direct) du dos y0 à la face y1 < y0, arêtes arrondies ; trous : contours (sens inverse) déjà posés dans la face, avec leur rang."""
+        niv = [(0., y0, 0.)]+[(bis*(1-math.cos(a)), y1+bis*(1-math.sin(a)), math.degrees(a)) for a in np.linspace(0, math.pi/2, nb+1)]; R = s.paroi(P, niv, m, bordv)
+        s.plan([decale(P, bis)]+[t for t, _ in trous], [R[-1]]+[i for _, i in trous], -1, m)
+        if dos: s.plan([P], [R[0]], 1, m)
+    def grave(s, ext, trous, y1, prof, m, fond, bis=.00022, percees=()):
+        """creux dans la face y1 : ext (direct) et ses îlots (sens inverse). → liste (contour inversé, rang) à percer dans la face."""
+        out, bas = [], []
+        for i, P in enumerate([ext]+list(trous)):
+            Q = P[::-1]; e = decale(Q, bis); R = s.paroi(Q, [(bis, y1, 78.), (bis*.35, y1+bis*.35, 45.), (0., y1+bis, 8.), (0., y1+prof, 0.)], [m, m, fond])    # Q : métal à gauche, vide à droite
+            bas.append((P, len(s.V))); s.anneau(P, y1+prof); (out.append((e, R[0])) if i == 0 else s.plan([e]+[t for t, _ in percees], [R[0]]+[r for _, r in percees], -1, m))
+        s.plan([p for p, _ in bas], [i for _, i in bas], -1, fond); return out
+    def vis(s, cx, cz, r, y, m, creux, a, saillie=0.):
+        """vis fraisée fendue, posée dans son logement ; a : angle de la fente."""
+        t = cercle(r+.0003, 30, cx, cz); bas = s.anneau(t, y+.0012); s.plan([t], [bas], -1, creux); u = np.array([math.cos(a), math.sin(a)]); v = np.array([-u[1], u[0]]); f = r*.16
+        for sg in (-1, 1):
+            w = np.linspace(math.asin(f/r), math.pi-math.asin(f/r), 15); P = np.array([(cx, cz)+r*(math.cos(q)*u+math.sin(q)*v*sg) for q in w]); P = P if sg > 0 else P[::-1]
+            s.bloc(P, y+.0011, y+.00012-saillie, .00022 if not saillie else r*.16, m, 2, False, bordv=.8)
+    def objet(s, nom, mats, uv=None, loc=(0, 0, 0)):
+        V = np.array(s.V); F, NN = [], []
+        for f, n in zip(s.F, s.N):                                    # sens de parcours accordé à la normale voulue
+            P = V[list(f)]; g = np.zeros(3)
+            for i in range(1, len(f)-1): g += np.cross(P[i]-P[0], P[i+1]-P[0])
+            if g@np.mean(n, 0) < 0: f, n = f[::-1], n[::-1]
+            F.append(f); NN += list(n)
+        me = bpy.data.meshes.new(nom); me.from_pydata(V.tolist(), [], F)
+        for q in mats: me.materials.append(q)
+        me.polygons.foreach_set("material_index", s.M); me.polygons.foreach_set("use_smooth", [True]*len(F)); me.attributes.new("bord", "FLOAT", "FACE").data.foreach_set("value", np.array(s.B, np.float32))
+        if uv: idx = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", idx); me.uv_layers.new(name="UV").data.foreach_set("uv", uv(V[idx]).astype(np.float32).ravel())
+        me.update(); me.normals_split_custom_set([Vector(n).normalized() for n in NN]); o = link(bpy.data.objects.new(nom, me)); o.location = loc; return o
+
+# ---------------------------------------------------------------- les neuf plaques
+GRAV = json.load(open(L6+"/gravures.json")); PL = []
+for k, g in enumerate(GRAV):
+    ban = k == 8; l, h = (C6.T_LARG, C6.T_HAUT) if ban else (C6.LARG, C6.HAUT); ep = C6.T_EPAIS if ban else C6.EPAIS; s = Solide(); y1 = -ep/2; percees = []
+    for p in g["pieces"]: percees += s.grave(np.array(p["outer"]), [np.array(q) for q in p["trous"]], y1, .0010 if ban else .00075, 0, 1, .00030 if ban else .00020)
+    vx, vz, rv = (l/2-.0225, .045, .0050) if ban else (l/2-.0215, .0132, .0036)
+    for sx in (-1, 1):
+        for sz in (-1, 1): c = cercle(rv+.0003, 30, sx*vx, sz*vz); percees += s.grave(c, [], y1, .0013, 0, 1, .00016); s.vis(sx*vx, sz*vz, rv, y1, 0, 1, rng.uniform(0, math.pi))
+    if ban:                                                           # filet gravé tout autour : c'est la plaque de la maison mère ; la face intérieure est percée par le logo et les vis
+        a, b = rect(l-.0165, h-.0165, .0030, 5), rect(l-.0190, h-.0190, .0020, 5); percees = s.grave(a, [b[::-1]], y1, .0007, 0, 1, .00018, percees)
+    s.bloc(rect(l, h, .0022 if ban else .0015), ep/2, y1, .0013 if ban else .0008, 0, 4, True, percees)
+    y0, hpx = AT["rangs"][k]; f = lambda V, y0=y0, hpx=hpx, h=h: np.stack([V[:, 0]/AT["wm"]+.5, 1-(y0+np.clip((h/2-V[:, 2])*AT["metre"], .5, hpx-.5))/AT["haut"]], 1)
+    o = s.objet("plaque_%d" % k, [LAITON, NOIR], f); o.rotation_mode = "XYZ"; PL.append(o)
+def place(f):
+    t = C6.sec(f)
+    for k, o in enumerate(PL):
+        dx, dy, z, tx, tz, ry = C6.pose(k, t); ban = k == 8; o.location = (dx, dy+((C6.T_DOS+C6.T_FACE) if ban else (C6.DOS+C6.FACE))/2, z+(C6.T_HAUT if ban else C6.HAUT)/2); o.rotation_euler = (tx, ry, tz)
+
+# ---------------------------------------------------------------- rails en U, pattes vissées, butée
+def profil(nom, pts, z0, z1, mat, bis=.0006):
+    """profil fermé (x, y) tiré le long de z, arêtes arrondies par biseau."""
+    n = len(pts); V = [(x, y, z) for z in (z0, z1) for x, y in pts]; F = [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]+[tuple(range(n))[::-1], tuple(range(n, 2*n))]; me = bpy.data.meshes.new(nom); me.from_pydata(V, [], F); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    r = bmesh.ops.bevel(bm, geom=list(bm.edges)+list(bm.verts), offset=bis, segments=3, profile=.5, affect="EDGES", clamp_overlap=True); at = bm.faces.layers.float.new("bord")
+    for f in r["faces"]: f[at] = 1.
+    bm.to_mesh(me); bm.free(); me.materials.append(mat); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); o = link(bpy.data.objects.new(nom, me)); w = o.modifiers.new("n", "WEIGHTED_NORMAL"); w.keep_sharp = False; return o
+RI, RE, LV, DS = C6.RAIL_INT, C6.RAIL_EXT, C6.LEVRE, C6.DOS; FIXES = []
+for sx in (-1, 1):
+    U = [(RE, 0.), (RE, LV), (RI, LV), (RI, LV+.0026), (.3014, LV+.0026), (.3014, DS+.0014), (RI, DS+.0014), (RI, 0.)]; FIXES.append(profil("rail_%d" % sx, [(sx*x, y) for x, y in U], -.0005, 1.40, BRONZE))
+    for z in C6.PATTES:
+        s = Solide(); a = rng.normal(0, .02); s.bloc(rect(.034, .030, .003, 5), 0., -.0042, .0007, 0); s.vis(0., 0., .0052, -.0042, 0, 0, rng.uniform(0, math.pi), .0016); o = s.objet("patte", [BRONZE, NOIR], loc=(sx*(C6.PATTE_X), 0, z+rng.normal(0, .0008))); o.rotation_euler[1] = a; FIXES.append(o)
+bl, bh, bs = C6.BUTEE; s = Solide(); s.bloc(rect(2*bl, bh, .0025, 5), 0., -bs, .0014, 0, 4)
+for x in (-.285, -.004, .283): s.vis(x, -.0005, .0062, -bs, 0, 0, rng.uniform(0, math.pi), .0020)
+FIXES.append(s.objet("butee", [BRONZE, NOIR], loc=(0, 0, -bh/2)))
+
+# ---------------------------------------------------------------- mur de travertin, en panneaux
+def pierre():
+    m = material("travertin", (.70, .62, .50), .6); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; x0, x1, z0, z1 = C6.PIERRE; s = node(nt, "ShaderNodeSeparateXYZ", {0: q}); uv = node(nt, "ShaderNodeCombineXYZ", {0: ramp(nt, s.outputs[0], x0-(x1-x0), x1+(x1-x0), -1, 2), 1: ramp(nt, s.outputs[2], z0-(z1-z0), z1+(z1-z0), -1, 2)}).outputs[0]
+    L.new(image(nt, L6+"/pierre_col.jpg", uv, False, "MIRROR"), p.inputs["Base Color"]); r, v, _ = rvb(nt, image(nt, L6+"/pierre_don.png", uv, True, "MIRROR")); L.new(v, p.inputs["Roughness"]); p.inputs["Specular IOR Level"].default_value = .42; p.inputs["Diffuse Roughness"].default_value = .35
+    b = node(nt, "ShaderNodeBump", {"Height": r, "Distance": E_("PORES", .0022), "Strength": .9}); L.new(b.outputs[0], p.inputs["Normal"]); return m
+PIERRE = pierre(); j = C6.JOINT/2
+for i, (x0, x1, z0, z1) in enumerate(C6.PANNEAUX):
+    bout = abs(x1-C6.COIN) < 1e-6; s = Solide(); a, b, c, d = x0+j, x1-(0 if bout else j), z0+j, z1-j; s.bloc(np.array([[a, c], [b, c], [b, d], [a, d]])-[(a+b)/2, (c+d)/2], .028, 0., .0011, 0, 3); o = s.objet("panneau_%d" % i, [PIERRE], loc=((a+b)/2, abs(rng.normal(0, .0004)), (c+d)/2)); w = np.radians(rng.normal(0, .035, 2)); o.rotation_euler = (w[0], 0, w[1]*.6); FIXES.append(o)
+MORT = material("mortier", (.33, .28, .21), .9); FIXES.append(box("joints", (2.7, .03, 2.2), (C6.COIN-1.35-.004, .0195, .235), MORT))
+# ---------------------------------------------------------------- à droite, l'entrée : tableau de pierre, montant de bronze, vitre qui reflète la rue, poignée
+RETOUR = .17; box("tableau", (.05, RETOUR+.2, 2.2), (C6.COIN-.0255, .028+(RETOUR+.2)/2, .235), PIERRE, .002)
+ANO = material("alu_bronze", (.055, .040, .030), .34, 1.); box("montant", (.062, .05, 2.6), (C6.COIN+.036, RETOUR+.022, .3), ANO, .0025); box("parclose", (.012, .02, 2.6), (C6.COIN+.071, RETOUR+.024, .3), ANO, .0015)
+def vitre():
+    m = bpy.data.materials.new("vitre"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); lw = node(nt, "ShaderNodeLayerWeight", {0: .5}).outputs["Facing"]; g = node(nt, "ShaderNodeBsdfAnisotropic", {"Color": (.86, .93, 1., 1), "Roughness": .035}, distribution="GGX"); t = node(nt, "ShaderNodeBsdfTransparent", {"Color": (.42, .45, .44, 1)})
+    q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; b = node(nt, "ShaderNodeBump", {"Height": bruit(nt, q, 2.2, 1.), "Distance": .0011, "Strength": 1.}); nt.links.new(b.outputs[0], g.inputs["Normal"]); f = math_(nt, "ADD", E_("VITRE", .17), math_(nt, "MULTIPLY", math_(nt, "POWER", lw, 4.), .6), 0., True); nt.links.new(node(nt, "ShaderNodeMixShader", {0: f, 1: t.outputs[0], 2: g.outputs[0]}).outputs[0], o.inputs[0]); return m
+mesh("vitre", [(C6.COIN+.07, RETOUR+.024, -1.), (C6.COIN+1.4, RETOUR+.024, -1.), (C6.COIN+1.4, RETOUR+.024, 1.6), (C6.COIN+.07, RETOUR+.024, 1.6)], [(0, 1, 2, 3)], vitre())
+def hall():
+    m = bpy.data.materials.new("hall"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); q = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeNewGeometry").outputs["Position"]}); lampe = lambda x, z, r: ramp(nt, math_(nt, "SQRT", math_(nt, "ADD", math_(nt, "POWER", math_(nt, "SUBTRACT", q.outputs[0], x), 2.), math_(nt, "POWER", math_(nt, "SUBTRACT", q.outputs[2], z), 2.))), r*.4, r, 1., 0.)
+    v = math_(nt, "ADD", ramp(nt, q.outputs[2], -.6, 1.2, .02, .09), math_(nt, "MULTIPLY", lampe(2.35, .30, 1.1), .10)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .66, .36, 1), "Strength": v}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+FOND = mesh("hall", [(.3, 2.6, -1.4), (4.5, 2.6, -1.4), (4.5, 2.6, 2.), (.3, 2.6, 2.)], [(0, 1, 2, 3)], hall()); FOND.visible_diffuse = FOND.visible_glossy = False
+box("hall_noir", (.02, 3., 4.), (C6.COIN-.02, 1.75, .3), material("nuit", (.01, .008, .006), .9))
+POIGNEE = laiton("poignee", (.80, .56, .24), (.25, .14, .05), False)
+bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=.0125, depth=.62, location=(C6.COIN+.128, RETOUR-.052, .245)); bpy.context.object.data.materials.append(POIGNEE); bpy.ops.object.shade_smooth()
+for z in (-.02, .51): bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=.008, depth=.075, location=(C6.COIN+.128, RETOUR-.015, z), rotation=(math.pi/2, 0, 0)); bpy.context.object.data.materials.append(POIGNEE)
+
+# ---------------------------------------------------------------- palmier : hors champ, il ne donne que son ombre ; deux palmes floues en premier plan
+def feuille():
+    m = bpy.data.materials.new("palme"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); a = node(nt, "ShaderNodeAttribute", attribute_name="teinte").outputs["Fac"]; c = mixc(nt, a, (.030, .085, .016), (.105, .185, .036)); d = node(nt, "ShaderNodeBsdfDiffuse", {"Color": c}); t = node(nt, "ShaderNodeBsdfTranslucent", {"Color": mixc(nt, .5, c, (.20, .33, .03))}); g = node(nt, "ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": .34}, distribution="GGX")
+    m1 = node(nt, "ShaderNodeMixShader", {0: .42, 1: d.outputs[0], 2: t.outputs[0]}); m2 = node(nt, "ShaderNodeMixShader", {0: .045, 1: m1.outputs[0], 2: g.outputs[0]}); nt.links.new(m2.outputs[0], o.inputs[0]); return m
+FEUILLE = feuille()
+def palme(nom, L=2., n=58, larg=.030, lf=.52, tombe=.35, g=0, creux=.0):
+    """une palme : axe x, retombant ; folioles pliées, plus courtes aux deux bouts, inégales."""
+    r = np.random.default_rng(900+g); V, T = [], []; ax = lambda u: np.array([L*(u-.10*tombe*u**3), 0., L*(-tombe*.62*u**2.2)]); up = np.array([0, 0, 1.])
+    for u in np.linspace(0, 1, 15)[:-1]:
+        a, b = ax(u), ax(u+1/14); w0, w1 = .013*(1-u)+.0025, .013*(1-u-1/14)+.0025; V.append([a+[0, -w0, 0], b+[0, -w1, 0], b+[0, w1, 0], a+[0, w0, 0]]); T.append(.9)
+    for i in range(n):
+        u = .10+.90*((i+.5+r.uniform(-.25, .25))/n)**.92; p = ax(u); tg = ax(min(1., u+.01))-ax(u-.01); tg /= np.linalg.norm(tg)
+        for sg in (-1, 1):
+            if r.random() < .04: continue
+            l_ = lf*(math.sin(math.pi*min(1., .16+.80*u))**.75)*r.uniform(.86, 1.08); an = math.radians(58-34*u+r.normal(0, 4)); d = tg*math.cos(an)+np.array([0, sg*math.sin(an), 0])+up*(.16-creux+r.normal(0, .05)); d /= np.linalg.norm(d); lat = np.cross(d, up); lat /= np.linalg.norm(lat); w = larg*r.uniform(.8, 1.1); q = []; te = r.uniform(0, 1)
+            for t in np.linspace(0, 1, 6): c = p+d*l_*t-up*l_*(.34+r.uniform(-.02, .02))*t**2.1; e = lat*w*.5*(math.sin(math.pi*min(1, .12+.80*t**.8))**.8 if t < 1 else .04); q.append((c-e, c+e))
+            for (a0, a1), (b0, b1) in zip(q, q[1:]): V.append([a0, b0, b1, a1]); T.append(te)
+    o = link(quads(nom, np.array(V), FEUILLE)); o.data.attributes.new("teinte", "FLOAT", "FACE").data.foreach_set("value", np.array(T, np.float32)); return o
+SOLEIL = Vector((-math.sin(math.radians(E_("AZ", 61.)))*math.cos(math.radians(E_("EL", 35.))), -math.cos(math.radians(E_("AZ", 61.)))*math.cos(math.radians(E_("EL", 35.))), math.sin(math.radians(E_("EL", 35.)))))
+PALMES = []                                                           # (objet, base, -, phase, souplesse)
+def pose_palme(o, base, tete, face, ph, k=1.):
+    """axe x de la base vers la tête, limbe tourné vers « face »."""
+    x = (Vector(tete)-Vector(base)).normalized(); z = Vector(face)-x*Vector(face).dot(x); z.normalize(); y = z.cross(x); o.location = base; o.rotation_mode = "XYZ"; o.rotation_euler = Matrix((x, y, z)).transposed().to_euler(); PALMES.append((o, None, None, ph, k)); return o
+# les palmes sont placées d'après l'ombre voulue sur la pierre : (x, z) de l'ombre du pied et de la tête, distance au mur le long du rayon (m). Un petit palmier d'entrée, à gauche, et un plus haut, derrière lui.
+for i, (b, h, d0, d1) in enumerate((((-1.02, .66), (-.10, .40), .95, .78), ((-1.02, .60), (-.26, .06), .98, .74), ((-1.00, .72), (.12, .74), 1.05, .95), ((-1.05, .52), (-.46, -.22), .92, .72), ((-1.06, .78), (-.42, .98), 1.0, 1.0),
+                                    ((-.36, 1.10), (.60, .52), 1.55, 1.35), ((-.40, 1.06), (.50, .10), 1.60, 1.38), ((-.42, 1.02), (.12, -.06), 1.62, 1.42), ((-.34, 1.14), (.78, .86), 1.55, 1.4), ((-.44, 1.00), (.80, -.26), 1.75, 1.6))):
+    B, H = Vector((b[0], 0, b[1]))+SOLEIL*d0, Vector((h[0], 0, h[1]))+SOLEIL*d1; L = (H-B).length*1.06; o = palme("palme_%d" % i, L, int(26+16*L), .0185, .27*min(1.15, .55+.55*L), .30, i); pose_palme(o, B, H, SOLEIL+Vector((rng.normal(0, .25), rng.normal(0, .25), rng.normal(0, .25))), i*1.7)
+AVANT = []
+for nom, b, v, L, fc, lf in (("avant_0", (-1.02, -1.36, .50), (-.43, -1.27, .235), .66, (.25, -.75, .6), .24), ("avant_1", (-.98, -1.44, -.12), (-.47, -1.33, .10), .56, (-.1, -.8, .6), .22)):
+    o = palme(nom, L, 24, .024, lf, .55, 70+len(AVANT)); AVANT.append(o); pose_palme(o, b, v, fc, 6.+2*len(AVANT), .9)
+BASE = [(o, o.rotation_euler.copy()) for o, *_ in PALMES]
+def souffle(f):
+    t = C6.sec(f); w = C6.vent(t)
+    for (o, r0), (_, _, _, ph, k) in zip(BASE, PALMES): a = math.radians(1.5)*k*w; o.rotation_euler = (r0[0]+a*1.6*math.sin(2.3*t+ph), r0[1]+a*(math.sin(1.7*t+ph*1.3)+.35*math.sin(4.3*t+2*ph)), r0[2]+a*.8*math.sin(1.25*t+ph*.7+1))
+
+# ---------------------------------------------------------------- lumière : soleil d'après-midi, rasant de gauche ; la rue et le ciel en remplissage et en reflet
+SUN = sun(SOLEIL, E_("SOLEIL", 14.), (1., .80, .56), E_("DISQUE", .53))
+w = bpy.data.worlds.new("rue"); S.world = w; nt = w.node_tree; nt.nodes.clear(); o_ = nt.nodes.new("ShaderNodeOutputWorld"); mp = node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); mp.inputs["Rotation"].default_value[2] = math.radians(E_("TOUR", 34.)); en = node(nt, "ShaderNodeTexEnvironment", {0: mp.outputs[0]}); en.image = bpy.data.images.load(L6+"/rue.hdr")
+mp.inputs["Rotation"].default_value[0] = math.radians(-E_("BASCULE", 13.)); lp = node(nt, "ShaderNodeLightPath"); gl = lp.outputs["Is Glossy Ray"]; cl = mixc(nt, gl, mixc(nt, 1., en.outputs[0], (.80, .96, 1.30), "MULTIPLY"), en.outputs[0])
+bg = node(nt, "ShaderNodeBackground", {0: cl, 1: math_(nt, "ADD", math_(nt, "MULTIPLY", gl, E_("REFLET", 1.10)-E_("CIEL", .62)), E_("CIEL", .62))}); nt.links.new(bg.outputs[0], o_.inputs[0])
+def lueur():
+    """éclat de soleil renvoyé par une vitre qui passe dans la rue : vu seulement en reflet."""
+    m = bpy.data.materials.new("eclat"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); u = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); d = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", u.outputs[0], .5)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .86, .62, 1), "Strength": math_(nt, "MULTIPLY", math_(nt, "POWER", ramp(nt, d, .0, .5, 1., 0.), 2.), E_("ECLAT", 34.))}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+GL = mesh("eclat", [(-.42, 0, -1.6), (.42, 0, -1.6), (.42, 0, 2.6), (-.42, 0, 2.6)], [(0, 1, 2, 3)], lueur()); GL.visible_camera = GL.visible_diffuse = GL.visible_shadow = GL.visible_transmission = False
+
+# ---------------------------------------------------------------- mouvement
+C = camera(lens=C6.LENS, fstop=C6.FSTOP)
+def animate(f):
+    p, T, larg, r = C6.camera(f); aim(C, p, T, focus=Vector((T[0], C6.FACE, T[2])), roll=r, shake=.30, f=f); place(f); souffle(f); t = C6.sec(f)
+    u = (t-C6.ECLAT[0])/(C6.ECLAT[1]-C6.ECLAT[0]); GL.location = (lerp(-2.4, 3.6, u) if 0 <= u <= 1 else 30., -4.6, 0.)
+def cles():
+    """plaques : quatre clés par image autour des chocs (vrai flou de mouvement) ; ailleurs, une par image."""
+    from bpy_extras import anim_utils
+    fr = sorted({1+i/4 for i in range(-4, 4*LAST+5)}); P = []
+    for f in fr: place(f); P.append([(*o.location, *o.rotation_euler) for o in PL])
+    P = np.array(P)
+    for k, o in enumerate(PL):
+        ac = bpy.data.actions.new("a_%d" % k); sl = ac.slots.new(id_type="OBJECT", name=o.name); o.animation_data_create(); o.animation_data.action = ac; o.animation_data.action_slot = sl; cb = anim_utils.action_ensure_channelbag_for_slot(ac, sl)
+        for c in range(6):
+            fc = cb.fcurves.new("location" if c < 3 else "rotation_euler", index=c % 3); fc.keyframe_points.add(len(fr)); fc.keyframe_points.foreach_set("co", np.stack([fr, P[:, k, c]], 1).astype(np.float32).ravel()); fc.keyframe_points.foreach_set("interpolation", [1]*len(fr)); fc.update()
+        o.cycles.motion_steps = 3
+cles()
+ANIM = [C, GL]+[o for o, *_ in PALMES]
+if not os.environ.get("SANS_CALCUL"): run("n6", LAST, animate, ANIM, blur=E_("FLOU", .5), bounces=(5, 2, 3, 2, 6), clamp_indirect=4.)
