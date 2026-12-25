@@ -5,7 +5,7 @@ import os, sys
 os.environ["N7_MODULE"] = "1"; sys.path.insert(0, "/tmp/claude-0/s/484716051818/scratchpad/b3d/plans"); sys.dont_write_bytecode = True
 from n7_gens import *; import n7_familles as FA; from mathutils import noise
 VET2 = {**VET, "raye": "male_casualsuit03", "court_f": "female_casualsuit02", "chemisier": "female_elegantsuit01", "tee_g": "male_casualsuit06"}; V3 = Vector
-CLE5 = ["tete_g", "tete_d", "tete_b", "poids", "souffle"]; SIGNE = [(30, 50), (62, 95), (92, 138), (112, 166), (111, 140), (114, 192)]
+CLE5 = ["tete_g", "tete_d", "tete_b", "poids", "souffle"]; SIGNE = [(30, 50), (64, 98), (98, 142), (130, 168), (128, 146), (131, 190)]
 unit = lambda v: V3(v).normalized()
 
 
@@ -33,7 +33,7 @@ def poser3(r, sp, H0, sc, cle=None, assis=None):
         E = (head(r, "upperleg01.L") + head(r, "upperleg01.R")) / 2 - V3((0, 0, .055 * k)); 
         for s, g in (("R", -1), ("L", 1)):
             x, y, z = assis["pied"]; ik2(r, "upperleg01." + s, "lowerleg01." + s, "foot." + s, E + V3((g * x, y, z)) / sc, V3((g * assis.get("ecart", .5), -1, .35))); 
-            x, y, z = assis["main"]; ik2(r, "upperarm01." + s, "lowerarm01." + s, "wrist." + s, E + V3((g * x, y, z)) / sc, V3((g, .1, -.5))); palm_to(r, s, (0, 0, -1)); hand_dir(r, s, (-g * .4, -.9, -.1), .9); fingers(r, s, PLAT, ABD, POUCE)
+            x, y, z = assis.get("mains", {}).get(s, assis["main"]); ik2(r, "upperarm01." + s, "lowerarm01." + s, "wrist." + s, E + V3((g * x, y, z)) / sc, V3((g, .1, -.5))); palm_to(r, s, (0, 0, -1)); hand_dir(r, s, (-g * .4, -.9, -.1), .9); fingers(r, s, PLAT, ABD, POUCE)
         la, ta, rr = assis.get("tete", (0, 0, 0))
     else:
         for s, (x, y, a) in (("R", pd), ("L", pg)):
@@ -112,7 +112,7 @@ def coiffure2(genre, v, F, rng):
     if genre == "afro": return [(*calotte(v, F, .052, s, .20), 6)]
     if genre in ("foulard", "foulard_bas"): return [(*foulard(rng, genre == "foulard_bas"), 9)]
     L.append(calotte(v, F, .0070, s, .25))
-    if genre == "chignon": L += [boule((0, .046, .146), .050, bosse=.10, seed=s, ecrase=(1.05, 1, .86)), boule((0, .040, .108), .036, seed=s)]
+    if genre == "chignon": L += [boule((0, .098, .036), .060, bosse=.10, seed=s, ecrase=(1.30, .95, .85))]
     if genre == "couettes": L += [boule((g * .098, .030, .070), .049, bosse=.12, seed=s + g) for g in (-1, 1)]
     if genre in ("queue", "chignon_bas"):
         t = np.linspace(0, 1, 12)
@@ -141,7 +141,7 @@ def gilet_de(v, Fq, comp, haut, hab, k):
 
 
 PORTES = {  # enfants portés : (corps, taille, habit, coiffure, entrejambe dans le repère du porteur (m), angle, posture)
-    "epaules": dict(c="e2", H=.98, hab="tee_g", court=.52, coif="court", souliers="shoes06", ou=(0, .050, 1.520), a=0, assis=dict(pied=(.118, -.195, -.225), main=(.095, -.150, .300), tete=(6, 6, 2))),
+    "epaules": dict(c="e2", H=.98, hab="tee_g", court=.52, coif="court", souliers="shoes06", ou=(.185, .020, 1.490), a=0, assis=dict(pied=(.080, -.190, -.235), ecart=.25, main=(.265, -.040, .560), mains2={"L": (.330, -.050, .455), "R": (.215, -.050, .590)}, tete=(0, 0, -4))),
     "bras": dict(c="e2", H=.84, hab="tee_g", court=.52, coif="court", souliers="shoes05", ou=(.265, -.055, 1.150), a=-42, assis=dict(pied=(.110, -.120, -.150), main=(.060, -.170, .240), ecart=.9, tete=(-16, 6, 4))),
     "dos": dict(c="bebe", H=.70, hab="tee_g", coif="court", souliers=None, ou=(0, .165, .985), a=0, assis=dict(pied=(.180, -.125, -.090), main=(.060, -.060, .150), ecart=1.6, tete=(38, 10, 8)))}
 
@@ -153,6 +153,7 @@ def fabriquer3(sp, porte=None):
             if x.users == 0: c.remove(x)
     petit = None; genre_porte = "epaules" if sp.get("epaules") else "bras" if sp.get("porte") else "dos" if sp.get("bebe") else None
     if genre_porte: q = PORTES[genre_porte]; petit = fabriquer3({**FA.DEB, "nom": sp["nom"] + "_petit", "x": 0, "y": 0, "bassin": 0, "pd": (.06, 0, 0), "pg": (.06, 0, 0), "bras": {}, **q}, porte=q)
+    petit2 = fabriquer3({**FA.DEB, "nom": sp["nom"] + "_petit", "x": 0, "y": 0, "bassin": 0, "pd": (.06, 0, 0), "pg": (.06, 0, 0), "bras": {}, **q, "assis": {**q["assis"], "mains": q["assis"]["mains2"]}}, porte=q) if genre_porte == "epaules" else None      # le même, bras balancés : une forme clé
     if genre_porte:
         for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     t0 = time.time(); nom, hab = sp["nom"], sp["hab"]; rng = np.random.default_rng(sum(ord(q) * (i + 7) for i, q in enumerate(nom))); ge, ag, mu, po, ta, pr, cib = FA.C[sp["c"]]
@@ -223,6 +224,13 @@ def fabriquer3(sp, porte=None):
     base = tout(); D = []
     if not assis:
         for c in cles: poser3(r, sp, H0, sc, c); D.append(tout() - base)
+        if petit2:                                                                      # petit_b : les bras se balancent ; petit_p : il se penche
+            poser3(r, sp, H0, sc); jj = [j for j, a_ in enumerate(attache) if a_[0] == "spine02"]; ou = np.array(PORTES["epaules"]["ou"]); w_ = math.radians(9); q0 = petit["v"] - ou; pen = np.c_[q0[:, 0] * math.cos(w_) + q0[:, 2] * math.sin(w_), q0[:, 1], q0[:, 2] * math.cos(w_) - q0[:, 0] * math.sin(w_)]; hp = np.clip(q0[:, 2] / .12, 0, 1)[:, None]; pen = q0 + (pen - q0) * hp + ou
+            for nk, vv in (("petit_b", petit2["v"]), ("petit_p", pen)):
+                old = [attache[j] for j in jj]
+                for j in jj: attache[j] = ("spine02", ((vv / sc) @ Mi[:3, :3].T + Mi[:3, 3]).astype(np.float32), *attache[j][2:])
+                D.append(tout() - base); cles.append(nk)
+                for j, a_ in zip(jj, old): attache[j] = a_
     LS, LT, LI, UV, MT, RP, BL = [], [], [], [], [], [], []; dv = dl = 0
     def ajoute(ls, lt, li, uv, mt, rp, g=None):
         nonlocal dv, dl

@@ -38,7 +38,7 @@ def monde(nt): return node(nt, "ShaderNodeNewGeometry").outputs["Position"]
 def sep(nt, v): return node(nt, "ShaderNodeSeparateXYZ", {0: v}).outputs
 
 # ================================================================ matières de la machine
-def peinture(name, col, rough=.33, pous=.5, seed=0., arete=True):
+def peinture(name, col, rough=.33, pous=.5, seed=0., arete=True, bit=0.):
     """peinture de chantier : passée, poussiéreuse vers le bas et sur le dessus, écaillée aux arêtes, coulures"""
     m = material(name, col, rough, Coat_Weight=.25, Coat_Roughness=.22); nt, L, p = arbre_(m); o = node(nt, "ShaderNodeVectorMath", {0: monde(nt), 1: (seed, 0, seed*.7)}, operation="ADD").outputs[0]; o = coord(nt)
     n1 = bruit(nt, o, 2.3, 5); n2 = bruit(nt, o, 38., 6, 0, .62); n3 = bruit(nt, etire(nt, o, (26., 26., 1.6)), 1., 5); geo = node(nt, "ShaderNodeNewGeometry"); nz = sep(nt, geo.outputs["Normal"])[2]
@@ -47,7 +47,13 @@ def peinture(name, col, rough=.33, pous=.5, seed=0., arete=True):
     if arete:
         b = node(nt, "ShaderNodeBevel", {"Radius": .007}, samples=3); d = node(nt, "ShaderNodeVectorMath", {0: b.outputs[0], 1: geo.outputs["Normal"]}, operation="DOT_PRODUCT").outputs["Value"]; a = ramp(nt, d, .985, .90)
         e = ramp(nt, M_(nt, "ADD", M_(nt, "MULTIPLY", a, .34), n2), .74, .80); c = mixc(nt, e, c, mixc(nt, ramp(nt, bruit(nt, o, 90., 2), .42, .56), (.12, .055, .028), (.20, .19, .18))); r = M_(nt, "MULTIPLY_ADD", e, .2, r)
-    L.new(c, p.inputs["Base Color"]); L.new(r, p.inputs["Roughness"]); L.new(relief(nt, n2, .0006, .5), p.inputs["Normal"]); return m
+    h, e_ = n2, .0006
+    if bit:                                                                                    # projections de bitume séché, plus denses vers le bas, et rouille
+        b1 = M_(nt, "ADD", bruit(nt, o, 11., 7, .4, .66), M_(nt, "MULTIPLY", ramp(nt, sep(nt, monde(nt))[2], .15, 1.35), -.16) if bit < 1 else -.07); k = ramp(nt, b1, .55-.10*bit, .60-.10*bit); g1 = ramp(nt, bruit(nt, o, 95., 3, .2), .66, .70); k = M_(nt, "MAXIMUM", k, g1); ro = ramp(nt, bruit(nt, o, 5., 6, .5, .62), .56, .72, 0, .75)
+        c = mixc(nt, ro, c, (.115, .040, .016)); c = mixc(nt, k, c, (.0095, .0085, .008)); r = mixf(nt, k, M_(nt, "MULTIPLY_ADD", ro, .3, r), .46); h = M_(nt, "MULTIPLY_ADD", k, 1.6, n2); e_ = .0016
+    L.new(c, p.inputs["Base Color"]); L.new(r, p.inputs["Roughness"]); L.new(relief(nt, h, e_, .6), p.inputs["Normal"]); return m
+def mixf(nt, f, a, b): return M_(nt, "ADD", M_(nt, "MULTIPLY", a, M_(nt, "SUBTRACT", 1., f)), M_(nt, "MULTIPLY", b, f))
+JAUNE_B = peinture("jaune_b", (.70, .27, .012), .36, .55, 5., True, .55); FLANC = peinture("flanc", (.050, .050, .052), .5, .30, 2., True, 1.)
 JAUNE = peinture("jaune", (.74, .285, .012)); SOMBRE = peinture("sombre", (.030, .031, .034), .42, .45); CAOUT = material("caoutchouc", (.018, .018, .019), .62); CHROME = material("chrome", (.75, .75, .74), .10, 1.0); ACIERB = material("acier_brut", (.33, .31, .29), .38, 1.0); LAITON = material("raccord", (.62, .44, .18), .32, 1.0)
 VERRE = material("verre", (1, 1, 1), .02, Transmission_Weight=1.); principled(VERRE).inputs["Thin Wall"].default_value = True
 def plaque():
@@ -97,7 +103,7 @@ def cylindre():
     for i in range(n0-3, n0+3): k[i] = 0
     for i in range(len(P)-1):
         if min(P[i][1], P[i+1][1]) > R-.0135: k[i] = 0
-    o = revolution("tambour", P, 640, [acier(), SOMBRE], k); return o
+    o = revolution("tambour", P, 640, [acier(), FLANC], k); return o
 TAMB = lie(cylindre(), ROUL, (0, 0, K.R))
 BOUL = cyl("boulon", .015, .012, ACIERB, "y", .0015, 6); RIV = cyl("ecrou", .024, .02, ACIERB, "x", .002, 6)
 def pose(src, parent, loc, rot=None): o = link(bpy.data.objects.new(src.name+"_i", src.data)); o.modifiers.new("b", "BEVEL").width = .0015; return lie(o, parent, loc, rot)
@@ -105,8 +111,10 @@ for sg in (-1, 1):
     for i in range(10): a = i*math.tau/10; pose(RIV, TAMB, (sg*(K.L/2-.095), .30*math.cos(a), .30*math.sin(a)))
 # ---- bras du portique : caisson de 11 cm, large au moyeu, boulonné sous le capot
 def bras(sg):
-    arc = [(.235*math.cos(q), .70+.235*math.sin(q)) for q in np.radians(np.linspace(-205, 25, 16))]; C = [(-.30, 1.50), (-.30, 1.30)]+arc+[(.30, 1.30), (.30, 1.50)]; x0 = K.L/2+.048; lie(prisme("bras", C[::-1], sg*x0, sg*(x0+.115), "x", JAUNE, .010, 4), ROUL)
-    lie(cyl("moyeu", .185, .10, SOMBRE, "x", .012, 48), ROUL, (sg*(x0+.155), 0, .70)); lie(cyl("moyeu_int", .15, .06, ACIERB, "x", .004, 40), ROUL, (sg*(x0-.02), 0, .70)); lie(box("platine", (.16, .70, .035), (0, 0, 0), JAUNE, .005), ROUL, (sg*(x0+.058), 0, 1.462))
+    arc = [(.235*math.cos(q), .70+.235*math.sin(q)) for q in np.radians(np.linspace(-205, 25, 16))]; C = [(-.30, 1.50), (-.30, 1.30)]+arc+[(.30, 1.30), (.30, 1.50)]; x0 = K.L/2+.048; lie(prisme("bras", C[::-1], sg*x0, sg*(x0+.115), "x", JAUNE_B, .010, 4), ROUL)
+    lie(cyl("moyeu", .185, .10, FLANC, "x", .012, 48), ROUL, (sg*(x0+.155), 0, .70)); lie(cyl("chapeau", .085, .035, FLANC, "x", .008, 40), ROUL, (sg*(x0+.215), 0, .70)); lie(cyl("graisseur", .009, .03, LAITON, "x", .002, 6), ROUL, (sg*(x0+.240), .012, .715))
+    for i in range(8): q_ = (i+.5)*math.tau/8; lie(cyl("vis", .0125, .016, ACIERB, "x", .0015, 6), ROUL, (sg*(x0+.211), .135*math.cos(q_), .70+.135*math.sin(q_)))
+    lie(cyl("moyeu_int", .15, .06, ACIERB, "x", .004, 40), ROUL, (sg*(x0-.02), 0, .70)); lie(box("platine", (.16, .70, .035), (0, 0, 0), JAUNE, .005), ROUL, (sg*(x0+.058), 0, 1.462))
     for y in (-.31, -.18): lie(pose(BOUL, ROUL, (0, 0, 0)), ROUL, (sg*(x0+.058)+(.045 if y < -.2 else -.045), -.303, 1.43-(.0 if y < -.2 else .0)))
     for k, (dx, b) in enumerate(((.012, .11), (.052, .07))): h = tube("flexible", [(sg*(x0+.03+dx), -.24, 1.46), (sg*(x0+.03+dx), -.33-b*.3, 1.40), (sg*(x0+.04+dx), -.345-b*.3, 1.20), (sg*(x0+.03+dx), -.31-b*.3, 1.00), (sg*(x0+.05+dx), -.27, .84), (sg*(x0+.10), -.20, .74)], .0125, CAOUT); lie(h, ROUL); lie(cyl("raccord", .017, .05, LAITON, "z", .002, 6), ROUL, (sg*(x0+.03+dx), -.262, 1.452))
 for sg in (-1, 1): bras(sg)
@@ -157,7 +165,7 @@ for x in (-.55, -.27, .27, .55): lie(box("projecteur", (.15, .08, .10), (0, 0, 0
 GYRO = bpy.data.materials.new("gyro"); GYRO.cycles.emission_sampling = "NONE"; GYRO.use_nodes = True; nt = GYRO.node_tree; nt.nodes.clear(); GY = node(nt, "ShaderNodeEmission", {"Color": (1, .27, .012, 1), "Strength": 2.}); nt.links.new(GY.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); lie(cyl("gyrophare", .055, .13, GYRO, "z", .02, 24, .045), CAB, (-.62, .1, 3.16)); lie(cyl("gyro_pied", .062, .05, CAOUT, "z", .006, 24), CAB, (-.62, .1, 3.09))
 for sg in (-1, 1): lie(tube("bras_retro", [(sg*.78, -.16, 2.90), (sg*.95, -.24, 2.93), (sg*1.10, -.30, 2.90), (sg*1.12, -.30, 2.70)], .012, SOMBRE, 8), CAB); lie(box("retro", (.19, .05, .33), (0, 0, 0), CAOUT, .02, 4), CAB, (sg*1.12, -.31, 2.62), (0, 0, math.radians(sg*-14)))
 # ---- arrière simplifié, dans l'ombre : châssis, second cylindre
-lie(box("chassis", (1.7, 2.6, .55), (0, 0, 0), SOMBRE, .03), ROUL, (0, 2.0, 1.45)); lie(cyl("tambour_ar", .70, 2.10, SOMBRE, "x", .012, 96), ROUL, (0, 3.45, .70))
+lie(box("chassis", (1.7, 2.6, .55), (0, 0, 0), FLANC, .03), ROUL, (0, 2.0, 1.45)); lie(cyl("tambour_ar", .70, 2.10, FLANC, "x", .012, 96), ROUL, (0, 3.45, .70))
 BOUL.location = RIV.location = (0, 0, -30)
 
 # ================================================================ sol
@@ -181,11 +189,11 @@ def reflet_vapeur(m, k=1.):
     nt, L, p = arbre_(m); lp = node(nt, "ShaderNodeLightPath"); o = monde(nt); a = M_(nt, "MULTIPLY", lp.outputs["Is Glossy Ray"], ramp(nt, lp.outputs["Ray Length"], .10, 1.7)); n = ramp(nt, bruit(nt, etire(nt, o, (1., 1.6, 1.)), 1.7, 3.), .30, .72, .35, 1.45); L.new(M_(nt, "MULTIPLY", M_(nt, "MULTIPLY", a, n), k*E_("VREF", .022)), p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = (.80, .90, 1., 1); m.cycles.emission_sampling = "NONE"; return m
 def bitume():
     """film de bitume chaud : noir brun, brillant, gras"""
-    m = material("bitume", (.0085, .0078, .0074), .30, Specular_IOR_Level=.62, Coat_Weight=.0); nt, L, p = arbre_(m); o = monde(nt); r = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; n = bruit(nt, o, 260., 3.); g = bruit(nt, o, 7., 3.)
+    m = material("bitume", (.0085, .0078, .0074), .30, Specular_IOR_Level=.42, Coat_Weight=.0); nt, L, p = arbre_(m); o = monde(nt); r = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; n = bruit(nt, o, 260., 3.); g = bruit(nt, o, 7., 3.)
     L.new(mixc(nt, ramp(nt, r, .955, .985), mixc(nt, r, (.0075, .0068, .0064), (.017, .0145, .0125)), (.070, .058, .046)), p.inputs["Base Color"]); L.new(M_(nt, "ADD", ramp(nt, g, .32, .68, .25, .36), M_(nt, "MULTIPLY", r, .10)), p.inputs["Roughness"]); L.new(relief(nt, n, .0007, .8), p.inputs["Normal"]); return m
 BITUME = reflet_vapeur(bitume())
 def mastic():
-    m = material("mastic", (.0060, .0056, .0054), .45, Specular_IOR_Level=.22); nt, L, p = arbre_(m); o = monde(nt); n = bruit(nt, o, 270., 2., 0, .65); L.new(relief(nt, n, .0045, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .22, .42), p.inputs["Roughness"]); return m
+    m = material("mastic", (.0060, .0056, .0054), .45, Specular_IOR_Level=.13); nt, L, p = arbre_(m); o = monde(nt); n = bruit(nt, o, 270., 2., 0, .65); L.new(relief(nt, n, .0045, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .22, .42), p.inputs["Roughness"]); return m
 def compacte():
     """voie déjà compactée : fermée, fine, humide par plaques"""
     m = material("compacte", (.016, .0155, .015), .4); nt, L, p = arbre_(m); o = monde(nt); F = tex_files("asphalt_02"); uv = etire(nt, o, (1/1.6,)*3); d = image(nt, F["disp"], uv); c = image(nt, F["diff"], uv, False); v = bruit(nt, o, 150., 1.)
@@ -212,8 +220,9 @@ def semer(name, n, y0, y1, dmin, dmax, enf, x0=None, x1=None, mat=BITUME, zf=z_t
     x = rng.uniform(XG+.004 if x0 is None else x0, XD+.075 if x1 is None else x1, n); y = np.sqrt(rng.random(n)*((y1+.5)**2-(y0+.5)**2)+(y0+.5)**2)-.5 if champ else rng.uniform(y0, y1, n); ok = np.abs(x+.55) < (y+.80)*1.55+.15; x, y = x[ok], y[ok]; n = len(x)
     d = dmin*(dmax/dmin)**(rng.random(n)**1.5); r = d/2; z = zf(x, y)+r*(.35-enf+.45*rng.normal(0, .55, n)).clip(-.75, 1.0); scatter(name, [pierre(name+"p%d" % i, mat, int(rng.integers(11, 17))) for i in range(types)], np.stack([x, y, z], 1), rng.uniform(0, math.tau, (n, 3)), np.stack([r*rng.uniform(.85, 1.2, n), r*rng.uniform(.85, 1.2, n), r*rng.uniform(.7, 1.05, n)], 1)); return n
 ng = semer("grain_a", int(66000*Q), -.42, 1.5, .0042, .0145, .42)+semer("grain_b", int(56000*Q), 1.4, 3.4, .0055, .0145, .45)+semer("grain_c", int(17000*Q), 3.3, 7.5, .010, .019, .5)
+ng += semer("grain_joint", int(16000*Q), -.42, 6., .004, .013, .25, XG-.030, XG+.045)
 ng += semer("grain_libre", int(900*Q), -.25, 3.5, .006, .0165, -.55)                                                        # grains posés dessus, que le cylindre va écraser
-ng += semer("grain_voie", int(1500*Q), .4, 6., .003, .011, -.35, XG-.45, XG+.01, zf=lambda x, y: x*0, champ=True)+semer("grain_voie2", int(260*Q), .8, 9., .003, .010, -.35, -4.5, XG-.3, zf=lambda x, y: x*0)
+ng += semer("grain_voie", int(1500*Q), .4, 6., .003, .011, -.35, XG-.45, XG+.01, zf=lambda x, y: x*0, champ=True)+semer("grain_voie2", int(50*Q), .8, 9., .003, .010, -.35, -4.5, XG-.3, zf=lambda x, y: x*0)
 CAIL = material("caillou", (.20, .095, .055), .85); nt, L, p = arbre_(CAIL); L.new(mixc(nt, node(nt, "ShaderNodeObjectInfo").outputs["Random"], (.13, .050, .028), (.34, .20, .13)), p.inputs["Base Color"])
 ng += semer("cailloux", int(5200*Q), .6, 9., .006, .030, -.1, XD+.09, 5.5, CAIL, z_dr)+semer("bitume_tombe", int(900*Q), .5, 6., .005, .014, -.3, XD+.05, XD+.55, BITUME, z_dr)+semer("cailloux_g", int(2600*Q), 4., 16., .010, .045, -.1, -9, -4.7, CAIL, z_ga)
 print("INFO grains", ng)
@@ -288,8 +297,8 @@ def ouvrier(name, tenue, gilet, casque):
     for o in D: bpy.data.objects.remove(o)
     bpy.data.collections.remove(tmp); return link(bpy.data.objects.new(name, me))
 if not os.environ.get("SANS_GENS"):
-    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-3.7, 12.6, 0); A1.rotation_euler[2] = math.radians(35); A2 = ouvrier("ouvrier2", (.045, .06, .09), (.55, .62, .03), (.85, .42, .01)); A2.location = (-5.7, 16.6, -.05); A2.rotation_euler[2] = math.radians(-60)
-    lie(tube("manche", [(0, 0, 0), (0, .05, .8), (.02, .1, 1.62)], .016, BOIS), None, (-3.32, 12.35, .02), (math.radians(-6), math.radians(7), 0)); lie(box("rateau", (.75, .03, .09), (0, 0, 0), ACIERB, .005), None, (-3.32, 12.33, .03), (0, 0, .5))
+    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-5.0, 12.6, 0); A1.rotation_euler[2] = math.radians(35); A2 = ouvrier("ouvrier2", (.045, .06, .09), (.55, .62, .03), (.85, .42, .01)); A2.location = (-7.4, 16.6, -.05); A2.rotation_euler[2] = math.radians(-60)
+    lie(tube("manche", [(0, 0, 0), (0, .05, .8), (.02, .1, 1.62)], .016, BOIS), None, (-4.62, 12.35, .02), (math.radians(-6), math.radians(7), 0)); lie(box("rateau", (.75, .03, .09), (0, 0, 0), ACIERB, .005), None, (-4.62, 12.33, .03), (0, 0, .5))
 
 # ================================================================ lumière : nuit de chantier. Ciel bleu nuit, projecteur à quatre têtes derrière la machine, second mât au bout de la route, projecteur froid à gauche derrière nous
 w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); z = sep(nt, node(nt, "ShaderNodeTexCoord").outputs["Generated"])[2]
@@ -299,13 +308,13 @@ def mat_(name, pos, cible, n, l, pied, force, ouvert=.30):
     """mât d'éclairage : fût télescopique, traverse, n têtes à diodes tournées vers la cible"""
     v = Vector(cible)-Vector(tuple(pos)); a = math.atan2(v.x, -v.y); b = math.asin(-v.z/v.length); M = link(bpy.data.objects.new(name, None)); M.location = tuple(pos); M.rotation_euler = (0, 0, a); m = lueur(name+"_l", (1, .93, .80), force)
     for z0, z1, q in ((pied-pos[2], -(pos[2]-pied)*.5, .055), (-(pos[2]-pied)*.5, .05, .038)): lie(cyl("fut", q, z1-z0, ACIERB, "z", .004, 20), M, (0, .16, (z0+z1)/2))
-    lie(box("traverse", (n*l*1.12, .06, .06), (0, 0, 0), SOMBRE, .008), M, (0, .13, 0)); lie(box("groupe", (1.5, 1.1, 1.0), (0, 0, 0), JAUNE, .05), M, (0, .3, pied-pos[2]+.75))
+    lie(box("traverse", (n*l*1.42, .06, .06), (0, 0, 0), SOMBRE, .008), M, (0, .13, 0)); lie(box("groupe", (1.5, 1.1, 1.0), (0, 0, 0), JAUNE, .05), M, (0, .3, pied-pos[2]+.75))
     for i in range(n):
-        h = link(bpy.data.objects.new("tete", None)); lie(h, M, ((i-(n-1)/2)*l*1.12, 0, 0), (b, 0, 0)); lie(box("corps", (l, .14, l*.72), (0, 0, 0), SOMBRE, .02), h, (0, .075, 0)); o = lie(box("diodes", (l*.86, .012, l*.56), (0, 0, 0), m, .0), h, (0, -.004, 0)); o.visible_glossy = o.visible_diffuse = o.visible_transmission = False
+        h = link(bpy.data.objects.new("tete", None)); lie(h, M, ((i-(n-1)/2)*l*1.42, 0, 0), (b, 0, 0)); lie(box("corps", (l, .14, l*.72), (0, 0, 0), SOMBRE, .02), h, (0, .075, 0)); o = lie(box("diodes", (l*.86, .012, l*.56), (0, 0, 0), m, .0), h, (0, -.004, 0)); o.visible_glossy = o.visible_diffuse = o.visible_transmission = False
 CIBLE = (-.6, .5, 0.); mat_("mat_cle", K.CLE, CIBLE, 4, .42, float(z_dr(np.array(K.CLE[0]), np.array(K.CLE[1]))), 90.); mat_("mat_loin", K.LOIN, (-1.5, 4., 0), 4, .62, 0., 60.)
 lampe("cle", K.CLE, CIBLE, E_("WCLE", 19000), 105, K.C_CLE, .30); lampe("loin", K.LOIN, (-1.5, 4., 0), E_("WLOIN", 24000), 75, K.C_LOIN, .45)
 for q in K.PHARES: lampe("phare_c", q+np.array([.08, -.2, 0]), (-1., 2., .4), E_("WPH", 1300), 60, K.C_PHARES, .10)
-FR = area(tuple(K.FROID), (K.X0, 2.6, 1.5), 1.1, E_("WFROID", 900), K.C_FROID, "froid", 110); FR.visible_camera = False
+FR = area(tuple(K.FROID), (K.X0, 2.3, 1.75), 1.1, E_("WFROID", 270), K.C_FROID, "froid", 46); FR.visible_camera = False
 C = camera(lens=K.FOCALE, fstop=K.OUVERTURE, clip=(.004, 2000))
 def animate(f):
     (x, y, z), pit, yaw = K.camera(f); d = K.tremble(f); a, b = math.radians(pit)+d[2], math.radians(yaw)+d[3]; o = Vector((x+d[0], y, z+d[1])); v = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), math.sin(a)))

@@ -4,7 +4,7 @@ LAST = 153; IPS = 24
 f_de = lambda s: s * IPS + 1                                          # seconde du plan → numéro d'image
 VOIX = {"mille": .70, "salaries_fin": 1.76, "derriere_eux": 2.44, "derriere_eux_fin": 3.48, "familles": 3.55, "fin": 5.37}
 T_SOLEIL, T_PLEIN = 2.60, 3.45                                        # le bord du soleil entre dans le cadre à gauche, puis en sort à droite
-T_SIGNE = 5.45                                                        # l'enfant lève le bras
+T_SIGNE = 5.22                                                        # l'enfant lève le bras
 AZ, EL = math.radians(270), math.radians(30)                          # le soleil est du côté du bas de l'image, 30° de haut : ombre = 1,73 fois la taille
 SUN = (math.cos(AZ) * math.cos(EL), math.sin(AZ) * math.cos(EL), math.sin(EL))
 SOLEIL = (1.0, .72, .42)
@@ -33,11 +33,15 @@ def chemin(f):
 def largeur(f): return L0 * math.exp(-chemin(f))
 
 
+LF = largeur(LAST)                                                    # largeur à la dernière image : le déplacement suit le zoom jusqu'au bout, sans à-coup
+def derive(u, d=.8): return 0. if u <= 0 else (u * u / (2 * d) if u < d else u - d / 2)          # dérive finale, vitesse installée en d secondes
+
+
 def cadre(f, bouge=True):
     """→ centre x, y (m), largeur (m), rotation (rad) du cadre au sol ; bouge : avec le léger flottement de l'appareil et la dérive finale"""
-    w = largeur(f); t = (f - 1) / IPS; q = max(0., (w - L1) / (L0 - L1)) ** .8; x, y, r = C1[0] + (C0[0] - C1[0]) * q, C1[1] + (C0[1] - C1[1]) * q, math.radians(3.0) * max(0., 1 - chemin(f) / math.log(L0 / L1))
+    w = largeur(f); t = (f - 1) / IPS; q = (w - LF) / (L0 - LF); x, y, r = C1[0] + (C0[0] - C1[0]) * q, C1[1] + (C0[1] - C1[1]) * q, math.radians(3.0) * max(0., 1 - chemin(f) / math.log(L0 / L1))
     if bouge:
-        n = lambda k, v: math.sin(t * v + k) + .5 * math.sin(t * v * 2.17 + 2.3 * k) + .25 * math.sin(t * v * 4.3 + 5.1 * k); x += .0016 * w * n(1.1, 1.0) + .16 * max(0., t - 4.1); y += .0016 * w * n(3.7, .85); r -= .0010 * n(6.3, .7)
+        n = lambda k, v: math.sin(t * v + k) + .5 * math.sin(t * v * 2.17 + 2.3 * k) + .25 * math.sin(t * v * 4.3 + 5.1 * k); x += .0016 * w * n(1.1, 1.0) + .135 * derive(t - 3.1, 1.6); y += .0016 * w * n(3.7, .85); r -= .0010 * n(6.3, .7)
     return x, y, w, r
 
 
@@ -62,7 +66,8 @@ def camera(f):
     if f >= VIVES: return vue(len(PALIERS) - 1)
     if f >= VUES[0]: return vue(min(len(PALIERS) - 1, f - VUES[0]))
     return cadre(f)
-FENETRE = (-5.5, 5.4, -.40, 4.12)                                     # partie de la dernière vue recalculée pour les gestes (x0, x1, y0, y1 au sol) : la grand-mère et le petit, l'enfant qui fait signe et ses parents, la future maman
+GESTES = 124                                                          # première image du film calculée avec les gestes
+FENETRE = (-5.85, 2.60, -5.4, 4.6)                                     # partie de la dernière vue recalculée pour les gestes (x0, x1, y0, y1 au sol) : la grand-mère et le petit, l'enfant qui fait signe, le petit perché sur l'épaule, la petite aux couettes
 def instant(f): return f - VIVES if f >= VIVES else (1 if f >= VUES[0] else f)      # image du film dont les gestes sont montrés
 
 
@@ -74,11 +79,12 @@ def bord(f):
 TROUEES = [(-1, 2.02, .16, .30, -7.5, 1.6), (-1, 2.36, .13, .42, 5.0, 1.1)]     # deux éclaircies fugaces avant le grand passage : (_, instant, durée, force, x au sol, demi-largeur en m)
 
 # ------------------------------------------------------------------ composition finale (groupe, x, y, angle en degrés) : pieds des gens, ombres vers +Y
-FINALE = [
-    ("escalier", -7.70, .28, 3), ("canne", -3.90, .92, -5), ("signe", -.15, .32, 2), ("attente", 3.50, .84, 6), ("bras", 7.20, .12, -4),
-    ("couple", -9.30, -3.22, 6), ("bebe", -5.95, -3.66, -3), ("epaules", -2.20, -3.72, 4), ("parents", 1.62, -3.28, -4), ("pepe", 5.38, -3.68, 3), ("ensemble", 9.10, -3.18, -6),
+FINALE = [  # « +nom » : une personne seule
+    ("escalier", -7.95, .72, 7), ("canne", -4.55, -.18, -9), ("signe", -.42, .70, 4), ("attente", 3.00, .02, 12), ("bras", 6.95, .62, -8),
+    ("couple", -8.82, -3.02, -8), ("bebe", -6.05, -3.80, 9), ("epaules", -2.55, -3.42, -5), ("parents", 1.10, -3.92, 6), ("pepe", 5.35, -3.35, -7), ("ensemble", 8.24, -3.82, 8),
+    ("+escalier_pere", -4.35, -4.02, 8), ("+ensemble_lui", 4.88, .95, -12), ("+parents_pere", 3.10, -3.72, 14), ("+ensemble_elle", 1.62, .98, -9), ("+couple_lui", -2.62, 1.02, 10),
     ("ouvriere", -11.75, .80, -6), ("couple", 11.00, .95, 5)]            # ces deux-là restent juste hors du cadre final, de part et d'autre
-VIDE = (-10.6, 10.5, -7.1, 4.5)                                     # rien d'autre ici : ni corps, ni ombre venue d'en bas
+VIDE = (-10.55, 10.2, -6.85, 4.0)                                     # rien d'autre ici : ni corps, ni ombre venue d'en bas
 
 # ------------------------------------------------------------------ plan du chantier (m) : lu par le sol (traces) et par la scène
 SOL = (-72., 72., -36., 36.)                                          # emprise de la carte du sol : x0, x1, y0, y1
@@ -89,7 +95,8 @@ ENGINS = [  # (modèle, x, y, cap en degrés)
 CONTENEURS = [("c_bleu", -62.0, 10.4, 91, 0), ("c_rouille", -59.1, 10.0, 88.5, 0), ("c_gris", -65.6, 14.0, 87, 1), ("c_vert", -60.0, -19.0, 4, 0)]
 BUSES = [(28.6, -13.8, 12), (33.0, -12.6, 9), (28.4, -18.2, 15)]
 FERS = [(34.4, 8.0, 83), (32.2, .5, 71), (36.6, -3.6, 96)]
-TAS = [("terre", -52.6, -17.0, 4.3, 2.3), ("terre", -47.8, -20.6, 3.0, 1.5), ("gravier", 27.3, 19.4, 3.8, 2.1), ("gravier", 24.3, 23.8, 3.4, 1.8), ("terre", 32.6, 22.0, 3.0, 1.5)]
+FERS_CENTRE = (-3.3, -5.85, 6, .58)                                     # un petit lot de fers au sol, juste sous le dernier cadre : la foule le contourne (x, y, angle, échelle)
+TAS = [("terre", -52.6, -17.0, 4.3, 2.3), ("terre", -47.8, -20.6, 3.0, 1.5), ("gravier", 27.3, 19.4, 3.8, 2.1), ("gravier", 24.3, 23.8, 3.4, 1.8), ("terre", 32.6, 22.0, 3.0, 1.5), ("gravier", 4.9, -5.95, 1.10, .48)]
 RESERVES = [(-68, 14.5, -45.5, 29), (-68, -30, -40.0, -9.5), (-68, -9.5, -57.8, 16), (-38.5, 21.2, -29.6, 26.0), (-17.4, 23.6, -10.6, 27.2), (33.0, 18.6, 56, 30), (33.6, -28.5, 56, -16.2), (49.6, -8.6, 62, 9.6)]   # rectangles tenus libres : x0, y0, x1, y1
 FLAQUES = [  # (x, y, demi-longueur, demi-largeur, angle)
     (-52.8, 8.2, 3.2, 1.0, 74), (-50.6, -4.6, 2.2, .66, 98), (-41.8, 17.4, 1.5, .46, 55), (-35.4, -10.6, 1.6, .50, -38), (-24.0, -17.2, 1.9, .48, -44), (9.4, -19.4, 2.1, .42, 8), (27.0, 10.4, 1.7, .52, 76), (6.0, 22.0, 1.7, .44, 12), (25.6, -8.4, 1.3, .40, 20)]

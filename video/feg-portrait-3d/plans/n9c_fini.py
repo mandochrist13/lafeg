@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *
 import n9c_commun as K, reproj as RP
 f4 = np.float32; V_ = lambda k, d: float(os.environ.get(k, d)); GRAIN = V_("GRAIN", .009); LUM = np.array([.2126, .7152, .0722], f4); DN = os.path.join(HERE, "..", "lib", "n9c")
-SOL = np.array([1., .83, .63], f4); AIR = np.array([1., .88, .72], f4); ESOL = 11.; DENS = V_("DENS", .0012); AMB = np.array([.30, .265, .22], f4) * V_("AMB", 1.05); EXPO = V_("EXPO", .80)
+SOL = np.array([1., .83, .63], f4); AIR = np.array([1., .88, .72], f4); ESOL = 11.; DENS = V_("DENS", .0012); AMB = np.array([.30, .265, .22], f4) * V_("AMB", 1.6); EXPO = V_("EXPO", .75)
 def clef(f, *k): return K.P2.pchip(k, f)
 def pas(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
@@ -21,8 +21,8 @@ def dehors(cam, H, W, f):
     if not _pays:
         z = np.load(DN + "/pays.npz"); _pays.update(rgb=cv2.GaussianBlur(z["rgb"], (0, 0), .8), al=z["al"], YH=float(z["YH"]), FX=float(z["FX"]), ciel=np.load(DN + "/ciel.npy").astype(f4))
     R, o = cam_rays(cam, H, W); R = R.astype(f4); y = np.maximum(R[..., 1], .1); u, v = R[..., 0] / y, R[..., 2] / y; mu = (R @ K.SOLEIL.astype(f4)).clip(-1, 1); th = np.degrees(np.arccos(mu))
-    C = cv2.remap(_pays["ciel"], ((u + .40) / .80 * 1199).astype(f4), ((.50 - v) / .55 * 824).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * V_("CIELP", 1.7); g = (C @ LUM)[..., None]; C = np.maximum(g + (C - g) * V_("SATC", 1.8), 0)
-    kh = np.exp(-(np.maximum(v, 0) / V_("BRUMEH", .045)) ** 1.25)[..., None] * V_("BRUMEK", .72); C = C * (1 - kh) + BRUME * kh; C = C + (SOL ** .7 * V_("LUEUR", 1.1))[None, None] * np.exp(-(th / V_("LUEURA", 4.5)) ** 1.2)[..., None]
+    C = cv2.remap(_pays["ciel"], ((u + .40) / .80 * 1199).astype(f4), ((.50 - v) / .55 * 824).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * V_("CIELP", 1.7); g = (C @ LUM)[..., None]; C = np.maximum(g + (C - g) * V_("SATC", 1.42), 0)
+    kh = np.exp(-(np.maximum(v, 0) / V_("BRUMEH", .045)) ** 1.25)[..., None] * V_("BRUMEK", .80); C = C * (1 - kh) + BRUME * kh; C = C + (SOL ** .7 * V_("LUEUR", 1.1))[None, None] * np.exp(-(th / V_("LUEURA", 4.5)) ** 1.2)[..., None]
     if "cote" not in _pays: z = np.load(DN + "/cote.npz"); _pays["cote"] = {"rgb": z["rgb"].astype(f4), "al": z["al"].astype(f4) / 255, "rive": z["rive"], **{k: float(z[k]) for k in ("U", "VH", "P", "OZ", "DEC", "LIGNE")}}
     return disque(cote(C, u, v, f).astype(f4), max(V_("FLOUP", 1.9) * W / 1600, K.flou_loin(f, W)))
 
@@ -39,10 +39,10 @@ def eau(u, v, f, z):
     """la mer entre la rive et nous, 6 lignes par pixel : reflet du ciel et de la forêt selon la pente (Fresnel), bleu profond, éclats du soleil, écume sur la rive"""
     n = 6; h, w = u.shape; dv = (v[0, w // 2] - v[-1, w // 2]) / max(h - 1, 1); us = np.repeat(u, n, 0); vs = np.repeat(v, n, 0) + np.tile((np.arange(n, dtype=f4) + .5) / n - .5, h)[:, None] * dv; p = np.maximum(z["DEC"] - vs, .02); D = z["OZ"] / p; X = us * D; sx, sy = vagues(f)
     g = lambda i: cv2.remap(i, ((X / TUILE * NT) % NT).astype(f4), ((D / TUILE * NT) % NT).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); vol = noise3(5).astype(f4); bruit = lambda a_, b_, k, s_: cv2.remap(vol[:, :, k], ((D / b_ + s_ * f) % 64).astype(f4), ((X / a_) % 64).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-    ris = .72 + .62 * bruit(9., 4., 21, .003); sx, sy = g(sx) * ris, g(sy) * ris; N = np.stack([-sx, -sy, np.ones_like(sx)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); R = np.stack([us, np.ones_like(us), -p], -1); R /= np.linalg.norm(R, axis=-1, keepdims=True); c = np.maximum(-(R * N).sum(-1), .02); F = (.02 + .98 * (1 - c) ** 5)[..., None]; Q = R + 2 * c[..., None] * N; e = np.abs(Q[..., 2])[..., None]
+    ris = .72 + .62 * bruit(9., 4., 21, .003); sx, sy = g(sx) * ris * (.5 + .5 * float(pas(f, 57, 64))), g(sy) * ris * (.5 + .5 * float(pas(f, 57, 64))); N = np.stack([-sx, -sy, np.ones_like(sx)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); R = np.stack([us, np.ones_like(us), -p], -1); R /= np.linalg.norm(R, axis=-1, keepdims=True); c = np.maximum(-(R * N).sum(-1), .02); F = (.02 + .98 * (1 - c) ** 5)[..., None]; Q = R + 2 * c[..., None] * N; e = np.abs(Q[..., 2])[..., None]
     ciel = np.array([.52, .68, .86], f4) + (np.array([.10, .26, .60], f4) - np.array([.52, .68, .86], f4)) * np.clip(e / .40, 0, 1) ** .60; arbre = np.clip(1 - e / np.maximum(20. / np.maximum(420 - D, 8.), .02)[..., None], 0, 1) ** .5; ciel = ciel * (1 - arbre * .75) + np.array([.10, .16, .15], f4) * arbre * .75                                          # au ras de la rive, l'eau reflète les arbres
     q = np.interp(us[0], np.linspace(-z["U"], z["U"], len(z["rive"])), z["rive"]).astype(f4)[None] - vs; bas = np.exp(-np.clip(q, 0, 1) / .0045)[..., None]; fond_ = np.array([.016, .085, .21], f4) * (1 - bas) + np.array([.16, .30, .28], f4) * bas; m = fond_ * (1 - F) + ciel * F
-    S = K.SOLEIL.astype(f4); d = np.clip((Q @ S), -1, 1); m = m + (np.exp((d - 1) / .0022) * F[..., 0] * V_("ECLATS", .13) * 14)[..., None] * SOL
+    S = K.SOLEIL.astype(f4); d = np.clip((Q @ S), -1, 1); m = m + (np.exp((d - 1) / .0022) * F[..., 0] * V_("ECLATS", .13) * 14 * float(pas(f, 57, 64)))[..., None] * SOL
     seg = lambda k, s_: np.clip(cv2.remap(vol[:, :, k], np.full_like(us, 7.3 + .015 * f), (us * s_ % 64).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP) * 3.4 - 1.25, 0, 1); ec = 0
     for pos, l, k, s_, a_ in ((.0004, .0009, 15, 210., 1.2), (.0031, .0006, 27, 160., .95), (.0066, .0005, 52, 120., .55)): p_ = pos + .0007 * (cv2.remap(vol[:, :, k + 3], np.full_like(us, 3.), (us * 90. % 64).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP) - .5); ec = ec + a_ * np.exp(-((q - p_) / l) ** 2) * seg(k, s_)
     ec = np.clip(ec, 0, .85)[..., None]; m = m * (1 - ec) + np.array([.92, .92, .90], f4) * ec; return m.reshape(h, n, w, 3).mean(1).astype(f4)
@@ -50,10 +50,10 @@ def eau(u, v, f, z):
 
 def cote(C, u, v, f):
     """en face, de l'autre côté de l'eau : la forêt et la plage du plan suivant, revues d'ici (n9c_cote.py) ; devant elles, la mer calculée : houle, risées, éclats, filet d'écume sur la rive"""
-    z = _pays["cote"]; L, A, U, VH, P = z["rgb"], z["al"], z["U"], z["VH"], z["P"]; x, y = ((u + U) * P - .5).astype(f4), ((VH - v) * P - .5).astype(f4); q = lambda i: cv2.remap(i, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s = max(.6, .42 * P * 1.333 / u.shape[1]); T, a = q(cv2.GaussianBlur(L, (0, 0), s)) * V_("TERRE", .82), q(cv2.GaussianBlur(A, (0, 0), s))
+    z = _pays["cote"]; L, A, U, VH, P = z["rgb"], z["al"], z["U"], z["VH"], z["P"]; x, y = ((u + U) * P - .5).astype(f4), ((VH - v) * P - .5).astype(f4); q = lambda i: cv2.remap(i, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s = max(.6, .42 * P * 1.333 / u.shape[1]); T, a = q(cv2.GaussianBlur(L, (0, 0), s)) * V_("TERRE", .66), q(cv2.GaussianBlur(A, (0, 0), s))
     lig = np.nonzero((v < z["LIGNE"] + .004).any(1))[0]; mer = np.zeros_like(C)
     if len(lig): j0, j1 = lig[0], lig[-1] + 1; mer[j0:j1] = eau(u[j0:j1], v[j0:j1], f, z)
-    M = np.where((v < z["LIGNE"] + .004)[..., None], mer, C); a = a[..., None]; R_ = M * (1 - a) + T; gr = (R_ @ LUM)[..., None]; R_ = gr + (R_ - gr) * V_("SATP", 1.10); k = (V_("BRUMEP", .05) * np.exp(-((v - .02) / .05) ** 2))[..., None]
+    M = np.where((v < z["LIGNE"] + .004)[..., None], mer, C); a = a[..., None]; R_ = M * (1 - a) + T; gr = (R_ @ LUM)[..., None]; R_ = gr + (R_ - gr) * V_("SATP", 1.10); k = (V_("BRUMEP", .03) * np.exp(-((v - .02) / .05) ** 2))[..., None]
     t = np.maximum(a, (v < z["LIGNE"] + .004)[..., None]); return C * (1 - t) + (R_ * V_("COTE", 1.0) * (1 - k) + BRUME * k) * t
 
 
@@ -100,7 +100,13 @@ def air(rgb, pos, hit, cam, f, d, al=None):
         t = np.clip(1 - al, 0, 1)[..., None]; o = np.asarray(cam["matrix"], f4)[:3, 3]; ok = (al > .97) & hit; dd = np.where(ok, np.linalg.norm(pos - o, axis=-1), 1e4).astype(f4); pr = cv2.erode(dd, np.ones((7, 7), np.uint8)); RR = cam_rays(cam, *al.shape)[0].astype(f4); pr = np.where(ok, dd, np.where(pr < 9e3, pr, 40.))
         X, PH = _air(o + RR * pr[..., None], np.ones_like(hit), cam, f, d); X2, _ = _air(pos, np.zeros_like(hit), cam, f, d); X = X * (1 - t) + X2 * t
     lui = hit & (np.abs(pos[..., 0] - K.HOMME[0]) < .6) & (np.abs(pos[..., 1] - K.HOMME[1]) < .5) & (pos[..., 2] > .19); lui = cv2.GaussianBlur((lui & ((al if al is not None else 1) > .5)).astype(f4), (0, 0), .7 * lui.shape[1] / 1600)[..., None]; X = np.concatenate([X[..., :2] * (1 - V_("AIRLUI", .55) * lui), X[..., 2:]], -1)      # l'air se fait plus mince devant lui : le bleu nuit et les plis du costume restent
-    rgb = rgb * (1 + V_("LUIK", .35) * lui); return rgb * X[..., 2:3] + X[..., :1] * PH * AIR * ESOL * V_("FAISC", .38) / (4 * math.pi) + X[..., 1:2] * AMB
+    rgb = habit(rgb, pos, lui); return rgb * X[..., 2:3] + X[..., :1] * PH * AIR * ESOL * V_("FAISC", .38) / (4 * math.pi) + X[..., 1:2] * AMB
+def habit(rgb, pos, lui):
+    """lui, de dos : même homme que dans n9a. Cheveux ras gris foncé et nuque brune (le liseré chaud les blanchissait), col de chemise moins blanc, veste, pantalon et chaussures distincts"""
+    z = pos[..., 2]; l = lui[..., 0]; b = lambda a_, c_: np.clip((z - a_) / (c_ - a_), 0, 1); tete = b(1.715, 1.755) * l; col = b(1.655, 1.675) * (1 - b(1.715, 1.755)) * l; bas_ = (1 - b(.965, .985)) * l; ourlet = np.exp(-((z - .972) / .014) ** 2) * l; pied = (1 - b(.235, .285)) * l
+    haut = b(1.87, 1.92); g = (rgb @ LUM)[..., None]; gris = g * np.array([1.02, 1., .99], f4); T_ = rgb * .45 + gris * .55; T_ = T_ * np.minimum(1, V_("TETEMAX", .050) / np.maximum(T_ @ LUM, 1e-5))[..., None] ** .72 * (1 + .45 * haut[..., None])
+    C_ = rgb * np.minimum(1, V_("COLMAX", .055) / np.maximum(g[..., 0], 1e-5))[..., None] ** .75; k = 1 + V_("LUIK", .35) * l * (1 - tete) * (1 - col); k = k * (1 - .20 * bas_) * (1 - .45 * ourlet) * (1 - .60 * pied)
+    r = rgb * (1 - tete - col)[..., None].clip(0, 1) + T_ * tete[..., None] + C_ * col[..., None]; return (r * k[..., None]).astype(f4)
 def _air(pos, hit, cam, f, d, sc=2, n=72):
     H, W = hit.shape; h, w = H // sc, W // sc; R, o = cam_rays(cam, h, w); RR, _ = cam_rays(cam, H, W); RR = RR.astype(f4); sortie = lambda R_: np.where(R_[..., 1] > .05, (K.Y1 + 1. - o[1]) / np.maximum(R_[..., 1], .05), 40.)
     dd = np.minimum(np.where(hit, np.linalg.norm(pos - o, axis=-1), 40.), sortie(RR)).astype(f4); dist = np.minimum(cv2.resize(dd, (w, h), interpolation=cv2.INTER_NEAREST), sortie(R)).astype(f4); ld, lh = np.log1p(dist), np.log1p(dd); X = joint_up(joint_blur(_marche(R, o, dist, f, d, n), ld, 3, .10), ld, lh)
@@ -133,10 +139,25 @@ def poussiere(rgb, pos, hit, cam, f, d, al=None, n=7000):
     return rgb + out[..., None] * AIR * PSS * souffle_air(f)
 
 
+_fil = {}
+def bois(rgb, pos, cam, f):
+    """le dessus de la table vu de tout près (images 1 à 30) : fil fin dans le sens de la longueur, pores courts et sombres, quelques micro-rayures ; s'efface dès qu'un pixel couvre plus d'un demi-millimètre"""
+    if f > 34: return rgb
+    if not _fil:
+        r = np.random.default_rng(58); N = 2048; g = lambda a, sx, sy: (lambda q: (q - q.mean()) / q.std())(cv2.GaussianBlur(np.pad(a, 96, mode="wrap"), (0, 0), sigmaX=sx, sigmaY=sy)[96:-96, 96:-96])      # colonne = 0,2 mm en travers, ligne = 1 mm en long
+        w = lambda: r.normal(size=(N, N)).astype(f4); fin = g(w(), .9, 24); moyen = g(w(), 4.5, 30); large = g(w(), 16, 32); pore = np.zeros((N, N), f4); pore[r.random((N, N)) < .0042] = 1; pore = np.clip(cv2.GaussianBlur(pore, (0, 0), sigmaX=.75, sigmaY=2.6) * 11 * (.55 + .45 * np.clip(moyen, -1, 1.5)), 0, 1); ray = np.zeros((N, N), f4)
+        for _ in range(46): x0, y0 = r.integers(0, N, 2); a = r.normal(0, .22); l = int(r.integers(40, 260)); cv2.line(ray, (int(x0), int(y0)), (int(x0 + math.sin(a) * l * 5), int(y0 + l)), float(r.uniform(.25, 1)), 1, cv2.LINE_AA)
+        _fil["t"] = np.stack([fin * .040 + moyen * .050 + large * .045 - pore * .30, ray], -1).astype(f4)
+    o = np.asarray(cam["matrix"], f4)[:3, 3]; m = (np.abs(pos[..., 2] - K.ZT + .00064) < .0005) & (np.abs(pos[..., 0]) < K.TL - .003) & (pos[..., 1] > K.TY0) & (pos[..., 1] < K.TY1)
+    if not m.any(): return rgb
+    pix = np.linalg.norm(pos - o, axis=-1) / (cam["fx"] * rgb.shape[1]); k = cv2.GaussianBlur(m.astype(f4), (0, 0), .5) * m * np.clip((.00075 - pix) / .0004, 0, 1) * (1 - float(pas(f, 22, 34))); t = cv2.remap(_fil["t"], ((pos[..., 0] / .0002) % 2048).astype(f4), ((pos[..., 1] / .001) % 2048).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+    return (rgb * np.exp(t[..., 0] * V_("FIL", 1.2) * k)[..., None] + (t[..., 1] * k * V_("RAYURE", .012))[..., None] * SOL).astype(f4)
+
+
 def fini(E, cam, f, d):
     if "suite" not in E: E = {**E, "rgb": fond(E, cam, f, d), "pos": RP.clean_pos(E, cam)[0]}
     P = E["pos"]; o = np.asarray(cam["matrix"], f4)[:3, 3]; hit = np.linalg.norm(P - o, axis=-1) < 600; W = P.shape[1]
-    r = air(E["rgb"], P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", .30), maxlen=110 * W / 1600, taps=25)
+    r = air(bois(E["rgb"], P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (57, .27), (77, .27)))), maxlen=110 * W / 1600, taps=25)
     r = bloom(r, V_("HALO", .035), (3, 10, 32, 110)); r = aberration(vignette(r, .24), .15)
     t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); r = to_display(r, exposure=EXPO); al = E.get("alpha")
     if al is None or al.min() > .5: return r

@@ -279,6 +279,7 @@ def before(out):
     fr = [int(x) for x in A_.still.split(",")] if A_.still else (lambda a, b: (list(range(a, b + 1, A_.step)), list(range(a, b + 1, 1 if GRAND else A_.step))))(*(int(x) for x in A_.frames.split("-"))) if A_.frames else [1]
     if isinstance(fr, tuple) and not GRAND: fr = (sorted({*fr[0][::4], fr[0][-1]}), fr[1])                               # essai de mouvement : la lueur des anneaux, une image sur quatre, est recalée par la finition
     for nom, L, spp in (("homme", fr[1] if isinstance(fr, tuple) else fr, 2), ("anneaux", fr[0] if isinstance(fr, tuple) else fr, .5 if GRAND else 1)):
+        if os.environ.get("SEUL_HOMME") and nom != "homme": continue
         passe(nom); d = os.path.join(out, nom); os.makedirs(d, exist_ok=True); S.cycles.samples = max(4, int(A_.spp * spp)); S.cycles.max_bounces = 1 if nom == "anneaux" else 4; S.render.resolution_percentage = 50 if nom == "anneaux" and GRAND else 100      # la salle est toujours dans le flou (disques de 10 pixels au moins) : la moitié de la définition suffit à la lueur
         L = [f for f in L if A_.force or A_.still or not os.path.exists("%s/%04d.exr" % (d, f))]; pas = 1 if GRAND else 5
         for f in L[::pas]:
@@ -294,6 +295,7 @@ def before(out):
             S.frame_set(f); COIFFE.suit() if nom == "homme" else None; S.render.filepath = p[:-4] + "_part"; t = time.time()
             with turn(): t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
             os.replace(p[:-4] + "_part.exr", p); print("IMAGE n9a/%s %d : %.1f s de calcul, %.1f s d'attente" % (nom, f, t2 - t1, t1 - t), flush=True)
+    if os.environ.get("SEUL_HOMME"): sys.exit(0)                              # contrôle de l'orateur seul
     passe("salle"); S.render.resolution_percentage = 100; S.cycles.samples = max(4, A_.spp // 2) if GRAND else A_.spp; S.cycles.max_bounces = 4
 print("INFO sommets : %d k ; places : %d ; préparation %.1f s" % (sum(len(o.data.vertices) for o in S.objects if o.type == "MESH") // 1000, NP, time.time() - T0), flush=True)
 if os.environ.get("SANS_RENDU"): sys.exit(0)                               # vérifie seulement que la scène se construit

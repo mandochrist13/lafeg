@@ -35,7 +35,7 @@ def bruit(nt, vec, ech, detail=3., **k): return node(nt, "ShaderNodeTexNoise", {
 AT = json.load(open(L6+"/alu.json"))
 def alu_noir():
     m = material("alu_noir", (.022, .023, .025), .40, E_("METAL", 1.)); nt, N, L, p = tree(m); P, V, D = rvb(nt, image(nt, L6+"/alu.png", node(nt, "ShaderNodeUVMap", uv_map="UV").outputs[0])); n = E_("NOIR", .050)
-    L.new(mixc(nt, math_(nt, "MULTIPLY", P, E_("POUDRE", .10)), (n*.84, n*1.0, n*1.24), (.50, .45, .38)), p.inputs["Base Color"]); L.new(math_(nt, "MULTIPLY", ramp(nt, P, .1, .7, 1., .4), E_("METAL", 1.)), p.inputs["Metallic"])
+    L.new(mixc(nt, math_(nt, "MULTIPLY", P, E_("POUDRE", .10)), (n*.74, n*1.0, n*1.34), (.50, .45, .38)), p.inputs["Base Color"]); L.new(math_(nt, "MULTIPLY", ramp(nt, P, .1, .7, 1., .4), E_("METAL", 1.)), p.inputs["Metallic"])
     L.new(node(nt, "ShaderNodeClamp", {0: math_(nt, "MULTIPLY_ADD", math_(nt, "SUBTRACT", V, .5), .55, E_("RUG", .31)), 1: .12, 2: .8}).outputs[0], p.inputs["Roughness"])
     fc = ramp(nt, math_(nt, "ABSOLUTE", node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[1]), .55, .8); p.inputs["Anisotropic"].default_value = E_("ANISO", .45); L.new(node(nt, "ShaderNodeCombineXYZ", {1: math_(nt, "SUBTRACT", 1., fc), 2: fc}).outputs[0], p.inputs["Tangent"])
     go = node(nt, "ShaderNodeTexNoise", {"Vector": node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Object"], 3: (1., 0., .55)}).outputs[0], "W": math_(nt, "MULTIPLY", node(nt, "ShaderNodeObjectInfo").outputs["Random"], 91.), "Scale": 3.0, "Detail": 0.}, noise_dimensions="4D").outputs[0]
@@ -46,8 +46,8 @@ def blanc():
 BLANC = blanc()
 def inox(nom, axe):
     """acier inoxydable brossé dans le sens de la longueur (axe : 0 = x, 2 = z)."""
-    m = material(nom, (.52, .57, .63), .25, 1.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; e = [1., 1., 1.]; e[axe] = .012; f = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: tuple(e)}).outputs[0], 2600., 2.); n1 = bruit(nt, q, 40., 5.); b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]
-    L.new(mixc(nt, b, (.52, .57, .63), (.80, .84, .90)), p.inputs["Base Color"]); L.new(math_(nt, "ADD", ramp(nt, f, .3, .7, .19, .25), ramp(nt, n1, .4, .8, 0., .06)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .55
+    m = material(nom, (.43, .525, .62), .25, 1.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; e = [1., 1., 1.]; e[axe] = .012; f = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: tuple(e)}).outputs[0], 2600., 2.); n1 = bruit(nt, q, 40., 5.); b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]
+    L.new(mixc(nt, b, (.43, .525, .62), (.74, .83, .92)), p.inputs["Base Color"]); L.new(math_(nt, "ADD", ramp(nt, f, .3, .7, .19, .25), ramp(nt, n1, .4, .8, 0., .06)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .55
     L.new(node(nt, "ShaderNodeCombineXYZ", {2-axe: 1.}).outputs[0], p.inputs["Tangent"]); L.new(node(nt, "ShaderNodeBump", {"Height": f, "Distance": .000005, "Strength": .4}).outputs[0], p.inputs["Normal"]); return m
 INOX, INOX_H = inox("inox_v", 2), inox("inox_h", 0); VIS = material("vis_inox", (.66, .70, .76), .22, 1.)
 

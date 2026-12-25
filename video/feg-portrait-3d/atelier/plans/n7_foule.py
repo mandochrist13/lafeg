@@ -174,9 +174,9 @@ def matieres_familles():
     return mats, tissu
 
 
-def proche(nom, mats, tissu, cles=True, angle=0.):
+def proche(nom, mats, tissu, cles=True, angle=0., large=None):
     """un objet Blender pour une personne des familles ; pieds au sol, mètres, face au soleil pour un angle nul"""
-    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v, d_ = TE.reprendre(d, angle); me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
+    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v, d_ = TE.reprendre(d, angle, large); me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
     me.vertices.add(nv); me.vertices.foreach_set("co", v.ravel()); me.loops.add(nl); me.loops.foreach_set("vertex_index", d["li"].astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set("loop_start", d["ls"].astype(np.int32)); me.update(calc_edges=True); me.uv_layers.new(name="UVMap").data.foreach_set("uv", d["uv"].ravel()); me.attributes.new("rp", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d["rp"].ravel())
     for m in (mats["peau"], tissu(h, "c_haut"), tissu(h, "c_bas"), mats["gilet"], mats["soulier"], mats["casque"], mats["cheveux"], mats["papier"], mats["canne"], mats["autre"], mats["jupe"], mats["petit_bas"]): me.materials.append(m)
     me.polygons.foreach_set("material_index", d["mt"].astype(np.int32)); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)
@@ -201,6 +201,7 @@ TENUES = {  # (haut, bas, jupe, autre, (couleur du motif, force, échelle, rayur
     "bras_ado": ("indigo", "sable", None, None, None), "bras_pere": ("sable", "marine", None, "corail", None), "bras_mere": ("moutarde", "jean", None, None, None),
     "escalier_pere": ("olive", "jean", None, None, None), "escalier_ado": ("blanc", None, "canard", None, ("blanc", .0, 10, 0)), "escalier_garcon": ("orange", "kaki", None, None, None), "escalier_petite": ("ciel", None, "ciel", None, ("blanc", .8, 15, 0)),
     "couple_lui": ("marine", "jean", None, None, None), "couple_elle": ("orange", None, "orange", None, ("jaune", .7, 10, 1)), "ensemble_elle": ("ciel", "marine", None, None, None), "ensemble_petite": ("blanc", None, "blanc", None, ("corail", .8, 14, 0)), "ensemble_lui": ("olive", "kaki", None, None, None)}
+FRANCS = ("ocre", "canard", "rose", "jaune", "indigo", "emeraude", "bordeaux", "moutarde", "corail", "turquoise", "violet", "orange", "brique")      # jupes de la foule : jamais grises
 TENTES = np.array([(.095, .050, .030), (.062, .034, .021), (.135, .076, .046), (.044, .025, .017), (.110, .062, .040), (.078, .043, .028)])
 
 
@@ -209,7 +210,7 @@ def vetir(noms, final, loin, rng):
     n = len(noms); C = {k: np.zeros((n, 3)) for k in ("c_haut", "c_bas", "c_gilet", "c_casque", "c_peau", "c_jupe", "c_autre", "c_motif", "motif")}; L = list(CLAIR); v = lambda s: math.exp(rng.normal(0, s)); ic = -1
     for i, nom in enumerate(noms):
         T = TENUES[nom]; vif = 1. if final[i] else 1 - .45 * loin[i]; h, b, j, a, m = T
-        if not final[i]: h = L[rng.integers(22)]; b = ("jean", "marine", "kaki", "sable", "noir", "olive")[rng.integers(6)]; a = L[rng.integers(22)]; m = (L[rng.integers(22)], float(rng.choice([0, 0, .7, .85])), rng.uniform(7, 16), float(rng.random() < .3)); j = h if j == T[0] or j is None else L[rng.integers(22)]
-        q = lambda c, s=.12: np.array(CLAIR[c]) * v(s) * vif if c else np.array((.1, .1, .1)); C["c_haut"][i] = q(h); C["c_bas"][i] = q(b, .15); C["c_jupe"][i] = C["c_haut"][i] if j == h else q(j); C["c_autre"][i] = q(a); C["c_motif"][i] = np.array(CLAIR[m[0]]) * vif if m else 0; C["motif"][i] = (m[1], m[2], m[3]) if m else (0, 10, 0)
+        if not final[i]: h = L[rng.integers(22)]; b = ("jean", "marine", "kaki", "sable", "noir", "olive")[rng.integers(6)]; a = L[rng.integers(22)]; m = (L[rng.integers(22)], float(rng.choice([0, 0, .7, .85])), rng.uniform(7, 16), float(rng.random() < .3)); j = h if j == T[0] or j is None else L[rng.integers(22)]; j = j if j in FRANCS else FRANCS[rng.integers(len(FRANCS))]
+        q = lambda c, s=.12: np.array(CLAIR[c]) * v(s) * vif if c else np.array((.1, .1, .1)); C["c_haut"][i] = q(h); C["c_bas"][i] = q(b, .15); C["c_jupe"][i] = C["c_haut"][i] if j == h else q(j) * (1. if final[i] else (1 - .15 * loin[i]) / vif); C["c_autre"][i] = q(a); C["c_motif"][i] = np.array(CLAIR[m[0]]) * vif if m else 0; C["motif"][i] = (m[1], m[2], m[3]) if m else (0, 10, 0)
         k = int(rng.choice(5, p=PCASQ)); k = k if k != ic else int(rng.choice(5, p=PCASQ)); ic = k; C["c_casque"][i] = CASQ[k] * v(.07); C["c_gilet"][i] = VESTE[rng.choice(4, p=(.42, .26, .16, .16))] * v(.08) * (1 - .35 * loin[i]); C["c_peau"][i] = TENTES[rng.integers(6)] * v(.10)
     return {k: np.clip(c, 0, .92) if k != "motif" else c for k, c in C.items()}

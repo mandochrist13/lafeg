@@ -30,7 +30,7 @@ def camera(f, v=None):
     if v in "ab":
         c = CAM[v]; cap, el, D = math.radians(c["cap"]), math.radians(c["el"]), c["D"]; av = (math.sin(cap), math.cos(cap)); dr = (math.cos(cap), -math.sin(cap)); g = c["gliss"]*(t-.5); m = c.get("suit", .55)*g      # la cible suit en partie : la caméra glisse et pivote à peine
         C = c["vise"]; p = (C[0]-av[0]*D*math.cos(el)+dr[0]*g, C[1]-av[1]*D*math.cos(el)+dr[1]*g, C[2]+D*math.sin(el)); q = (C[0]+dr[0]*m, C[1]+dr[1]*m, C[2])
-        P = PLAQUES[v]; d0 = math.dist(p, (P["c"][0], P["c"][1], .006)); d1 = math.dist(p, c["net"]); return dict(p=p, q=q, foc=c["foc"], n=c["n"], net=d0+(d1-d0)*pas(f, *c["bascule"]), roulis=0.0)      # la mise au point va du nom gravé à la maquette
+        P = PLAQUES[v]; d0 = math.dist(p, (P["c"][0], P["c"][1], .006)); d1 = math.dist(p, c["net"]); return dict(p=p, q=q, foc=c["foc"], n=c["n"][0]+(c["n"][1]-c["n"][0])*pas(f, *c["bascule"]), roulis=0.0, net=d0+(d1-d0)*pas(f, *c["bascule"]))      # la mise au point va du nom gravé à la maquette
     # vue C : même glissé lent vers la droite, puis la caméra plonge au ras de l'eau, exactement au point de vue du plan 4
     e = _avance(f); s = 1-e; cap = math.radians(P4_CAP-3.4*s); dr = (math.cos(math.radians(P4_CAP)), -math.sin(math.radians(P4_CAP)), 0); av = (math.sin(math.radians(P4_CAP)), math.cos(math.radians(P4_CAP)), 0)
     p = tuple(P4_P0[i]-dr[i]*.048*s-av[i]*.125*s+(0, 0, .082)[i]*s for i in range(3)); ass = math.atan((P4_HORIZON-.5)*670/1600*36/P4_FOC)-math.radians(10.0)*s
@@ -42,12 +42,12 @@ def _avance(f, _t={}):
         x = 0.0
         for i in range(0, 371): _t[i] = x; x += _vit(70+i/10+.05)/10
     g = max(0.0, (f-70)*10); i = min(369, int(g)); u = min(1.0, g-i); return (_t[i]*(1-u)+_t[i+1]*u)/_t[370] if f > 70 else (f-70)*_vit(70)/_t[370]
-CAM = {"a": dict(vise=(.012, -.006, .002), cap=34, el=17.5, D=.50, foc=85, n=11.0, gliss=.030, net=(.006, .012, .003), bascule=(11, 22)),
-       "b": dict(vise=(.004, .000, .004), cap=322, el=16.0, D=.56, foc=85, n=11.0, gliss=.034, net=(.003, -.008, .009), bascule=(40, 52))}
+CAM = {"a": dict(vise=(.012, -.006, .002), cap=34, el=17.5, D=.50, foc=85, n=(11.0, 11.0), gliss=.030, net=(.006, .012, .003), bascule=(11, 22)),
+       "b": dict(vise=(.004, .000, .004), cap=322, el=16.0, D=.56, foc=85, n=(11.0, 18.0), gliss=.034, net=(.003, -.008, .009), bascule=(47, 56))}
 DETAIL = dict(c=(-0.5592, 0.4674), cap=108.0)                                 # vue C, petite maquette de détail au 1/200 : coin avant droit du socle, cap de lecture ; hors du champ de l'image 107
 # plaques de laiton gravées : centre (m de maquette), cap de lecture, lignes, longueur, largeur (m), inclinaison (degrés), hauteur du pied
 PLAQUES = {"a": dict(c=(-.0500, -.0800), cap=34, txt=("CARREFOUR ACAÉ",), L=.060, l=.0128, inc=42),
-           "b": dict(c=(.0660, -.0980), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "PROJET"), L=.092, l=.0188, inc=42),
+           "b": dict(c=(.0662, -.1000), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "PROJET"), L=.081, l=.0172, inc=42),
            "c": dict(c=(-0.5521, 0.5029), cap=108.0, txt=("FRONT DE MER",), L=.054, l=.0130, inc=56)}
 def lueur(f):
     """vue C : part de la lampe restée loin à gauche ; elle s'éteint pendant la descente."""

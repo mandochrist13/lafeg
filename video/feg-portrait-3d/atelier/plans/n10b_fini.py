@@ -50,7 +50,7 @@ def lire2(P, x, y, L, pied):
 CIEL = K.RACINE+"/lib/hdri/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_4k.hdr"; _ci = {}
 def ciel_flou():
     if "f" not in _ci:
-        im = np.maximum(cv2.imread(CIEL, cv2.IMREAD_UNCHANGED)[..., 2::-1].astype(f4), 0); im = np.minimum(im, 5.0); im = cv2.resize(im, (1024, 512), interpolation=cv2.INTER_AREA); hor = im[222:246].mean((0, 1)); im[250:] = hor; e = np.concatenate([im[:, -128:], im, im[:, :128]], 1); _ci["f"] = cv2.GaussianBlur(e, (0, 0), 5)[:, 128:-128]; _ci["t"] = cv2.GaussianBlur(e, (0, 0), 26)[:, 128:-128]; _ci["h"] = hor
+        im = np.maximum(cv2.imread(CIEL, cv2.IMREAD_UNCHANGED)[..., 2::-1].astype(f4), 0); im = np.minimum(im, 5.0); im = cv2.resize(im, (1024, 512), interpolation=cv2.INTER_AREA); hor = im[222:246].mean((0, 1)); im[250:] = hor; e = np.concatenate([im[:, -128:], im, im[:, :128]], 1); _ci["f"] = cv2.GaussianBlur(np.minimum(e, 1.5), (0, 0), 9)[:, 128:-128]; _ci["t"] = cv2.GaussianBlur(e, (0, 0), 26)[:, 128:-128]; _ci["h"] = hor
     return _ci
 def ciel(d, nom="f"):
     im = ciel_flou()[nom]; H, W = im.shape[:2]; a = math.radians(K.CIEL_ROT); c, s = math.cos(a), math.sin(a); x, y, z = d[..., 0]*c-d[..., 1]*s, d[..., 0]*s+d[..., 1]*c, d[..., 2]; u = (-np.arctan2(y, x)/(2*math.pi)+.5)*W-.5; v = (.5-np.arctan2(z, np.hypot(x, y))/math.pi)*H-.5; e = np.concatenate([im[:, -4:], im, im[:, :4]], 1); return cv2.remap(e, (u+4).astype(f4), v.astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -86,9 +86,9 @@ def front(k):
         h = np.array(carte("hauteur", k)[0]) > .010; j = NY-1-np.argmax(h[::-1], 0); b = VS0+(j+1)*DX; e = cv2.GaussianBlur(np.concatenate([b[-20:], b, b[:20]]).astype(f4).reshape(1, -1), (0, 0), 1.6)[0, 20:-20]; _bo[k] = e
         for q in [q for q in _bo if abs(q-k) > 6]: del _bo[q]
     return _bo[k]
-# ------------------------------------------------------------------ ombre de nuages : au loin des taches qui dérivent ; à la fin un bord d'ombre qui se retire vers la droite
+# ------------------------------------------------------------------ ombre de nuages : au loin des taches qui dérivent ; en fin de vol un bord d'ombre, oblique et déchiqueté, sort par la droite avant l'image 108 : le drapeau est entier quand le mot tombe
 def nuage(x, y, t):
-    x0 = 18+34*(t-4.55)+7*np.sin(y/16+.5)+3.5*np.sin(y/6.1+1.7); fin = pas_(x, x0-9, x0+15)*pas_(t, 3.2, 4.2)*(1-pas_(x, 260, 420)); n = pas_(nappe(x-14*t, y+5*t, 520, 41), .60, .80)*pas_(np.hypot(x+40, y-10), 260, 480); return np.maximum(fin*.72, n*.85)
+    x0 = 119+50*(t-4.55)+.5*y+34*(nappe(x, y, 210, 61)-.5)+9*(nappe(x, y, 46, 62)-.5); fin = pas_(x, x0-9, x0+17)*pas_(t, 2.0, 3.0)*(1-pas_(x, 260, 420)); n = pas_(nappe(x-14*t, y+5*t, 520, 41), .60, .80)*pas_(np.hypot(x+40, y-10), 260, 480); return np.maximum(fin*.40, n*.85)
 OMBRE = np.array((.40, .44, .53), f4)                                  # ce qui reste sous le nuage : le ciel et un peu de soleil diffus
 # ------------------------------------------------------------------ mer
 PROFOND, KA = np.array((.0150, .108, .262), f4), np.array((4.4, 1.35, 1.75), f4)         # couleur de l'eau profonde (radiance), absorption (1/m)
@@ -110,15 +110,16 @@ def mer(f, t, x, y, d, dist, pied, sable, sec, cale):
     ec = .35; et = lambda du, dv: lire(carte("niveau", k), u+du, vs+dv, 240.0, VS0, VS0+NY*DX, pm); gx, gy = (et(ec, 0)-et(-ec, 0))/(2*ec), (et(0, ec)-et(0, -ec))/(2*ec); m_ = (~large)*pas_(h, .01, .06); s[..., 0] += np.clip(gx, -.5, .5)*m_; s[..., 1] += np.clip(gy, -.5, .5)*m_
     # reflet : les facettes tournées vers l'œil comptent davantage aux angles rasants
     cz = np.clip(-d[..., 2], .004, 1); az = d[..., :2]/np.maximum(np.hypot(d[..., 0], d[..., 1]), 1e-4)[..., None]; sg = np.sqrt(var); tg = np.minimum(var*np.sqrt(np.maximum(1-cz*cz, 0))/cz, 1.1*sg); n = np.stack([-s[..., 0]-az[..., 0]*tg, -s[..., 1]-az[..., 1]*tg, np.ones_like(x)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); c = np.maximum(-(d*n).sum(-1), .02); r = d+2*c[..., None]*n; r[..., 2] = np.maximum(r[..., 2], .015); F = fresnel(c)
-    ref = ciel(r, "f")*(1-pas_(sg, .03, .16))[..., None]+ciel(r, "t")*pas_(sg, .03, .16)[..., None]; hv = np.asarray(K.SUN, f4)-d; sh = -hv[..., :2]/hv[..., 2:]; e2 = ((sh+s)**2).sum(-1); vr = np.clip(var, .0016, None); hn = hv[..., 2]/np.linalg.norm(hv, axis=-1); eclat = F*np.exp(-e2/(2*vr))/(2*math.pi*vr)/(4*np.maximum(cz, .15)*hn**4)
+    ref = ciel(r, "f")*(1-pas_(sg, .03, .16))[..., None]+ciel(r, "t")*pas_(sg, .03, .16)[..., None]; hv = np.asarray(K.SUN, f4)-d; sh = -hv[..., :2]/hv[..., 2:]; e2 = ((sh+.72*s)**2).sum(-1); vr = np.clip(var*2.0+.40*(gx*gx+gy*gy)*m_, .0080, None); hn = hv[..., 2]/np.linalg.norm(hv, axis=-1); eclat = F*np.exp(-e2/(2*vr))/(2*math.pi*vr)/(4*np.maximum(cz, .15)*hn**4)*(1-.55*m_*pas_(np.hypot(gx, gy), .05, .20)*pas_(-vs, 5.0, 7.5))
     # corps de l'eau : fond de sable vu à travers, puis bleu profond ; les faces tournées vers le soleil sont plus claires
     face = 1+.95*(-(s[..., 0]*K.SUN[0]+s[..., 1]*K.SUN[1]))/K.SUN[2]*pas_(hc, .1, .8); T = np.exp(-hc[..., None]*KA/np.maximum(cz, .45)[..., None]); grain_ = 1+.10*(nappe(x, y, 34, 46)-.5)+.12*(nappe(x, y+.4*x, 150, 47)-.5); hou = y+1.4*np.sin(x/31+.6)+.9*np.sin(x/13.7+2.1)+3.0*nappe(x, y, 60, 53)+3.9*t; grain_ = grain_+(.055*np.sin(hou*2*np.pi/10.5)+.034*np.sin(hou*2*np.pi/6.3+x/19))*(.35+1.3*nappe(x+3*t, y, 70, 54))*pas_(-v, 5, 11)*(1-pas_(pl, 1.2, 4)); L_ = (PROFOND+TURQUOISE*np.exp(-hc/1.25)[..., None])*(face*grain_)[..., None]*(1-T)+sable*np.array((.66, .66, .64), f4)*T
-    nu = nuage(x, y, t); so = 1-nu[..., None]*(1-OMBRE); L_ = L_*so+ref*F[..., None]*.92+np.minimum(eclat, 6)[..., None]*E_SOL*(1-nu)[..., None]*(.38*mel(1, .10, pas_(cz, .45, .74)))[..., None]
+    nu = nuage(x, y, t); so = 1-nu[..., None]*(1-OMBRE); L_ = L_*so+ref*F[..., None]*.92+ECLAT*(1-np.exp(-eclat/ECLAT))[..., None]*E_SOL*(1-nu)[..., None]*(.38*mel(1, .05, pas_(cz, .30, .66)))[..., None]
     # écume : filets de la simulation (bord de l'eau et vagues qui se brisent), en voile fin, troué par deux dentelles d'échelles différentes ; rien au large
     fr = front(k); q_ = (u/DX-.5) % NX; bo = cv2.remap(np.concatenate([fr, fr[:2]]).reshape(1, -1), (q_ % 16000).astype(f4) if NX < 16000 else q_, np.zeros_like(q_, f4), cv2.INTER_LINEAR); av = vs-bo; vd = vs-bo*pas_(vs, -7.0, -1.0)
     ds = lire(carte("ecume", k), u, ve, 240.0, EV0, EV0+EY*ED, np.maximum(pm, .55))*(vs > EV0); b1, b2 = nappe(u, vd, 7.5, 48, 2), nappe(u, vd, 2.3, 49, 2)
-    de = .5*lire_dentelle(u+.35*vd, vd*1.25, pm*.8)+.5*lire_dentelle(.62*u-.41*vd+7.3, .55*vd+.33*u+3.1, pm*.6); de = mel(pas_(de, .22, .80), .5, pas_(pm, .16, .8)); den = np.clip(.62*e+.62*ds, 0, 1)*np.exp(1.1*(b1-.5)+.6*(b2-.5))
-    ee = np.clip(1.08*pas_(den, .03, .92)*(.34+.86*de), 0, .86); large_ = pas_(vs, -9.0, -5.0); ee = ee*mel(.62, 1.0, large_)
+    de = .5*lire_dentelle(u+.35*vd, vd*1.25, pm*.8)+.5*lire_dentelle(.62*u-.41*vd+7.3, .55*vd+.33*u+3.1, pm*.6); loin_ = 1-pas_(vs, -7.5, -5.0); de = mel(pas_(de, .22, .80), .5, pas_(pm, mel(.16, .5, loin_), mel(.8, 2.0, loin_))); den = np.clip(.62*e+.62*ds, 0, 1)*np.exp(1.1*(b1-.5)+.6*(b2-.5))
+    ee = np.clip(1.08*pas_(den, .03, .92)*(.34+.86*de), 0, .86); b3 = nappe(1.0*u, vd*2.2, 62, 63, 2)                                            # au large : un voile troué, coupé en tronçons de quelques mètres, jamais un aplat ; les gouttes isolées (densité moyenne faible) disparaissent
+    ds2 = lire(carte("ecume", k), u, ve, 240.0, EV0, EV0+EY*ED, np.maximum(pm, 1.6))*(vs > EV0); d3 = .55*lire_dentelle(.34*u+.10*vd, .46*vd+.05*u+2.2, pm*.35)+.45*lire_dentelle(.71*u-.2*vd+5.1, .85*vd+.2*u+9.4, pm*.7); lam = pas_(ee, .10, .80)*pas_(d3+.30*(b3-.5), .60, .98)*(.30+.70*pas_(de, .25, .75))*(.25+.75*pas_(b3, .30, .62))*pas_(ds2, .04, .22); ee = mel(ee, mel(.30, .55, pas_(cz, .70, .96))*lam, loin_)
     li = np.exp(-((av+.08)/np.maximum(.10, pm*.55))**2)*pas_(nappe(u, vd*0, 6.0, 50, 2)+.25*(b2-.5), .22, .60)*pas_(ds, .02, .18); ee = np.maximum(ee, li*.66)*(av < .35+pm); rel = 1+.16*np.clip(-(s[..., 0]*K.SUN[0]+s[..., 1]*K.SUN[1])*2.0, -1, 1); L_ = L_*(1-ee[..., None])+ECUME*rel[..., None]*so*ee[..., None]
     # sable que la vague vient de quitter : plus sombre, luisant comme un miroir terni
     gl = np.clip(g*1.25, 0, 1)*(1-mouille); Fs = fresnel(cz, 1.33); rs = d.copy(); rs[..., 2] = np.maximum(-rs[..., 2], .02); Ls = sable*(1-gl[..., None]*(1-np.array((.60, .575, .55), f4)))*1.0+(ciel(rs, "t")*(Fs*gl)[..., None])*.85*(so if so.ndim == 3 else 1); Ls = Ls*(1-ee[..., None])+ECUME*rel[..., None]*so*ee[..., None]
@@ -171,6 +172,16 @@ def lisse_porte(c, a):
     """la porte et lui sont flous : la couverture, seule passe non débruitée, est lissée (médiane puis gaussienne) avec la couleur prémultipliée ; plus de bord en pointillé"""
     w = c.shape[1]; k = w/1600; a = np.clip(a, 0, 1).astype(f4); s_ = 3.2*k; q = cv2.GaussianBlur(a, (0, 0), 2.0*k); un = c/np.maximum(a, .12)[..., None]; P = cv2.GaussianBlur(a, (0, 0), 5*k); un = np.where((a > .97)[..., None], c, 0); n = cv2.GaussianBlur((a > .97).astype(f4), (0, 0), 7*k); un = cv2.GaussianBlur(un.astype(f4), (0, 0), 7*k)/np.maximum(n, 1e-3)[..., None]
     m = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), s_); bord = cv2.GaussianBlur(cv2.dilate(((a > .01) & (a < .99)).astype(f4), np.ones((5, 5), np.uint8)), (0, 0), 1.5*k)[..., None]; a2 = a[..., None]*(1-bord)+m[..., None]*bord; col = c*(1-bord)+un*m[..., None]*bord; return a2, col
+def raccord(X_, ap, g_, h, w):
+    """raccord avec la fin de n9c, où le soleil entre par la porte : dalles du seuil éclairées vers le dehors, costume bleu nuit lisible, cheveux gris, liseré de jour sur la tête et les épaules"""
+    k = w/1600; P = X_["pos"]; a0 = X_["alpha"]; R_ = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_LINEAR) if q.shape[0] != h else q; dur = (a0 > .06).astype(f4); fl_ = lambda m, r: (lambda n: cv2.GaussianBlur(R_((m*dur).astype(f4)), (0, 0), r*k)/np.maximum(n, .04))(cv2.GaussianBlur(R_(dur), (0, 0), r*k))
+    lui = fl_((np.abs(P[..., 0]-K.LUI_X) < .42) & (np.abs(P[..., 1]-K.LUI_Y) < .34) & (P[..., 2] > .20), 3.0)*ap[..., 0]; dalle = fl_((P[..., 2] < .215) & (np.abs(P[..., 0]) < 1.9), 4.0)*(1-lui); y_ = fl_(P[..., 1], 6.0); z_ = fl_(P[..., 2], 6.0)
+    g_ = g_*(1+(SEUIL-1)*(dalle*pas_(y_, -.6, 2.3))[..., None]*np.array((1.0, .985, .95), f4)); gris = pas_(z_, 1.60, 1.78)[..., None]
+    g_ = g_*(1+1.6*lui[..., None]); fond = lui[..., None]*(COSTUME*(1-gris)+CHEVEUX*gris)*(.72+.28*pas_(z_, .7, 1.5))[..., None]
+    m = (lui*ap[..., 0]).astype(f4); A1, A2 = cv2.GaussianBlur(m, (0, 0), 7*k), cv2.GaussianBlur(m, (0, 0), 15*k); gx, gy = cv2.Sobel(A2, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(A2, cv2.CV_32F, 0, 1, ksize=3); n = np.hypot(gx, gy); haut = np.clip((.86*gy+.40*gx)/(n+.10*float(n.max())+1e-6)+.05, 0, 1)      # normale du contour : le jour vient du haut, un peu de la gauche
+    bord = cv2.GaussianBlur((np.clip(1-A1, 0, 1)**1.6*haut*pas_(z_, .9, 1.5)).astype(f4), (0, 0), 3*k)*m; return g_+fond+LISERE*bord[..., None]
+SEUIL, COSTUME, CHEVEUX, LISERE = 3.5, np.array((.0135, .0205, .047), f4), np.array((.026, .026, .027), f4), np.array((.80, .76, .70), f4)
+ECLAT = .7                                                          # plafond doux des éclats du soleil sur l'eau
 def fini(E, cam, f, d_, brut=False):
     h, w = E["rgb"].shape[:2]; t = K.seconde(f); al = np.clip(E["alpha"], 0, 1).astype(f4); P = E["pos"] if E.get("suite") else RP.fill_pos(E, cam)[0]; d, o = cam_rays(cam, h, w); d = d.astype(f4); a = 1/(cam["fx"]*w); terre = E["rgb"]/np.maximum(al, 1e-3)[..., None]
     v = K.vers_mer(P[..., 0], P[..., 1]).astype(f4); dist = np.where(al > .04, np.linalg.norm(P-o, axis=-1), 1e6).astype(f4)
@@ -200,7 +211,7 @@ def fini(E, cam, f, d_, brut=False):
         ca, cb = K.cam(max(1, f-1)), K.cam(f+1); Q = np.where((al < .5)[..., None], o+d*np.minimum(np.where(d[..., 2] < -1e-3, -o[2]/np.minimum(d[..., 2], -1e-3), 9e3), 9e3)[..., None], P).astype(f4); im = RP.motion_blur(im.astype(f4), Q, ca, cb, .30, 13, 60*w/1600)
     # la porte, devant
     x_p = expo(t); p = next((q for q in (d_+"/porte/%04d.exr" % f, d_+"_seuil/%04d.exr" % f) if os.path.exists(q)), None); im = im*2**x_p; franc = 1.0
-    if p and f <= K.F_PORTE: X_ = read_exr(p); ap, g_ = lisse_porte(X_["rgb"], X_["alpha"]); (ap, g_) = (ap, g_) if ap.shape[0] == h else (cv2.resize(ap, (w, h))[..., None], cv2.resize(g_, (w, h))); im = g_*PORTE_K*2**(x_p*.35)+im*(1-ap); franc = 1-pas_(4*ap[..., 0]*(1-ap[..., 0]), .05, .6)*.9
+    if p and f <= K.F_PORTE: X_ = read_exr(p); ap, g_ = lisse_porte(X_["rgb"], X_["alpha"]); (ap, g_) = (ap, g_) if ap.shape[0] == h else (cv2.resize(ap, (w, h))[..., None], cv2.resize(g_, (w, h))); g_ = raccord(X_, ap, g_, h, w); im = g_*PORTE_K*2**(x_p*.35)+im*(1-ap); franc = 1-pas_(4*ap[..., 0]*(1-ap[..., 0]), .05, .6)*.9
     fl = 1-pas_(t, .45, 1.0); im = bloom(im, .045+.17*fl, (3, 10, 34, 120), 40); im = vignette(im, .15+.10*fl)
     if brut: return im
     y = to_display(aberration(im, .5*w/1600), exposure=EXPO); return reglage(y, franc)

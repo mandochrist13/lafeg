@@ -57,7 +57,7 @@ if __name__ == "__main__":
         import n7_commun as K; W, Hh = 1600, 670; larg = float(sys.argv[2]) if len(sys.argv) > 2 else 20.; e = W / larg; px = lambda P: np.c_[W / 2 + (P[:, 0] - K.CIBLE[0]) * e, Hh / 2 - (P[:, 1] - K.CIBLE[1]) * e]; om = np.full((Hh, W), 255, np.uint8); L = []
         for g, x, y, a in K.FINALE:
             if abs(x - K.CIBLE[0]) > larg / 2 + 3 or abs(y - K.CIBLE[1]) > larg * .21 + 5: continue
-            for p in FA.GROUPES[g]:
+            for p in FA.membres(g):
                 V = place(p, x, y, a)
                 if V is None: continue
                 T, M = tri(charge(p["nom"])); ombre(om, V, T, px); L.append((V - [*K.CIBLE, 0], T, M))

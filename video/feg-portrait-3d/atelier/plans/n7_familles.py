@@ -27,8 +27,8 @@ GROUPES = {
         P("bebe_mere", "f2", 1.64, .42, .0, -78, "chemisier", bras={"L": "devant", "R": M(.095, .06, 1.050, dans=1)}, jupe=jupe(.10, "pagne", robe=False), coif="foulard", souliers="shoes04", bassin=.010, pd=(.075, .03, 6), pg=(.080, -.05, 8), buste=(5, 0, 0), tete=(6, 8, 0), bebe=1)],
     # 3. le petit sur les épaules
     "epaules": [
-        P("epaules_fille", "e12f", 1.47, -.80, .02, 4, "femme", bras={"+": "long", "-": "hanche"}, coif="queue", souliers="shoes05", bassin=-.018, pd=(.105, -.03, 14), pg=(.095, .01, 8), tete=(16, -4, 2)),
-        P("epaules_pere", "h5", 1.80, .0, .0, 0, "tshirt", **OUV, bras={"+": M(.120, -.175, 1.262, prise=1), "-": M(-.120, -.175, 1.262, prise=1)}, bassin=.008, pd=(.150, .0, 14), pg=(.150, -.01, 14), buste=(-1, 0, 0), tete=(0, 6, 0), epaules=1),
+        P("epaules_fille", "e12f", 1.47, -.80, .02, 4, "femme", bras={"+": M(-.430, -.02, .800), "-": "hanche"}, coif="queue", souliers="shoes05", bassin=-.018, pd=(.105, -.03, 14), pg=(.095, .01, 8), tete=(16, -4, 2)),
+        P("epaules_pere", "h5", 1.80, .0, .0, 0, "tshirt", **OUV, bras={"+": M(.215, -.190, 1.270, prise=1), "-": M(-.430, -.02, .800)}, bassin=.008, pd=(.150, .0, 14), pg=(.150, -.01, 14), buste=(-1, 0, 0), tete=(0, 6, 0), epaules=1),
         P("epaules_mere", "f3", 1.68, .74, .03, -8, "court_f", bras={"-": M(.360, -.05, 1.090, dans=1), "+": "long"}, jupe=jupe(.14, "droite", ample=.06, plis=.03), coif="tresses", souliers="shoes04", bassin=-.018, pd=(.095, -.03, 12), pg=(.090, .01, 8), tete=(-10, -6, -2))],
     # 4. la grand-mère, sa canne, sa fille ouvrière et le petit
     "canne": [
@@ -76,4 +76,7 @@ GROUPES = {
         P("ensemble_petite", "e4f", 1.13, .0, -.03, 0, "court_f", bras={"-": M(-.320, -.02, .750), "+": M(.325, -.02, .755)}, jupe=jupe(.40, ample=.44, plis=.07), coif="chignon", souliers="shoes06", pd=(.068, .0, 8), pg=(.068, -.02, 8), tete=(8, -4, 0)),
         P("ensemble_lui", "h5", 1.77, .665, .02, -3, "veste", **OUV, bras={"-": M(.325, -.02, .755), "+": "long"}, bassin=.020, pd=(.125, .01, 9), pg=(.130, -.03, 14), tete=(-12, 10, 0))],
 }
+def membres(g):
+    """personnes d'un groupe ; « +nom » : une seule personne, debout à part"""
+    return [{**next(p for q in GROUPES.values() for p in q if p["nom"] == g[1:]), "x": 0., "y": 0.}] if g[0] == "+" else GROUPES[g]
 PERSONNES = [p for g in GROUPES.values() for p in g]; RANG = {p["nom"]: i for i, p in enumerate(PERSONNES)}; GROUPE_DE = {p["nom"]: g for g, L in GROUPES.items() for p in L}

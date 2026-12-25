@@ -47,10 +47,10 @@ def famille():
     a("okoume1", 1, 5.4, 21, "okoume", 1.3, tr=.47, nf=82, s=.125); a("okoume2", 2, 6.3, 23.5, "okoume", .9, tr=.52, nf=88, s=.13, rousses=.30, ecorce=A.ECORCE_CLAIRE); a("okoume3", 3, 4.6, 19, "roux", .6, tr=.44, nf=80, s=.12, rousses=.10)
     a("sombre1", 4, 4.6, 18, "sombre", 1.1, tr=.36, nf=70, s=.105); a("sombre2", 5, 5.8, 21, "sombre", .8, tr=.58, nf=96, s=.14, plat=.62)
     a("limba1", 6, 5.0, 19, "clair", .75, tr=.55, nf=30, s=.19, asp=.32, mode="rosette", nt=26); a("limba2", 7, 5.7, 21, "bleu", .85, tr=.58, nf=32, s=.20, asp=.34, mode="rosette", nt=26); a("limba3", 8, 4.4, 17, "okoume", .7, tr=.46, nf=30, s=.16, asp=.30, mode="rosette", nt=24)
-    a("fin1", 9, 5.6, 19.5, "clair", .75, tr=.62, nf=190, s=.070, asp=.40, mode="plume", plat=.45, ouvert=.35, nt=22); a("fin2", 10, 6.4, 22, "bleu", .7, tr=.66, nf=200, s=.075, asp=.40, mode="plume", plat=.42, ouvert=.45, nt=22)
+    a("fin1", 9, 5.6, 19.5, "clair", .75, tr=.62, nf=88, s=.128, asp=.40, mode="plume", plat=.45, ouvert=.35, nt=22, vide=.16); a("fin2", 10, 6.4, 22, "bleu", .7, tr=.66, nf=90, s=.134, asp=.40, mode="plume", plat=.42, ouvert=.45, nt=22, vide=.16)
     a("liane1", 11, 4.7, 15.5, "liane", .55, tr=.40, nf=74, s=.105, asp=.62, plat=.95, vide=.0); a("liane2", 12, 5.6, 17, "liane", .35, tr=.42, nf=74, s=.11, asp=.62, plat=.90, vide=.0)
     T += [(A.parasolier("parasol1", 13, 3.9, 14.5), 3.9, 14.5, .55), (A.parasolier("parasol2", 14, 3.2, 12.0), 3.2, 12.0, .45)]; G = []
-    for q in (("geant1", 15, 8.4, 30, "okoume", 0, dict(tr=.58, nf=86, s=.135, ouvert=.85, plat=.42, ecorce=A.ECORCE_CLAIRE)), ("geant2", 16, 7.8, 28, "clair", 0, dict(tr=.72, nf=210, s=.078, asp=.40, mode="plume", ouvert=.9, plat=.36, ecorce=A.ECORCE_CLAIRE)), ("geant3", 17, 9.0, 31, "gris", 0, dict(tr=.62, nf=34, s=.20, asp=.34, mode="rosette", ouvert=.8, plat=.44, ecorce=A.ECORCE_CLAIRE))): a(*q[:6], **q[6])
+    for q in (("geant1", 15, 8.4, 30, "okoume", 0, dict(tr=.58, nf=86, s=.135, ouvert=.85, plat=.42, ecorce=A.ECORCE_CLAIRE)), ("geant2", 16, 7.8, 28, "clair", 0, dict(tr=.72, nf=94, s=.140, asp=.40, mode="plume", ouvert=.9, plat=.36, vide=.16, ecorce=A.ECORCE_CLAIRE)), ("geant3", 17, 9.0, 31, "gris", 0, dict(tr=.62, nf=34, s=.20, asp=.34, mode="rosette", ouvert=.8, plat=.44, ecorce=A.ECORCE_CLAIRE))): a(*q[:6], **q[6])
     return T
 def sous_etage():
     k = .35 if LEGER else 1.0; f = lambda n, g, R, H, pal, **p: (A.arbre(n, g, R, H, pal, fin=k, **{"nl": max(6, int(1.35*R*R)), "nt": 20, **p}), R, H)
@@ -113,24 +113,24 @@ def pirogue():
     n, m = 36, 13; V, C = [], []; t = np.linspace(0, 1, n+1); L_, larg, creux = 9.8, .58, .60; q = np.linspace(-1, 1, m)
     def coque(e, z0):
         P = []
-        for u in t: s = 2*u-1; w = max(.012, larg*(1-abs(s)**2.6)**.75)-e; w = max(w, .006); lev = .34*abs(s)**3.0; P.append(np.stack([np.full(m, s*L_/2*(1-e*.03)), w*np.sign(q)*np.abs(q)**.72, z0+lev+(creux-z0)*np.abs(q)**2.4], -1))
+        for u in t: s = 2*u-1; w = max(.012, larg*(1-abs(s)**2.2)**.95)-e; w = max(w, .006); lev = .26*abs(s)**3.0; rk = .88*(creux-z0)*abs(s)**7; P.append(np.stack([np.full(m, s*L_/2*(1-e*.03)), w*np.sign(q)*np.abs(q)**.72, z0+lev+rk+(creux-z0-rk)*np.abs(q)**2.4], -1))                      # rk : le fond remonte aux deux bouts, comme sur une vraie pirogue
         return np.array(P)
-    ext, itr = coque(0, 0.0), coque(.045, .055); F = []; M = []
+    ext, itr = coque(0, 0.0), coque(.075, .055); F = []; M = []
     for P, k, s in ((ext, 0, 1), (itr, 1, -1)):
         for i in range(n):
             for j in range(m-1): f = [P[i, j], P[i+1, j], P[i+1, j+1], P[i, j+1]]; F.append(f[::s]); M.append(2 if k == 0 and (j in (0, m-2)) else k)
     for i in range(n):
-        for j in (0, m-1): F.append([ext[i, j], ext[i+1, j], itr[i+1, j], itr[i, j]]); M.append(3)
+        for j in (0, m-1): F.append([ext[i, j], ext[i+1, j], itr[i+1, j], itr[i, j]]); M.append(6)
     def planche(x, w, z, e, k):
         for a in A.barre((x, -w, z), (x, w, z), e, None, 4): F.append(a); M.append(k)
-    for x in (-3.4, -2.0, -.5, 1.1, 2.6): u = x/(L_/2); w = larg*(1-abs(u)**2.6)**.75-.03; planche(x, w, creux-.10+.34*abs(u)**3, .085, 3)
+    for x in (-3.4, -2.0, -.5, 1.1, 2.6): u = x/(L_/2); w = larg*(1-abs(u)**2.2)**.95-.05; planche(x, w, creux-.10+.26*abs(u)**3, .085, 3)
     for a in A.barre((-1.8, -.22, .47), (1.9, .16, .60), .022, .022, 6): F.append(a); M.append(3)                      # pagaie
     F.append([(1.85, .05, .60), (2.35, .10, .615), (2.36, .27, .625), (1.88, .25, .61)]); M.append(3); r = np.random.default_rng(3)
     for k in range(260): o = np.array([-1.25+r.normal(0, .28), r.normal(0, .13), .15+r.random()*.20]); d = r.normal(0, .12, 3)*np.array([1, 1, .3]); F.append(A.barre(o, o+d, .010, .010, 3)[0]); M.append(4)      # filet
     for a in A.barre((3.35, .05, .22), (3.35, .05, .52), .13, .12, 8): F.append(a); M.append(5)
     F.append([(3.24, -.06, .52), (3.46, -.06, .52), (3.46, .16, .52), (3.24, .16, .52)]); M.append(5)
-    ms = [pbr("coque_ext", "weathered_planks", 2.2, coords="Object", blend=.3, tint=(.52, .60, .62)), pbr("coque_int", "weathered_planks", 2.0, coords="Object", blend=.3, tint=(.80, .62, .46)), material("liston", (.42, .085, .045), .7), pbr("bancs", "weathered_planks", 1.4, coords="Object", blend=.3, tint=(1.15, .98, .78)), material("filet", (.05, .12, .10), .9), material("bidon", (.62, .60, .55), .5)]
-    o = maille_("pirogue", F, M, ms); x, v, a = PD.PIROGUE; o.location = (x, monde(x, v), float(K.profil(v))-.03); o.rotation_euler = (math.radians(6), math.radians(-math.degrees(math.atan(K.PENTE))*.55), math.radians(a)); return link(o)
+    ms = [pbr("coque_ext", "weathered_planks", 2.2, coords="Object", blend=.3, tint=(.52, .60, .62)), pbr("coque_int", "weathered_planks", 2.0, coords="Object", blend=.3, tint=(.80, .62, .46)), material("liston", (.42, .085, .045), .7), pbr("bancs", "weathered_planks", 1.4, coords="Object", blend=.3, tint=(1.15, .98, .78)), material("filet", (.05, .12, .10), .9), material("bidon", (.62, .60, .55), .5), material("plat_bord", (.50, .39, .24), .8)]
+    o = maille_("pirogue", F, M, ms); x, v, a = PD.PIROGUE; o.location = (x, monde(x, v), float(K.profil(v))-.03); o.rotation_euler = (math.radians(-5), math.radians(-math.degrees(math.atan(K.PENTE))*.55), math.radians(a)); return link(o)
 def maille_(name, F, M, mats): o = A.maille(name, np.array([np.asarray(f, float) for f in F]), None, M, mats); return o
 def personne(name, haut, bas, tete=None, marche=False, penche=0.0):
     """silhouette simple, vue de plus de cent mètres : tronc, tête sans visage, membres articulés aux hanches et aux épaules ; regarde vers +x. Renvoie le pivot et ses membres."""

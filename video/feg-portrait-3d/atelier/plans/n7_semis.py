@@ -22,11 +22,11 @@ def libre(P, m=.45):
 FIX = []
 for g, x, y, a in K.FINALE:
     r = math.radians(a)
-    for p in FA.GROUPES[g]: FIX.append((x + p["x"] * math.cos(r) - p["y"] * math.sin(r), y + p["x"] * math.sin(r) + p["y"] * math.cos(r), r + math.radians(p["a"]), FA.RANG[p["nom"]]))
+    for p in FA.membres(g): FIX.append((x + p["x"] * math.cos(r) - p["y"] * math.sin(r), y + p["x"] * math.sin(r) + p["y"] * math.cos(r), r + math.radians(p["a"]), FA.RANG[p["nom"]]))
 FIX = np.array(FIX); CF = np.array([(x, y) for _, x, y, _ in K.FINALE]); gx, gy = np.meshgrid(np.arange(-70.5, 40.5, .4), np.arange(-26.5, 30.5, .4)); G = np.c_[gx.ravel(), gy.ravel()]; G = G + rng.uniform(-.2, .2, G.shape); G = G[libre(G)]
-x0, x1, y0, y1 = K.VIDE; dz = np.hypot(np.maximum(np.maximum(x0 - G[:, 0], G[:, 0] - x1), 0), np.maximum(np.maximum(y0 - G[:, 1], G[:, 1] - y1), 0)); pr_ = np.min(np.linalg.norm(G[:, None] - FIX[None, -5:, :2], axis=2), 1); G, dz = G[(dz > .55) & (pr_ > 1.5)], dz[(dz > .55) & (pr_ > 1.5)]
+x0, x1, y0, y1 = K.VIDE; dz = np.hypot(np.maximum(np.maximum(x0 - G[:, 0], G[:, 0] - x1), 0), np.maximum(np.maximum(y0 - G[:, 1], G[:, 1] - y1), 0)); pr_ = np.min(np.linalg.norm(G[:, None] - FIX[None, -5:, :2], axis=2), 1); _e = .55 + np.where(G[:, 1] > y1, .35, .75) * np.clip(np.sin(1.05 * G[:, 0] + .7) * .6 + np.sin(2.3 * G[:, 0] + 1.3 * G[:, 1]) * .5 - .1, 0, 1); ok_ = (dz > _e) & (pr_ > 1.5); G, dz = G[ok_], dz[ok_]                       # bord irrégulier : on ne doit pas voir la place gardée aux ombres
 _b = np.random.default_rng(3).random((12, 24)).astype(np.float32); _b = cv2.resize(_b, None, fx=40, fy=40, interpolation=cv2.INTER_CUBIC); v = _b[np.clip(((G[:, 1] + 36) / 72 * (_b.shape[0] - 1)).astype(int), 0, _b.shape[0] - 1), np.clip(((G[:, 0] + 72) / 144 * (_b.shape[1] - 1)).astype(int), 0, _b.shape[1] - 1)]
-u = np.clip(dz / 8, 0, 1); u = u * u * (3 - 2 * u); w = (.45 + .55 * u) * np.clip(.30 + 1.40 * v, .42, 1.45) * (1 + 1.1 * np.exp(-((G[:, 0] + 24) / 13) ** 2 - ((G[:, 1] - 2) / 11) ** 2))                    # la foule s'éclaircit doucement vers le centre, et par endroits ailleurs
+u = np.clip(dz / 9, 0, 1); u = u * u * (3 - 2 * u); w = (.62 + .38 * u) * np.clip(.30 + 1.40 * v, .42, 1.45) * (1 + .55 * np.exp(-((G[:, 0] + 12) / 20) ** 2 - ((G[:, 1] - 2) / 13) ** 2) + .42 * np.exp(-((G[:, 0] - 18) / 8) ** 2 - (G[:, 1] / 9) ** 2) + .30 * np.exp(-(G[:, 0] / 13) ** 2 - ((G[:, 1] - 7.5) / 3.5) ** 2))                    # la foule s'éclaircit doucement vers le centre, et par endroits ailleurs
 
 
 def essai(N):
@@ -42,7 +42,7 @@ def essai(N):
         d = Q[pr[:, 0]] - Q[pr[:, 1]]; l = np.maximum(np.linalg.norm(d, axis=1), 1e-3); f = (d / l[:, None]) * (.70 - l)[:, None] * .5
         for k, sg in ((0, 1), (1, -1)): gg = g2[pr[:, k]]; ok = gg >= 0; np.add.at(C, gg[ok], sg * f[ok] * .8)
     P = C[gid] + loc; bon = np.ones(N, bool); bon[np.unique(gid[~libre(P, .15)])] = False; k = bon[gid]; num = np.concatenate([[FA.RANG[n] for n in TOUS[t]] for t in T]); rz = A[gid] + np.radians([FA.PERSONNES[n]["a"] for n in num])
-    P, rz, num, gid = np.r_[P[k], FIX[:, :2]], np.r_[rz[k], FIX[:, 2]], np.r_[num[k], FIX[:, 3]].astype(int), np.r_[gid[k], 10000 + np.concatenate([np.full(len(FA.GROUPES[g]), j) for j, (g, *_) in enumerate(K.FINALE)])]; cas = np.array([bool(FA.PERSONNES[n].get("casque")) for n in num]); vu = (np.abs(P[:, 0] - CX) < L1) & (np.abs(P[:, 1] - CY) < H1); return P, rz, num, gid, cas, int((cas & vu).sum())
+    P, rz, num, gid = np.r_[P[k], FIX[:, :2]], np.r_[rz[k], FIX[:, 2]], np.r_[num[k], FIX[:, 3]].astype(int), np.r_[gid[k], np.concatenate([np.full(len(FA.membres(g)), (9000 if g[0] == "+" else 10000) + j) for j, (g, *_) in enumerate(K.FINALE)])]; cas = np.array([bool(FA.PERSONNES[n].get("casque")) for n in num]); vu = (np.abs(P[:, 0] - CX) < L1) & (np.abs(P[:, 1] - CY) < H1); return P, rz, num, gid, cas, int((cas & vu).sum())
 
 
 if __name__ == "__main__":

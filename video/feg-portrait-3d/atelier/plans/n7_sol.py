@@ -56,7 +56,7 @@ print("passages %.0f s" % (time.time() - t0))
 
 # ------------------------------------------------ pas : la foule est venue à pied
 S = np.load(B3D + "/lib/n7/semis.npz"); P = S["P"]; n = 7000 if E >= 1 else 1500; i = rng.integers(len(P), size=n); q = P[i] + rng.normal(0, .55, (n, 2)); D0 = np.array(K.CIBLE)
-q = np.r_[q, D0 + rng.uniform(-1, 1, (700, 2)) * [13, 7], np.c_[rng.uniform(-60, 58, 2500), rng.uniform(-30, 30, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
+q = np.r_[q, D0 + rng.uniform(-1, 1, (2200, 2)) * [13, 7], np.c_[rng.uniform(-60, 58, 2500), rng.uniform(-30, 30, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
 for a in np.arange(24) / 24 * 2 * math.pi:
     for cote in (-1, 1):
         u, v = gx * math.cos(a) - gy * math.sin(a), gx * math.sin(a) + gy * math.cos(a); t = u / (ls / 2); la = ws / 2 * (.86 + .20 * np.sin((t + .15) * 2.0) - .20 * np.exp(-((t + .12) / .26) ** 2)); d = np.maximum(np.abs(v - cote * .10 * ws * t) / la, np.abs(t)); m = 1 - pas(d, .84, 1.06); crampons = .62 + .38 * pas(np.sin(u * 2 * math.pi / (.028 * PM)), -.3, .3); tamp.append((cv2.GaussianBlur((-m * crampons + .45 * np.exp(-((d - 1.16) / .13) ** 2)).astype(f32), (0, 0), .8), cv2.GaussianBlur(m.astype(f32), (0, 0), .8)))

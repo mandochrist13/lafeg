@@ -26,7 +26,7 @@ mesh("sol", [(-110, -75, 0), (110, -75, 0), (110, 75, 0), (-110, 75, 0)], [(0, 1
 
 
 def cailloux():
-    m = material("caillou", (.2, .1, .06), .85); n = Nd(m); a = n.alea(); c = n.mix(n.rampe(a, .1, .5), (.105, .040, .022), (.27, .115, .060)); c = n.mix(n.rampe(a, .80, .84), c, (.34, .27, .20)); c = n.mix(n.rampe(a, .95, .955), c, (.120, .070, .050)); n.L.new(c, n.p.inputs["Base Color"]); import bmesh; Q = []
+    m = material("caillou", (.2, .1, .06), .85); n = Nd(m); a = n.alea(); c = n.mix(n.rampe(a, .1, .5), (.105, .040, .022), (.27, .115, .060)); c = n.mix(n.rampe(a, .80, .84), c, (.215, .115, .070)); c = n.mix(n.rampe(a, .95, .955), c, (.120, .062, .042)); n.L.new(c, n.p.inputs["Base Color"]); import bmesh; Q = []
     for i in range(7):
         b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=1.); s = rng.uniform(.55, 1.1, 3) * [1, 1, .62]
         for v in b.verts: q = v.co.copy(); v.co = Vector([q[j] * s[j] * (1 + .55 * noise.noise(q * 1.1 + Vector((9.1 * i, 0, 0))) + .18 * noise.noise(q * 2.7 + Vector((0, 5.3 * i, 0)))) for j in range(3)])
@@ -40,7 +40,8 @@ dit("sol, %d cailloux" % cailloux())
 # ------------------------------------------------------------------ les familles
 semis = np.load(F.N7 + "/semis.npz"); P, rz, num, final = semis["P"], semis["rz"], semis["num"], semis["gid"] >= 10000; N = len(P); mats, tissu = F.matieres_familles(); NOMS = [p["nom"] for p in FA.PERSONNES]
 GENS = [F.proche(p["nom"], mats, tissu, angle=p["a"]) for p in FA.PERSONNES]; dit("%d personnages" % len(GENS)); loin = np.clip((np.hypot(P[:, 0], 1.6 * P[:, 1]) - 13) / 14, 0, 1); coul = F.vetir([NOMS[i] for i in num], final, loin, np.random.default_rng(17)); ech = np.where(final, 1., np.random.default_rng(6).normal(1., .025, N).clip(.94, 1.06)) * (1 + .20 * loin)
-FOULE = F.semer("foule", GENS, np.c_[P, np.zeros(N)], rz, ech, num, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
+CASQUES = [i for i, p in enumerate(FA.PERSONNES) if p.get("casque")]; LOINS = [F.proche(NOMS[i], mats, tissu, cles=False, angle=FA.PERSONNES[i]["a"], large=1.13) for i in CASQUES]; num2 = np.array([len(GENS) + CASQUES.index(i) if i in CASQUES and l > .25 else i for i, l in zip(num, loin)])      # au loin, les casques restent un peu plus larges que nature
+FOULE = F.semer("foule", GENS + LOINS, np.c_[P, np.zeros(N)], rz, ech, num2, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
 
 # ------------------------------------------------------------------ le chantier autour
 M = G.matieres_site(); rs = np.random.default_rng(8); MOD = {"camion": G.camion(M, rs, True, "jaune", "camion"), "camion_vide": G.camion(M, rs, False, "blanc", "camion_vide"), "camion2": G.camion(M, rs, True, "blanc", "camion2"), "pelle": G.pelle(M, rs, 2.35), "rouleau": G.rouleau(M, rs), "chargeuse": G.chargeuse(M, rs), "pickup": G.pickup(M, rs), "pickup2": G.pickup(M, np.random.default_rng(1), "pickup2")}
@@ -49,6 +50,7 @@ for k, x, y, a in K.ENGINS: pose(MOD[k], x, y, a)
 for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.06, bool(b), "conteneur%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
+_f = pose(G.fers(M, np.random.default_rng(5), 2, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6
 dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60.))
 
@@ -59,8 +61,8 @@ def ciel():
     nu = n.bruit(d, 3.2, 4., .6); c = n.mix(1., c, n.mix(n.rampe(nu, .32, .70), (.80, .82, .86), (1.14, 1.12, 1.10)), "MULTIPLY"); lueur = n.math("MULTIPLY", n.rampe(z, .34, .02), n.rampe(n.math("MULTIPLY", y, -1.), .35, .95)); n.L.new(n.mix(n.math("MULTIPLY", lueur, float(os.environ.get("LUEUR", .55))), c, (2.4, 1.75, 1.15)), bg.inputs["Color"]); return bg.inputs["Strength"]
 FORCE_CIEL = float(os.environ.get("CIEL", 1.)); fc = ciel(); fc.default_value = FORCE_CIEL; SOL_ = sun(Vector(K.SUN), 9., K.SOLEIL, .55); SOL_.hide_render = True; C = camera(lens=60)
 
-# ------------------------------------------------------------------ caméra et vie : tout est immobile jusqu'à l'image 129, puis chacun respire et l'enfant fait signe
-GO = 130; T0 = (GO - 2) / K.IPS
+# ------------------------------------------------------------------ caméra et vie : tout est immobile jusqu'à l'image K.GESTES - 1, puis chacun respire et l'enfant fait signe
+GO = K.GESTES; T0 = (GO - 2) / K.IPS
 def signe(t):
     """poids des poses du salut : le bras se lève en 0,42 s, puis l'avant-bras bat"""
     V = dict.fromkeys(("s1", "s2", "s3", "s4", "s5", "s6"), 0.); u = (t - K.T_SIGNE) / .42
@@ -77,6 +79,7 @@ def vie(f, cle=True):
     for i, o in enumerate(GENS):
         kb = o.data.shape_keys.key_blocks; r = np.random.default_rng(1000 + i); a = r.uniform(0, 6.28, 5); s = lambda k, per: math.sin((t - T0) * math.tau / per + a[k]) - math.sin(a[k]); V = dict(tete_g=max(0., .30 * e * s(0, 2.9)), tete_d=max(0., -.30 * e * s(0, 2.9)), tete_b=.16 * e * s(1, 2.3), poids=.55 * e * s(2, 2.6), souffle=.50 * e * s(3, 2.6))
         if "s1" in kb: V.update(signe(t))
+        if "petit_b" in kb: u = (t - T0) * math.tau; V["petit_b"] = e * (.5 - .5 * math.cos(u / .62)); V["petit_p"] = e * .75 * math.sin(u / 1.24)                 # le petit perché balance les bras et se penche
         for c, v in V.items():
             kb[c].value = v
             if cle and (f >= GO - 2 or f <= 0): kb[c].keyframe_insert("value", frame=f)

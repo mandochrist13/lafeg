@@ -149,6 +149,12 @@ def voies(L, dec, pas, r, z, vides=.35, sens=1, var=.35):
         if r.random() > vides: O.append((P[i][0]+n[0]*dec+r.normal(0, .15), P[i][1]+n[1]*dec+r.normal(0, .15), z if np.isscalar(z) else z(P[i]), math.atan2(d[1], d[0])+(0 if sens > 0 else math.pi)+r.normal(0, .02), r.integers(0, 3)))
         s += pas*r.uniform(1-var, 1+var*1.6)
     return O
+def eclaircir(A, n0, dist=5.5, jeu=None):
+    """retire toute voiture trop près d'une autre déjà posée au même niveau (les n0 premières, garées, restent) ; jeu : ne juge que les carrosseries qui se touchent, à ce jeu près."""
+    caisse = lambda a, j: Polygon([(a[0]+math.cos(a[3])*u-math.sin(a[3])*w, a[1]+math.sin(a[3])*u+math.cos(a[3])*w) for u, w in ((-2.7-j, -1.0-j/2), (2.7+j, -1.0-j/2), (2.7+j, 1.0+j/2), (-2.7-j, 1.0+j/2))]); O = list(A[:n0])
+    for a in A[n0:]:
+        if all(abs(a[2]-b[2]) > 3 or (math.dist(a[:2], b[:2]) > dist if jeu is None else not caisse(a, jeu).intersects(caisse(b, 0))) for b in O): O.append(a)
+    dit("voitures retirées", len(A)-len(O)); return O
 RESERVE = {"a": [Point(249, -183).buffer(45), Point(293, -317).buffer(25)]}      # Cour des comptes, société de sécurité (hors champ de toute façon)
 # ================================================================ A : carrefour Acaé
 def site_a():
@@ -185,10 +191,11 @@ def site_a():
     for i, p in enumerate(P):
         d = P[min(i+1, len(P)-1)]-P[max(i-1, 0)]; d /= np.hypot(*d); n = np.array([d[1], -d[0]]); s.plaque(LineString([p+n*.3, p+n*5.6]).buffer(.12, cap_style="flat"), PEAU, PEAU+.16, "laiton", .02)
         if i < len(P)-1 and r.random() < .70: m = p+d*1.37+n*r.uniform(2.9, 3.3); s.aut.append((*m, PEAU+.12, math.atan2(n[1], n[0])+(math.pi if r.random() < .5 else 0)+r.normal(0, .02), r.integers(0, 3)))
-    z = PEAU+.12
+    z = PEAU+.12; garees = len(s.aut)
     for L, dc in ((bA, 1.9), (bA, -1.9), (bB, 1.9), (bB, -1.9)): s.aut += voies(L, dc, 21, r, z, .42)
     t = np.linspace(0, math.tau, 80); s.aut += voies(np.c_[C[0]+RA*np.cos(t), C[1]+RA*np.sin(t)], .2, 19, r, z, .30); s.aut += voies(ng, -1.7, 20, r, z, .4)+voies(ng[::-1], -1.7, 23, r, z, .45)
     for b in bret[:3]: s.aut += voies(b, 0, 22, r, z, .35)
+    s.aut = eclaircir(s.aut, garees)
     dans = prep(cercle(C, RA+6)); hors = lambda p: dans.contains(Point(p[:2])); [s.mrq.extend(tirets(L, z, sauf=hors)) for L in (bA, bB)]; s.mrq += tirets(np.c_[C[0]+RA*np.cos(t), C[1]+RA*np.sin(t)], z, 2.0, 2.0)+tirets(ng[3:], z, 1.6, 2.2)
     # arbres du projet : alignements et bosquets
     for L, dc, pas in ((bA, 7.0, 9.5), (bB, -7.0, 9.5)):
@@ -267,7 +274,7 @@ def site_b():
     for P, w in [(P, 7.8) for P in CA]+[(P, 8.6) for P in BC]:
         Q, v = regulier(P, .5); i = int(np.argmin(np.abs(np.hypot(*Q.T)-64))); d = Q[i+1]-Q[i-1]; d /= np.hypot(*d); n_ = np.array([-d[1], d[0]])
         for y in np.arange(-w/2+.8, w/2-.4, 1.15): c = Q[i]+n_*y; s.mrq.append([(*(c+d*a*1.7+n_*b*.29), ZS+.012) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    s.ecrit(); np.save(DON+"/b_palmiers.npy", np.array(PA, np.float32)); np.savez(DON+"/b_axe.npz", axe=axe, z=zz, u=u, ex=ex, ey=ey); dit("palmiers", len(PA), "terrain militaire", [np.round(p.bounds).tolist() for p in polys(MILS)])
+    s.aut = eclaircir(s.aut, 0, jeu=.8); s.ecrit(); np.save(DON+"/b_palmiers.npy", np.array(PA, np.float32)); np.savez(DON+"/b_axe.npz", axe=axe, z=zz, u=u, ex=ex, ey=ey); dit("palmiers", len(PA), "terrain militaire", [np.round(p.bounds).tolist() for p in polys(MILS)])
 # ================================================================ C : front de mer, la même ville que le plan 4
 def site_c():
     import p4_prep as p4, p4_commun as K

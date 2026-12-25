@@ -45,8 +45,8 @@ def recadrer(im, k, f, haut=.18):
 
 def une(f, d, o):
     t0 = time.time(); k = CH[f]; f0 = min(q for q in CH if CH[q] == k); n = K.VUES[k]; a = min(1., (f - f0 + 1) / FONDU) if k else 1.
-    if k == len(K.PALIERS) - 1 and f >= 130:                                                                # la dernière vue avec les gestes ; à l'essai, s'il en manque, la plus proche avant
-        V = [q for q in range(K.VIVES + 130, K.VIVES + f + 1) if os.path.exists("%s/%04d.exr" % (d, q))]
+    if k == len(K.PALIERS) - 1 and f >= K.GESTES:                                                                # la dernière vue avec les gestes ; à l'essai, s'il en manque, la plus proche avant
+        V = [q for q in range(K.VIVES + K.GESTES, K.VIVES + f + 1) if os.path.exists("%s/%04d.exr" % (d, q))]
         if V: n = V[-1]
         if n != K.VIVES + f: print("ATTENTION : vue %d absente, remplacée par %d" % (K.VIVES + f, n), flush=True)
     P = [(k, n, a)] + ([(k - 1, K.VUES[k - 1], 1 - a)] if a < 1 else []); L = [(q, [recadrer(x, i, f) if x is not None else None for x in vue(m, d)]) for i, m, q in P]

@@ -2,34 +2,35 @@
 
 77 images, 24 i/s (3,208 s ; film 63,167 → 66,375 s). Une page de titre au bout d'une longue table (258, RECOMMANDATIONS, 2026). La caméra relève les yeux et avance : 258 feuilles en rang mènent à la grande porte de p2, ouverte sur le pays, et à lui, de dos, debout sur le seuil.
 
-## État (25/12, 14 h 50) : prêt pour le rendu final
-Les cinq points de la mise à jour de 14 h 05 sont traités :
-1. Table : soleil et ciel de porte baissés, papier plus gris, bois plus sombre et sans vernis, texte gris en gros corps (une recommandation par feuille). Luminance du papier mesurée à l'image 70 : 0,72 à 0,79 selon les rangs (cible 0,75) ; image 38 : 0,63 à 0,72.
-2. Dehors : `n9c_cote.py` peint la côte d'en face (collines, forêt, sable doré) ; la mer, ses risées et ses éclats sont calculés à la finition. Forêt en haut, sable, mer en bas, bandes horizontales.
-3. Lui : caméra finale rapprochée et relevée (y −15,6, z 2,30, assiette −0,55°), lui avancé sur le seuil (y −0,10). Il occupe un cinquième de la hauteur, jambes entières et séparées (seules les semelles passent derrière le bout de la table), costume bleu nuit, col blanc, cheveux ras gris, il respire.
-4. Page de titre : encre mate, noire ; papier 0,75 ; grain visible.
-5. Bords de la porte : au bord d'une silhouette, l'air est calculé pour les deux distances puis mêlé ; plus de pointillé, plus de points de ciel dans les joints de l'arc.
+## État (25/12, 15 h 39) : prêt pour le rendu final, critique traitée
+1. **Dehors.** Plus de peinture. `n9c_cote.py` reprend l'image 4 du plan suivant (n10b), avec la position de chaque point en mètres, et la revoit depuis notre porte (430 m au large, 26 m au-dessus de l'eau) : mêmes arbres, mêmes palmiers, même plage, même pirogue ; pied de la forêt sombre, collines bleutées par l'air, sable plus foncé et mouillé au bord. La mer est un vrai spectre de vagues (reflet du ciel et des arbres selon la pente, éclats du soleil discrets, filet d'écume irrégulier sur la rive).
+2. **Lui.** Air plus mince devant lui, halo et faisceau réduits : le costume bleu nuit reste bleu. Le lissage des bords ne s'applique plus qu'au ras du ciel : plus de liseré le long des jambes.
+3. **Bout de la table.** Caméra finale plus haute (z 2,85, y −16,0, assiette −2,2°) : une bande de dalles sépare la table de ses semelles (11 px en 1600x670), avec le contact et l'ombre des chaussures.
+4. **Bois.** Presque plus de reflet rasant, cire plus sombre vers la porte : acajou d'un bout à l'autre ; l'ombre de la tasse est brune.
+5. **Traversée.** Avancée et bascule à vitesse constante (images 30 à 48), 2,8 m/s au plus au lieu de 3,8 ; pointe de la bascule 33°/s au lieu de 54. Obturateur porté à 0,45 pendant la traversée seulement : les rangs du fond se fondent au lieu de battre, les feuilles proches restent séparées. Images 34 à 50 calculées toutes à la suite : `epreuves/n9c_mvt/traversee_34_50_24ips.mp4`.
+6. **Poussière.** Grains plus doux, plus gros, plafonnés ; aucun sur le ciel ni devant lui.
 
 Compte des feuilles : 6 x 43 = 258, plus la page de titre (deux `assert`, dans `n9c_commun.py` et `n9c.py`).
 
-## Rendu final (49 images calculées sur 77)
+## Rendu final (53 images calculées sur 77)
 Depuis `/tmp/claude-0/s/484716051818/scratchpad/b3d`, dans l'ordre :
-1. La page, presque immobile, une image sur deux (11 images) : `./rendu.sh n9c 1-21 2 1600x670 12 4500`
-2. Le mouvement, toutes les images (31 images) : `./rendu.sh n9c 23-53 1 1600x670 12 4500`
-3. Le cadre posé, une image sur quatre (7 images : 55, 59, 63, 67, 71, 75, 77) : `./rendu.sh n9c 55-77 4 1600x670 12 4500`
+1. La page, presque immobile, une image sur deux (9 images) : `./rendu.sh n9c 1-17 2 1600x670 12 4500`
+2. Le mouvement, toutes les images (39 images) : `./rendu.sh n9c 19-57 1 1600x670 12 4500`
+3. Le cadre qui se pose, une image sur quatre (5 images : 61, 65, 69, 73, 77) : `./rendu.sh n9c 61-77 4 1600x670 12 4500`
 4. Finition des 77 images : `venv/bin/python tools/suite.py n9c 1-77 final/n9c fini/n9c --mode fixe --jobs 2`
 
-Ne pas sauter d'images entre 23 et 53 : essayé, les coins de la table et les dossiers des chaises se déforment. Au cadre posé, une image recalculée entre deux images distantes de 8 est indiscernable de la vraie (essai en 640x268).
-Si le temps manque : `./rendu.sh n9c 1-57 2` puis `57-77 4` (35 images) ; `fond()` comble les trous, mais les défauts ci-dessus restent sur une image sur deux.
+Vérifié en 640x268 : les images 59 et 63 recalculées à partir de 57, 61 et 65 valent les vraies (écart moyen 2 sur 255).
+Ne pas sauter d'images entre 19 et 57 : essayé au tour précédent, les coins de la table et les dossiers des chaises se déforment.
+`lib/n9c/cote.npz` est prêt ; le refaire (1 s) seulement si n10b change de forêt : `venv/bin/python plans/n9c_cote.py <image EXR de n10b>`.
 
 ## Temps et mémoire
-En 1600x670 à 12 échantillons : 25 à 30 s par image avec les quatre cœurs pour soi (27,5 s en moyenne sur cinq images), 50 à 77 s quand la machine est partagée ; 3,06 Go. Rendu final : 23 minutes seul, 50 à 60 minutes en partage. Finition : 10 à 16 s par image, soit 7 à 10 minutes à deux processus.
+En 1600x670 à 12 échantillons, mesuré sur les images 12, 38 et 70 : 25 à 28 s par image avec les quatre cœurs pour soi (26,3 s en moyenne) ; 45 à 94 s quand la machine est partagée, plus 6 à 65 s de préparation par image ; 3,05 Go. Rendu final : 25 minutes seul, 60 à 90 minutes en partage. Finition : 6 à 14 s par image, soit 7 à 10 minutes à deux processus.
 
 ## Fichiers
-- `n9c_commun.py` : mesures, calendrier, feuilles, souffle, caméra, soleil. `n9c.py` : la scène. `n9c_salle.py` : la salle, copiée de p2.
-- `n9c_textures.py` → `lib/n9c/page.png`, `lignes.png`, `numeros.png`, `papier.png`. `n9c_cote.py` → `lib/n9c/cote.npz`. `n9c_prep.py` → `lib/n9c/ciel.npy` (et `pays.npz`, l'ancien paysage, encore chargé mais plus montré).
-- `n9c_fini.py` : dehors, air, poussière, flou de mouvement, étalonnage. Réglages par variable d'environnement : `EXPO` (.55), `COTE` (clarté de la côte, .92), `BRUMEP` (.08), `DENS` (air), `PSS` (poussière).
-- `n9c_h.py`, `n9c_h_fini.py` : loupe sur l'homme, pour les épreuves (image étirée, ne pas s'en alarmer).
+- `n9c_commun.py` : mesures, calendrier, feuilles, souffle, caméra (`plateau`), soleil. `n9c.py` : la scène. `n9c_salle.py` : la salle, copiée de p2.
+- `n9c_textures.py` → `lib/n9c/page.png`, `lignes.png`, `numeros.png`, `papier.png`. `n9c_cote.py` → `lib/n9c/cote.npz` (source : `lib/n9c/n10b_0004.exr`). `n9c_prep.py` → `lib/n9c/ciel.npy`.
+- `n9c_fini.py` : dehors, mer, air, poussière, flou de mouvement, étalonnage. Réglages par variable d'environnement : `EXPO` (.75), `AMB` (1.6), `HALO` (.035), `FAISC` (.38), `AIRLUI` et `LUIK` (l'air et la clarté sur lui), `PSS` (poussière), `TERRE`, `ECLATS`, `PENTE` (vagues), `OBTUR` (.30, porté à .45 pendant la traversée).
+- `n9c_v.py`, `n9c_v_fini.py` : la même scène dans un autre dossier, pour les images de preuve.
 - `n9c_page.py`, `n9c_feuilles.py`, `n9c_feuilles_t.py`, `n9c_prep.sh` : restes de l'ancienne idée, inutiles.
 
 ## Sons à prévoir (secondes du plan)
@@ -38,17 +39,16 @@ En 1600x670 à 12 échantillons : 25 à 30 s par image avec les quatre cœurs po
 | 0,00 | salle de pierre au matin, papier qui frémit tout près (jusqu'à 0,9) |
 | 0,42 | petit coup d'air dans le coin de la page |
 | 0,71 | la caméra se relève (`T_REGARD`) : départ d'un souffle grave qui monte |
-| 1,20 | le plus vite au-dessus de la table (3,8 m/s) jusqu'à 1,8 |
+| 1,25 | pleine vitesse au-dessus de la table (2,8 m/s), tenue jusqu'à 1,96 |
 | 1,46 | l'air entre par la porte (`T_SOUFFLE`) : mer lointaine, vent doux |
-| 1,75 | il apparaît (image 43) |
+| 1,79 | il apparaît (image 44) |
 | 2,36 | le frisson des feuilles passe sous nous (`T_PASSAGE`) |
-| 2,50 | le cadre se pose : mer, oiseaux au loin, jusqu'à la coupe |
+| 2,65 | le cadre se pose : mer, oiseaux au loin, jusqu'à la coupe |
 
 ## Points faibles connus
-- Dans la seconde finale on compte les rangs, mais on ne lit pas de texte : seulement des lignes grises. Le cadre ne montre alors que les seize derniers rangs environ ; les 258 se comprennent pendant l'avancée.
-- Le bois de la table tire vers le rose près de la porte, là où le jour rase.
-- La côte est une image peinte : aucune parallaxe (à cette distance, invisible).
-- Le plan suivant (n10b) voit la côte de bien plus haut (62 m) : l'ordre des bandes et les couleurs se raccordent, pas l'échelle.
+- Pendant la traversée, les rangs du fond défilent de plus d'un rang par image à cause de la bascule (aucune vitesse d'avancée ne l'évite) : ils se fondent en bandes, les six colonnes restent nettes ; les feuilles se séparent dès que le cadre se pose.
+- Au cadre posé, on voit les seize derniers rangs environ, avec des lignes grises sans texte lisible.
+- Le plan suivant (n10b) commence plus près et plus haut : même forêt et même plage, pas la même échelle.
 - Deux lumières n'éclairent que lui (liseré et dos) : sans elles il n'était qu'une découpe noire.
 
 ## Éléments empruntés
@@ -63,4 +63,9 @@ En 1600x670 à 12 échantillons : 25 à 30 s par image avec les quatre cœurs po
 | kloofendal_48d_partly_cloudy_puresky (ciel) | Greg Zaal, Jarod Guest | CC0 | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 | l'homme | MakeHuman, voir `lib/human/LICENCES.md` | CC0 | https://static.makehumancommunity.org/about/license.html |
 
-Forêt d'en face : tirée d'une image calculée du plan n10b. Police et logo de la page de titre : charte du client. Table, feuilles, tasses, dossiers, côte : fabriqués pour ce plan.
+Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont cités dans `n10b.md`). Police et logo de la page de titre : charte du client. Table, feuilles, tasses, dossiers, mer : fabriqués pour ce plan.
+
+## Après le second avis (25/12, 15 h 45 UTC), finition seulement
+- `habit()` dans `n9c_fini.py` : lui, de dos, redevient l'homme de n9a (cheveux ras gris foncé, nuque brune, col moins blanc, bas de veste, pantalon et chaussures distincts).
+- `bois()` : fil, pores et micro-rayures du bois autour de la page de titre (images 1 à 34), calculés dans le repère de la table.
+- Mer : éclats éteints et vagues adoucies de moitié pendant la bascule, retour entre les images 57 et 64 ; ciel moins bleu pour aller vers n10b ; obturateur 0,42 pendant la traversée puis 0,27.
