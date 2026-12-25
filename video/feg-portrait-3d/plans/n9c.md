@@ -80,3 +80,7 @@ Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont
 - Le bruit du coin de page suit sa vitesse calculée : il dure tant que la page est à l'image (63,2 à 64,6 s).
 - Le murmure de l'assemblée de n9a continue très bas et s'éteint à 65,6 s.
 - Un souffle d'air et de mer part à 66,01 s, culmine à 66,373 s, sur la coupe, et disparaît à 66,65 s, dans n10b.
+
+## Traversée de la table : la pose longue (25/12, 18 h 30)
+À pleine vitesse, un rang de feuilles et son intervalle sombre passent sept fois par seconde devant l'œil : cela papillotait. `pose_longue()` (`n9c_fini.py`) allonge la pose, sur les feuilles seulement, jusqu'à 85 % d'un rang : elles se fondent en six rubans (montée des images 35 à 42 du film, descente de 58 à 67). `POSE=0` la retire, `CLP=a,b,c,d` déplace la montée et la descente (en instants internes : image du film moins 10).
+Contrôle des flashs : `tools/clignotements.py` suit la méthode des normes (UIT-R BT.1702 : ce qui change en même temps sur un quart de l'image). Résultat : deux flashs par seconde au plus, pour trois permis. La ligne « papillotement » qu'il affiche en plus est une simple indication : des feuilles qui défilent y comptent, même si elles ne clignotent pas ensemble.
