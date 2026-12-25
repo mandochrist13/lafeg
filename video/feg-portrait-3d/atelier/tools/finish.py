@@ -166,6 +166,8 @@ def joint_blur(x, guide, r, sig):
             xs = np.roll(x, d, ax)
             gs = np.roll(guide, d, ax)
             w = np.exp(-((gs - guide) / sig) ** 2 - (d / (r * 0.6)) ** 2).astype(np.float32)
+            if d:      # np.roll enroule : un bord de l'image ne doit pas recevoir la lumière du bord opposé
+                w[(slice(None),) * ax + (slice(0, d) if d > 0 else slice(d, None),)] = 0
             num += xs * w[..., None]
             den += w
         x = num / den[..., None]

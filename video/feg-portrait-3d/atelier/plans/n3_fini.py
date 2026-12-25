@@ -103,6 +103,6 @@ def fini(E, cam, f, d):
     H, W = E["rgb"].shape[:2]; D = distance(E, cam); E = dict(E, alpha=couverture(E), rgb=sans_points(E["rgb"], D)); r = air(E, ciel(cam, H, W), D, cam, f, sun); r = mottes(r, D, cam, f)
     x, y, z = RP.project((np.asarray(cam["matrix"], np.float32)[:3, 3]+SUN*500)[None], cam, H, W); devant = float((np.asarray(cam["matrix"], np.float32)[:3, 2]*-1) @ SUN)
     if devant > .2 and -.4*W < x[0] < 1.4*W: lum = np.minimum(r, 12)*(1-np.clip(E["alpha"], 0, 1))[..., None]; r = shafts(r, lum, (float(x[0])/W, float(y[0])/H), G_("RAYONS", .10), .5, tint=(1., .74, .46))
-    r = bloom(r, .075); r = aberration(vignette(r, .26), .5)
+    r = bloom(r, .075); r = np.maximum(aberration(vignette(r, .26), .5), 0)
     t = np.clip((np.log2(r@LUM+1e-4)-np.log2(.18))/3+.5, 0, 1)[..., None]; r = r*((1-t)*np.array([.93, 1., 1.10], np.float32)+t*np.array([1.05, 1., .92], np.float32))
     im = to_display(r, os.environ.get("LOOK", "AgX - High Contrast"), exposure=G_("EXPO", 0)+float(np.interp(f, (1, 14, 40, 58, 110, 138), (1.42, 1.32, 1.0, .70, .72, .40)))); g = (im@LUM)[..., None]; return (g+(im-g)*G_("SAT", 1.10)).clip(0, 1)
