@@ -1,0 +1,55 @@
+"""Plan 3 « Mika Transports » : mesures, vitesse, relief de la piste, soleil et instants, partagés par la scène (n3.py), la finition (n3_fini.py) et le mixage du son.
+Repère du camion : x vers la droite, y vers l'avant, z vers le haut, origine au sol sous l'essieu arrière. Repère du monde : le camion avance vers +Y."""
+import math
+import numpy as np
+LAST, FPS = 138, 24
+# ---------------------------------------------------------------- soleil de l'aube, presque dans l'axe, un peu à droite de la piste
+SUN_AZ, SUN_EL = 17.0, 6.2
+SUN = (math.sin(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)), math.cos(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)), math.sin(math.radians(SUN_EL)))
+# ---------------------------------------------------------------- mesures du camion (m)
+R_ROUE = .525; EMPAT = 4.83                                            # pneu 10.00-20, empattement
+X_EXT, X_INT = 1.065, .745                                             # plans milieux des pneus jumelés
+PLATEAU, LARG = 1.25, 1.225                                            # dessus du plancher, demi-largeur
+RID = (1.25, 1.858)                                                    # bas et haut de la ridelle
+SECT = ((-1.45, .50), (.58, 3.70))                                     # deux panneaux de ridelle : MIKA | TRANSPORTS
+# ---------------------------------------------------------------- avance : le camion part doucement, prend de l'élan, change de vitesse vers 1,5 s
+V0, V1 = 2.35, 7.6
+def vitesse(f):
+    """m/s à l'image f (f peut être fractionnaire ou négative : le camion roulait déjà)."""
+    t = np.clip((np.asarray(f, float)-1)/(LAST-1), 0, 1); s = t*t*(3-2*t)*.55+t*.45
+    creux = .55*np.exp(-((np.asarray(f, float)-37)/6.0)**2)            # passage de vitesse : l'élan retombe un instant
+    return V0+(V1-V0)*s-creux
+_T = np.arange(-400, LAST+60, .25); _Y = np.concatenate([[0], np.cumsum((vitesse(_T[1:])+vitesse(_T[:-1]))*.5*.25/FPS)]); _Y -= np.interp(1, _T, _Y)
+def avance(f): return np.interp(f, _T, _Y)                             # position Y de l'essieu arrière (m), 0 à l'image 1
+def image_a(y): return np.interp(y, _Y, _T)                            # image à laquelle l'essieu arrière passe en y
+# ---------------------------------------------------------------- relief : piste de latérite, ornières, tôle ondulée, talus
+def vnoise(x, y, f, seed):
+    x, y = np.asarray(x, float)*f, np.asarray(y, float)*f
+    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x-xi, y-yi; u, v = u*u*(3-2*u), v*v*(3-2*v)
+    h = lambda a, b: (np.sin(a*127.1+b*311.7+seed*74.7)*43758.5453) % 1.0
+    return (h(xi, yi)*(1-u)+h(xi+1, yi)*u)*(1-v)+(h(xi, yi+1)*(1-u)+h(xi+1, yi+1)*u)*v
+def fbm(x, y, f, seed, o=4): return sum(vnoise(x, y, f*2**k, seed+k)*.5**k for k in range(o))/sum(.5**k for k in range(o))
+def lis(x, a, b): t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1); return t*t*(3-2*t)
+def axe(y):
+    """abscisse de l'axe de la piste : droite sous le camion, puis elle tourne doucement vers la lumière."""
+    y = np.asarray(y, float); return np.where(y > 42, .00088*(y-42)**2, 0)*1.0+.25*np.sin(y*.045)*lis(y, 36, 60)
+def sol(x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float); q = x-axis_(y); a = np.abs(q)
+    bombe = .05*(1-(np.clip(a, 0, 3.4)/3.4)**2)
+    orn = -.085*np.exp(-(np.abs(a-.92)/.40)**4)*(.75+.5*vnoise(x, y, .22, 3))                      # ornières au pas du camion
+    bourre = .035*np.exp(-((a-1.52)/.16)**2)*(.4+1.2*vnoise(x, y, .9, 5))+.03*np.exp(-(q/.30)**2)*(.3+1.4*vnoise(x, y, .8, 6))
+    tole = .013*np.sin(y*2*math.pi/.66+1.5*np.sin(q*.9)+2.2*vnoise(x, y, .25, 7))*lis(vnoise(x, y, .10, 8), .38, .62)*np.exp(-(a/2.6)**6)
+    nid = -.11*lis(vnoise(x, y, .27, 9), .72, .92)*np.exp(-(a/2.9)**4)
+    grain = .045*(fbm(x, y, 1.1, 11, 4)-.5)+.018*(fbm(x, y, 5.5, 15, 3)-.5)
+    piste = bombe+orn+bourre+tole+nid
+    g, d = lis(-q, 3.1, 4.6), lis(q, 3.7, 5.3)                                                     # fossé puis talus à gauche ; à droite le terrain descend
+    fosse = -.22*np.exp(-((q+4.0)/.55)**2)-.12*np.exp(-((q-4.7)/.6)**2)
+    talus = g*(.75*lis(-q, 4.2, 7.5)+np.clip(-q-6, 0, 60)*.10+1.2*(fbm(x, y, .11, 21, 4)-.5))
+    vallon = d*(.18-np.clip(q-6.5, 0, 200)*.075-1.8*lis(q, 9, 30)+.9*(fbm(x, y, .13, 25, 4)-.5))
+    return piste*(1-g)*(1-d)+fosse+talus+vallon+grain
+def axis_(y): return axe(y)
+def appui(x, y, demi=.13):
+    """hauteur du sol sous un pneu : le pneu, souple, s'appuie sur la moyenne haute des points de contact."""
+    d = np.linspace(-demi, demi, 5); return float(np.mean([sol(x+dx, y+dy) for dx in (-.09, 0, .09) for dy in d])+.006)
+# ---------------------------------------------------------------- instants utiles au mixage (images du plan)
+SONS = {"moteur": 1, "vitesse": 37, "ridelle": 57, "futs": 76, "bouteilles": 116}
