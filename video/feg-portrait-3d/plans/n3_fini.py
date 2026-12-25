@@ -108,14 +108,22 @@ def camion(E, f):
         an = np.exp(cv2.GaussianBlur(an.astype(np.float32), (1, 5), .8, borderType=cv2.BORDER_REPLICATE)); u = np.clip(r/.30*n-.5, 0, n-1); j = np.stack([np.interp(u, np.arange(n), an[:, i]) for i in range(3)], -1).astype(np.float32)
         v = cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)); w = flou(m, 2.6); j = cv2.GaussianBlur(j*m[..., None], (0, 0), 2.6)/np.maximum(w, 1e-3)     # la passe Position est tirée au sort sur les contours : la jante est lissée, son bord aussi
         g = flou(cv2.dilate(v, np.ones((5, 5), np.uint8)), 1.6); c = c*(1-g)+np.where(w > .02, j, c)*G_("MOYEU", .8)*g
-    m = (np.abs(x+.60) < .035) & (np.abs(y-K.EMPAT) < .75) & (z < .95); c *= 1-.88*flou(cv2.dilate(m.astype(np.float32), np.ones((3, 3), np.uint8)), .9)
+    m = (np.abs(x+.60) < .035) & (np.abs(y-K.EMPAT) < .75) & (z < .95)
+    if m.sum() > 300: c = np.maximum(c-.88*np.minimum(np.median(c[m], 0), (.080, .048, .028)).astype(np.float32)*flou(cv2.dilate(cv2.medianBlur(m.astype(np.uint8), 5), np.ones((3, 3), np.uint8)).astype(np.float32), .9), .12*c)     # on retire la lumière de la plaque (soustraction) : le longeron, plus clair, n'est pas noirci en dents quand la position tirée au sort déborde
     m = (y > -.86) & (y < -.64) & (x > .55) & (x < 1.2255) & (z > .24) & (z < 1.07)                                      # la bavette seule : l'aile commence à y = -0,625, la poutre et ses crochets à x = 1,23
-    if m.any():
+    fo = float(np.clip((f-44)/7, 0, 1)); fo = 1-fo*fo*(3-2*fo)                                                           # après l'image 51 la lame n'est plus qu'une tranche de trois pixels : on la laisse telle quelle, sinon son éclat saute d'une image à l'autre
+    if fo > 0 and m.any():
         C = lambda n: np.ones((n, n), np.uint8); med = lambda q: cv2.medianBlur(q.astype(np.uint8), 5).astype(np.float32); garde = med(((x > 1.2265) & (z > .93)) | ((y > -.63) & (y < .75) & (x > .5) & (z > .4)))     # poutre et crochets, aile et roue : intouchables
-        sale = np.clip((K.fbm(x*4+3, z*4+7, 1.6, 17, 4)-.30)/.42, 0, 1).astype(np.float32); k = np.where(m, (.16+.30*sale)*(1.15-.35*np.clip((z-.30)/.55, 0, 1)), 0).astype(np.float32); k = cv2.GaussianBlur(k, (0, 0), 1.8)/np.maximum(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.8), .02)
-        v = med(m); v = np.maximum(v, cv2.morphologyEx(v, cv2.MORPH_CLOSE, C(5))); v = np.maximum(v, cv2.dilate(v, C(9))*((c[..., 0] > 2.2*c[..., 1]) & (c[..., 0] > .10))*(1-cv2.dilate(garde, C(9))))     # bord filé : seulement les pixels de même couleur, à moins de quatre pixels
-        c *= 1-flou(cv2.dilate(v, C(3)), .8)*(1-flou(cv2.dilate(garde, C(7)), .8))*(1-np.clip(k, .1, .6)[..., None])
+        sale = np.clip((K.fbm(x*4+3, z*4+7, 1.6, 17, 4)-.30)/.42, 0, 1).astype(np.float32); k = np.where(m, (.16+.30*sale)*(1.15-.35*np.clip((z-.30)/.55, 0, 1)), 0).astype(np.float32); k = cv2.GaussianBlur(k, (0, 0), 1.8)/np.maximum(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.8), 1e-4)
+        v = med(m); v = np.maximum(v, cv2.morphologyEx(v, cv2.MORPH_CLOSE, C(5))); v = np.maximum(v, cv2.dilate(v*(c[..., 0] > .10).astype(np.float32), C(9))*((c[..., 0] > 2.2*c[..., 1]) & (c[..., 0] > .10))*(1-cv2.dilate(garde, C(9))))     # bord filé : seulement les pixels de même couleur, à moins de quatre pixels
+        c *= 1-fo*flou(cv2.dilate(v, C(3)), .8)*(1-flou(cv2.dilate(garde, C(7)), .8))*(1-np.clip(k, .1, .6)[..., None])
     return dict(E, rgb=c.astype(np.float32))
+def plat(E, D, cam, f):
+    """le moyeu avant dépasse du pneu : il y a moins de poussière devant lui, et sa bosse se détache en boule sombre quand la gerbe passe (images 69 à 71). Sa distance est ramenée au plan du flanc du pneu (x = 1,118 m) : la poussière l'ignore."""
+    P = E["pos"]; yw = float(K.avance(f))+K.EMPAT; zw = float(np.mean([K.sol(.985+d, yw) for d in (-.1, 0, .1)]))+K.R_ROUE; r = np.hypot(P[..., 1]-yw, P[..., 2]-zw); m = ((r < .30) & (P[..., 0] > .80) & (P[..., 0] < 1.45)).astype(np.float32)
+    if m.sum() < 60: return D
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)); g = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (0, 0), 1.6); d, o = cam_rays(cam, *D.shape); t = (1.118-o[0])/np.where(np.abs(d[..., 0]) < 1e-4, -1e-4, d[..., 0])
+    return np.where((t > 0) & (np.abs(t-D) < .8), D*(1-g)+t*g, D).astype(np.float32)
 def serre(im, f):
     """la sangle arrière du chargement affleurait au bord gauche (images 61 à 74) : une bande jaune collée au cadre. Le cadre se resserre de 2 % au plus, bord droit et mi-hauteur fixes, en une seule fois avec l'agrandissement final."""
     l = lambda a, b: float(np.clip((f-a)/(b-a), 0, 1)**2*(3-2*np.clip((f-a)/(b-a), 0, 1))); s = 1+.0205*l(48, 62)*(1-l(72, 88)); h, w = im.shape[:2]
@@ -124,7 +132,7 @@ def serre(im, f):
 def fini(E, cam, f, d):
     if E.get("suite") and "mist" not in E and os.path.exists("%s/%04d.exr" % (d, f)): E = read_exr("%s/%04d.exr" % (d, f))    # tools/suite.py --mode fixe ne transmet pas la passe Mist : on relit l'image d'origine (rien n'est moyenné dans le temps, tout bouge)
     s = read_exr(d+"/soleil.exr"); m = json.load(open(d+"/soleil.json")); sun = {"depth": s["depth"], "matrix": np.array(m["matrix"], np.float32), "bias": .25}
-    H, W = E["rgb"].shape[:2]; D = distance(E, cam); E = dict(E, alpha=couverture(E), rgb=sans_points(E["rgb"], D)); E = camion(E, f) if G_("CAMION", 1) else E; r = air(E, ciel(cam, H, W), D, cam, f, sun); r = mottes(r, D, cam, f)
+    H, W = E["rgb"].shape[:2]; D = distance(E, cam); E = dict(E, alpha=couverture(E), rgb=sans_points(E["rgb"], D)); D = plat(E, D, cam, f) if G_("CAMION", 1) else D; E = camion(E, f) if G_("CAMION", 1) else E; r = air(E, ciel(cam, H, W), D, cam, f, sun); r = mottes(r, D, cam, f)
     x, y, z = RP.project((np.asarray(cam["matrix"], np.float32)[:3, 3]+SUN*500)[None], cam, H, W); devant = float((np.asarray(cam["matrix"], np.float32)[:3, 2]*-1) @ SUN)
     if devant > .2 and -.4*W < x[0] < 1.4*W: lum = np.minimum(r, 12)*(1-np.clip(E["alpha"], 0, 1))[..., None]; r = shafts(r, lum, (float(x[0])/W, float(y[0])/H), G_("RAYONS", .10), .5, tint=(1., .74, .46))
     r = bloom(r, .075); r = np.maximum(aberration(vignette(r, .26), .5), 0)

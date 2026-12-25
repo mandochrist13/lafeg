@@ -27,3 +27,5 @@
 21:29:09 début 05_n10b
 21:51:27 fin 05_n10b (fait, code 0, 1338 s)
 21:51:27 début 06_n8
+22:28:56 fin 06_n8 (fait, code 0, 2249 s)
+22:28:56 début 07_n7

@@ -3,7 +3,7 @@ import json, os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ICI, os.path.join(ICI, "..", "tools")]
 from finish import *
 import n8_commun as C
-GRAIN = .009; f4 = np.float32; _c = {}
+GRAIN, GRAIN_P4 = .009, .0079; f4 = np.float32; _c = {}
 EXPO = {"a": -0.95, "b": -0.95, "c": 0.0}                                  # exposition de chaque vue (diaphragmes)
 JOUR = {"a": .50, "b": .50, "c": .50}                                       # plan éclairci entre n7 et p4 (diaphragmes) ; vue C : le gain s'en va pendant la descente, la jonction avec le plan 4 ne change pas
 APPOINT = {"a": .15, "b": .25, "c": .35}                                   # en plus, sur la plaque seule (et les cocotiers du front de mer en vue C)
@@ -18,6 +18,7 @@ def courbe(im, T=TABLE):
     """la courbe, pour moitié sur chaque couleur et pour moitié sur la seule clarté : le contraste monte sans que le bois vire à l'orange."""
     _c1 = lambda v: np.interp(v, np.linspace(0, 1, 4096), T).astype(np.float32); y = np.maximum(im@np.float32([.2126, .7152, .0722]), 1e-4)[..., None]; return (.5*_c1(im)+.5*np.minimum(im*_c1(y)/y, 1)).clip(0, 1)
 def fini(E, cam, f, d):
+    global GRAIN; GRAIN = .009+(GRAIN_P4-.009)*float(C.pas(f, 97, C.LAST))    # le grain rejoint celui du plan 4 avant la coupe
     rgb = E["rgb"]; h, w = rgb.shape[:2]; v = C.vue(f); x = C.fondu(f)
     rgb = bloom(rgb, .05, clip=6.0); rgb = vignette(rgb, .18 if v == "a" else .30); rgb = aberration(rgb, .5*w/1600); j = 1-C.pas(f, 90, 104) if v == "c" else 1.0
     rgb = rgb*(2**(j*(JOUR[v]+APPOINT[v]*appoint(E, d, v, f, h, w))))[..., None]; im = pied(to_display(rgb, exposure=EXPO[v]), j)
@@ -71,5 +72,6 @@ def masque(P, f):
     x, y = P[..., 0]-C.SITE["b"][0], P[..., 1]-C.SITE["b"][1]; return np.where((np.hypot(x, y) < .055) | (P[..., 2] > .0125), f4(f if f < 68 else 68), m+f4(.12*C.pas(f, *C.CAM["b"]["bascule"])))      # la pince, la travée et leurs ombres
 def p4(h, w):
     """première image du plan suivant, telle qu'elle est montée dans le film."""
-    if "p4" not in _c: _c["p4"] = cv2.imread(os.path.join(ICI, "..", "fini", "p4", "fini_0001.png"))[138:942, :, ::-1].astype(f4)/255
+    if "p4" not in _c:                                                      # sans son grain (P4_GRAIN=0, voir plans/n8.md), sinon il s'ajouterait à celui de ce plan
+        i = [cv2.imread(os.path.join(ICI, "..", "fini", d, "fini_0001.png"), cv2.IMREAD_UNCHANGED) for d in ("p4_sg", "p4")]; i = next(x for x in i if x is not None); _c["p4"] = i[138:942, :, 2::-1].astype(f4)/(65535 if i.dtype == np.uint16 else 255)
     return cv2.resize(_c["p4"], (w, h), interpolation=cv2.INTER_AREA)
