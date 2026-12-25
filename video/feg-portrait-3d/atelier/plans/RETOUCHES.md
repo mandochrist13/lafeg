@@ -11,6 +11,7 @@ Chaque outil lit un dossier, écrit dans un autre et s'applique **une seule fois
 | p2 | `tools/retouche_p2.py E S` | 56, 58, 60 | Tache noire dans un joint du dallage |
 | p3 | `plans/p3_net.py` | 1 à 40 | La chaîne et l'anneau, dans le reflet |
 | p3 | `tools/retouche_p3.py S`, puis `tools/retouche_p3b.py E S` | 1 à 9, puis 2 à 45 | Dernier relief de la chaîne ; l'avancée de p2 ne s'arrête plus net à la coupe |
+| p5 | `tools/retouche_points.py E S 1-31 7 --fin 29-32` | 1 à 31 | Points clairs et sombres qui grouillaient au bord des lettres encore floues ; les reflets fins du laiton sont protégés |
 | p5 | `tools/retouche_p5.py E <caméras> S 36-138` | 36 à 138 (le point : dès 46) | Filet noir au pied d'un K, point près du logo |
 | n1 | `tools/retouche_n1.py E S` | 1 à 96 | Intérieur de l'arche, ombre des contreforts, éclat dans un coin |
 | n4 | `plans/n4_blanc.py fini/n4` | 75 à 77 | Le passage du blanc vers la brume de n5 |

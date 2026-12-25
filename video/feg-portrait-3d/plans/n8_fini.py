@@ -19,7 +19,7 @@ def courbe(im, T=TABLE):
     _c1 = lambda v: np.interp(v, np.linspace(0, 1, 4096), T).astype(np.float32); y = np.maximum(im@np.float32([.2126, .7152, .0722]), 1e-4)[..., None]; return (.5*_c1(im)+.5*np.minimum(im*_c1(y)/y, 1)).clip(0, 1)
 def fini(E, cam, f, d):
     global GRAIN; GRAIN = .009+(GRAIN_P4-.009)*float(C.pas(f, 97, C.LAST))    # le grain rejoint celui du plan 4 avant la coupe
-    rgb = E["rgb"]; h, w = rgb.shape[:2]; v = C.vue(f); x = C.fondu(f)
+    rgb = E["rgb"]; h, w = rgb.shape[:2]; v = C.vue(f); x = C.fondu(f); rgb = fanal(rgb, f) if v == "c" and f <= 101 else rivets(rgb, f, d) if v == "b" else rgb
     rgb = bloom(rgb, .05, clip=6.0); rgb = vignette(rgb, .18 if v == "a" else .30); rgb = aberration(rgb, .5*w/1600); j = 1-C.pas(f, 90, 104) if v == "c" else 1.0
     rgb = rgb*(2**(j*(JOUR[v]+APPOINT[v]*appoint(E, d, v, f, h, w))))[..., None]; im = pied(to_display(rgb, exposure=EXPO[v]), j)
     if v == "a": im = courbe(im**1.13, TABLE_A); y = im@f4([.2126, .7152, .0722]); o = (np.clip(1-y/.34, 0, 1)**1.5)[..., None]; return (im*(1+o*f4([-.09, .005, .16]))).clip(0, 1)      # ombres un peu plus froides, clartés inchangées
@@ -41,6 +41,36 @@ def appoint(E, d, v, f, h, w):
         b = np.radians(C.DETAIL["cap"]); dx, dy = X[..., 0]-C.SITE["c"][0]-C.DETAIL["c"][0], X[..., 1]-C.SITE["c"][1]-C.DETAIL["c"][1]; u, t = dx*np.cos(b)-dy*np.sin(b), dx*np.sin(b)+dy*np.cos(b)      # le long du rivage, vers la terre
         k = ((u > -.26) & (u < .015) & (t > -.01) & (t < .11))*np.clip((X[..., 2]-.031)/.006, 0, 1).astype(f4); m = np.maximum(m, 1.9*cv2.GaussianBlur(k, (0, 0), 3*w/1600))      # métal en contre-jour : presque deux fois plus que la plaque
     return m
+def seul(T, d):
+    """pour tools/suite.py : part de l'image calculée gardée telle quelle, sans la moyenne avec ses voisines. Vue C : le ciel et le pourtour des ruptures de profondeur ; la passe Position n'y dit plus rien de juste
+    (feuillage et troncs flous devant le ciel), et le recalage découpait le ciel en facettes et piquetait les palmes. Partout ailleurs, la moyenne reste : sans elle, rochers et plaque grouillent."""
+    f = T["f"]
+    if C.vue(f) != "c": return None
+    X = read_exr("%s/%04d.exr" % (d, f))["pos"]; vide = np.abs(X).sum(-1) < 1e-4; z = np.linalg.norm(X-np.asarray(T["cam"]["matrix"], f4)[:3, 3], axis=-1); l = np.where(vide, f4(np.log(50.)), np.log(np.maximum(z, 1e-4))).astype(f4); n = np.ones((5, 5), np.uint8)
+    m = ((cv2.dilate(l, n)-cv2.erode(l, n) > .05) | vide).astype(f4); return cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))), (0, 0), 2.0)[..., None]
+def fanal(rgb, f):
+    """vue C : le fanal de la pirogue de bois et son reflet passent à l'autre bout de la coque, là où le plan 4 porte son feu ; on n'en voit jamais deux, et la flamme s'ouvre en disque sans changer de place."""
+    h, w = rgb.shape[:2]; (x0, y0), cap, _ = C.PIROGUE; a = np.radians(cap); t = float(np.clip((f-88)/7, 0, 1)); out = rgb.copy(); eau = np.roll(rgb, -34, 1); yy, xx = np.mgrid[0:h, 0:w].astype(f4)
+    pt = lambda s, z: [q*n-.5 for q, n in zip(projette(f, (x0+np.cos(a)*s, y0+np.sin(a)*s, z)), (w, h))]
+    for s in (1, -1):                                                      # le fanal, puis son reflet
+        (lx, ly), (tx, ty) = pt(3.4, 2.62*s), pt(-5.25, 1.97*s); m = np.clip((1.45-np.hypot((xx-lx)/(8.5+6.5*t), (yy-ly)/(7+6*t if s > 0 else 6.5+5.5*t)))/.45, 0, 1); m = (m*m*(3-2*m))[..., None]
+        out = out*(1-m)+eau*m+cv2.warpAffine(np.maximum(rgb-eau, 0)*m, f4([[1, 0, tx-lx], [0, 1, ty-ly]]), (w, h), flags=cv2.INTER_LINEAR)
+    x, y = pt(3.4, 1.75); r = y-pt(3.4, 2.37)[1]; m = np.clip((1.3-np.hypot((xx-x)/2.6, (yy-y)/r))/.4, 0, 1)[..., None]*(1-t); return out*(1-m)+eau*m      # le bout de mât qui restait à l'ancienne place
+def _rivet(f, sx, h, w):
+    q = C.PLAQUES["b"]; a, i = np.radians(q["cap"]), np.radians(q["inc"]); p = projette(f, (np.array([*q["c"], .0021])+np.array([np.cos(a), -np.sin(a), 0])*sx*(q["L"]/2-.0016)+np.array([0, 0, q["l"]*np.sin(i)*.5]))/C.K); return p[0]*w-.5, p[1]*h-.5
+def rivets(rgb, f, d):
+    """vue B : une fois la plaque floue, ses deux rivets s'allumaient au hasard d'une image à l'autre (un reflet trop fin pour douze tirages) ; leur lumière devient la moyenne de neuf images recalées."""
+    k = C.pas(f, 46, 50); h, w = rgb.shape[:2]
+    if k <= 0: return rgb
+    out = rgb.copy(); G = [g for g in range(max(47, f-4), min(69, f+4)+1) if os.path.exists("%s/%04d.exr" % (d, g))]
+    for g in G:
+        if ("riv", g) not in _c:
+            R_ = read_exr("%s/%04d.exr" % (d, g))["rgb"]; _c["riv", g] = []
+            for sx in (-1, 1): x, y = _rivet(g, sx, h, w); a, b = int(x)-28, int(y)-28; _c["riv", g].append((R_[b:b+58, a:a+58].copy(), x-a, y-b))
+    for n, sx in enumerate((-1, 1)):
+        x, y = _rivet(f, sx, h, w); a, b = int(x)-20, int(y)-20; yy, xx = np.mgrid[b:b+42, a:a+42].astype(f4); m = (k*np.clip((14-np.hypot(xx-x, yy-y))/5, 0, 1))[..., None].astype(f4)
+        moy = np.mean([cv2.remap(q, f4(xx-x+u), f4(yy-y+v), cv2.INTER_LINEAR) for q, u, v in (_c["riv", g][n] for g in G)], 0); out[b:b+42, a:a+42] = out[b:b+42, a:a+42]*(1-m)+moy*m
+    return out
 def pirogue(f):
     """place de la pirogue de la maquette à l'image (part de la largeur, de la hauteur)."""
     return projette(f, (*C.PIROGUE[0], .9))

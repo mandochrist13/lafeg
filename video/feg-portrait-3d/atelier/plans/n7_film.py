@@ -27,9 +27,10 @@ def fenetre(h, w):
 def vue(n, d):
     """vue n° n (201… ou 400 + f) : ciel, soleil (ou None), hauteur des points"""
     if n not in _v:
+        F_ = vue(207, d) if n > 400 else None                                                                # d'abord la vue 207 : la charger après viderait la mémoire de la vue n
         q = "%s/%04d.exr" % (d, n); E = read_exr(q if n < 400 or os.path.exists(q) else "%s/0207.exr" % d); p = "%s/couches/%04d.exr" % (d, n); _v[n] = (E["rgb"].astype(np.float32), read_exr(p)["rgb"].astype(np.float32) if os.path.exists(p) else None, E["pos"][..., 2].clip(-.2, 20).astype(np.float32))
         if n > 400:                                                                                         # fenêtre des gestes posée sur la dernière vue, bord fondu
-            F_, m = vue(207, d), fenetre(*E["rgb"].shape[:2]); _v[n] = tuple(None if a is None else a * (1 - (m if a.ndim == 2 else m[..., None])) + b * (m if a.ndim == 2 else m[..., None]) for a, b in zip(F_, _v[n]))
+            m = fenetre(*E["rgb"].shape[:2]); _v[n] = tuple(None if a is None else a * (1 - (m if a.ndim == 2 else m[..., None])) + b * (m if a.ndim == 2 else m[..., None]) for a, b in zip(F_, _v[n]))
         for q in [q for q in _v if q != n and (q > 400 or abs(q - n) > 1) and not (n > 400 and q == 207)]: del _v[q]
     return _v[n]
 

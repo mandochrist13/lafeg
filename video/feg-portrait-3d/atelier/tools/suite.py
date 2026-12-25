@@ -50,7 +50,8 @@ def item(k):
 def acc(k):
     if k not in _acc:
         it = [item(q) for q in range(k - A.r, k + A.r + 1)]; T = it[A.r]
-        _acc[k] = {**T, "rgba": R.accum(it, A.r, A.r, A.sig, masque=getattr(M, "masque", None))}
+        X = R.accum(it, A.r, A.r, A.sig, masque=getattr(M, "masque", None)); s = M.seul(T, A.src) if A.r and hasattr(M, "seul") else None     # seul() : là où l'image calculée reste telle quelle, sans ses voisines
+        _acc[k] = {**T, "rgba": X if s is None else X * (1 - s) + T["rgba"] * s}
         for q in [q for q in _acc if abs(q - k) > 2]: del _acc[q]
     return _acc[k]
 
