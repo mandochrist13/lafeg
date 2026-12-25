@@ -199,7 +199,7 @@ def chemise(w, d, h, loc, rz, color, nom):
     m = material("carte_"+nom, color, .48); wire(m, bump(m, noise(m, objco(m), 900, 2), .00003, .3), "Normal"); r = link(bpy.data.objects.new(nom, None))
     for b in (box("corps", (w-.003, d-.003, h-.0012), (0, 0, (h-.0012)/2), m, .003, 5), box("plat", (w, d, .0011), (.0004, -.0002, h-.00055), m, .00045, 2), box("elastique", (.0052, d+.0022, h+.002), (w/2-.022, 0, h/2), material("el_"+nom, tuple(c*.42 for c in color), .7), .0011, 3)): b.parent = r
     r.location = loc; r.rotation_euler[2] = rz
-chemise(.300, .240, .0190, (.260, .470, 0), math.radians(3), (.075, .400, .455), "chemise_a"); chemise(.298, .238, .0150, (.264, .474, .0190), math.radians(-1.5), (.105, .47, .52), "chemise_b")
+chemise(.300, .240, .0190, (.212, .470, 0), math.radians(3), (.075, .400, .455), "chemise_a"); chemise(.298, .238, .0150, (.217, .474, .0190), math.radians(-1.5), (.105, .47, .52), "chemise_b")
 
 # ================================================================ la lumière : une seule horloge (n2_commun.ciel) règle soleil, fenêtre, pièce et fond
 def horloge(nom, valeur=1.0):
@@ -218,16 +218,17 @@ def sheet(name, w, h, z0, y, mat):
     o = mesh(name, [(-w/2, y, z0), (w/2, y, z0), (w/2, y, z0+h), (-w/2, y, z0+h)], [(0, 1, 2, 3)], mat); o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1]); return o
 def fond():
     """la fenêtre à lames de p3, très floue : c'est elle qui dit le jour et la nuit derrière la montre"""
-    Y = 3.0; B = [sheet("ciel", 7, 2.4, .1, Y+.4, emis("ciel", (.62, .80, 1.0), 1.55))]; r_ = np.random.default_rng(12); tone = [emis("lame_%d" % k, tuple(c*v for c in (.98, .90, .76)), .60) for k, v in enumerate((.86, .95, 1.03, 1.12))]; x = -2.6
+    Y, Z0 = 3.0, -.50; B = [sheet("ciel", 7, 2.4, .1, Y+.4, emis("ciel", (.62, .80, 1.0), 1.55))]; r_ = np.random.default_rng(12); tone = [emis("lame_%d" % k, tuple(c*v for c in (.98, .90, .76)), .60) for k, v in enumerate((.86, .95, 1.03, 1.12))]; x = -2.6
     while x < 3.0: a = math.radians(r_.normal(47, 4)); w = .127; c, s_ = math.cos(a)*w/2, math.sin(a)*w/2; B.append(mesh("lame", [(x-c, Y-s_, .235), (x+c, Y+s_, .235), (x+c, Y+s_, 1.95), (x-c, Y-s_, 1.95)], [(0, 1, 2, 3)], tone[int(r_.integers(4))])); x += .1125+r_.normal(0, .002)
     honey = emis("meuble", (.62, .36, .17), .62, "okoume_veneer"); pier = emis("pilier", (.62, .37, .18), .50, "okoume_veneer"); B += [box("pilier", (.80, .3, 2.4), (-1.02, Y+.02, .7), pier), box("tablette", (6, .30, .035), (.2, Y-.10, .195), honey), box("meuble", (6, .5, .9), (.2, Y-.05, -.36), honey), box("dessus", (6, .56, .035), (.2, Y-.10, .108), emis("dessus", (.20, .085, .040), .5))]
+    for o in B: o.location.z += Z0
     return B
 BG = fond()
 def monde(force):
-    w = bpy.data.worlds.new("piece"); S.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); e = N_(t, "ShaderNodeTexEnvironment", {"Vector": N_(t, "ShaderNodeTexCoord").outputs["Generated"]}); e.image = bpy.data.images.load(TEX+"/p3_piece.hdr"); j = jour_(t); c = N_(t, "ShaderNodeMix", {0: 1.0, 6: e.outputs[0]}, data_type="RGBA", blend_type="MULTIPLY"); t.links.new(teinte(t, j, (1, 1, 1), (1, .72, .48), (.16, .30, .85)), c.inputs[7])
+    w = bpy.data.worlds.new("piece"); S.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); e = N_(t, "ShaderNodeTexEnvironment", {"Vector": N_(t, "ShaderNodeTexCoord").outputs["Generated"]}); e.image = bpy.data.images.load(TEX+"/p3_piece.hdr"); j = jour_(t); c = N_(t, "ShaderNodeMix", {0: 1.0, 6: e.outputs[0]}, data_type="RGBA", blend_type="MULTIPLY"); t.links.new(teinte(t, j, (1, 1, 1), (.86, .90, 1.0), (.16, .30, .85)), c.inputs[7])
     bg = N_(t, "ShaderNodeBackground", {"Color": c.outputs[2], "Strength": math_(t, "MULTIPLY", math_(t, "MULTIPLY_ADD", j, 1-E_("NUIT", .16), E_("NUIT", .16)), force)}); out = N_(t, "ShaderNodeOutputWorld"); t.links.new(bg.outputs[0], out.inputs[0])
-monde(E_("AMB", 1.1))
-WIN = area((-1.75, -.55, .95), (.0, .05, .04), 1.5, E_("FEN", 46), (1, 1, 1), "fenetre", 180, 1.5); WIN.data.use_nodes = True; _t = WIN.data.node_tree; _e = next(n for n in _t.nodes if n.type == "EMISSION"); _t.links.new(teinte(_t, jour_(_t), (1.0, .985, .965), (1.0, .70, .45), (.13, .27, .95)), _e.inputs["Color"]); _t.links.new(math_(_t, "MULTIPLY_ADD", jour_(_t), 1-E_("NUITF", .20), E_("NUITF", .20)), _e.inputs["Strength"])
+monde(E_("AMB", .85))
+WIN = area((-1.75, -.55, .95), (.0, .05, .04), 1.5, E_("FEN", 34), (1, 1, 1), "fenetre", 180, 1.5); WIN.data.use_nodes = True; _t = WIN.data.node_tree; _e = next(n for n in _t.nodes if n.type == "EMISSION"); _t.links.new(teinte(_t, jour_(_t), (.95, .975, 1.0), (.74, .84, 1.0), (.13, .27, .95)), _e.inputs["Color"]); _t.links.new(math_(_t, "MULTIPLY_ADD", jour_(_t), 1-E_("NUITF", .20), E_("NUITF", .20)), _e.inputs["Strength"])
 def soleil(D=9.0, rayon=.050, demi=7.5):
     """soleil derrière une fenêtre à petits bois : projecteur lointain dont le motif est calculé dans la lampe, donc sans bruit (même procédé que p3). u : mètres vers la droite, w : vers le haut, dans le plan qui passe par la montre"""
     l = bpy.data.lights.new("soleil", "SPOT"); l.energy, l.color, l.shadow_soft_size, l.spot_size, l.spot_blend = 1.0, (1, 1, 1), rayon, math.radians(2*demi), .15; l.use_nodes = True; o = link(bpy.data.objects.new("soleil", l)); o.rotation_mode = "QUATERNION"
@@ -239,19 +240,22 @@ def reflet():
     m = bpy.data.materials.new("fenetre_reflet"); m.use_nodes = True; t = m.node_tree; t.nodes.remove(principled(m)); out = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); q = N_(m, "ShaderNodeSeparateXYZ", {0: N_(m, "ShaderNodeTexCoord").outputs["UV"]}).outputs; d = lambda a, c, e: math_(m, "GREATER_THAN", math_(m, "ABSOLUTE", math_(m, "SUBTRACT", a, c)), e)
     v = math_(m, "MULTIPLY", d(q[0], .5, .030), math_(m, "MULTIPLY", d(q[1], .34, .016), d(q[1], .67, .016))); ciel_ = mixc(m, q[1], (.92, .95, 1.0), (.55, .74, 1.0)); toit = remap(m, math_(m, "ADD", q[1], math_(m, "MULTIPLY", noise(m, N_(m, "ShaderNodeTexCoord").outputs["UV"], 7, 3), .22)), .24, .30); c = mixc(m, toit, (.10, .12, .10), ciel_)
     c = mixc(m, 1.0, c, teinte(m, jour_(m), (1, 1, 1), (1.0, .60, .30), (.012, .026, .090)), "MULTIPLY"); t.links.new(N_(m, "ShaderNodeEmission", {"Color": c, "Strength": math_(m, "MULTIPLY", v, E_("REFLET", 7.0))}).outputs[0], out.inputs["Surface"]); m.cycles.emission_sampling = "NONE"
-    a, e = math.radians(-31), math.radians(31); dr = Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e))); o = mesh("fenetre_reflet", [(-.30, -.42, 0), (.30, -.42, 0), (.30, .42, 0), (-.30, .42, 0)], [(0, 1, 2, 3)], m); o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", [1, 0, 0, 0, 0, 1, 1, 1]); o.matrix_world = Matrix.Translation(CADRAN+dr*2.0) @ dr.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    a, e = math.radians(-30), math.radians(30); dr = Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e))); o = mesh("fenetre_reflet", [(-.25, -.70, 0), (.25, -.70, 0), (.25, .70, 0), (-.25, .70, 0)], [(0, 1, 2, 3)], m); o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", [1, 0, 0, 0, 0, 1, 1, 1]); o.matrix_world = Matrix.Translation(CADRAN+dr*2.0) @ dr.to_track_quat("Z", "Y").to_matrix().to_4x4()
     for k in ("camera", "diffuse", "transmission", "volume_scatter", "shadow"): setattr(o, "visible_"+k, False)
 reflet()
-K_CEN, K_FORCE = val(ST_, "centre"), val(ST_, "force"); K_COUL = N_(ST_, "ShaderNodeRGB"); ST_.links.new(K_COUL.outputs[0], EM_.inputs["Color"])
+K_CEN, K_FILE, K_FORCE, K_NAPPE, K_DEMI, K_DOUX = (val(ST_, k) for k in ("centre", "file", "force", "nappe", "demi", "doux")); K_COUL = N_(ST_, "ShaderNodeRGB"); ST_.links.new(K_COUL.outputs[0], EM_.inputs["Color"])
 def motif(t, u, w):
-    """deux vantaux, un montant, des petits bois ; bords doux (pénombre d'une fenêtre à deux mètres), feuillage léger au-dehors"""
-    vec = N_(t, "ShaderNodeCombineXYZ", {0: u, 1: w, 2: K_CEN}).outputs[0]; x = math_(t, "SUBTRACT", math_(t, "MULTIPLY_ADD", w, .06, u), K_CEN); ab = math_(t, "ABSOLUTE", x); s_ = .011
-    cadre = math_(t, "SUBTRACT", 1.0, remap(t, ab, .285-s_*1.6, .285+s_*1.6)); mont = remap(t, ab, .014, .014+2*s_); bois = remap(t, math_(t, "ABSOLUTE", math_(t, "SUBTRACT", math_(t, "PINGPONG", math_(t, "ADD", w, .062+.5*.185), .185), .0)), .005, .005+2*s_); leaf = remap(t, noise(t, vec, 9.0, 2, .5), .34, .62, .78, 1.0)
-    return math_(t, "MULTIPLY", math_(t, "MULTIPLY", cadre, mont), math_(t, "MULTIPLY", bois, leaf))
+    """deux vantaux, un montant, des petits bois, que le soleil promène sur la table (centre), moyennés sur la durée d'ouverture (file : chemin parcouru pendant la pose) ; par-dessus, la nappe entre deux lames de store (nappe, demi-largeur, douceur) et sa voisine ; feuillage léger au-dehors"""
+    s_ = .011; pen = math_(t, "MULTIPLY_ADD", w, .10, u); T = None
+    for k in (-.34, 0.0, .34):
+        ab = math_(t, "ABSOLUTE", math_(t, "SUBTRACT", pen, math_(t, "MULTIPLY_ADD", K_FILE, k, K_CEN))); p = math_(t, "MULTIPLY", math_(t, "SUBTRACT", 1.0, remap(t, ab, .285-s_*1.6, .285+s_*1.6)), remap(t, ab, .012, .012+2*s_)); T = p if T is None else math_(t, "ADD", T, p)
+    def lame(dec, larg): x = math_(t, "ABSOLUTE", math_(t, "SUBTRACT", math_(t, "SUBTRACT", pen, K_NAPPE), dec)); h = math_(t, "MULTIPLY", K_DEMI, larg); return math_(t, "SUBTRACT", 1.0, N_(t, "ShaderNodeMapRange", {0: x, 1: math_(t, "SUBTRACT", h, K_DOUX), 2: math_(t, "ADD", h, K_DOUX), 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0])
+    L = math_(t, "MAXIMUM", lame(0.0, 1.0), math_(t, "MULTIPLY", lame(.118, .36), .9)); bois = remap(t, math_(t, "PINGPONG", math_(t, "ADD", w, .062+.5*.185), .185), .005, .005+2*s_)
+    leaf = remap(t, noise(t, N_(t, "ShaderNodeCombineXYZ", {0: u, 1: w, 2: K_CEN}).outputs[0], 9.0, 2, .5), .34, .62, .80, 1.0); return math_(t, "MULTIPLY", math_(t, "MULTIPLY", math_(t, "MULTIPLY", T, 1/3), L), math_(t, "MULTIPLY", bois, leaf))
 ST_.links.new(math_(ST_, "MULTIPLY", motif(ST_, _u, _w), K_FORCE), EM_.inputs["Strength"])
 
 # ================================================================ mouvement
-C = camera(lens=100, fstop=4, clip=(.01, 50)); D0, D1 = .545, .1225
+C = camera(lens=100, fstop=4, clip=(.01, 50)); D0, D1 = .575, .1225
 AVANCE = [(0.0, 0.0), (1.3, .055), (2.0, .33), (2.7, .74), (3.3, .945), (3.85, .990), (4.70, 1.0)]
 def _roulis():
     """roulis qui aligne le haut de l'image sur le XII de la montre, caméra à l'aplomb"""
@@ -263,12 +267,15 @@ def animate(f):
     y = K.annee(t); u = y % 10; T = math.floor(y/10+1e-9)+max(0.0, u-9); c2 = max(0.0, T % 10-9) if u > 9 else 0.0; Hn = math.floor(y/100+1e-9)+c2; c3 = max(0.0, Hn % 10-9) if c2 > 0 else 0.0; Mi = math.floor(y/1000+1e-9)+c3
     for o, p in zip(G["tambours"], (Mi, Hn, T, y)): o.rotation_euler = (TAU*p/10, 0, 0)
     # caméra : d'une vue basse où la fenêtre luit derrière la montre, jusqu'à l'aplomb de la petite fenêtre
-    e = spline(AVANCE, t); D = math.exp(lerp(math.log(D0), math.log(D1), e)); q = smooth(clamp(e/.97)); az, el = math.radians(lerp(11, .4, q)), math.radians(lerp(9.5, 90-math.degrees(INCL)-.6, q)); cible = Vector((.0270, .0, .0380)).lerp(FEN, smooth(clamp(e/.90))); d = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
+    e = spline(AVANCE, t); D = math.exp(lerp(math.log(D0), math.log(D1), e)); q = smooth(clamp(e/.97)); az, el = math.radians(lerp(11, .4, q)), math.radians(lerp(5.5, 90-math.degrees(INCL)-.6, q)); cible = Vector((.0290, .0, .0372)).lerp(FEN, smooth(clamp(e/.90))); d = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
     loc = cible+d*D; net = CADRAN.lerp(FEN, clamp(e*1.4)); dist = (net-loc).dot(-d); k = K.lisse(f, 1, 10); inv = lerp(1/.36, 1/dist, k); aim(C, loc, cible, focus=1/inv, roll=lerp(0, ROULIS, q), shake=.10*(1-.6*q), f=f)
     C.data.dof.aperture_fstop = lerp(lerp(2.0, 4.0, k), 12.0, smooth(clamp(e/.95))); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
     # ciel
-    c = K.ciel(t); a_, e_ = math.radians(c["az"]), math.radians(c["el"]); ds = Vector((math.sin(a_)*math.cos(e_), -math.cos(a_)*math.cos(e_), math.sin(e_))); SOL.location = CADRAN+ds*SOL_D; SOL.rotation_quaternion = ds.to_track_quat("Z", "Y"); key(K_JOUR, c["jour"], f); key(K_CHAUD, c["chaud"], f); key(K_FORCE, c["soleil"], f); key(K_CEN, -.0046*c["az"], f)
-    cc = c["chaud"]; col = [lerp(a, b, cc**.8) for a, b in zip((1.0, .87, .70), (1.0, .50, .20))]; key(K_COUL.outputs[0], (*col, 1), f); SOL.data.energy = E_("SOL", 7000)
+    c = K.ciel(t); a_, e_ = math.radians(c["az"]), math.radians(c["el"]); ds = Vector((math.sin(a_)*math.cos(e_), -math.cos(a_)*math.cos(e_), math.sin(e_))); SOL.location = CADRAN+ds*SOL_D; SOL.rotation_quaternion = ds.to_track_quat("Z", "Y"); key(K_JOUR, c["jour"], f); key(K_CHAUD, c["chaud"], f); key(K_FORCE, c["soleil"], f); key(K_CEN, -.0046*c["az"], f); av, ap = K.ciel(sec(f-.5))["az"], K.ciel(sec(f+.5))["az"]; key(K_FILE, -.0046*(ap-av if abs(ap-av) < 40 else 0)*.5, f)
+    ux = Vector((math.cos(a_), math.sin(a_), 0)); uf = (FEN-CADRAN).dot(ux); ouv = K.lisse(t, 1.40, 1.80)*(1-K.lisse(t, 3.36, 3.46)); fin = K.lisse5(t, 3.42, 3.92)      # nappe serrée sur la montre, qui s'ouvre quand le temps file ; à la fin une seule lame de soleil glisse de droite à gauche et s'arrête sur 1959
+    if t < 2.5: key(K_NAPPE, .002, f); key(K_DEMI, lerp(.043, .60, ouv), f); key(K_DOUX, lerp(.009, .05, ouv), f)
+    else: key(K_NAPPE, lerp(uf+(.040*(1-fin)-.0010)*math.cos(a_), .0, ouv), f); key(K_DEMI, lerp(.0135*math.cos(a_), .60, ouv), f); key(K_DOUX, lerp(.0062*math.cos(a_), .05, ouv), f)
+    cc = c["chaud"]; col = [lerp(a, b, cc**.8) for a, b in zip((1.0, .87, .70), (1.0, .50, .20))]; key(K_COUL.outputs[0], (*col, 1), f); SOL.data.energy = E_("SOL", 9000)
 if VUE:                                                                   # vues de contrôle fixes
     _an = animate
     def animate(f):

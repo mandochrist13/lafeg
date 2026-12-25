@@ -64,3 +64,7 @@ SONS = {"moteur": 1, "vitesse": 37, "ridelle": 57, "futs": 76, "bouteilles": 116
 def rayon(q):
     """hauteur (m au-dessus de la piste) du rayon de soleil qui frôle le bas du flanc droit, à la distance q de l'axe : tout ce qui dépasse met le camion à l'ombre."""
     return .35+np.maximum(np.asarray(q, float)-1.23, 0)/math.sin(math.radians(SUN_AZ))*math.tan(math.radians(SUN_EL))
+# ---------------------------------------------------------------- caméra : (image, position, point visé) dans le repère du camion ; mise au point ; diaphragme
+FOCALE = 27
+CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (55, (4.30, -1.02, 1.62), (1.22, .82, 1.46)), (80, (4.12, -.98, 2.06), (1.22, .95, 1.62)), (98, (2.62, .66, 2.50), (.62, 2.42, 1.94)), (113, (2.08, 1.28, 2.50), (.70, 3.42, 2.10)), (126, (1.96, 1.70, 2.38), (1.46, 4.55, 2.18)), (138, (1.94, 1.95, 2.30), (2.10, 4.95, 2.215))]
+FOY = [(1, 2.20), (36, 2.12), (55, 3.45), (80, 3.45), (98, 2.30), (113, 1.75), (126, 1.80), (138, 3.4)]; OUV = [(1, 3.6), (58, 4.8), (97, 4.0), (138, 4.5)]

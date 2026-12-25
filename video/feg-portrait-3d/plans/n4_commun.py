@@ -37,11 +37,15 @@ FOCALE = 20.; OUVERTURE = 1.2
 def camera(f):
     """position, tangage (degrés, + vers le haut), lacet (degrés, + vers la droite) : elle glisse au ras du bitume vers la machine, s'arrête, puis lève les yeux sur l'acier"""
     t = seconde(f); y = pchip([(-.3, -1.38), (0, -1.20), (1.15, -.47), (1.85, -.11), (2.45, 0), (3.4, 0)], t); z = pchip([(-.2, .150), (.4, .150), (1.8, .085), (2.4, .090), (3.2, .105)], t)
-    return (0., y, z), pchip([(-.2, 10.6), (.55, 12.2), (1.20, 16.0), (1.98, 5.2), (2.28, 10.5), (2.62, 25.), (2.90, 34.), (3.2, 38.)], t), pchip([(0, 1.0), (3.2, .5)], t)
+    return (0., y, z), pchip([(-.2, 10.6), (.55, 12.2), (1.20, 16.0), (1.90, 5.0), (2.14, 11.), (2.46, 29.), (2.72, 44.), (2.95, 52.), (3.2, 54.)], t), pchip([(0, 1.0), (3.2, .5)], t)
 def point(f):
     """distance de mise au point : le nom, puis le bitume, puis l'acier qui entre dans la zone nette"""
     t = seconde(f); nom = lambda q: y_axe(1+24*q)-.26-camera(1+24*q)[0][1]
-    return nom(t) if t < 1.12 else pchip([(1.12, nom(1.12)), (1.62, .80), (2.10, .62), (2.50, .52), (2.80, .30), (3.2, .14)], t)
+    return nom(t) if t < 1.12 else pchip([(1.12, nom(1.12)), (1.60, .72), (2.02, .56), (2.40, .62), (2.60, .46), (2.80, .30), (3.2, .14)], t)
+def obturateur(f):
+    """temps de pose, en part d'image : 0,40 puis plus bref quand l'acier remplit le cadre, pour que les gouttes restent lisibles"""
+    return pchip([(1.10, .34), (2.45, .12)], seconde(f))
+def diaphragme(f): return pchip([(1.05, 1.3), (1.75, 2.2), (2.6, 2.8)], seconde(f))
 def tremble(f):
     """vibration du compacteur, plus forte à l'approche : décalages (x, z) en mètres et rotations en radians"""
     r = np.random.default_rng(400+f); d = max(.25, y_axe(f)-camera(f)[0][1]); a = min(1., .42/d)

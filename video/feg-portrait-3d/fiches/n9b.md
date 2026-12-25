@@ -1,9 +1,13 @@
 # n9b « 258 » : 77 images (3,208 s ; dans le film de 63,167 à 66,375 s)
 
+**Mise à jour du 25/12, 10 h 05 (elle remplace ce qui la contredit plus bas).** Les instants de la voix étaient décalés : ils viennent maintenant du son lui-même.
+1. La page 258 se pose à 0,95 s (image 23 ou 24), à la fin du mot « huit ». « 2026 » entre 1,93 et 2,75 s.
+2. Le bureau tire sur le rose et la page est un peu surexposée : bois d'okoumé brun-rouge plus neutre, papier à 0,75–0,82 au plus clair.
+
 **Idée.** Gros plan sur le pupitre de n9a, sous la petite lampe : un épais document dont les pages défilent toutes seules, vite, comme un livre que l'on feuillette au pouce. Dans le coin de chaque page, un grand numéro : 211, 212, 213… Le défilement ralentit, la dernière page se pose : **258**, et dessous, « recommandations ». Une entreprise, une page, une demande : on voit le nombre se compter.
 (Le compteur de n2, qui recule jusqu'à 1959, a ici son écho, qui avance.) Entrée : coupe franche depuis la salle. Sortie : image calme et tenue ; coupe franche vers le grand ciel de la forteresse (n10), sur un temps fort de la musique.
 
-**Voix (secondes du plan).** « deux cent cinquante-huit (−0,07–0,51) recommandations (0,60–1,69) en deux mille vingt-six (1,70–2,78). »
+**Voix (secondes du plan).** « deux cent cinquante-huit recommandations (0,27–1,78 ; « huit » finit vers 1,0) en deux mille vingt-six (1,93–2,75). »
 - 0 → 0,8 s : les pages défilent, déjà lancées à l'image 1, de plus en plus lentes ; les numéros se lisent par éclats.
 - 0,85 s (image 21) : la page 258 se pose, avec un souffle d'air ; elle frémit encore quelques images.
 - 1,0 → 3,2 s : lecture : « 258 » très grand, « RECOMMANDATIONS » dessous, « 2026 » plus petit. La caméra avance à peine ; la lumière de la lampe chauffe légèrement sur « 2026 ».

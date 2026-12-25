@@ -23,3 +23,13 @@ def lachers():
 
 
 def smooth(t): t = max(0., min(1., t)); return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def _decal():
+    """petit décalage de chaque feuille dans la pile (m), par cahiers : la tranche n'est jamais tout à fait plane"""
+    a, D, c, n = random.Random(41), {}, 0., 0
+    for k in range(NB + 2):
+        if n <= 0: c, n = a.gauss(0, 1.0e-4), a.randint(4, 17)
+        D[k] = c + a.gauss(0, 4.5e-5); n -= 1
+    D[NB] = -1.0e-4; return D
+DECAL = _decal()

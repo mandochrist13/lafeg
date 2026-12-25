@@ -17,9 +17,9 @@ ZP = .23                        # niveau du palier devant la porte
 YP = -3.05                      # nez du palier
 ANN = .40                       # largeur de l'anneau de claveaux : la pierre gravée repose dessus
 DALLE = (-4.76, 4.76, 7.22, 9.24)       # pierre gravée : x0, x1, z0, z1 (son bord haut est hors champ à la fin)
-LIG1 = (7.875, .665)            # COLAS GABON : pied des lettres, hauteur
-LIG2 = (7.335, .325)            # GROUPE BOUYGUES
-LARG1, LARG2 = 8.30, 6.10       # longueurs visées
+LIG1 = (7.930, .690)            # COLAS GABON : pied des lettres, hauteur
+LIG2 = (7.385, .345)            # GROUPE BOUYGUES
+LARG1, LARG2 = 8.36, 6.30       # longueurs visées
 CORDON = (10.55, 10.93)         # corniche au-dessus de l'inscription
 CF_X, CF_L, CF_P = 5.42, 2.24, 1.35     # contreforts : bord intérieur, largeur, saillie au pied
 CF_Z = (6.15, 7.05)             # haut de la face, haut du glacis contre le mur
@@ -71,3 +71,16 @@ def chemin(f):
 
 
 def roulis(f): return ROULIS0 * (1 - avance(f)) ** 2.5
+
+
+def tremble(f):
+    """bougé de la grue : (dx, dy, dz) à ajouter au point visé par mètre de distance, et roulis. Il s'éteint à l'arrivée, sur la position exacte de p2 image 1 (aim(..., shake=.35, f=1))."""
+    n = lambda k, w, t: math.sin(t * w + k) + .5 * math.sin(t * w * 2.17 + 2.3 * k) + .25 * math.sin(t * w * 4.31 + 5.1 * k)
+    a = lambda s, t: np.array([n(1.0, .13, t) * s * .0016, n(2.7, .11, t) * s * .0016, n(4.1, .15, t) * s * .0016, s * .0012 * n(6.3, .09, t)])
+    k = smooth((f - 52) / (ARRIVEE - 52)); return a(.45, f) * (1 - k) + a(.35, 1) * k
+
+
+def camera_a(f):
+    """position, point visé, roulis complets de l'image f"""
+    p, v = chemin(f); q = tremble(f); d = float(np.linalg.norm(np.array(v) - np.array(p)))
+    return p, tuple(np.array(v) + q[:3] * d), roulis(f) + float(q[3])

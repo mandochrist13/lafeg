@@ -1,9 +1,13 @@
 # n9a « Porter la voix » : 107 images (4,458 s ; dans le film de 58,708 à 63,167 s)
 
+**Mise à jour du 25/12, 10 h 05 (elle remplace ce qui la contredit plus bas).** Les instants de la voix étaient décalés : ils viennent maintenant du son lui-même.
+1. Vos images de 09:58 sont très belles (têtes brunes, vestes sombres, gradins) : gardez. Restent : un flou plus fort sur la salle (les corps se devinent, on ne les détaille pas), des anneaux de micro plus grands (bulles de 14 à 30 pixels, inégales), et au fond, au-dessus du dernier rang, un grand logo de la FEG lumineux, un peu flou au début, net quand l'onde de lumière l'atteint.
+2. L'anneau du micro de l'orateur s'allume d'abord (2,95 s, image 72) ; l'onde part sur « voix » (3,35 s, image 81) et atteint le fond à l'image 101.
+
 **Idée.** Une grande salle de conférence, la nuit. Un homme en costume, de dos, au pupitre. Devant lui, dans l'ombre, des centaines de sièges en arc de cercle, chacun derrière une table avec un petit micro de conférence. Il parle : au mot « voix », les anneaux lumineux des micros s'allument, rang après rang, du premier au dernier, comme une onde qui traverse la salle.
 Sa voix porte celle des entreprises : l'image fait exactement cela. Entrée : coupe franche depuis la ville allumée (p4). Sortie : coupe franche vers le pupitre en gros plan (n9b).
 
-**Voix (secondes du plan).** « À la tête de la Fédération des Entreprises du Gabon (0,31–2,90), il porte (3,02) la voix (3,35–3,54) des entreprises (3,69–4,29) : »
+**Voix (secondes du plan).** « À la tête de la Fédération des Entreprises du Gabon (0,19–2,34), il porte la voix (2,85–3,54 ; « voix » 3,35) des entreprises (3,60–4,27) : »
 - 0 → 2,9 s : l'homme au pupitre, à contre-jour d'une poursuite ; la caméra glisse derrière son épaule et découvre la salle, déjà pleine, dans la pénombre. Un ou deux micros allumés seulement.
 - 3,1 → 4,2 s : l'onde de lumière part du premier rang et gagne le fond de la salle (accélère). Fin : toute la salle scintille.
 

@@ -120,18 +120,23 @@ class Mur:
 
 
 # ================================================================ temps qui passe : coulures, mousse, lichens, poussière
-def vieillir(M, graine=1, base=True, sources=(), mousse=1.0, coul=1.0, bas=0.0):
+def vieillir(M, graine=1, base=True, sources=(), mousse=1.0, coul=1.0, bas=0.0, lichen=1.0, patine=1.0):
     """sources : [(z du départ, longueur, force)] : lignes d'où l'eau coule (corniche, haut de la pierre gravée)"""
     Z = M.Z; X, Y = Z.XZ(); g = graine * 10; c = M.c
-    cav = M.h - cv2.GaussianBlur(M.h, (0, 0), .030 / Z.p); cav = np.clip(cav / .012, -1, 1); c *= (1 + .16 * np.clip(cav, 0, 1) - .42 * np.clip(-cav, 0, 1))[..., None]                         # arêtes frottées, creux encrassés
-    t1 = bruit(Z, 2.6, 1.9, g + 1, 5, .55); c *= (.70 + .42 * lisse(t1, .30, .66))[..., None]                                                                                                   # grandes plages
-    t2 = bruit(Z, 1.5, 1.1, g + 2, 4); k = lisse(t2, .56, .74)[..., None] * .5; c *= 1 - k * (1 - np.array([.92, .80, .62], f32))                                                                 # ocre, fer
-    f1 = bruit(Z, .30, 5.0, g + 3, 3, .6); f2 = bruit(Z, .055, 2.6, g + 4, 2); fil = lisse(.68 * f1 + .32 * f2, .50, .70); eau = np.full_like(X, .30) * lisse(bruit(Z, 3.2, 4.0, g + 5, 2), .45, .70)
-    for z, lon, fo in sources: d = z - Y; eau = np.maximum(eau, np.where(d > -.02, fo * np.exp(-np.maximum(d, 0) / lon), 0) * (.35 + .65 * lisse(bruit(Z, 1.1, 50, g + 6 + int(z * 7) % 50, 2), .32, .62)))
-    co = np.clip(fil * eau * 1.35 * coul, 0, .88)[..., None]; c *= 1 - co * (1 - np.array([.20, .185, .165], f32))                                                                                # coulures noires
-    ta = bruit(Z, .42, .34, g + 8, 5, .6); lic = lisse(ta, .60, .70) * lisse(t1, .62, .35); c += (np.array([.30, .285, .24], f32) - c) * (lic * .42 * (1 - co[..., 0]))[..., None]                 # lichens clairs
-    hum = np.clip(.18 + .9 * np.exp(-np.maximum(Y - bas, 0) / 1.1) * base + .8 * eau, 0, 1); mo = bruit(Z, .60, .45, g + 9, 5, .62); mj = lisse(mo + .20 * hum + .40 * M.j + .14 * np.clip(-cav, 0, 1) - .14 * np.clip(cav, 0, 1), .84, 1.02) * mousse
-    gr = bruit(Z, .018, .018, g + 10, 2); vert = np.array([.058, .072, .022], f32) * (.45 + 1.1 * gr)[..., None]; c += (vert - c) * (mj * .86)[..., None]; M.h += mj * (.004 + .007 * gr) * (Z.p < .02)            # mousse, épaisse de quelques millimètres
+    cav = M.h - cv2.GaussianBlur(M.h, (0, 0), .030 / Z.p); cav = np.clip(cav / .012, -1, 1); c *= (1 + .18 * np.clip(cav, 0, 1) - .46 * np.clip(-cav, 0, 1))[..., None]                         # arêtes frottées, creux encrassés
+    # patine : grandes plages gris-brun où la pierre a perdu sa couleur, plages ocre
+    t1 = bruit(Z, 2.6, 1.9, g + 1, 5, .55); t2 = bruit(Z, 1.5, 1.1, g + 2, 4); fin = bruit(Z, .030, .030, g + 11, 3, .6); pa = lisse(t1 + .22 * (fin - .5), .36, .66) * patine; gris = (c @ np.array([.30, .50, .20], f32))[..., None] * np.array([1.06, 1.0, .88], f32)
+    c += (gris * .74 - c) * (pa * .72)[..., None]; k = lisse(t2 + .12 * (fin - .5), .56, .74)[..., None] * .5; c *= 1 - k * (1 - np.array([.95, .80, .60], f32))
+    # coulures noires : chaque filet a sa longueur
+    f1 = bruit(Z, .34, 6.0, g + 3, 3, .6); f2 = bruit(Z, .060, 3.0, g + 4, 2); fil = lisse(.66 * f1 + .34 * f2 + .06 * (fin - .5), .47, .68); lgx = .35 + 1.5 * bruit(Z, .24, 90, g + 7, 2) ** 1.5; eau = np.full_like(X, .26) * lisse(bruit(Z, 3.2, 4.0, g + 5, 2), .45, .70)
+    for z, lon, fo in sources: d = z - Y; eau = np.maximum(eau, np.where(d > -.02, fo * np.exp(-(np.maximum(d, 0) / (lon * lgx)) ** 1.5), 0) * (.25 + .75 * lisse(bruit(Z, 1.1, 50, g + 6 + int(z * 7) % 50, 2), .30, .62)))
+    co = np.clip(fil * eau * 1.45 * coul * (.72 + .56 * fin), 0, .90)[..., None]; c *= 1 - co * (1 - np.array([.17, .160, .148], f32))
+    # lichens : taches rondes, claires ou orangées, par colonies
+    if lichen:
+        l1 = bruit(Z, .085, .085, g + 8, 4, .62); col = lisse(bruit(Z, .85, .70, g + 12, 3), .50, .72); li = lisse(l1 + .26 * col, .80, .86) * (1 - .8 * co[..., 0]) * lichen; te = (bruit(Z, 1.9, 1.6, g + 13, 2) > .60)[..., None]; teinte = np.where(te, np.array([.36, .215, .060], f32), np.array([.36, .355, .29], f32)) * (.75 + .5 * fin)[..., None]; c += (teinte - c) * (li * .62)[..., None]
+    # mousse : dans les joints et sur les lèvres des pierres, en coussins ; presque jamais au milieu d'une face
+    hum = np.clip(.10 + .9 * np.exp(-np.maximum(Y - bas, 0) / 1.0) * base + .7 * eau, 0, 1); mo = bruit(Z, .55, .42, g + 9, 5, .62); gr = bruit(Z, .016, .016, g + 10, 2); jj = np.maximum(M.j, lisse(-cav, .35, 1) * .7); mj = lisse(mo + .50 * jj + .16 * hum + .16 * (gr - .5), .93, 1.10) * mousse
+    vert = (np.array([.060, .066, .022], f32) + np.array([.035, .030, .004], f32) * lisse(t2, .4, .7)[..., None]) * (.35 + 1.25 * gr)[..., None]; c += (vert - c) * (mj * .88)[..., None]; M.h += mj * (.003 + .009 * gr) * (Z.p < .02)
     if base: p = np.exp(-np.maximum(Y - bas, 0) / .55) * (.55 + .7 * mo); c *= 1 - np.clip(p, 0, .75)[..., None] * (1 - np.array([.40, .36, .30], f32))                                           # pied de mur noirci par la terre
     M.mousse = mj; return M
 
@@ -172,7 +177,7 @@ def muraille(Z):
     return M
 
 
-def sources(): return [(G.CORDON[0], 1.5, 1.0), (DZ0, .9, .62), (3.6, 2.4, .35)]
+def sources(): return [(G.CORDON[0], 1.9, 1.0), (DZ0, 1.3, .80), (5.2, 2.6, .45)]
 
 
 def zone_mur(nom, x0, x1, z0, z1, p, pas):
@@ -254,7 +259,7 @@ def dalle(p=.0015, pas=.0045):
     fond = lisse(V, .004, .030); M.c *= (1 - fond * (.46 + .22 * n2))[..., None] * (1 - fond[..., None] * (1 - np.array([1.0, .97, .90], f32))); ins = (D > .004).astype(f32); dr = np.zeros_like(ins); a = np.zeros(Z.W, f32); de = math.exp(-p / .16); bas = np.clip(ins - np.roll(ins, -1, 0), 0, 1)
     for j in range(Z.H): a = np.maximum(a * de, bas[j]); dr[j] = a
     f1 = bruit(Z, .035, 1.2, 89, 3, .6); f0 = bruit(Z, .16, 1.6, 90, 2); dr = cv2.GaussianBlur(dr, (0, 0), 2.0) * lisse(.6 * f1 + .4 * f0, .47, .66) * (1 - ins); M.c *= 1 - np.clip(dr * .62, 0, .62)[..., None] * (1 - np.array([.30, .27, .23], f32))
-    M.fond = fond; vieillir(M, 1, False, [(DZ1 + .03, .50, .62)], mousse=.35, coul=.80)
+    M.fond = fond; vieillir(M, 1, False, [(DZ1 + .03, .62, .85)], mousse=.55, coul=.95, lichen=.75, patine=.85)
     mv = lisse(bruit(Z, .10, .08, 91, 4) + .30 * lisse(V, .012, .034), .70, .84) * lisse(V, .006, .02) * (lisse(bruit(Z, 1.1, .5, 92, 2), .35, .62)); M.c += (np.array([.052, .066, .020], f32) * (.6 + .8 * n1)[..., None] - M.c) * (mv * .75)[..., None]; M.h += (mv * .003).astype(f32)
     sauver("dalle", M, pas, k=1.0)
 

@@ -94,20 +94,22 @@ def touffe(nom, nb, h, larg, r0, mat, seg=5, ouvre=.55):
         ang = inc+cour*u[i]**1.6; Pn = P+(d*np.sin(ang)[:, None]+np.array([0, 0, 1.])*np.cos(ang)[:, None])*(H/seg)[:, None]; wa, wb = (w*(1-u[i]**2.2))[:, None]/2, (w*(1-min(.985, u[i+1])**2.2))[:, None]/2; V.append(np.stack([P-la*wa, P+la*wa, Pn+la*wb, Pn-la*wb], 1)); P = Pn
     return quads(nom, np.concatenate(V), mat)
 gl = lambda n, p: rng.uniform(-p, p, n)
+def graine(nom):
+    global rng
+    import zlib; rng = np.random.default_rng(zlib.crc32(nom.encode()))
 def champ(q0, q1, y0, y1, pas, taux=1.0):
-    gq, gy = np.meshgrid(np.arange(q0, q1, pas), np.arange(y0, y1, pas)); gq = gq+(np.arange(gq.shape[0]) % 2)[:, None]*pas/2; q, y = gq.ravel()+rng.normal(0, pas*.27, gq.size), gy.ravel()+rng.normal(0, pas*.27, gq.size); k = rng.random(len(q)) < taux; return q[k], y[k]
+    gq, gy = np.meshgrid(np.arange(q0, q1, pas), np.arange(y0, y1, pas)); gq = gq+(np.arange(gq.shape[0]) % 2)[:, None]*pas/2; q, y = gq.ravel()+rng.normal(0, pas*.27, gq.size), gy.ravel()+rng.normal(0, pas*.27, gq.size); k = (rng.random(len(q)) < taux) & (q > q0-.2*pas) & (q < q1+.2*pas); return q[k], y[k]
 def seme(nom, objs, q, y, ech0, ech1, enfonce=.05, incl=.05, pick=None):
     x = q+axe(y); P = np.stack([x, y, sol(x, y)-enfonce], -1); return scatter(nom, objs, P, np.c_[rng.normal(0, incl, (len(x), 2)), rng.random(len(x))*6.283], rng.uniform(ech0, ech1, len(x)), pick)
 # --- trouée du soleil : ni tronc ni houppier devant lui sur les dernières images ; ombres de troncs choisies sur la roue et sur le nom
 AZ = math.tan(math.radians(K.SUN_AZ)); fin = [(1.95, float(avance(f))+2.0) for f in range(104, 139, 2)]
 def cache_soleil(x, y, marge): return np.min([np.where(y-cy > 1, np.abs(np.arctan2(x-cx, y-cy)-math.radians(K.SUN_AZ)), 9) for cx, cy in fin], 0) < math.radians(marge)
-def ombre_y(x, y): return y-(x-1.23)/AZ                                  # ordonnée du flanc droit que ce tronc met à l'ombre
-def gene(x, y):
-    """vrai si l'ombre du tronc passe sur la roue (images 1 à 34) ou sur le nom (images 50 à 84) : presque tous écartés, quelques-uns gardés pour le battement de lumière."""
-    o = ombre_y(x, y); r = np.zeros(len(x), bool)
-    for f in range(1, 90, 1):
-        Yf = float(avance(f)); r |= (f < 34) & (np.abs(o-Yf) < .75); r |= (f > 48) & (f < 86) & (o > Yf-1.7) & (o < Yf+3.9)
-    return r
+FEN = [(-2.0, float(avance(36))+.6), (float(avance(50))-1.2, float(avance(86))+3.9)]                    # abscisses du flanc droit qui doivent rester au soleil : la roue, puis le nom
+def fait_ombre(q, x, y, r, R=0., zb=99., zt=99.):
+    """vrai si l'arbre (tronc de rayon r, houppier de rayon R entre zb et zt au-dessus du sol) met à l'ombre une zone à garder claire ; l'ombre rasante s'étire de 1/sin(17 degrés)."""
+    o = y-(x-1.23)/AZ; h0 = .25+(q-1.23)/math.sin(math.radians(K.SUN_AZ))*math.tan(math.radians(K.SUN_EL)); z = sol(x, y); large = np.where((z+zb < h0+2.05) & (z+zt > h0), np.maximum(R, r), r)/math.sin(math.radians(K.SUN_AZ))+.25
+    return np.any([(o+large > a) & (o-large < b) for a, b in FEN], 0)
+graine("modeles")
 near = [houppier("n%d" % i, R, H, int(nf*Q), .105/Q**.5, VERT[g], fl, lb, vd) for i, (R, H, nf, g, fl, lb, vd) in enumerate([(4.6, 17, 80000, 0, .85, (9, 13), .06), (5.6, 21, 100000, 1, .75, (12, 17), .08), (3.8, 14, 60000, 2, 1.1, (8, 12), .04), (5.0, 24, 90000, 0, .9, (10, 14), .10)])]
 mid = [houppier("m%d" % i, R, H, 21000, .30, VERT[g], fl, (11, 16), .05) for i, (R, H, g, fl) in enumerate([(7.5, 24, 0, .9), (9.0, 28, 1, .8), (6.2, 21, 2, 1.1), (8.0, 26, 3, .9)])]
 fourre = [houppier("t%d" % i, 2.6, 4.4, int(24000*Q), .095/Q**.5, VERT[g], 1.0, (8, 12), .02, .5) for i, g in enumerate((0, 1, 2))]; buis = [houppier("b%d" % i, 1.0, 1.7, int(6500*Q), .070/Q**.5, VERT[g], .9, (6, 9), .0, .25) for i, g in enumerate((0, 1, 2, 3))]
@@ -117,17 +119,22 @@ def ph(aid, noms, res="1k"): O = ph_model(aid, res); return [O[n] for n in noms]
 fou = ph("fern_02", ("fern_02_b", "fern_02_c")); large = ph("anthurium_botany_01", ("anthurium_botany_01_a", "anthurium_botany_01_b"))+ph("calathea_orbifolia_01", ("calathea_orbifolia_01_a",))
 for o in fou+large: o.location = (0, 0, 0)
 FY = 230 if Q >= .5 else 120
-q, y = champ(-60, -7.6, -30, FY, 4.6, .85); seme("foret_g", near, q[q > -30], y[q > -30], .72, 1.25, .3, .04); seme("foret_g2", mid, q[q <= -30], y[q <= -30], .8, 1.15, .5, .03)
-q, y = champ(-12, -5.6, -20, 150, 2.5, .8); seme("fourre_g", fourre, q, y, .45, 1.05, .15); q, y = champ(-7.2, -4.7, -14, 110, 1.15, .75); seme("buis_g", buis, q, y, .5, 1.25, .08)
-q, y = champ(-14, -6.0, -18, 160, 7.5, .7); seme("palmes_g", palm+bana, q, y, .75, 1.15, .1, .06); q, y = champ(-16, -7.5, -10, 200, 11, .8); seme("parasoliers_g", para, q, y, .8, 1.15, .1, .04)
-q, y = champ(7.4, 19, -12, FY, 4.4, .62); x = q+axe(y); ok = ~cache_soleil(x, y, 5.5) & ~gene(x, y); q, y = q[ok], y[ok]; T_ = seme("galerie_d", [o.copy() for o in (near[1], near[3])]+[o.copy() for o in para], q, y, .82, 1.2, .3, .035); info("arbres à droite", len(q))
-q, y = champ(6.2, 30, -10, 170, 2.3, .6); x = q+axe(y); ok = ~cache_soleil(x, y, 2); seme("buis_d", buis, q[ok], y[ok], .45, .95, .08); q, y = champ(9, 24, 12, 180, 9, .5); x = q+axe(y); ok = ~cache_soleil(x, y, 7) & ~gene(x, y); seme("palmes_d", palm[:2]+bana, q[ok], y[ok], .75, 1.1, .1, .06)
-q, y = champ(24, 300, -20, 560, 9.2, .92); x = q+axe(y); vue = (np.arctan2(x, y+14) > math.radians(-4)) & ~cache_soleil(x, y, 2.2) | (q > 60); q, y = q[vue], y[vue]; x = q+axe(y); ht = K.rayon(q)-sol(x, y)-1.0; ok = (ht > 7) | (q > 75); q, y, x, ht = q[ok], y[ok], x[ok], ht[ok]; pk = rng.integers(0, 4, len(q)); HM = np.array([24, 28, 21, 26.])[pk]; ec = np.where(q > 75, rng.uniform(.7, 1.05, len(q)), np.minimum(rng.uniform(.62, 1.0, len(q)), ht/HM))
+graine("foret_g"); q, y = champ(-60, -7.6, -30, FY, 4.6, .85); seme("foret_g", near, q[q > -30], y[q > -30], .72, 1.25, .3, .04); seme("foret_g2", mid, q[q <= -30], y[q <= -30], .8, 1.15, .5, .03)
+graine("fourre_g"); q, y = champ(-12, -5.6, -20, 150, 2.5, .8); seme("fourre_g", fourre, q, y, .45, 1.05, .15); q, y = champ(-7.2, -4.7, -14, 110, 1.15, .75); seme("buis_g", buis, q, y, .5, 1.25, .08)
+graine("palmes_g"); q, y = champ(-14, -6.0, -18, 160, 7.5, .7); seme("palmes_g", palm+bana, q, y, .75, 1.15, .1, .06); q, y = champ(-16, -7.5, -10, 200, 11, .8); seme("parasoliers_g", para, q, y, .8, 1.15, .1, .04)
+# lisière droite, clairsemée : le soleil passe sous les houppiers ; rien ne coupe la lumière sur la roue ni sur le nom, sauf quelques perches fines qui font battre la lumière
+graine("galerie_d"); q, y = champ(7.6, 30, -14, FY, 4.4, .66); x = q+axe(y); esp = rng.integers(0, 4, len(q)); g_ = rng.uniform(.82, 1.2, len(q)); HB, RB, TB = np.array([9.5, 12., 7., 9.])[esp]*g_, np.array([5.6, 5.0, 4.2, 5.])[esp]*g_, np.array([.46, .50, .20, .20])[esp]*g_
+ok = ~cache_soleil(x, y, 5.5) & ~fait_ombre(q, x, y, TB, RB, HB, 30.); q, y, esp, g_, x = q[ok], y[ok], esp[ok], g_[ok], x[ok]; scatter("galerie_d", [near[1].copy(), near[3].copy(), para[0].copy(), para[1].copy()], np.stack([x, y, sol(x, y)-.3], -1), np.c_[rng.normal(0, .035, (len(x), 2)), rng.random(len(x))*6.283], g_, esp); info("arbres à droite", len(q))
+graine("perches"); perche = [houppier("pe%d" % i, 1.7, H, int(9000*Q), .085/Q**.5, VERT[g], .8, (4, 6), .05, .22) for i, (H, g) in enumerate(((9., 1), (11., 0)))]; ob = np.array([1.75, 5.35, 6.3, 18.6, 20.4, 22.9, 26.]); q = np.array([7.4, 8.6, 7.7, 9.0, 7.6, 8.8, 8.0]); y = ob+(q-1.23)/AZ; x = q+axe(y); scatter("perches", perche, np.stack([x, y, sol(x, y)-.2], -1), np.c_[rng.normal(0, .02, (len(x), 2)), rng.random(len(x))*6.283], rng.uniform(.9, 1.1, len(x)))
+graine("buis_d"); q, y = champ(6.4, 30, -10, 170, 2.3, .62); x = q+axe(y); ok = ~cache_soleil(x, y, 2); seme("buis_d", [o.copy() for o in buis], q[ok], y[ok], .45, .95, .08)
+graine("palmes_d"); q, y = champ(10, 28, -12, 180, 7.5, .55); x = q+axe(y); esp = rng.integers(0, 5, len(q)); g_ = rng.uniform(.75, 1.1, len(q)); ZB, ZT, RB = np.array([3.5, 6.2, 0, 0, 0])[esp]*g_, np.array([9.8, 13, 4.2, 4.2, 4.2])[esp]*g_, np.array([4.3, 4.6, 2.2, 2.2, 2.2])[esp]*g_
+ok = ~cache_soleil(x, y, 7) & ~fait_ombre(q, x, y, .28, RB, ZB, ZT); q, y, x, esp, g_ = q[ok], y[ok], x[ok], esp[ok], g_[ok]; scatter("palmes_d", [o.copy() for o in palm[:2]+bana], np.stack([x, y, sol(x, y)-.1], -1), np.c_[rng.normal(0, .05, (len(x), 2)), rng.random(len(x))*6.283], g_, esp)
+graine("vallon"); q, y = champ(24, 300, -20, 560, 9.2, .92); x = q+axe(y); vue = (np.arctan2(x, y+14) > math.radians(-4)) & ~cache_soleil(x, y, 2.2) | (q > 60); q, y = q[vue], y[vue]; x = q+axe(y); ht = K.rayon(q)-sol(x, y)-1.0; ok = (ht > 7) | (q > 75); q, y, x, ht = q[ok], y[ok], x[ok], ht[ok]; pk = rng.integers(0, 4, len(q)); HM = np.array([24, 28, 21, 26.])[pk]; ec = np.where(q > 75, rng.uniform(.7, 1.05, len(q)), np.minimum(rng.uniform(.62, 1.0, len(q)), ht/HM))
 scatter("vallon", [o.copy() for o in mid], np.stack([x, y, sol(x, y)-1.2], -1), np.c_[rng.normal(0, .03, (len(q), 2)), rng.random(len(q))*6.283], ec, pk); info("vallon", len(q))
-q, y = champ(-190, -60, 40, 560, 9.5, .9); seme("coteau", mid, q, y, .8, 1.2, 1., .03)
+graine("coteau"); q, y = champ(-190, -60, 40, 560, 9.5, .9); seme("coteau", [o.copy() for o in mid], q, y, .8, 1.2, 1., .03)
 for nom, objs, a_, b_, p_, tx, e0, e1 in (("herbes_g", haute, -6.4, -3.9, .62, .80, .45, 1.0), ("herbes_d", haute, 5.6, 9.5, .80, .75, .40, .80), ("pente_d", haute, 8.6, 34, 1.15, .92, .55, 1.05), ("rase_g", basse, -4.9, -3.05, .20, .70, .5, 1.3), ("rase_d", basse, 3.75, 9.5, .22, .80, .5, 1.35), ("rase_milieu", basse, -.34, .34, .33, .16, .25, .6)):
-    y1 = {"herbes_g": 95, "herbes_d": 95, "pente_d": 130}.get(nom, 62); q, y = champ(a_, b_, -9, y1, p_/max(.4, Q)**.5, tx); d = lis(fbm(q, y, .5, 61, 3), .36, .56); k = rng.random(len(q)) < .25+.75*d; x = q+axe(y); k &= ~(cache_soleil(x, y, 1.2) & (nom == "herbes_d") & (rng.random(len(q)) < .3)); seme(nom, objs, q[k], y[k], e0, e1, .02, .10); info(nom, int(k.sum()))
-q, y = champ(-5.8, -3.7, -6, 70, .85, .6); seme("fougeres_g", fou+large, q, y, .7, 1.7, .02, .12); q, y = champ(5.0, 8.0, -5, 70, 1.0, .5); seme("fougeres_d", fou+large, q, y, .6, 1.3, .02, .12)
+    graine(nom); objs = [o.copy() for o in objs]; y1 = {"herbes_g": 95, "herbes_d": 95, "pente_d": 130}.get(nom, 62); q, y = champ(a_, b_, -9, y1, p_/max(.4, Q)**.5, tx); d = lis(fbm(q, y, .5, 61, 3), .36, .56); k = rng.random(len(q)) < .25+.75*d; x = q+axe(y); k &= ~(cache_soleil(x, y, 1.2) & (nom == "herbes_d") & (rng.random(len(q)) < .3)); seme(nom, objs, q[k], y[k], e0, e1, .02, .10); info(nom, int(k.sum()))
+graine("fougeres"); q, y = champ(-5.8, -3.7, -6, 70, .85, .6); seme("fougeres_g", fou+large, q, y, .7, 1.7, .02, .12); q, y = champ(5.0, 8.0, -5, 70, 1.0, .5); seme("fougeres_d", [o.copy() for o in fou+large], q, y, .6, 1.3, .02, .12)
 
 # ================================================================ camion
 A = CAM.construit(); info("camion"); caisse = A["caisse"]
@@ -161,13 +168,12 @@ for f_ in range(0, LAST+2):
     for b_, om, fn in FK: ph_f = om*f_/24*(.55+.45*fo)+1.3*math.sin(f_/24*2.1); b_.value = float(np.clip(fo*(math.cos(ph_f) if fn is np.sin else -math.sin(ph_f)), -1, 1)); b_.keyframe_insert("value", frame=f_)
 # ================================================================ lumière
 CIEL = os.environ.get("CIEL", "qwantani_dawn_puresky"); AZ_CIEL = {"qwantani_dawn_puresky": 124.8, "syferfontein_0d_clear_puresky": 124.8}.get(CIEL, 124.8)
-w = hdri(CIEL, rot=K.SUN_AZ-AZ_CIEL, strength=float(os.environ.get("CF", "1.1")), tint=(.86, .95, 1.12)); LUX = sun(SOLEIL, float(os.environ.get("SOLEIL", "13")), (1, .545, .265), .85)
+w = hdri(CIEL, rot=K.SUN_AZ-AZ_CIEL, strength=float(os.environ.get("CF", "1.1")), tint=(.86, .95, 1.12)); LUX = sun(SOLEIL, float(os.environ.get("SOLEIL", "13")), (1, .59, .315), .85)
 S.render.film_transparent = True
 
 # ================================================================ caméra : (image, position, point visé) dans le repère du camion
-CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (58, (4.18, -.72, 1.72), (1.22, .92, 1.50)), (76, (3.62, -.10, 2.12), (1.05, 1.62, 1.66)), (97, (2.55, .72, 2.50), (.52, 2.42, 1.92)), (116, (1.98, 1.42, 2.46), (.92, 3.62, 2.16)), (138, (1.94, 1.98, 2.30), (2.42, 12.0, 2.02))]
-FOY = [(1, 2.24), (36, 2.2), (58, 3.35), (78, 3.1), (97, 2.35), (116, 1.75), (138, 3.4)]; OUV = [(1, 3.2), (58, 4.5), (97, 3.6), (138, 4.0)]
-C = camera(lens=27, fstop=3.2); bougers = np.random.default_rng(5).random(12)*6.28
+CLES, FOY, OUV = K.CLES, K.FOY, K.OUV
+C = camera(lens=K.FOCALE, fstop=3.2); bougers = np.random.default_rng(5).random(12)*6.28
 def tremble(f, k):                                                       # vibration de la perche : 5 à 9 Hz, plus forte sur les chocs
     s = np.interp(f, fr, secousse); a_ = .55+min(1.6, s*.055); tt = f/24; return a_*(math.sin(2*math.pi*5.6*tt+bougers[k])+.55*math.sin(2*math.pi*8.3*tt+bougers[k+3])+.8*math.sin(2*math.pi*2.1*tt+bougers[k+6]))
 def animate(f):
@@ -193,6 +199,7 @@ def before(out):
         for o, h_ in zip(cam, et_): o.hide_render = h_
 if os.environ.get("SANS_FORET"):
     for o in S.collection.all_objects:
-        if o.name in ("foret_g", "foret_g2", "fourre_g", "buis_g", "palmes_g", "parasoliers_g", "galerie_d", "buis_d", "palmes_d", "vallon", "coteau", "herbes_g", "herbes_d", "rase_g", "rase_d", "rase_milieu", "fougeres_g", "fougeres_d"): o.hide_render = True
+        if o.name in ("foret_g", "foret_g2", "fourre_g", "buis_g", "palmes_g", "parasoliers_g", "galerie_d", "perches", "buis_d", "palmes_d", "vallon", "coteau", "herbes_g", "herbes_d", "rase_g", "rase_d", "rase_milieu", "fougeres_g", "fougeres_d"): o.hide_render = True
 info("prêt : vitesse %.1f → %.1f m/s, parcours %.1f m" % (K.vitesse(1), K.vitesse(LAST), avance(LAST)))
+if os.environ.get("N3_SEC"): animate(58); info("essai à sec, rien n'est calculé"); sys.exit(0)
 run("n3", LAST, animate, anim, blur=.5, before=before, bounces=(5, 2, 2, 3, 6), clamp_indirect=6.)

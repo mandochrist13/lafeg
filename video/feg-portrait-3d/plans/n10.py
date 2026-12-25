@@ -20,7 +20,7 @@ def ground(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x, y/1.35); peak = 62*np.exp(-(r/118)**2.6); hills = 46*(fbm(x, y, 1/340, 3, 4)-.45)*np.clip(r/160, 0, 1)
     dx, dy = x-K.OEIL[0], y-K.OEIL[1]; R = np.hypot(dx, dy); cap = np.degrees(np.arctan2(dy, dx)); k = np.clip((R-650)/450, 0, 1); k = k*k*(3-2*k); loin = 20+44*(fbm(x, y, 1/330, 17, 4)-.42)
     for c0, d0, h0, lc, ld in ((112.5, 1380, 66, 150, 210), (73, 1750, 74, 230, 260), (99, 2050, 40, 260, 240)): u = np.radians(cap-c0)*d0; loin = loin+h0*np.exp(-(u/lc)**2-((R-d0)/ld)**2)*(.8+.4*fbm(x, y, 1/140, 5, 3))
-    for d0, h0, am, ld, g in ((2650, 62, 95, 380, 3), (3900, 128, 170, 560, 8), (5500, 235, 280, 800, 14)): loin = np.maximum(loin, (h0+am*(K.crete(cap+d0*.01, g)-.5))*np.exp(-((R-d0*(1+.10*(K._bruit1(cap/13, g+40)-.5)))/ld)**2)+26*(fbm(x, y, 1/260, g, 3)-.5))
+    for d0, h0, am, ld, g in ((2650, 72, 120, 360, 3), (4250, 168, 250, 560, 8), (6050, 318, 420, 760, 14)): loin = np.maximum(loin, (h0+am*(K.crete(cap+d0*.01, g)-.5))*np.exp(-((R-d0*(1+.10*(K._bruit1(cap/13, g+40)-.5)))/ld)**2)+26*(fbm(x, y, 1/260, g, 3)-.5))
     return peak+hills*(1-k)+loin*k
 def unit(v): return v/np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
@@ -58,7 +58,7 @@ def pierre(name, diff, nor, blocs=False, uv=1.0, tint=(1, 1, 1), relief=1.0):
     sep = N.new("ShaderNodeSeparateXYZ"); Lk.new(geo.outputs["Normal"], sep.inputs[0]); mo = mul(rng_(sep.outputs[2], .30, .80, .10, 1.0), noise(1.3, .42, .60, .85, det=8)); c = mix("MIX", mo, c, (.060, .072, .020)); c = mix("MIX", noise(.11, .57, .68, .55, det=9), c, (.085, .085, .035))
     Lk.new(c, p.inputs["Base Color"]); p.inputs["Roughness"].default_value = .88; p.inputs["Specular IOR Level"].default_value = .30
     nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = relief; Lk.new(image(nt, nor, True, mp.outputs[0]), nm.inputs["Color"]); Lk.new(nm.outputs[0], p.inputs["Normal"]); return m
-MUR = pierre("mur", N10+"mur_diff.jpg", N10+"mur_nor.jpg", tint=(1.18, 1.10, .98)); BLOC = pierre("bloc", LIB+"/texture/p2_mur/p2_mur_diff_3k.jpg", LIB+"/texture/p2_mur/p2_mur_nor_gl_3k.jpg", blocs=True, tint=(1.18, 1.10, .98))
+MUR = pierre("mur", N10+"mur_diff.jpg", N10+"mur_nor.jpg", tint=(1.17, 1.12, 1.03)); BLOC = pierre("bloc", LIB+"/texture/p2_mur/p2_mur_diff_3k.jpg", LIB+"/texture/p2_mur/p2_mur_nor_gl_3k.jpg", blocs=True, tint=(1.17, 1.12, 1.03))
 MORTIER = material("mortier", (.115, .10, .082), .95); DARK = material("ombre", (.004, .004, .004), 1)
 
 # ---------------------------------------------------------------- pierres taillées une à une
@@ -296,14 +296,14 @@ if not VUE:
     def terrain(name, x0, x1, y0, y1, st, mat, fn):
         xs, ys = np.arange(x0, x1+.1, st), np.arange(y0, y1+.1, st); X, Y = np.meshgrid(xs, ys); Z = fn(X, Y); V = np.stack([X, Y, Z], -1).reshape(-1, 3); w = len(xs); i = (np.arange(len(ys)-1)[:, None]*w+np.arange(w-1)[None]).ravel(); return mesh(name, V, np.stack([i, i+1, i+1+w, i+w], 1).tolist(), mat, True)
     def rock(X, Y): r = np.hypot(X, Y/1.25); base = ground(X, Y); q = np.clip((104-r)/30, 0, 1); up = TOP+2+13*(fbm(X, Y, 1/17, 21, 5)-.5)*np.clip((r-52)/16, 0, 1); return base*(1-q**.55)+up*q**.55+5*(fbm(X, Y, 1/9, 33, 4)-.5)*q
-    terrain("eperon_rocheux", -150, 150, -170, 170, 1.9, CLIFF, rock); terrain("sol", -3600, 5400, -500, 6600, 40, SOIL, lambda X, Y: ground(X, Y)-1.5)
+    terrain("eperon_rocheux", -150, 150, -170, 170, 1.9, CLIFF, rock); terrain("sol", -4200, 3600, -500, 7000, 40, SOIL, lambda X, Y: ground(X, Y)-1.5)
     P0, P1 = np.array(K.camera(1)[0][:2]), np.array(K.camera(LAST)[0][:2])
     def field(x0, x1, y0, y1, st): gx_, gy_ = np.meshgrid(np.arange(x0, x1, st), np.arange(y0, y1, st)); gx_ = gx_+(np.arange(gx_.shape[0]) % 2)[:, None]*st/2; return gx_.ravel()+rng.normal(0, st*.24, gx_.size), gy_.ravel()+rng.normal(0, st*.24, gx_.size)
     def vu(x, y, m=4): a = np.degrees(np.arctan2(y+260, x+10)); b = np.degrees(np.arctan2(y-P1[1], x-P1[0])); c = np.degrees(np.arctan2(y-P0[1], x-P0[0])); return ((c > 71-28-m) & (c < 71+29+m)) | ((b > 90-26-m) & (b < 90+27+m))      # ce que la caméra voit, au début ou à la fin
     x, y = field(-1900, 2300, -80, 2400, 9.4); R_ = np.hypot(x, y); r = np.hypot(x, y/1.25); keep = vu(x, y) & (R_ < 2400) & (r > 78+10*fbm(x, y, 1/30, 5, 2)); x, y, r = x[keep], y[keep], r[keep]; z = np.where(r < 110, rock(x, y), ground(x, y)); sc = rng.uniform(.72, 1.18, len(x))*np.clip(.55+(r-78)/90, .55, 1)
     D = np.hypot(x-P0[0], y-P0[1]); isg = (rng.random(len(x)) < .016) & (r > 130); isn = (D < 330) & ~isg; isf = (D > 1000) & ~isg; ism = ~isn & ~isg & ~isf; P = np.stack([x, y, z-1], -1); R3 = np.c_[rng.normal(0, .05, (len(x), 2)), rng.random(len(x))*6.283]
     for n_, o_, k_, e_ in (("proche", near, isn, 1), ("moyen", mid, ism, 1), ("loin", far, isf, 1.05), ("geants", giants, isg, .95)): scatter(n_, o_, P[k_], R3[k_], sc[k_]*e_)
-    x2, y2 = field(-3300, 5000, 1500, 6300, 17); R_ = np.hypot(x2, y2); k_ = vu(x2, y2, 2) & (R_ >= 2400) & (R_ < 6400); x2, y2 = x2[k_], y2[k_]; far2 = [bpy.data.objects.new("l%d" % i, o.data) for i, o in enumerate(far)]; scatter("horizon", far2, np.stack([x2, y2, ground(x2, y2)-2], -1), None, rng.uniform(1.2, 2.1, len(x2)))
+    x2, y2 = field(-4200, 3600, 1300, 7000, 19); R_ = np.hypot(x2, y2); k_ = vu(x2, y2, 2) & (R_ >= 2400) & (R_ < 6900) & (ground(x2, y2) > 38); x2, y2 = x2[k_], y2[k_]; far2 = [bpy.data.objects.new("l%d" % i, o.data) for i, o in enumerate(far)]; scatter("horizon", far2, np.stack([x2, y2, ground(x2, y2)-2], -1), None, rng.uniform(1.25, 2.2, len(x2)))
     print("arbres : %d proches, %d moyens, %d loin, %d à l'horizon" % (isn.sum(), ism.sum(), isf.sum(), len(x2)))
 
 # ---------------------------------------------------------------- herbes, fougères et lierre dans la pierre ; oiseaux
@@ -357,6 +357,10 @@ def oiseaux():
         o.scale = (1.35,)*3; L.append(o)
     return L
 OISEAUX = oiseaux(); MOBILES += OISEAUX
+def avant():
+    """créneau tout proche, flou, qui sort du cadre dans le premier tiers de seconde (passe du drapeau : vrai flou d'objectif et de mouvement)"""
+    o = K.camera(1)[0]; c = math.radians(82.5); p = o[:2]+8.4*np.array([math.cos(c), math.sin(c)]); a = c-math.pi/2+.16; t = np.array([math.cos(a), math.sin(a)]); L = [((*(p+t*x), o[2]+.40-2.15), a, 1.85, 1.05, 2.05+.05*k) for k, x in enumerate((-3.35, 0.0))]; COEURS.clear(); n = len(TOUS); q = [merlons_blocs("avant_merlons", L), coeurs("avant_coeurs")]; del TOUS[n:]; return q
+AVANT = avant(); MOBILES += AVANT
 
 # ---------------------------------------------------------------- lumière, caméra, passes
 SUN = Vector(K.SUN); CIEL_ECL, ROT = os.environ.get("CIEL", "rustig_koppie_puresky"), float(os.environ.get("ROT", "0"))
@@ -365,25 +369,24 @@ def ciel_lumiere():
     w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; N, Lk = w.node_tree.nodes, w.node_tree.links; N.clear(); tc, mp, e, mi, bg, out = (N.new(x) for x in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexEnvironment", "ShaderNodeVectorMath", "ShaderNodeBackground", "ShaderNodeOutputWorld"))
     e.image = bpy.data.images.load(N10+"ciel_lumiere.hdr"); mp.inputs["Rotation"].default_value[2] = math.radians(K.ROT_CIEL); mi.operation = "MULTIPLY"; mi.inputs[1].default_value = K.TEINTE_CIEL; bg.inputs["Strength"].default_value = K.F_CIEL
     Lk.new(tc.outputs["Generated"], mp.inputs["Vector"]); Lk.new(mp.outputs[0], e.inputs[0]); Lk.new(e.outputs[0], mi.inputs[0]); Lk.new(mi.outputs[0], bg.inputs["Color"]); Lk.new(bg.outputs[0], out.inputs[0])
-ciel_lumiere(); sun(SUN, K.F_SOLEIL, K.C_SOLEIL, .55); C = camera(lens=40)
-def animate(f): p, t, l = K.camera(150 if VUE == "2" else f); aim(C, p, t, lens=l, shake=.55, f=f)
+ciel_lumiere(); sun(SUN, K.F_SOLEIL, K.C_SOLEIL, .55); C = camera(lens=40, fstop=.95); NET = (mx+w_.x*4.2, my+w_.y*4.2, K.Z_BAS+3.7)                    # mise au point sur le drapeau
+def animate(f): p, t, l = K.camera(150 if VUE == "2" else f); aim(C, p, t, lens=l, focus=NET, shake=.55, f=f)
 S.render.film_transparent = True
 DECOR = [o for o in S.collection.all_objects if o.type == "MESH" and o not in MOBILES and not o.hide_render]
 from bpy_extras.object_utils import world_to_camera_view as wcv
 def cadre(scene, *_):                                                     # la passe du drapeau ne calcule que sa zone
     r = scene.render; dg = bpy.context.evaluated_depsgraph_get(); ev = DRAPEAU.evaluated_get(dg); n = len(ev.data.vertices); q = np.empty(n*3, np.float32); ev.data.vertices.foreach_get("co", q); q = q.reshape(-1, 3)[::37]; M = np.array(ev.matrix_world); P = q@M[:3, :3].T+M[:3, 3]; P = np.r_[P, [[mx, my, 127], [mx, my, zm+.6]], [np.array(o.evaluated_get(dg).matrix_world)[:3, 3] for o in OISEAUX]]
     v = np.array([wcv(scene, C, Vector(p)) for p in P]); r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = max(0, v[:, 0].min()-.02), min(1, v[:, 0].max()+.02), max(0, v[:, 1].min()-.03), min(1, v[:, 1].max()+.03)
+    if scene.frame_current <= 14: r.border_min_x, r.border_min_y, r.border_max_x = 0, 0, max(.62, r.border_max_x)                # le créneau du premier plan
     if r.border_max_x <= r.border_min_x or r.border_max_y <= r.border_min_y: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, .01, 0, .01
 def passe(nom):
     dr = nom == "drapeau"
     for o in DECOR: tenu = o in DONJON; o.is_holdout = dr and tenu; o.hide_render = dr and not tenu
     for o in MOBILES: o.hide_render = not dr
-    r = S.render; r.use_motion_blur = dr; r.motion_blur_shutter = .5; r.use_border = False; h = bpy.app.handlers.frame_change_post
+    r = S.render; r.use_motion_blur = dr; r.motion_blur_shutter = .5; r.use_border = False; C.data.dof.use_dof = dr; C.data.dof.aperture_fstop = .95; h = bpy.app.handlers.frame_change_post
     if cadre in h: h.remove(cadre)
     if dr: h.append(cadre)
 def before(out):
-    p = out+"/soleil"
-    if PASSE != "drapeau" and not VUE and not os.path.exists(p+".exr"): passe("decor"); sun_map(SUN, (0, 120, 60), 330, p, 1600)
     if not PASSE:                                                         # épreuves : la passe du drapeau d'abord, dans out/drapeau
         A = parse(); fr = [int(x) for x in A.still.split(",")] if A.still else list(range(int(A.frames.split("-")[0]), int(A.frames.split("-")[1])+1, A.step)); os.makedirs(out+"/drapeau", exist_ok=True); passe("drapeau")
         for f in fr:

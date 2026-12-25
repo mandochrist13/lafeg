@@ -58,6 +58,7 @@ def places():
 P_ = places()
 # deux micros déjà ouverts avant la voix : (rang, angle en degrés)
 DEJA = [(3, 17.0), (7, 5.0)]
+P_["vide"] |= (P_["rang"] == N - 1) & (np.abs(P_["a"] - math.radians(17.4)) * rayon(N - 1) < .75)      # deux places condamnées devant le projecteur
 for _i, _a in DEJA:
     _k = np.flatnonzero(P_["rang"] == _i)
     _k = _k[np.argmin(np.abs(P_["a"][_k] - math.radians(_a)))]
@@ -72,11 +73,13 @@ def allume(f, t):
 
 
 # ---------------------------------------------------------------- lumière
-POURSUITE = (3.6, 22.4, 7.6)             # lentille du projecteur, dans la régie, au-dessus du dernier rang
-VISE = (.02, .10, 1.30)                  # ce qu'il éclaire
+A_PROJ = math.radians(17.4)              # le projecteur de poursuite est debout sur le palier du fond, entre l'axe et l'allée de droite
+POURSUITE = tuple(float(x) for x in monde(np.array(RF - .55), np.array(A_PROJ), ZF + 1.80))   # sa lentille
+VISE = (.02, .05, 1.42)                  # ce qu'il éclaire
 
 # ---------------------------------------------------------------- caméra
 FOCALE, OUVERTURE = 33.0, 1.6
+BASCULE = float(__import__("os").environ.get("BASCULE", .45))   # part de la bascule de point, de l'orateur (0) vers le milieu de la salle (1)
 
 
 def _s(t):
@@ -95,7 +98,7 @@ def chemin(f):
     p = _mix((.62, -1.26, 1.63), (.98, -2.28, 2.02), k)
     p = (p[0] + .10 * math.sin(math.pi * k), p[1], p[2])
     v = _mix((-.15, 8.0, 1.00), (-1.70, 12.0, 1.00), k)
-    q = _s((f - (F_VOIX - 3)) / 24)
+    q = _s((f - (F_VOIX - 3)) / 24) * BASCULE
     d0 = math.dist(p, (.02, .03, 1.62))
     # mise au point de l'orateur vers le milieu de la salle (progression en dioptries, comme une bague)
     foc = 1 / ((1 - q) / d0 + q / 11.5)

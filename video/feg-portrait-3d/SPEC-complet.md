@@ -20,7 +20,7 @@ planche : `out/planche_ex/planche.jpg`) et a répondu : « Ok, l'extrait me pla�
 | n8 | 107 | 49,75 | « Carrefour Acaé, échangeur du Camp de Gaulle, front de mer : » | Maquette de Libreville en bois : trois lieux s'allument |
 | p4 (existe) | 108 | 54,21 | « Chantier après chantier, le nouveau visage de la capitale se dessine. » | Libreville s'allume, vue de la mer |
 | n9a | 107 | 58,71 | « À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : » | Un homme de dos au pupitre ; les micros de la salle s'allument, rang après rang |
-| n9b | 77 | 63,17 | « 258 recommandations en 2026. » | Les pages défilent jusqu'à la 258e |
+| n9b | 77 | 63,17 | « 258 recommandations en 2026. » | Les pages défilent jusqu’à la 258e (n9b) ; ou 258 feuilles tombent et tracent un chemin jusqu’à la porte ouverte (n9c) |
 | n10 | 153 | 66,38 | « Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique. » | La forteresse en plein soleil, le drapeau (n10) ; ou la côte qui dessine le drapeau (n10b) |
 | p5 (existe) | 138 | 72,75 | « Alain-Claude Kouakoua. Un nom qui suffit à lui-même. » | Son nom en lettres de laiton sur un mur de bois |
 

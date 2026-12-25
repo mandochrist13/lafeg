@@ -88,13 +88,14 @@ if not os.path.exists(DON+"/courant.png") or "--tout" in sys.argv:
     c = [np.clip(128+46*v, 0, 255).astype(np.uint8) for v in (.55*fin_+.6*moyen+.25*bruit((GF.H, GF.W), 30, 9), .75*moyen+.65*large, large)]; cv2.imwrite(DON+"/courant.png", np.dstack(c[::-1])); np.save(DON+"/flux.npy", VC.astype(np.float16)); dit("courants")
 CO = cv2.imread(DON+"/courant.png")[..., ::-1].astype(f4)/255
 # ---------------------------------------------------------------- bancs de sable : fuseaux couchés dans le courant (x, y, longueur, largeur, hauteur, graine)
-BANCS = [(345, 205, 820, 66, .62, 1), (1010, 900, 560, 44, .55, 2), (760, 560, 700, 40, .50, 3), (1890, 1235, 520, 60, .60, 4), (-640, -905, 480, 34, .5, 5), (-900, 350, 420, 30, .5, 6)]
+BANCS = [(405, 185, 600, 92, .55, 1), (330, 775, 520, 62, .42, 2), (-900, 330, 420, 40, .42, 4)]
 def sable(G):
-    X, Y = G.XY(); S = np.full(X.shape, -4.0, f4); n = fbm(G, 120, 80, 4)
+    """bancs : fuseaux aux bords irréguliers, prolongés sous l'eau par des hauts-fonds"""
+    X, Y = G.XY(); S = np.full(X.shape, -4.0, f4); n, n2 = fbm(G, 150, 80, 4), fbm(G, 42, 81, 3)
     for x, y, lo, la, ha, gr in BANCS:
-        v = GF.lire(VC, np.array([x]), np.array([y]))[0]; t = np.array([v[0], -v[1]]); t /= max(np.hypot(*t), 1e-6); a, b = (X-x)*t[0]+(Y-y)*t[1], -(X-x)*t[1]+(Y-y)*t[0]; b = b+(gr % 2*2-1)*la*.75*(1-(a/(lo/2))**2)+la*.10*n; u = np.clip(a/(lo/2), -1.2, 1.2); w = la/2*np.maximum(1-np.abs(u)**2.0, 0)**.8*(1+.45*u); S = np.maximum(S, np.where(np.abs(u) < 1, ha*(1-(b/np.maximum(w, .6))**2), -4))
-    return cv2.GaussianBlur(np.maximum(S, -1.2), (0, 0), 1.0)
-SF = sable(GF)
+        v = GF.lire(VC, np.array([x]), np.array([y]))[0]; t = np.array([v[0], -v[1]]); t /= max(np.hypot(*t), 1e-6); a, b = (X-x)*t[0]+(Y-y)*t[1], -(X-x)*t[1]+(Y-y)*t[0]; u = a/(lo/2); b = b-(gr % 2*2-1)*la*.35*(1-u**2); w = la/2*np.clip(1.12+.42*u, .3, 1.6); e = 1-np.abs(u)**2.4-(b/w)**2; S = np.maximum(S, np.where(e > -5, ha*(1.05*np.maximum(e, -4)-.10+.40*n+.17*n2), -4))
+    return cv2.GaussianBlur(np.maximum(S, -1.3), (0, 0), .9)
+SF = sable(GF); cv2.imwrite(DON+"/fond.png", (255*lisse(SF, -1.25, .0)).astype(np.uint8))
 # ---------------------------------------------------------------- bâti, routes
 BAT = []
 for e in E:
@@ -140,7 +141,7 @@ def peindre(G, d, dens, cv, s, bt=None, g=None, l=None):
     if bt is not None: b = cv2.GaussianBlur((bt > 0).astype(f4), (0, 0), 6/G.m); mel(lisse(b, .04, .30)*(.75+.2*n3), (176, 142, 104))
     if l is not None: mel(cv2.GaussianBlur(l, (0, 0), .7).astype(f4)/255*(.92+.1*n3), (164, 98, 58)); mel(cv2.GaussianBlur(cv2.dilate(g, np.ones((3, 3), np.uint8)), (0, 0), 1.2).astype(f4)/255*.8, (158, 108, 70)); mel(cv2.GaussianBlur(g, (0, 0), .6).astype(f4)/255, (86, 84, 82))
     mel((1-lisse(d, 3, 10))*lisse(d, -8, 0)*(.75+.25*n1), (128, 104, 72)); mel(lisse(-d, 0, 3)*1.0, (120, 102, 70))
-    if s is not None: mel(lisse(s, -.35, .05)*(d < 2), (128, 110, 82)); mel(lisse(s+.02*n1, .05, .34)*(d < 2), (196, 180, 150))
+    if s is not None: mel(lisse(s, -.5, -.02)*(d < 2), (164, 150, 122)); mel(lisse(s+.05*n1, .0, .36)*(d < 2), (212, 200, 174))
     C *= (1+(.07*n3+.05*n1)*np.where((d < 2), .35, 1))[..., None]; cv2.imwrite(DON+"/sol_%s.png" % G.nom, C.clip(0, 255).astype(np.uint8)[..., ::-1])
 X, Y = GV.XY(); BV = bati(GV); gv, lv = voies(GV); r_ = lambda im: GF.lire(im, X, Y); peindre(GV, r_(DF), r_(DENS), r_(CV), r_(SF), BV, gv, lv); del X, Y; peindre(GF, DF, DENS, CV, SF, BF, g, l); peindre(GL, DL, np.zeros_like(DL), CL, None); dit("sols")
 # ---------------------------------------------------------------- vue : ne garder que ce que la caméra peut voir
@@ -165,7 +166,7 @@ SEM = {}
 def garde(x, y, cv, k=1.0): return rng.random(len(x)) < cv*k
 # forêt : pas serré, individus ; plus loin, plaques d'arbres
 x, y = semis(-3400, 2600, -3400, 3600, 8.8); d = D_(x, y); ok = (d < 4500) & vu(x, y); x, y, d = x[ok], y[ok], d[ok]; cv_, dr = GF.lire(CV, x, y), GF.lire(DF, x, y); ok = garde(x, y, cv_) & (dr > 5); x, y, d, dr, cv_ = (q[ok] for q in (x, y, d, dr, cv_))
-ha = GF.lire(fbm(GF, 330, 120, 4), x, y); hf = GF.lire(fbm(GF, 38, 121, 3), x, y); ech = np.clip(1+.13*ha+.10*hf+rng.normal(0, .13, len(x)), .5, 1.6)*np.clip(.42+dr/62, .42, 1); em = (rng.random(len(x)) < .020) & (dr > 28) & (cv_ > .8); teinte = GF.lire(fbm(GF, 150, 125, 4), x, y)+rng.normal(0, .8, len(x)); esp = np.digitize(teinte, [-1.35, -.55, .15, .85, 1.55]); P = np.stack([x, y, sol_z(x, y)], -1); SEM["foret"] = np.c_[P, ech, esp, em, d].astype(f4); dit("arbres de forêt", len(P), "dont grands", em.sum())
+ha = GF.lire(fbm(GF, 330, 120, 4), x, y); hf = GF.lire(fbm(GF, 38, 121, 3), x, y); ech = np.clip(np.exp(.12*ha+.10*hf+rng.normal(0, .24, len(x))), .46, 1.62)*np.clip(.42+dr/62, .42, 1); em = (rng.random(len(x)) < .034) & (dr > 28) & (cv_ > .8); teinte = GF.lire(fbm(GF, 150, 125, 4), x, y)+rng.normal(0, .8, len(x)); esp = np.digitize(teinte, [-1.35, -.55, .15, .85, 1.55]); P = np.stack([x, y, sol_z(x, y)], -1); SEM["foret"] = np.c_[P, ech, esp, em, d].astype(f4); dit("arbres de forêt", len(P), "dont grands", em.sum())
 # plaques lointaines
 x, y = semis(-13500, 3000, -12500, 6500, 62, .10); d = D_(x, y); ok = (d >= 4500) & (d < 11500) & vu(x, y, 35); x, y, d = x[ok], y[ok], d[ok]; dans = (x > GF.x0+60) & (x < GF.x1-60) & (y > GF.y0+60) & (y < GF.y1-60); cv_ = np.where(dans, GF.lire(cv2.blur(CV, (9, 9)), x, y), GL.lire(cv2.blur(CL, (3, 3)), x, y)); dr = np.where(dans, GF.lire(DF, x, y), GL.lire(DL, x, y)); ok = (dr > 26) & (rng.random(len(x)) < lisse(cv_, .25, .7)); x, y = x[ok], y[ok]; SEM["plaques"] = np.c_[x, y, sol_z(x, y), rng.uniform(.88, 1.12, len(x))].astype(f4); dit("plaques lointaines", len(x))
 # lisière : buissons et petits arbres serrés le long de l'eau
@@ -177,10 +178,15 @@ np.savez(DON+"/semis.npz", **SEM)
 im = np.maximum(cv2.imread(LIB+"/hdri/%s/%s_4k.hdr" % (CIEL, CIEL), cv2.IMREAD_UNCHANGED)[..., ::-1].astype(f4), 0); im = cv2.resize(im, (2048, 1024), interpolation=cv2.INTER_AREA); H_, W_ = im.shape[:2]
 r = math.radians(CIEL_ROT); a = -((np.arange(W_)+.5)/W_-.5)*2*math.pi; e = (.5-(np.arange(H_)+.5)/H_)*math.pi; A_, E_ = np.meshgrid(a, e); q = np.stack([np.cos(E_)*np.cos(A_), np.cos(E_)*np.sin(A_), np.sin(E_)], -1); dirm = np.stack([q[..., 0]*math.cos(r)+q[..., 1]*math.sin(r), -q[..., 0]*math.sin(r)+q[..., 1]*math.cos(r), q[..., 2]], -1); mu = (dirm @ SUN).clip(-1, 1); an = np.degrees(np.arccos(mu)); y_ = im @ np.array([.2126, .7152, .0722], f4)
 print("disque : lux relatifs", float((y_*np.cos(E_)*(2*math.pi/W_)*(math.pi/H_)*(an < 3)).sum()), "ciel moyen", float(y_[H_//4:H_//2].mean())); im = np.minimum(im, 9.0)
-h = np.degrees(E_); voile = np.exp(-np.maximum(h, 0)/7.5); halo = 2.6*np.exp(-an/6.0)+1.05*np.exp(-an/19.0); base = np.array([.60, .70, .82], f4)*.62; S = im*np.array([1.05, 1.0, .95], f4)*1.5; S = S*(1-.80*voile[..., None])+(base*(.80*voile)[..., None]); S += halo[..., None]*np.array([1.0, .80, .55], f4)*(.35+.65*lisse(h, -4, 10))[..., None]; bas = lisse(-h, 0, 6)[..., None]; S = S*(1-bas)+bas*np.array([.16, .19, .16], f4)
+h = np.degrees(E_); voile = np.exp(-np.maximum(h, 0)/7.5); halo = 2.6*np.exp(-an/6.0)+1.05*np.exp(-an/19.0); base = np.array([.60, .70, .82], f4)*.62; S = im*np.array([1.05, 1.0, .95], f4)*1.5; S = S*(1-.80*voile[..., None])+(base*(.80*voile)[..., None]); S += halo[..., None]*np.array([1.0, .80, .55], f4)*(.35+.65*lisse(h, -4, 10))[..., None]; S *= (1+1.05*lisse(-mu, -.35, .75)*lisse(h, -2, 12))[..., None]; bas = lisse(-h, 0, 6)[..., None]; S = S*(1-bas)+bas*np.array([.16, .19, .16], f4)
 cv2.imwrite(DON+"/ciel.hdr", S[..., ::-1].astype(f4)); t = S[H_//4:H_//2+40]; cv2.imwrite(RACINE+"/epreuves/n5/ciel.jpg", ((t/(1+t)).clip(0, 1)[..., ::-1]**(1/2.2)*255).astype(np.uint8)); dit("ciel")
 # ---------------------------------------------------------------- vérification dessinée
 im = cv2.imread(DON+"/sol_fleuve.png"); im[(DF < 0) & (SF < 0)] = (150, 140, 90); cc = cv2.imread(DON+"/courant.png"); k = (DF < 0) & (SF < 0); im[k] = (im[k]*.4+cc[k][:, 1:2]*.6).astype(np.uint8); im[BF > 0] = 235; cv2.imwrite(RACINE+"/epreuves/n5/sols.jpg", cv2.resize(im, None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA)); dit("FINI")
 # ---------------------------------------------------------------- brume basse : creux du relief, eaux dormantes, rives ; nappes étirées par la brise
 B = Grille("brume", *GRILLES["loin"][:4], 42.0); X, Y = B.XY(); z = GL.lire(cv2.GaussianBlur(ZL, (0, 0), 3), X, Y); creux = np.clip((cv2.GaussianBlur(z, (0, 0), 14)-z)/9, -1.2, 1.2); d = GL.lire(DL, X, Y); nn = .75*fbm(B, 1500, 201, 4)+.55*cv2.resize(fbm(B, 700, 205, 3)[:, ::2], (B.W, B.H), interpolation=cv2.INTER_CUBIC); de = cv2.GaussianBlur(GL.lire(cv2.GaussianBlur(np.zeros_like(DL), (0, 0), 1), X, Y), (0, 0), 1)
 vi = np.exp(-(np.hypot((X+700)/2300, (Y+900)/1700))**4); a = .30+.34*creux+.40*nn+.22*np.exp(-((d-20)/160)**2)-.75*vi; np.save(DON+"/brume.npy", np.clip(a, 0, 1.4).astype(f4)); cv2.imwrite(RACINE+"/epreuves/n5/brume.jpg", (np.clip(a, 0, 1.4)/1.4*255).astype(np.uint8)); dit("brume")
+# ---------------------------------------------------------------- sillage d'un bateau à 5 m/s : ondes de Kelvin (somme sur les directions), pentes sur une grille de 50 cm ; ligne : vers l'arrière, colonne : en travers
+if not os.path.exists(DON+"/kelvin.npy") or "--tout" in sys.argv:
+    na, nb, pas_k = 900, 480, .5; a_, b_ = np.arange(na, dtype=f4)*pas_k, (np.arange(nb, dtype=f4)-nb/2)*pas_k; k0 = 9.81/25; ga, gb = np.zeros((na, nb), f4), np.zeros((na, nb), f4); th = np.linspace(-1.27, 1.27, 420)
+    for t in th: k = k0/math.cos(t)**2; am = math.exp(-k*.30)*(1/math.cos(t))**1.0*(th[1]-th[0]); ph = k*(a_[:, None]*math.cos(t)+b_[None]*math.sin(t)); s_ = np.sin(ph); ga -= am*k*math.cos(t)*s_; gb -= am*k*math.sin(t)*s_
+    A2, B2 = a_[:, None], np.abs(b_[None]); fen = np.clip(A2/6, 0, 1)*np.exp(-A2/190)*np.clip((A2*.40+3-B2)/(2+.06*A2), 0, 1); K_ = np.stack([ga*fen, gb*fen], -1); K_ /= np.percentile(np.abs(K_[60:300]), 99); np.save(DON+"/kelvin.npy", K_.astype(f4)); v = np.clip(.5+.35*K_[..., 1], 0, 1); cv2.imwrite(RACINE+"/epreuves/n5/kelvin.jpg", (v*255).astype(np.uint8)); dit("sillage")

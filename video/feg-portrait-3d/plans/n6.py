@@ -41,7 +41,9 @@ def laiton(nom="laiton", clair=(.930, .665, .262), sombre=(.330, .215, .085), at
     rug = math_(nt, "ADD", math_(nt, "MULTIPLY_ADD", math_(nt, "SUBTRACT", V, .5), E_("CONTRASTE", .55), E_("RUG", .190)), math_(nt, "MULTIPLY", P, .10)); L.new(node(nt, "ShaderNodeClamp", {0: rug, 1: .10, 2: .75}).outputs[0], p.inputs["Roughness"])
     fc = ramp(nt, math_(nt, "ABSOLUTE", node(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["True Normal"]}).outputs[1]), .55, .8); tg = node(nt, "ShaderNodeCombineXYZ", {1: math_(nt, "SUBTRACT", 1., fc), 2: fc}).outputs[0]
     p.inputs["Anisotropic"].default_value = E_("ANISO", .82); L.new(tg, p.inputs["Tangent"])
-    b = node(nt, "ShaderNodeBump", {"Height": D, "Distance": E_("RELIEF", .000014), "Strength": pres}); L.new(b.outputs[0], p.inputs["Normal"])
+    al = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; oc = node(nt, "ShaderNodeTexCoord").outputs["Object"]                                       # tôle jamais tout à fait plane : chaque plaque casse le reflet à sa façon
+    go = node(nt, "ShaderNodeTexNoise", {"Vector": node(nt, "ShaderNodeMapping", {0: oc, 3: (1., 0., .55)}).outputs[0], "W": math_(nt, "MULTIPLY", al, 91.), "Scale": 3.6, "Detail": 1.}, noise_dimensions="4D").outputs[0]
+    b0 = node(nt, "ShaderNodeBump", {"Height": go, "Distance": E_("GONDOLE", .0024), "Strength": 1.}); b = node(nt, "ShaderNodeBump", {"Height": D, "Distance": E_("RELIEF", .000014), "Strength": pres, "Normal": b0.outputs[0]}); L.new(b.outputs[0], p.inputs["Normal"])
     v = node(nt, "ShaderNodeBsdfMetallic") if False else node(nt, "ShaderNodeBsdfAnisotropic", {"Color": mixc(nt, .35, c, (.62, .50, .30)), "Roughness": .62, "Normal": b.outputs[0]}, distribution="GGX")
     dif = node(nt, "ShaderNodeBsdfDiffuse", {"Color": mixc(nt, .5, c, (.42, .31, .16)), "Roughness": .6, "Normal": b.outputs[0]})
     m1 = node(nt, "ShaderNodeMixShader", {0: E_("VOILE", .17), 1: p.outputs[0], 2: v.outputs[0]}); m2 = node(nt, "ShaderNodeMixShader", {0: math_(nt, "MULTIPLY_ADD", P, .16, E_("OXYDE", .030)), 1: m1.outputs[0], 2: dif.outputs[0]}); L.new(m2.outputs[0], out.inputs["Surface"]); return m
@@ -134,7 +136,7 @@ def place(f):
 def profil(nom, pts, z0, z1, mat, bis=.0006):
     """profil fermé (x, y) tiré le long de z, arêtes arrondies par biseau."""
     n = len(pts); V = [(x, y, z) for z in (z0, z1) for x, y in pts]; F = [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]+[tuple(range(n))[::-1], tuple(range(n, 2*n))]; me = bpy.data.meshes.new(nom); me.from_pydata(V, [], F); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    r = bmesh.ops.bevel(bm, geom=list(bm.edges)+list(bm.verts), offset=bis, segments=3, profile=.5, affect="EDGES", clamp_overlap=True); at = bm.faces.layers.float.new("bord")
+    at = bm.faces.layers.float.new("bord"); r = bmesh.ops.bevel(bm, geom=list(bm.edges)+list(bm.verts), offset=bis, segments=3, profile=.5, affect="EDGES", clamp_overlap=True)
     for f in r["faces"]: f[at] = 1.
     bm.to_mesh(me); bm.free(); me.materials.append(mat); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); o = link(bpy.data.objects.new(nom, me)); w = o.modifiers.new("n", "WEIGHTED_NORMAL"); w.keep_sharp = False; return o
 RI, RE, LV, DS = C6.RAIL_INT, C6.RAIL_EXT, C6.LEVRE, C6.DOS; FIXES = []
@@ -176,38 +178,35 @@ def feuille():
     m = bpy.data.materials.new("palme"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); a = node(nt, "ShaderNodeAttribute", attribute_name="teinte").outputs["Fac"]; c = mixc(nt, a, (.030, .085, .016), (.105, .185, .036)); d = node(nt, "ShaderNodeBsdfDiffuse", {"Color": c}); t = node(nt, "ShaderNodeBsdfTranslucent", {"Color": mixc(nt, .5, c, (.20, .33, .03))}); g = node(nt, "ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": .34}, distribution="GGX")
     m1 = node(nt, "ShaderNodeMixShader", {0: .42, 1: d.outputs[0], 2: t.outputs[0]}); m2 = node(nt, "ShaderNodeMixShader", {0: .045, 1: m1.outputs[0], 2: g.outputs[0]}); nt.links.new(m2.outputs[0], o.inputs[0]); return m
 FEUILLE = feuille()
-def palme(nom, L=2., n=58, larg=.030, lf=.52, tombe=.35, g=0, creux=.0):
-    """une palme : axe x, retombant ; folioles pliées, plus courtes aux deux bouts, inégales."""
-    r = np.random.default_rng(900+g); V, T = [], []; ax = lambda u: np.array([L*(u-.10*tombe*u**3), 0., L*(-tombe*.62*u**2.2)]); up = np.array([0, 0, 1.])
-    for u in np.linspace(0, 1, 15)[:-1]:
-        a, b = ax(u), ax(u+1/14); w0, w1 = .013*(1-u)+.0025, .013*(1-u-1/14)+.0025; V.append([a+[0, -w0, 0], b+[0, -w1, 0], b+[0, w1, 0], a+[0, w0, 0]]); T.append(.9)
+def palme(nom, base, tete, face, n=30, larg=.024, lf=.30, arche=.10, pend=.22, ph=0., souple=1., g=0):
+    """une palme bâtie dans le monde : rachis de la base à la tête, arqué ; folioles tournées vers « face » (le soleil, pour une ombre pleine), pendantes, inégales. L'origine de l'objet est au pied."""
+    r = np.random.default_rng(900+g); B, H, up = np.array(base, float), np.array(tete, float), np.array([0, 0, 1.]); Lg = np.linalg.norm(H-B); fa = np.array(face, float); fa /= np.linalg.norm(fa); V, T = [], []
+    ax = lambda u: (H-B)*u+up*Lg*arche*4*u*(1-u); un = lambda v: v/max(np.linalg.norm(v), 1e-9)
+    def repere(u): tg = un(ax(min(1., u+.02))-ax(max(0., u-.02))); nn = un(fa-tg*(fa@tg)); return tg, nn, np.cross(nn, tg)
+    for u in np.linspace(0, 1, 17)[:-1]:
+        s0, s1 = repere(u)[2], repere(u+1/16)[2]; w0, w1 = .0075*(1-u)+.0018, .0075*(1-u-1/16)+.0018; V.append([ax(u)-s0*w0, ax(u+1/16)-s1*w1, ax(u+1/16)+s1*w1, ax(u)+s0*w0]); T.append(.9)
     for i in range(n):
-        u = .10+.90*((i+.5+r.uniform(-.25, .25))/n)**.92; p = ax(u); tg = ax(min(1., u+.01))-ax(u-.01); tg /= np.linalg.norm(tg)
         for sg in (-1, 1):
-            if r.random() < .04: continue
-            l_ = lf*(math.sin(math.pi*min(1., .16+.80*u))**.75)*r.uniform(.86, 1.08); an = math.radians(58-34*u+r.normal(0, 4)); d = tg*math.cos(an)+np.array([0, sg*math.sin(an), 0])+up*(.16-creux+r.normal(0, .05)); d /= np.linalg.norm(d); lat = np.cross(d, up); lat /= np.linalg.norm(lat); w = larg*r.uniform(.8, 1.1); q = []; te = r.uniform(0, 1)
-            for t in np.linspace(0, 1, 6): c = p+d*l_*t-up*l_*(.34+r.uniform(-.02, .02))*t**2.1; e = lat*w*.5*(math.sin(math.pi*min(1, .12+.80*t**.8))**.8 if t < 1 else .04); q.append((c-e, c+e))
+            if r.random() < .05: continue
+            u = float(np.clip(.08+.92*((i+.5+r.uniform(-.32, .32))/n)**.95, 0, 1)); p = ax(u); tg, nn, s = repere(u); l_ = lf*(math.sin(math.pi*(.17+.78*u))**.7)*r.uniform(.82, 1.10); an = math.radians(64-42*u+r.normal(0, 5)); d = un(tg*math.cos(an)+s*sg*math.sin(an)+nn*r.normal(.10, .10))
+            lat = un(np.cross(d, un(nn+s*r.normal(0, .55)))); w = larg*r.uniform(.70, 1.12); q = []; te = r.uniform(0, 1); pe = pend*r.uniform(.6, 1.5)
+            for k in np.linspace(0, 1, 7): c = p+d*l_*k-up*l_*pe*k**2.2; e = lat*w*.5*(math.sin(math.pi*min(1, .10+.80*k**.75))**.7 if k < 1 else .03); q.append((c-e, c+e))
             for (a0, a1), (b0, b1) in zip(q, q[1:]): V.append([a0, b0, b1, a1]); T.append(te)
-    o = link(quads(nom, np.array(V), FEUILLE)); o.data.attributes.new("teinte", "FLOAT", "FACE").data.foreach_set("value", np.array(T, np.float32)); return o
-SOLEIL = Vector((-math.sin(math.radians(E_("AZ", 61.)))*math.cos(math.radians(E_("EL", 35.))), -math.cos(math.radians(E_("AZ", 61.)))*math.cos(math.radians(E_("EL", 35.))), math.sin(math.radians(E_("EL", 35.)))))
-PALMES = []                                                           # (objet, base, -, phase, souplesse)
-def pose_palme(o, base, tete, face, ph, k=1.):
-    """axe x de la base vers la tête, limbe tourné vers « face »."""
-    x = (Vector(tete)-Vector(base)).normalized(); z = Vector(face)-x*Vector(face).dot(x); z.normalize(); y = z.cross(x); o.location = base; o.rotation_mode = "XYZ"; o.rotation_euler = Matrix((x, y, z)).transposed().to_euler(); PALMES.append((o, None, None, ph, k)); return o
-# les palmes sont placées d'après l'ombre voulue sur la pierre : (x, z) de l'ombre du pied et de la tête, distance au mur le long du rayon (m). Un petit palmier d'entrée, à gauche, et un plus haut, derrière lui.
-for i, (b, h, d0, d1) in enumerate((((-1.02, .66), (-.10, .40), .95, .78), ((-1.02, .60), (-.26, .06), .98, .74), ((-1.00, .72), (.12, .74), 1.05, .95), ((-1.05, .52), (-.46, -.22), .92, .72), ((-1.06, .78), (-.42, .98), 1.0, 1.0),
-                                    ((-.36, 1.10), (.60, .52), 1.55, 1.35), ((-.40, 1.06), (.50, .10), 1.60, 1.38), ((-.42, 1.02), (.12, -.06), 1.62, 1.42), ((-.34, 1.14), (.78, .86), 1.55, 1.4), ((-.44, 1.00), (.80, -.26), 1.75, 1.6))):
-    B, H = Vector((b[0], 0, b[1]))+SOLEIL*d0, Vector((h[0], 0, h[1]))+SOLEIL*d1; L = (H-B).length*1.06; o = palme("palme_%d" % i, L, int(26+16*L), .0185, .27*min(1.15, .55+.55*L), .30, i); pose_palme(o, B, H, SOLEIL+Vector((rng.normal(0, .25), rng.normal(0, .25), rng.normal(0, .25))), i*1.7)
-AVANT = []
-for nom, b, v, L, fc, lf in (("avant_0", (-1.02, -1.36, .50), (-.43, -1.27, .235), .66, (.25, -.75, .6), .24), ("avant_1", (-.98, -1.44, -.12), (-.47, -1.33, .10), .56, (-.1, -.8, .6), .22)):
-    o = palme(nom, L, 24, .024, lf, .55, 70+len(AVANT)); AVANT.append(o); pose_palme(o, b, v, fc, 6.+2*len(AVANT), .9)
+    o = link(quads(nom, np.array(V), FEUILLE)); o.data.attributes.new("teinte", "FLOAT", "FACE").data.foreach_set("value", np.array(T, np.float32)); o.location = B; o.rotation_mode = "XYZ"; PALMES.append((o, None, None, ph, souple)); return o
+_az, _el = math.radians(E_("AZ", 53.)), math.radians(E_("EL", 34.)); SOLEIL = Vector((-math.sin(_az)*math.cos(_el), -math.cos(_az)*math.cos(_el), math.sin(_el)))
+PALMES = []
+# chaque palme est placée d'après l'ombre voulue sur la pierre : (x, z) de l'ombre du pied et de la tête ; distance du pied au mur le long du rayon ; limbe à plat face au soleil
+OMBRES = [((-1.04, .86), (-.36, .20), .75, 13, .25), ((-1.02, .34), (-.40, -.16), .70, 12, .22), ((-.66, .92), (.12, .16), 1.05, 13, .25), ((.10, 1.12), (.68, .30), 1.30, 13, .25)]
+for i, (b, h, d0, n, lf) in enumerate(OMBRES):
+    v = Vector((h[0]-b[0], 0, h[1]-b[1])); d1 = d0-v.dot(SOLEIL)*.92; palme("palme_%d" % i, Vector((b[0], 0, b[1]))+SOLEIL*d0, Vector((h[0], 0, h[1]))+SOLEIL*d1, SOLEIL+Vector(rng.normal(0, .12, 3)), n, .0165, lf, .07, .16, i*1.7, 1., i)
+AVANT = [palme("avant_0", (-1.02, -1.36, .50), (-.43, -1.27, .235), (.25, -.75, .6), 22, .024, .24, .08, .30, 6., .9, 70), palme("avant_1", (-.98, -1.44, -.12), (-.47, -1.33, .10), (-.1, -.8, .6), 20, .024, .22, .08, .30, 8., .9, 71)]
 BASE = [(o, o.rotation_euler.copy()) for o, *_ in PALMES]
 def souffle(f):
     t = C6.sec(f); w = C6.vent(t)
     for (o, r0), (_, _, _, ph, k) in zip(BASE, PALMES): a = math.radians(1.5)*k*w; o.rotation_euler = (r0[0]+a*1.6*math.sin(2.3*t+ph), r0[1]+a*(math.sin(1.7*t+ph*1.3)+.35*math.sin(4.3*t+2*ph)), r0[2]+a*.8*math.sin(1.25*t+ph*.7+1))
 
 # ---------------------------------------------------------------- lumière : soleil d'après-midi, rasant de gauche ; la rue et le ciel en remplissage et en reflet
-SUN = sun(SOLEIL, E_("SOLEIL", 14.), (1., .80, .56), E_("DISQUE", .53))
+SUN = sun(SOLEIL, E_("SOLEIL", 11.5), (1., .80, .56), E_("DISQUE", .53))
 w = bpy.data.worlds.new("rue"); S.world = w; nt = w.node_tree; nt.nodes.clear(); o_ = nt.nodes.new("ShaderNodeOutputWorld"); mp = node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); mp.inputs["Rotation"].default_value[2] = math.radians(E_("TOUR", 34.)); en = node(nt, "ShaderNodeTexEnvironment", {0: mp.outputs[0]}); en.image = bpy.data.images.load(L6+"/rue.hdr")
 mp.inputs["Rotation"].default_value[0] = math.radians(-E_("BASCULE", 13.)); lp = node(nt, "ShaderNodeLightPath"); gl = lp.outputs["Is Glossy Ray"]; cl = mixc(nt, gl, mixc(nt, 1., en.outputs[0], (.80, .96, 1.30), "MULTIPLY"), en.outputs[0])
 bg = node(nt, "ShaderNodeBackground", {0: cl, 1: math_(nt, "ADD", math_(nt, "MULTIPLY", gl, E_("REFLET", 1.10)-E_("CIEL", .62)), E_("CIEL", .62))}); nt.links.new(bg.outputs[0], o_.inputs[0])

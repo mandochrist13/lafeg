@@ -63,7 +63,7 @@ def pupitre(O):
     pr = [(0, -.030), (.010, -.030), (.016, -.024), (.018, -.012), (.022, -.002), (.024, .008), (.020, .015), (.012, .017), (.004, .015), (0, .010)]; L = []
     def moulure(a, b, n):
         a, b, n = np.array(a, float), np.array(b, float), np.array(n, float); m = len(pr); V = np.array([[*(q + n * r), z] for q in (a, b) for r, z in pr]); F = np.array([(j, (j + 1) % m, m + (j + 1) % m, m + j) for j in range(m)]); return V, F, np.zeros((m, 4, 2))
-    g = .024; L += [moulure((-l - g, p), (l + g, p), (0, 1)), moulure((l, -.004), (l, p + g), (1, 0)), moulure((-l, p + g), (-l, -.004), (-1, 0))]; o = pose("moulure", L, BOIS, True); o.data.use_auto_smooth = True if hasattr(o.data, "use_auto_smooth") else None
+    g = .024; L += [moulure((-l - g, p), (l + g, p), (0, 1)), moulure((l, -.004), (l, p + g), (1, 0)), moulure((-l, p + g), (-l, -.004), (-1, 0))]; pose("moulure", L, BOIS, True)
     # filet de laiton incrusté et rebord
     e, d = .0022, .038; pose("filet", [pave((0, p - d, .0004), (l - d, e, .0006), 0, .0002), pave((0, d + .02, .0004), (l - d, e, .0006), 0, .0002), pave((l - d, p / 2 + .01, .0004), (e, p / 2 - d - .01, .0006), 0, .0002), pave((-l + d, p / 2 + .01, .0004), (e, p / 2 - d - .01, .0006), 0, .0002)], LAITON)
     pose("rebord", [pave((0, .003, .008), (l - .02, .0035, .014), 0, .0016)], LAITON)
@@ -71,7 +71,7 @@ def pupitre(O):
     pose("caisse", [pave((X0, .60, .53), (.37, .19, .53), 0, .006)], BOIS2, plan=False); pose("plinthe", [pave((X0, .60, .045), (.40, .22, .045), 0, .006)], NOIR, plan=False)
     # micros : embase, col de cygne, bonnette
     MOUSSE = mousse(); COL = material("col_de_cygne", (.045, .045, .048), .30, .85); t_ = np.linspace(0, 1, 26)[:, None]
-    for (bx, by), tete, axe in (((.085, .455), (.150, .470, 1.512), (-.35, -.86, .36)), ((.215, .462), (.262, .515, 1.478), (-.52, -.80, .30))):
+    for (bx, by), tete, axe in (((.085, .455), (.150, .470, 1.512), (-.35, -.86, .36)), ((.190, .462), (.222, .520, 1.470), (-.50, -.80, .30))):
         b = np.array(plateau(bx, by, .004)); h = np.array(tete); ax = np.array(axe) / np.linalg.norm(axe); q = h - ax * .035; c1, c2 = b + (0, 0, .19), q - ax * .13
         P = (1 - t_) ** 3 * b + 3 * t_ * (1 - t_) ** 2 * c1 + 3 * t_ ** 2 * (1 - t_) * c2 + t_ ** 3 * q; r = .0042 + .0004 * (np.arange(26) % 2); r[:6], r[-3:] = .0052, .0050; pose("col", [tube(P, r, 12)], COL, True, False)
         s = np.linspace(0, 1, 15); R = .0185 * np.sqrt(np.clip(1 - np.abs(2 * s - .92) ** 3.2 * .92, .02, 1)); R[0] = .0075; pose("bonnette", [tube(q + ax * (s[:, None] * .062), R, 22)], MOUSSE, True, False)
@@ -79,10 +79,10 @@ def pupitre(O):
     # lampe de lecture : pied, tige courbe, abat-jour en demi-cylindre
     lx, ly, lz = LAMPE; b = np.array(plateau(.405, .452, .0)); s = np.array((X0 + lx, ly, lz + .021)); P = (1 - t_) ** 3 * b + 3 * t_ * (1 - t_) ** 2 * (b + (.010, .004, .16)) + 3 * t_ ** 2 * (1 - t_) * (s + (.060, .035, .060)) + t_ ** 3 * s; pose("tige_lampe", [tube(P, .0046, 14)], LAITON, True, False)
     v, f, u = tour([(.0, .016), (.022, .015), (.030, .010), (.032, .0), (.032, -.004)], 32); o = pose("pied_lampe", [(v, f, u)], LAITON, True); o.matrix_world = MP @ Matrix.Translation((.405, .452, 0))
-    a = np.linspace(math.radians(-24), math.radians(204), 21); hl, rr = .108, .0235; pc = [(np.cos(q) * rr, np.sin(q) * rr) for q in a] + [(np.cos(q) * (rr - .0014), np.sin(q) * (rr - .0014)) for q in a[::-1]]; m = len(pc); V = np.array([[x, y, z] for x in (-hl, -hl + .003, hl - .003, hl) for y, z in pc]); V[:m, 1:] *= .93; V[-m:, 1:] *= .93; F = np.array([(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(3) for j in range(m)])
+    a = np.linspace(math.radians(-24), math.radians(204), 21); hl, rr = .094, .0235; pc = [(np.cos(q) * rr, np.sin(q) * rr) for q in a] + [(np.cos(q) * (rr - .0014), np.sin(q) * (rr - .0014)) for q in a[::-1]]; m = len(pc); V = np.array([[x, y, z] for x in (-hl, -hl + .003, hl - .003, hl) for y, z in pc]); V[:m, 1:] *= .93; V[-m:, 1:] *= .93; F = np.array([(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(3) for j in range(m)])
     ha = 21; bouts = np.array([(k0 * m + 0, k0 * m + j, k0 * m + j + 1, k0 * m + j + 1) for k0 in (0, 3) for j in range(1, ha - 1)]); o = pose("abat_jour", [(V, F, np.zeros((len(F), 4, 2))), ], LAITON, True, False); MA = Matrix.Translation((X0 + lx, ly, lz)) @ Matrix.Rotation(math.radians(-7), 4, "Z") @ Matrix.Rotation(math.radians(16), 4, "X"); o.matrix_world = MA
     J = [(V[bouts[bouts < 10 ** 9].reshape(-1, 4)][:, :, :].reshape(-1, 3), np.arange(4 * len(bouts)).reshape(-1, 4), np.zeros((len(bouts), 4, 2)))]; o = pose("joues", J, LAITON, False, False); o.matrix_world = MA
-    em = material("tube_lampe", (0, 0, 0)); q = principled(em); q.inputs["Emission Color"].default_value = (1, .70, .38, 1); q.inputs["Emission Strength"].default_value = 26; o = pose("tube_lampe", [tube([(-.092, 0, .004), (.092, 0, .004)], .0062, 12)], em, True, False); o.matrix_world = MA
+    em = material("tube_lampe", (0, 0, 0)); q = principled(em); q.inputs["Emission Color"].default_value = (1, .70, .38, 1); q.inputs["Emission Strength"].default_value = 26; o = pose("tube_lampe", [tube([(-.080, 0, .004), (.080, 0, .004)], .0062, 12)], em, True, False); o.matrix_world = MA
     A = area((X0 + lx, ly - .002, lz - .004), (X0 + lx - .02, ly - .10, lz - .30), .19, float(os.environ.get("LAMPE", 2.6)), (1, .70, .38), "lampe_pupitre", 150, .026); lampes.append(A)
     # feuilles : une liasse sous les mains, deux feuilles à droite, un peu courbées
     PAP = feuille_m(); rng = np.random.default_rng(12)

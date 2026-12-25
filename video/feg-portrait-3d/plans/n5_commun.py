@@ -18,7 +18,7 @@ def vers(az, el): a, e = math.radians(az), math.radians(el); return np.array([ma
 SUN = vers(SAZ, SEL)
 # ---------------------------------------------------------------- caméra : hélicoptère, cap au sud-ouest
 FOC = 30.0
-FIN = np.array([2090.0, 1500.0, 350.0]); CAP = 234.0; COURSE = 300.0; VIT = .58                  # position finale, cap, distance parcourue, part de la vitesse moyenne gardée à la fin
+FIN = np.array([1575.0, 1130.0, 345.0]); CAP = 235.5; COURSE = 300.0; VIT = .58                  # position finale, cap, distance parcourue, part de la vitesse moyenne gardée à la fin
 AV = np.array([math.sin(math.radians(CAP)), math.cos(math.radians(CAP)), 0.0]); DR = np.array([AV[1], -AV[0], 0.0])           # vers l'avant, vers la droite
 def pas(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
 def avance(f):
@@ -43,3 +43,9 @@ CIEL = "table_mountain_1_puresky"; CIEL_ROT = 106.6                      # le so
 GRILLES = {"ville": (-4200, 2800, -4400, 3000, 2.0), "fleuve": (-4200, 5400, -4600, 6600, 5.0), "loin": (-21000, 6000, -19000, 9000, 14.0)}
 # ---------------------------------------------------------------- ponts (carte) : deux bouts, x y
 PONTS = [((-474, -1152), (-149, -1426)), ((-1398, 390), (-1333, -88))]
+
+# ---------------------------------------------------------------- bateaux : genre, position à l'image 73, cap (degrés), vitesse (m/s) ; dessinés à la finition
+BATEAUX = [("pirogue", (815.0, 672.0), 226.0, 5.0), ("pirogue", (420.0, 590.0), 72.0, 3.8), ("pirogue", (60.0, 330.0), 262.0, 4.2), ("bac", (-190.0, 430.0), 188.0, 2.4)]
+def bateaux(f):
+    """→ genre, x, y, cap (radians), vitesse"""
+    return [(g, x+math.sin(math.radians(c))*v*(f-73)/24, y+math.cos(math.radians(c))*v*(f-73)/24, math.radians(c), v) for g, (x, y), c, v in BATEAUX]

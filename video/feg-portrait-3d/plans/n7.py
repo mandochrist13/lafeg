@@ -15,7 +15,7 @@ def m_sol():
     mac = n.img(TEX + "sol_couleur.jpg", uv, False, "EXTEND").outputs[0]; msk = n.img(TEX + "sol_masques.png", uv, True, "EXTEND").outputs[0]; sep = n.N.new("ShaderNodeSeparateColor"); n.L.new(msk, sep.inputs[0]); hum, prof, veg = sep.outputs[0], sep.outputs[1], sep.outputs[2]; fla = n.rampe(n.math("ADD", prof, n.math("MULTIPLY", n.math("SUBTRACT", n.bruit(P, 9., 3., .6), .5), .05)), .475, .53); fond = n.rampe(prof, .50, .95); L_ = LIB + "/texture/red_laterite_soil_stones/red_laterite_soil_stones_"
     u1, u2 = carte(2.05, .35), carte(1.62, 2.23); k = n.rampe(n.bruit(P, .9, 3., .6), .44, .56); d1, d2 = n.img(L_ + "diff_2k.jpg", u1, False).outputs[0], n.img(L_ + "diff_2k.jpg", u2, False).outputs[0]; det = n.mix(1., n.mix(k, d1, d2), (1 / .130, 1 / .049, 1 / .0275), "MULTIPLY")
     col = n.mix(.82, mac, n.mix(1., mac, det, "MULTIPLY")); n.L.new(n.mix(fla, col, n.mix(fond, (.075, .036, .021), (.030, .017, .012))), n.p.inputs["Base Color"])
-    ru = n.rampe(hum, 0., 1., .88, .52, doux=False); n.L.new(n.math("ADD", n.math("MULTIPLY", ru, n.math("SUBTRACT", 1., fla)), n.math("MULTIPLY", fla, .035)), n.p.inputs["Roughness"]); n.L.new(n.rampe(fla, 0., 1., .28, 1.), n.p.inputs["Specular IOR Level"]); n.L.new(n.rampe(n.math("MULTIPLY", fla, n.rampe(fond, 0., 1., .45, 1.)), 0., 1., 1.5, 1.85), n.p.inputs["IOR"])
+    ru = n.rampe(hum, 0., 1., .88, .52, doux=False); n.L.new(n.math("ADD", n.math("MULTIPLY", ru, n.math("SUBTRACT", 1., fla)), n.math("MULTIPLY", fla, .035)), n.p.inputs["Roughness"]); n.L.new(n.rampe(fla, 0., 1., .28, 1.), n.p.inputs["Specular IOR Level"]); n.L.new(n.mix(fla, (1., 1., 1.), (1., .86, .70)), n.p.inputs["Specular Tint"]); n.L.new(n.rampe(n.math("MULTIPLY", fla, n.rampe(fond, 0., 1., .45, 1.)), 0., 1., 1.5, 1.85), n.p.inputs["IOR"])
     nm = n.N.new("ShaderNodeNormalMap"); n.L.new(n.math("MULTIPLY", n.math("SUBTRACT", 1., fla), 1.25), nm.inputs["Strength"]); n.L.new(n.mix(k, n.img(L_ + "nor_gl_2k.jpg", u1).outputs[0], n.img(L_ + "nor_gl_2k.jpg", u2).outputs[0]), nm.inputs["Color"])
     n.L.new(n.bosse(n.img(TEX + "sol_relief.png", uv, True, "EXTEND", "Cubic").outputs[0], .16, 1., nm.outputs[0]), n.p.inputs["Normal"]); return m
 
@@ -40,7 +40,7 @@ semis = np.load(F.N7 + "/semis.npz"); P, bord, bande = semis["P"], semis["bord"]
 # --- qui se tient où : jamais deux fois la même silhouette chez les voisins, et une distribution choisie pour le début du plan
 D2 = ((P[:, None] - P[None]) ** 2).sum(-1); np.fill_diagonal(D2, 1e9); pres = np.argsort(D2, 1)[:, :9]; r0 = ((P - D0) ** 2 / [1, .20]).sum(1); num = np.full(N, -1); emploi = np.zeros(24)
 for i in np.argsort(r0):
-    pris = set(num[pres[i]]) | (set(num[np.argsort(r0)[:22]]) if r0[i] <= np.sort(r0)[21] else set()); c = [v for v in range(24) if v not in pris] or list(range(24)); w = np.exp(-(emploi[c] - emploi.min()) * .9); v = rng.choice(c, p=w / w.sum()); num[i] = v; emploi[v] += 1
+    pris = set(num[pres[i]]) | (set(num[np.argsort(r0)[:22]]) if r0[i] <= np.sort(r0)[21] else set()); c = [v for v in range(24) if v not in pris and not (v in (8, 12, 20) and emploi[v] >= 7)] or list(range(24)); w = np.exp(-(emploi[c] - emploi.min()) * .9); v = rng.choice(c, p=w / w.sum()); num[i] = v; emploi[v] += 1
 # --- orientation : la foule regarde à peu près du même côté (vers le haut de l'image), chacun à sa façon ; quelques-uns se parlent
 rz = math.pi + rng.normal(0, .42, N) - np.clip((P[:, 0] - D0[0]) / 6, -1, 1) * .22; duo = rng.random(N) < .17
 for i in np.nonzero(duo)[0]: j = pres[i][0]; d = P[j] - P[i]; a = math.atan2(d[1], d[0]) + math.pi / 2; rz[i] = a + rng.normal(0, .25); rz[j] = a + math.pi + rng.normal(0, .3) if rng.random() < .6 else rz[j]
@@ -55,13 +55,13 @@ def pose(o, x, y, a, z=0.): c = bpy.data.objects.new(o.name + "_i", o.data); c.l
 for k, x, y, a in K.ENGINS: pose(MOD[k], x, y, a)
 for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.06, bool(b), "conteneur%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
-for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (5, 3)[i], nom="fers%d" % i), x, y, a)
+for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6
 pose(G.divers(M, rs), -48.6, -19.4, 6); pose(G.groupe(M, rs), -48.0, 9.6, 80); dit("chantier")
 dit("foret, %d arbres" % T.foret(K.lisiere))
 
 # ------------------------------------------------------------------ lumière, caméra, vie
-hdri("qwantani_dawn_puresky", rot=float(os.environ.get("CIEL_ROT", 0)), strength=float(os.environ.get("CIEL", .78)), tint=(.86, .97, 1.20)); sun(Vector(K.SUN), float(os.environ.get("SOLEIL", 9.)), K.SOLEIL, .55); C = camera(lens=K.LENS)
+hdri("qwantani_dawn_puresky", rot=float(os.environ.get("CIEL_ROT", 0)), strength=float(os.environ.get("CIEL", .95)), tint=(.86, .97, 1.20)); sun(Vector(K.SUN), float(os.environ.get("SOLEIL", 9.)), K.SOLEIL, .55); C = camera(lens=K.LENS)
 
 
 def cible(r, t, pause=(.7, 2.2), dur=(.35, .7), amp=1., vals=(-1, 0, 0, 1), debut=None):
@@ -88,4 +88,8 @@ def animate(f):
     x, y, z, cap, rou, tan = K.camera(f); C.location = (x, y, z); C.rotation_quaternion = Quaternion((0, 0, 1), cap) @ Quaternion((1, 0, 0), tan) @ Quaternion((0, 1, 0), rou); vie(f)
 
 
+_c = [0.]
+def _avant(*_): _c[0] = time.process_time()
+def _apres(*_): q = time.process_time() - _c[0]; import resource; print("INFO processeur %.1f s, soit %.1f s sur 4 coeurs libres ; memoire %.2f Go" % (q, q / 4, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576), flush=True)
+bpy.app.handlers.render_pre.append(_avant); bpy.app.handlers.render_post.append(_apres)
 dit("pret"); run("n7", K.LAST, animate, [C], bounces=(3, 2, 1, 0, 3), clamp_indirect=5.0)

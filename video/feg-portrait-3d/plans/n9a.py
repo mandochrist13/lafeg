@@ -156,7 +156,7 @@ for sg in (-1, 1):
         h = gradin(i + 1) - gradin(i); R = rayon(i) - .36 + PAS; a = sg * ALLEE; c_ = C.monde(np.array(R - .15), np.array(a), gradin(i) + h / 4); LS.append(pave(c_, (C.LARG_A - .01, .15, h / 4), -a, .006))
         for r, z in ((R - .302, gradin(i) + h / 2 - .022), (R - .004, gradin(i + 1) - .022)): LN.append(pave(C.monde(np.array(r), np.array(a), z), (C.LARG_A - .05, .0025, .004), -a, .0008))
 def emission(nom, c, e): m = material(nom, (0, 0, 0)); p = principled(m); p.inputs["Emission Color"].default_value = (*c, 1); p.inputs["Emission Strength"].default_value = e; return m
-salle(maille("marches", *(lambda t: (t[0], t[1], MOQ, t[2]))(fusion(LS)))); FILET = emission("filet_marche", (1, .66, .34), E_("MARCHES", .55)); v, f, u = fusion(LN); salle(maille("filets", v, f, FILET))
+salle(maille("marches", *(lambda t: (t[0], t[1], MOQ, t[2]))(fusion(LS)))); FILET = emission("filet_marche", (1, .66, .34), E_("MARCHES", .16)); v, f, u = fusion(LN); salle(maille("filets", v, f, FILET))
 # mur du fond à lames, portes au bout des allées
 RF, ZF = C.RF, C.ZF; salle(maille("palier", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(rayon(N - 1) + PAS - .36, ZF), (RF + .3, ZF)], a_)))); LARG_P, HAUT_P = .82, 2.15
 trous = [(s_ * ALLEE - LARG_P / RF, s_ * ALLEE + LARG_P / RF) for s_ in (-1, 1)]; bords = [-OUV - .1, trous[0][0], trous[0][1], trous[1][0], trous[1][1], OUV + .1]; LM_, LB = [], []
@@ -176,6 +176,10 @@ v, f, u = fusion(LO); salle(maille("portes", v, f, BOIS_F, u)); v, f, u = fusion
 a = -ALLEE; FOYER = emission("foyer", (1, .70, .40), E_("FOYER", 2.2)); salle(maille("foyer", [au_mur(a, -1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, 2.7), au_mur(a, -1.6, 1.6, 2.7)], np.array([(0, 1, 2, 3)]), FOYER))
 salle(maille("plafond", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(-6, 9.4), (RF, 9.4)], a_))))
 
+# le projecteur de poursuite sur son pied, et son opérateur
+pj, ax = np.array(C.POURSUITE), np.array(C.VISE) - np.array(C.POURSUITE); ax /= np.linalg.norm(ax); v, f, u = fusion([tube([pj - ax * d for d in (1.05, 1.0, .62, .60, .10, .085, .0)], [.09, .115, .115, .135, .135, .15, .15], 20), tube([pj - ax * .55 + (0, 0, z) for z in (-.14, -1.78)], .022, 10), pave(tuple(pj - ax * .55 + (0, 0, -.15)), (.17, .05, .02), -C.A_PROJ, .004)]); salle(maille("projecteur", v, f, NOIR, None, True))
+o = bpy.data.objects.new("operateur", G_[5].data); link(o); o.location = au_mur(C.A_PROJ, .46, -.34, .46); o.rotation_euler[2] = -C.A_PROJ + math.radians(-28); salle(o)
+
 # ================================================================ lumière de la salle
 LAMPES_S, LAMPES_A = [], []
 def lampe(o, L): L.append(o); return o
@@ -183,6 +187,7 @@ lampe(area((0, YC + RF - 1.5, 8.3), (0, 9, 0), 16, E_("BLEU", 420), (.42, .60, 1
 lampe(area((0, 6, 9.0), (0, 13, 0), 10, E_("BLEU2", 90), (.36, .52, 1.0), "plafond_bleu", size_y=8), LAMPES_S)
 lampe(area(au_mur(-ALLEE, .05, .70, 1.25), au_mur(-ALLEE, .10, -4, 0.2), .9, E_("PORTE", 60), (1, .70, .40), "porte", size_y=1.9), LAMPES_S)                         # le foyer éclaire l'allée par l'entrebâillement
 for a in np.radians((-52, -12, 12, 40)): lampe(area(C.monde(np.array(RF - .55), np.array(a), ZF + 6.6), C.monde(np.array(RF - .10), np.array(a), ZF + .5), 3.6, E_("MUR", 26), (1, .66, .36), "lave_mur", size_y=.12), LAMPES_S)
+l = bpy.data.lights.new("fuite", "POINT"); l.energy, l.color, l.shadow_soft_size = E_("FUITE", 9), (1, .74, .46), .05; o = bpy.data.objects.new("fuite", l); o.location = pj - ax * 1.16 + (0, 0, .10); lampe(link(o), LAMPES_S)   # la lanterne laisse fuir un peu de lumière sur le mur
 for k in np.flatnonzero(PL | (Q["f"] < 0)):
     l = bpy.data.lights.new("anneau", "POINT"); l.energy, l.color, l.shadow_soft_size = 1.0, (1, .52, .13), .012; o = bpy.data.objects.new("anneau", l); o.location = anneau[k]; lampe(link(o), LAMPES_A)
 W = bpy.data.worlds.new("nuit"); S.world = W; W.use_nodes = True; bg = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.30, .45, 1, 1); bg.inputs[1].default_value = .004
@@ -202,16 +207,30 @@ def orateur():
         if m and h: h.inputs["Saturation"].default_value, h.inputs["Value"].default_value = .70, .70; m.node_tree.links.new(h.outputs[0], q)
     return e
 HOM = orateur()
+def hocher():
+    """clé de forme « Hoche » : la tête et les lunettes basculent de 5 degrés vers le bas autour de la nuque ; puis souffle, port de tête et hochements, posés en clés"""
+    piv = np.array([.025, .015, 1.545]); a = math.radians(-5); R = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+    for o in HOMME:
+        if o.type != "MESH" or not o.data.shape_keys: continue
+        kb = o.data.shape_keys.key_blocks
+        if "Tete_gauche_8deg" in kb:
+            n = len(o.data.vertices); v = np.empty(n * 3, np.float32); kb[0].data.foreach_get("co", v); v = v.reshape(-1, 3); w = np.clip((v[:, 2] - 1.500) / .10, 0, 1); w = (w * w * (3 - 2 * w))[:, None]; k = o.shape_key_add(name="Hoche", from_mix=False); k.data.foreach_set("co", (v + ((v - piv) @ R.T + piv - v) * w).astype(np.float32).ravel())
+        for f in range(0, LAST + 2, 2):
+            t = f / 24
+            for nom, val in (("Souffle", .5 + .5 * math.sin(t * math.tau * .27 + .6)), ("Tete_gauche_8deg", .30 + .22 * math.sin(t * 1.35 + .4) + .25 * C._s((f - 60) / 34)), ("Hoche", .20 + .16 * math.sin(t * 2.9) + .10 * math.sin(t * 5.3 + 1) - .55 * C._s((f - 68) / 13) + .20 * C._s((f - 88) / 16))):
+                if nom in kb: kb[nom].slider_min = -1; kb[nom].value = val; kb[nom].keyframe_insert("value", frame=f)
+hocher()
 from n9a_pupitre import pupitre
 PUP, LP_ = pupitre({"maille": maille, "fusion": fusion, "pave": pave, "tube": tube, "tour": tour}); HOMME += PUP; LAMPES_H += LP_
 HOMME.append(sans(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]), camera=False))
 l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 60000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
-lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 16), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 130), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
+lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 110), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 160), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
 
 # ================================================================ caméra et passes
 CAM = camera(lens=C.FOCALE, clip=(.05, 200))
 def animate(f):
     p, v, foc = C.chemin(f); aim(CAM, p, v, shake=.45, f=f); CAM.data.dof.focus_distance = foc
+    t = f / 24; HOM.rotation_euler = (math.radians(.35 * math.sin(t * 1.1 + 1)), math.radians(.30 * math.sin(t * .83)), math.radians(.9 * math.sin(t * .9 + 2.2))); HOM.location = (.004 * math.sin(t * .83 + .4), .003 * math.sin(t * 1.1), 0)
 def passe(nom):
     s_, a_, h_ = nom == "salle", nom == "anneaux", nom == "homme"
     for o in SALLE: o.hide_render = h_
@@ -243,4 +262,5 @@ def before(out):
             os.replace(p[:-4] + "_part.exr", p); print("IMAGE n9a/%s %d : %.1f s de calcul, %.1f s d'attente" % (nom, f, t2 - t1, t1 - t), flush=True)
     passe("salle"); S.cycles.samples = A_.spp
 print("INFO sommets : %d k ; places : %d ; préparation %.1f s" % (sum(len(o.data.vertices) for o in S.objects if o.type == "MESH") // 1000, NP, time.time() - T0), flush=True)
-run("n9a", LAST, animate, [CAM], bounces=(4, 2, 2, 2, 4), before=before)
+if os.environ.get("SANS_RENDU"): sys.exit(0)                               # vérifie seulement que la scène se construit
+run("n9a", LAST, animate, [CAM, HOM], bounces=(4, 2, 2, 2, 4), before=before)

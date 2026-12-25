@@ -55,14 +55,14 @@ print("passages %.0f s" % (time.time() - t0))
 
 # ------------------------------------------------ pas : la foule est venue à pied
 S = np.load(B3D + "/lib/n7/semis.npz"); P = S["P"]; n = 5200 if E >= 1 else 1500; i = rng.integers(len(P), size=n); q = P[i] + rng.normal(0, .55, (n, 2)); D0 = np.array(K.DEPART)
-q = np.r_[q, D0 + rng.normal(0, 1, (420, 2)) * [5.5, 2.8], np.c_[rng.uniform(-34, 30, 2500), rng.uniform(-24, 24, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
+q = np.r_[q, D0 + rng.normal(0, 1, (900, 2)) * [5.5, 2.8], np.c_[rng.uniform(-34, 30, 2500), rng.uniform(-24, 24, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
 for a in np.arange(24) / 24 * 2 * math.pi:
     for cote in (-1, 1):
         u, v = gx * math.cos(a) - gy * math.sin(a), gx * math.sin(a) + gy * math.cos(a); t = u / (ls / 2); la = ws / 2 * (.86 + .20 * np.sin((t + .15) * 2.0) - .20 * np.exp(-((t + .12) / .26) ** 2)); d = np.maximum(np.abs(v - cote * .10 * ws * t) / la, np.abs(t)); m = 1 - pas(d, .84, 1.06); crampons = .62 + .38 * pas(np.sin(u * 2 * math.pi / (.028 * PM)), -.3, .3); tamp.append((cv2.GaussianBlur((-m * crampons + .45 * np.exp(-((d - 1.16) / .13) ** 2)).astype(f32), (0, 0), .8), cv2.GaussianBlur(m.astype(f32), (0, 0), .8)))
 for k, ((x, y), a) in enumerate(zip(q, ang)):
     px, py = int((x - x0) * PM), int((y1 - y) * PM)
     if not (R_ < px < W - R_ - 1 and R_ < py < H - R_ - 1): continue
-    z, m = tamp[int(a % (2 * math.pi) / (2 * math.pi) * 24) % 24 * 2 + (k & 1)]; f = rng.uniform(.25, 1.); sl = (slice(py - R_, py + R_ + 1), slice(px - R_, px + R_ + 1)); rel[sl] += .0050 * f * z; lum[sl] *= 1 - .09 * f * m
+    z, m = tamp[int(a % (2 * math.pi) / (2 * math.pi) * 24) % 24 * 2 + (k & 1)]; f = rng.uniform(.25, 1.); sl = (slice(py - R_, py + R_ + 1), slice(px - R_, px + R_ + 1)); rel[sl] += (.0050 if k < n else .0085) * f * z; lum[sl] *= 1 - .09 * f * m
 print("pas %.0f s" % (time.time() - t0))
 
 # ------------------------------------------------ eau : zones humides et flaques (jamais sur la foule)
@@ -74,14 +74,16 @@ prof = fla.copy(); fla = pas(prof, .47, .56); rel = rel * (1 - fla); hum = np.cl
 bordF = cv2.GaussianBlur(fla, (0, 0), .10 * PM)
 
 # ------------------------------------------------ couleur : photographies de sol, à plusieurs échelles, ramenées à une latérite
-def photo(aid, taille, ang, graine):
+def photo(aid, taille, ang, graine, lisse=0.):
     im = cv2.imread(B3D + "/lib/texture/%s/%s_diff_2k.jpg" % (aid, aid)).astype(f32) / 255; im = im / im.reshape(-1, 3).mean(0); s = im.shape[0] / taille; a = math.radians(ang)
+    if lisse:                                                                                                          # on garde le grain, on enlève les grandes taches reconnaissables
+        n = im.shape[0] // 16; pt = cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA); b = n // 4; g = cv2.GaussianBlur(cv2.copyMakeBorder(pt, b, b, b, b, cv2.BORDER_WRAP), (0, 0), lisse * s / 16); g = cv2.resize(g, None, fx=16, fy=16, interpolation=cv2.INTER_CUBIC)[b * 16:-b * 16, b * 16:-b * 16]; im = im / np.maximum(g, .05) ** .82
     def bande(r0, r1): M = np.array([[s * math.cos(a) / PM, s * math.sin(a) / PM, graine * 131. + r0 * s * math.sin(a) / PM], [-s * math.sin(a) / PM, s * math.cos(a) / PM, graine * 57. + r0 * s * math.cos(a) / PM]]); return cv2.warpAffine(im, M, (W, r1 - r0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_WRAP)
     return bande
-phA, phA2, phB = photo("dirt_aerial_02", 20., 33, 3), photo("dirt_aerial_02", 16.5, 158, 8), photo("dirt_aerial_03", 25., -21, 5); choix, ocre = bruit(11, 31, 3), bruit(9, 9); gr = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, (H, W)).astype(f32), (0, 0), .9); gr /= gr[::8, ::8].std()
+phA, phA2, phB = photo("dirt_aerial_02", 20., 33, 3, .55), photo("dirt_aerial_02", 16.5, 158, 8, .5), photo("dirt_aerial_03", 25., -21, 5, 1.6); choix, ocre = bruit(11, 31, 3), bruit(9, 9); traine = bruit(5, 51, 6, .62, 2.6); gr = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, (H, W)).astype(f32), (0, 0), .9); gr /= gr[::8, ::8].std()
 sec, fonce, poudre, rouge = (np.array(c, f32) for c in ((.262, .098, .046), (.135, .047, .024), (.35, .150, .076), (.235, .072, .030))); veg = np.zeros((H, W), f32); img = np.zeros((H, W, 3), np.uint8)
 for r0 in range(0, H, 512):                                                                                            # par bandes : la machine est partagée
-    r1 = min(H, r0 + 512); z = slice(r0, r1); m = pas(choix[z], .44, .60)[..., None]; q = pas(choix[z], .10, .26)[..., None]; C = phA(r0, r1) * m + phA2(r0, r1) * (1 - m); C = np.clip(C * q + phB(r0, r1) * (1 - q), .3, 1.9) ** .72; L = C.mean(-1) * lum[z] * (.86 + .26 * gros[z]) * (.93 + .14 * fin[z])
+    r1 = min(H, r0 + 512); z = slice(r0, r1); m = pas(choix[z], .44, .60)[..., None]; q = pas(choix[z], .10, .26)[..., None]; C = phA(r0, r1) * m + phA2(r0, r1) * (1 - m); C = np.clip(C * q + phB(r0, r1) * (1 - q), .3, 1.9) ** .72; L = C.mean(-1) * lum[z] * (.84 + .30 * gros[z]) * (.86 + .28 * traine[z]) * (.93 + .14 * fin[z])
     v = pas(L, .60, 1.50)[..., None]; col = fonce + (sec - fonce) * np.clip(v * 2, 0, 1) + (poudre - sec) * np.clip(v * 2 - 1, 0, 1); col = col + (rouge - col) * (.45 * pas(ocre[z], .45, .85))[..., None]; col = col + (np.array((.185, .066, .032), f32) - col) * (.55 * np.clip(neuf[z], 0, 1))[..., None]
     col *= (1 + .055 * gr[z])[..., None]; col *= (1 - .50 * hum[z])[..., None]; col = col + (np.array((.085, .042, .025), f32) - col) * fla[z][..., None]; col = col * (1 - .25 * np.clip(bordF[z] * (1 - fla[z]) * 2, 0, 1))[..., None]
     li = np.array([K.lisiere(float(y)) for y in Y[z, 0]], f32)[:, None]; veg[z] = pas((X - li) + (moyen[z] - .5) * 7 + (fin[z] - .5) * 3.5, -3.2, 1.6); herbe = np.array((.052, .062, .018), f32) * (.55 + .9 * fin[z][..., None]) + np.array((.03, .012, .004), f32) * moyen[z][..., None]; col = col + (herbe - col) * (veg[z] * .92)[..., None]

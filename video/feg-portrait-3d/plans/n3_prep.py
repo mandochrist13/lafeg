@@ -47,8 +47,8 @@ POL = os.environ.get("POLICE", os.path.join(D, "polices", "AllertaStencil-Regula
 M = np.maximum(mot("MIKA", -1.00, .18, .345, POL, K.RID[0]+.135, .96), mot("TRANSPORTS", .74, 3.56, .345, POL, K.RID[0]+.135, .88))
 flou = cv2.GaussianBlur(M, (0, 0), 1.3); bav = cv2.GaussianBlur(M, (0, 0), 9)
 use = bruit(Hh, W, ((160, 1), (60, .8), (22, .6)), 8, 3.0); ecaille = sm(fin*9+.9*(use-.5)+.35*(1-peint[..., 0]), .26, .46); rayures = sm(bruit(Hh, W, ((14, 1), (5, .7)), 9, 14.0), .66, .80)
-enc = np.clip(flou*1.05, 0, 1)*(1-.88*ecaille)*(1-.45*rayures)*(.86+.14*use); enc = np.maximum(enc, .10*bav*(1-ecaille))
-creme = np.array([.66, .56, .37], np.float32)*(.80+.35*pal[..., None])*(.86+.5*(y[..., None]/.155-.6).clip(-.2, .5)); C = C*(1-enc[..., None])+creme*enc[..., None]
+enc = np.clip(flou*1.05, 0, 1)*(1-.60*ecaille)*(1-.45*rayures)*(.86+.14*use); enc = np.maximum(enc, .10*bav*(1-ecaille))
+creme = np.array([.72, .62, .42], np.float32)*(.80+.35*pal[..., None])*(.86+.5*(y[..., None]/.155-.6).clip(-.2, .5)); C = C*(1-enc[..., None])+creme*enc[..., None]
 # clous et boulons : tête sombre, coulure de rouille dessous
 B = []
 for a, b in K.SECT:

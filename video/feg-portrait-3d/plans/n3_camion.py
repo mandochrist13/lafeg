@@ -42,10 +42,10 @@ def futs():
     d = image(nt, D+"/barrel_03_diff_2k.jpg", uv, False); lum = ramp(nt, node(nt, "ShaderNodeRGBToBW", {0: d}).outputs[0], .0, .24, 0, 2., ); dec = math_(nt, "MULTIPLY", rnd, 17.); ov = node(nt, "ShaderNodeVectorMath", {0: o, 1: node(nt, "ShaderNodeCombineXYZ", {0: dec, 1: dec, 2: dec}).outputs[0]}, operation="ADD").outputs[0]
     c = mixc(nt, 1., oi.outputs["Color"], node(nt, "ShaderNodeCombineColor", {0: lum, 1: lum, 2: lum}).outputs[0], "MULTIPLY"); n1, n2 = bruit(nt, ov, 3.2, 9., .5, .66), bruit(nt, ov, 19., 5.); c = mixc(nt, ramp(nt, bruit(nt, ov, 1.4, 4.), .40, .75, 0, .30), c, (.42, .40, .36))
     # jonc : cote z la plus proche de 0, 0,31, 0,62, 0,93
-    zj = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", math_(nt, "FRACT", math_(nt, "MULTIPLY_ADD", q[2], 1/.31, .5)), .5)); jon = ramp(nt, zj, .10, .02); rou = ramp(nt, math_(nt, "ADD", n1, math_(nt, "MULTIPLY", jon, .16)), .56, .66)
+    zj = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", math_(nt, "FRACT", math_(nt, "MULTIPLY_ADD", q[2], 1/.31, .5)), .5)); jon = ramp(nt, zj, .10, .02); rou = ramp(nt, math_(nt, "ADD", n1, math_(nt, "MULTIPLY", jon, .13)), .58, .66)
     r = image(nt, carte("rusty_metal_05", "diff"), ech(nt, ov, 1.3), False, boite=.25); c = mixc(nt, rou, c, r)
     ang = node(nt, "ShaderNodeMath", {0: q[0], 1: q[1]}, operation="ARCTAN2").outputs[0]; vc = node(nt, "ShaderNodeCombineXYZ", {0: math_(nt, "ADD", math_(nt, "MULTIPLY", ang, 5.), dec), 1: math_(nt, "MULTIPLY", q[2], .55), 2: 0.}).outputs[0]
-    cou = math_(nt, "MULTIPLY", ramp(nt, bruit(nt, vc, 1.6, 4., .2), .56, .66), ramp(nt, q[2], .15, .9)); c = mixc(nt, math_(nt, "MULTIPLY", cou, .80), c, (.022, .015, .010)); lien(nt, c, p.inputs["Base Color"])
+    cou = math_(nt, "MULTIPLY", ramp(nt, bruit(nt, vc, .85, 3., .6), .60, .70, doux=True), ramp(nt, math_(nt, "ADD", q[2], math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n1, .5), 1.3)), .42, .86, doux=True)); c = mixc(nt, math_(nt, "MULTIPLY", cou, .72), c, (.030, .018, .011)); lien(nt, c, p.inputs["Base Color"])
     rg = image(nt, D+"/barrel_03_rough_2k.jpg", uv); rg = node(nt, "ShaderNodeMix", {0: rou, 2: ramp(nt, rg, 0, 1, .22, .75), 3: .85}).outputs[0]; lien(nt, node(nt, "ShaderNodeMix", {0: cou, 2: rg, 3: .28}).outputs[0], p.inputs["Roughness"])
     nm = node(nt, "ShaderNodeNormalMap", {"Color": image(nt, D+"/barrel_03_nor_gl_2k.exr", uv), "Strength": 1.}); L.new(nm.outputs[0], p.inputs["Normal"]); relief(m, n2, .0010, .5)
     return salir(m, .30, .62, (0., .5, .45), taille=4.)
@@ -222,7 +222,7 @@ def construit():
             if (i, j) in ((5, 3), (4, 3)): continue
             o = link(bpy.data.objects.new("fut", me)); o.parent = caisse; o.location = (x+rng.normal(0, .010), y+rng.normal(0, .010)+(.03 if j % 2 else 0), K.PLATEAU); o.rotation_euler = (rng.normal(0, .004), rng.normal(0, .004), rng.random()*6.28); o.scale = (.915, .915, .945*rng.uniform(.995, 1.005)); o.color = (*TEINTES[ordre[k % len(ordre)]], 1); k += 1; A["charge"].append((o, o.location.copy(), o.rotation_euler.copy(), j < 2))
     B0 = next(iter(ph_model("propane_tank", "2k").values())); MB = [bouteille(c) for c in ("bleu", "vert", "orange")]; MES = []
-    for m in MB: q = B0.data.copy(); q.materials.clear(); q.materials.append(m); MES.append(q)
+    for m in MB: q = B0.data.copy(); q.materials.clear(); q.materials.append(m); [q.attributes.remove(q.attributes[a]) for a in ('custom_normal',) if a in q.attributes]; q.polygons.foreach_set('use_smooth', [True]*len(q.polygons)); q.set_sharp_from_angle(angle=math.radians(24)); MES.append(q)
     H = .602
     for niv in (0, 1):
         for i, y in enumerate((2.44, 2.79, 3.14, 3.49)):
@@ -236,7 +236,7 @@ def construit():
         P_ = np.asarray(ch, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]; u = np.linspace(0, s[-1], int(s[-1]/.03)); Q_ = np.stack([np.interp(u, s, P_[:, k]) for k in range(3)], 1); Q_ = np.stack([np.convolve(np.pad(Q_[:, k], 2, "edge"), np.ones(5)/5, "valid") for k in range(3)], 1); T = np.gradient(Q_, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; la = np.array([0, 1., 0]); N_ = np.cross(T, la); N_ /= np.linalg.norm(N_, axis=1)[:, None]; la = np.cross(N_, T); V = np.stack([Q_-la*l/2-N_*e/2, Q_+la*l/2-N_*e/2, Q_+la*l/2+N_*e/2, Q_-la*l/2+N_*e/2], 1).reshape(-1, 3); n = len(Q_); U.ajoute(V, [(4*i+j, 4*i+(j+1) % 4, 4*i+4+(j+1) % 4, 4*i+4+j) for i in range(n-1) for j in range(4)])
     for y, d in ((-1.245, .05), (.355, -.04)):
         zt = 2.098; ch = [(1.262, y, 1.105), (1.262, y, 1.30), (1.250, y+.2*d, 1.80), (1.236, y+.3*d, 1.880), (1.155, y+.5*d, zt-.012), (1.10, y+.5*d, zt)]+[(x, y+d*(1-x), zt-.018*(1 if k % 2 else 0)) for k, x in enumerate(np.linspace(.86, -.94, 7))]+[(-1.155, y+d*2, zt-.012), (-1.236, y+d*2, 1.88), (-1.262, y+d*2, 1.105)]; ruban(ch)
-    for z in (2.20,): ch = [(1.262, 2.36, 1.12), (1.258, 2.34, 1.80), (1.215, 2.33, 1.92), (1.180, 2.32, z)]+[(1.180, yy, z+.012*math.sin(yy*5)) for yy in (2.6, 2.9, 3.2, 3.5)]+[(1.170, 3.66, z), (1.13, 3.75, z+.01)]; U.tube(np.array([[np.interp(t, np.linspace(0, 1, len(ch)), [c[k] for c in ch]) for k in range(3)] for t in np.linspace(0, 1, 60)]), .0075, 8)
+    for z in (2.20,): ch = [(1.168, 2.20, 1.72), (1.172, 2.235, 1.95), (1.180, 2.27, z-.03)]+[(1.186, yy, z+.012*math.sin(yy*5)) for yy in (2.45, 2.75, 3.05, 3.35)]+[(1.176, 3.66, z), (1.13, 3.75, z+.01)]; U.tube(np.array([[np.interp(t, np.linspace(0, 1, len(ch)), [c[k] for c in ch]) for k in range(3)] for t in np.linspace(0, 1, 60)]), .0075, 8)
     P(U.objet("sangles", TOILE_, angle=50)); U = Lot()
     for y in (-1.245, .355): U.boite((.030, .075, .115), (1.272, y, 1.40), rotm(0, .02, 0)); U.tube([(1.29, y-.035, 1.45), (1.30, y, 1.47), (1.29, y+.035, 1.45)], .006, 8)
     P(U.objet("cliquets", ACIER, .004, 2)); A["pieces"] = piece; return A

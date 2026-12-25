@@ -92,7 +92,7 @@ FEUILLES = cache(maille("feuilles", M["A"], np.concatenate(F), [PA, PB, TR], np.
 F2 = grille(len(R2), len(q2)); U, V = np.meshgrid(q2 / W, (R2 + H / 2) / H); G = np.stack([U, V], -1).reshape(-1, 2); Pp = np.stack(np.meshgrid(q2, R2), -1).reshape(-1, 2); DERNIERE = cache(maille("page258", M["B"], F2, [P258], None, G[F2.ravel()], Pp[F2.ravel()]), "page258.pc2")
 # pile fixe : la tranche des 85 premières feuilles, un dessus, un chant
 fx = M["fixes"]; nf = len(fx); V, F, AL = [], [], []
-for i in range(nf): b = len(V) * nq; V += [np.stack([fx[i, j, :, 0], np.full(nq, -H / 2), fx[i, j, :, 1]], -1) for j in (0, 1)]; F.append(grille(2, nq, b)); AL.append(np.full(nq - 1, teinte_feuille(i + 1)))
+for i in range(nf): b = len(V) * nq; V += [np.stack([fx[i, j, :, 0], np.full(nq, -H / 2 + K.DECAL[i + 1]), fx[i, j, :, 1]], -1) for j in (0, 1)]; F.append(grille(2, nq, b)); AL.append(np.full(nq - 1, teinte_feuille(i + 1)))
 PILE = maille("pile", np.concatenate(V), np.concatenate(F), [TR], None, None, None, np.concatenate(AL)); hautp = fx[-1, 0]; bout = fx[:, 0, -1]
 c = np.concatenate([hautp, bout[::-1]]); V = np.concatenate([np.stack([c[:, 0], np.full(len(c), y), c[:, 1] - 1e-5], -1) for y in (-H / 2, H / 2)]); CHANT = maille("chant", V, grille(2, len(c)), [papier("page_pile")], None, None, np.zeros((4 * (len(c) - 1), 2)))
 LIVRE = link(bpy.data.objects.new("livre", None)); PUPITRE = link(bpy.data.objects.new("pupitre", None))
@@ -108,15 +108,18 @@ GD = box("garde_droite", (W - .001, H - .001, .0002), (W / 2, 0, -EP * 1.05), GA
 for o in (CD, CG, DOSL, GD, GG): o.parent = LIVRE
 
 # ================================================================ pupitre : okoumé verni, filet de laiton, réglette de laiton qui retient le livre
-def okoume(nom, sens=0., teinte=(.62, .50, .40), rug=(.26, .30)):
-    m = pbr(nom, "okoume_veneer", .95, "Object", .6, rug, teinte, rot=sens); p = principled(m); p.inputs["Coat Weight"].default_value = .8; nt = m.node_tree; co = node(nt, "ShaderNodeTexCoord").outputs["Object"]; v = node(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 14., "Detail": 6.}).outputs[0]; d_ = image(nt, LIB + "/p5/laiton_doigts.jpg", mise(nt, co, 3.4))
-    nt.links.new(math_(nt, "ADD", ramp(nt, v, .3, .7, .10, .20), math_(nt, "MULTIPLY", d_, .16)), p.inputs["Coat Roughness"]); return m
-BOIS = okoume("okoume"); BOIS2 = okoume("okoume_chant", math.pi / 2, (.50, .39, .30))
+def okoume(nom, teinte=(.52, .40, .32), ech=1.7, chant=False):
+    """placage de la salle : textures du plan p5 (okoumé moiré), teinté, verni ; ech : fil plus serré qu'au plan p5"""
+    m = material(nom, (.25, .10, .04), .46); nt, L, p = tree(m); co = node(nt, "ShaderNodeTexCoord").outputs["Object"]; q = sep(nt, co); a, b = (q[1], q[2]) if chant else (q[0], q[1]); uv = node(nt, "ShaderNodeCombineXYZ", {0: math_(nt, "MULTIPLY_ADD", a, ech / 5.12, .37), 1: math_(nt, "MULTIPLY_ADD", b, ech / 2.048, .22)}).outputs[0]
+    col = image(nt, LIB + "/p5/bois_col.jpg", uv, False, "MIRROR"); fin = image(nt, LIB + "/p5/bois_fin.jpg", uv, True, "MIRROR"); c = mixc(nt, 1., col, teinte, "MULTIPLY"); c = mixc(nt, ramp(nt, fin, .25, .55, .30, 0.), c, (.045, .016, .007)); L.new(c, p.inputs["Base Color"]); L.new(c, p.inputs["Specular Tint"]); p.inputs["Specular IOR Level"].default_value = .55; p.inputs["Anisotropic"].default_value = .5
+    ruban = node(nt, "ShaderNodeTexNoise", {"Vector": node(nt, "ShaderNodeCombineXYZ", {0: math_(nt, "MULTIPLY", a, 1.6), 1: math_(nt, "MULTIPLY", b, 22.)}).outputs[0], "Scale": 1., "Detail": 2.5, "Distortion": .4}).outputs[0]; b0 = node(nt, "ShaderNodeBump", {"Height": ruban, "Distance": .0016, "Strength": 1.}); L.new(node(nt, "ShaderNodeBump", {"Height": fin, "Distance": .00008, "Strength": 1., "Normal": b0.outputs[0]}).outputs[0], p.inputs["Normal"])
+    p.inputs["Coat Weight"].default_value = 1.; v = node(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 9., "Detail": 5.}).outputs[0]; d_ = image(nt, LIB + "/p5/laiton_doigts.jpg", mise(nt, co, 4.1)); L.new(math_(nt, "ADD", ramp(nt, v, .3, .7, .15, .25), math_(nt, "MULTIPLY", d_, .14)), p.inputs["Coat Roughness"]); c0 = node(nt, "ShaderNodeBump", {"Height": node(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 8., "Detail": 1.5}).outputs[0], "Distance": .0007, "Strength": 1.}); L.new(node(nt, "ShaderNodeBump", {"Height": fin, "Distance": .000028, "Strength": 1., "Normal": c0.outputs[0]}).outputs[0], p.inputs["Coat Normal"]); return m
+BOIS = okoume("okoume"); BOIS2 = okoume("okoume_moulure", (.40, .29, .22), 2.1); BOIS3 = okoume("okoume_chant", (.40, .29, .22), 2.1, True)
 def laiton():
     m = material("laiton", (.95, .635, .185), .22, 1.); nt, L, p = tree(m); co = node(nt, "ShaderNodeTexCoord").outputs["Object"]; g = node(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 30., "Detail": 4.}).outputs[0]; d_ = image(nt, LIB + "/p5/laiton_doigts.jpg", mise(nt, co, 5.)); L.new(math_(nt, "ADD", ramp(nt, g, .3, .7, .16, .30), math_(nt, "MULTIPLY", d_, .14)), p.inputs["Roughness"]); L.new(mixc(nt, ramp(nt, g, .35, .75), (.95, .635, .185), (.78, .48, .13)), p.inputs["Base Color"]); return m
-LAITON = laiton(); YH, YB, XG, XD = .128, -.150, -.330, .330            # bords du plateau
-PL = [box("plateau", (XD - XG, YH - YB, .020), ((XG + XD) / 2, (YH + YB) / 2, -.010), BOIS, .0025, 4), box("baguette_haut", (XD - XG + .02, .016, .030), (0, YH + .008, -.009), BOIS2, .0055, 5), box("baguette_droite", (.016, YH - YB, .030), (XD + .008, (YH + YB) / 2, -.009), BOIS2, .0055, 5),
-      box("filet_haut", (XD - XG - .05, .0028, .002), (0, YH - .017, -.0006), LAITON, .0004, 2), box("filet_droit", (.0028, YH - YB - .06, .002), (XD - .026, (YH + YB) / 2, -.0006), LAITON, .0004, 2), box("reglette", (.42, .006, .017), (.02, -H / 2 - CH - .0062, .0085), LAITON, .0014, 4)]
+LAITON = laiton(); YH, YB, XG, XD = .106, -.190, -.340, .330            # bords du plateau
+PL = [box("plateau", (XD - XG, YH - YB, .020), ((XG + XD) / 2, (YH + YB) / 2, -.010), BOIS, .0025, 4), box("baguette_haut", (XD - XG + .02, .016, .030), (0, YH + .008, -.009), BOIS2, .0055, 5), box("baguette_droite", (.016, YH - YB, .030), (XD + .008, (YH + YB) / 2, -.009), BOIS3, .0055, 5),
+      box("filet_haut", (XD - XG - .05, .0028, .002), (0, YH - .0115, -.0006), LAITON, .0004, 2), box("filet_droit", (.0028, YH - YB - .06, .002), (XD - .026, (YH + YB) / 2, -.0006), LAITON, .0004, 2), box("reglette", (.36, .0045, .0062), (-.02, -H / 2 - CH - .0045, .0031), LAITON, .0016, 4)]
 for o in PL: o.parent = PUPITRE
 LIVRE.parent = PUPITRE; LIVRE.location, LIVRE.rotation_euler = (-.004, 0, EC + EP * 1.4), (0, 0, math.radians(-.9))
 PUPITRE.location, PUPITRE.rotation_euler = (0, .50, 1.10), (math.radians(E_("PENTE", 20.)), 0, 0)
@@ -127,12 +130,12 @@ def tube(nom, P, r, mat, n=16):
 def courbe(pts, n=40): C = np.asarray(pts, float); t = np.linspace(0, 1, n)[:, None]; m = len(C) - 1; return sum(math.comb(m, i) * (1 - t) ** (m - i) * t ** i * C[i] for i in range(m + 1))
 def tour(nom, prof, mat, n=48): pr = np.asarray(prof, float); t = np.arange(n + 1) * math.tau / n; V = np.concatenate([np.stack([r * np.cos(t), r * np.sin(t), np.full(n + 1, z)], -1) for r, z in pr]); return maille(nom, V, grille(len(pr), n + 1), [mat])
 NOIR = material("tige", (.022, .022, .024), .34, .5); EMAIL = material("email", (.86, .84, .78), .35)
-TETE, VISE = Vector((E_("LX", -.085), E_("LY", .120), E_("LZ", .275))), Vector((.095, -.012, 0)); PIED = Vector((-.205, YH + .006, .006))
-LP = [tour("socle", [(0, .012), (.015, .012), (.020, .010), (.0215, .005), (.0215, 0)], LAITON), tube("bras", courbe([PIED, PIED + Vector((-.01, .005, .20)), PIED + Vector((.02, .02, .36)), TETE + Vector((-.03, .02, .06)), TETE + (TETE - VISE).normalized() * .050]), .0042, LAITON)]; LP[0].location = PIED
+TETE, VISE = Vector((E_("LX", .300), E_("LY", .130), E_("LZ", .360))), Vector((.120, .0, 0)); PIED = Vector((.196, YH + .008, .006))
+LP = [tour("socle", [(0, .012), (.015, .012), (.020, .010), (.0215, .005), (.0215, 0)], LAITON), tube("bras", courbe([PIED, PIED + Vector((-.012, .006, .20)), PIED + Vector((-.01, .03, .42)), TETE + Vector((.01, .03, .12)), TETE + (TETE - VISE).normalized() * .050]), .0042, LAITON)]; LP[0].location = PIED
 AB = tour("abat_jour", [(.004, .058), (.016, .056), (.026, .046), (.036, .022), (.044, 0), (.0452, 0), (.0372, .023), (.027, .048), (.016, .0585), (.004, .0605)], LAITON); AI = tour("email", [(.0435, .0005), (.0354, .0222), (.0254, .0455), (.015, .0552), (0, .0555)], EMAIL)
 for o in (AB, AI): o.location = TETE; o.rotation_euler = (TETE - VISE).to_track_quat("Z", "Y").to_euler()
-MI = [tube("col_de_cygne", courbe([(x, YH + .010, 0), (x, YH + .012, .16), (x - .02, YH - .01, .28), (x - .06, YH - .10, .34)]), .0045, NOIR) for x in (.088, .262)] + [tour("embase", [(0, .014), (.010, .014), (.0125, .011), (.0135, 0)], NOIR) for _ in range(2)]
-for o, x in zip(MI[2:], (.088, .262)): o.location = (x, YH + .010, .006)
+MI = [tube("col_de_cygne", courbe([(x, YH + .010, 0), (x, YH + .012, .16), (x - .02, YH - .01, .28), (x - .06, YH - .10, .34)]), .0045, NOIR) for x in (.034, -.215)] + [tour("embase", [(0, .014), (.010, .014), (.0125, .011), (.0135, 0)], NOIR) for _ in range(2)]
+for o, x in zip(MI[2:], (.034, -.215)): o.location = (x, YH + .010, .006)
 for o in LP + [AB, AI] + MI: o.parent = PUPITRE
 bpy.context.view_layer.update(); MP = PUPITRE.matrix_world.copy(); ici = lambda *v: MP @ Vector(v)
 
@@ -140,17 +143,17 @@ bpy.context.view_layer.update(); MP = PUPITRE.matrix_world.copy(); ici = lambda 
 LAMPE = area(ici(*(TETE + (TETE - VISE).normalized() * .026)), ici(*VISE), .034, 1., (1., .80, .56), "ampoule", 160); LAMPE.data.shape = "DISK"; PW = E_("LAMPE", 7.0)
 w = bpy.data.worlds.new("salle"); S.world = w; nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == "BACKGROUND"); bg.inputs["Color"].default_value = (.055, .105, .22, 1); bg.inputs["Strength"].default_value = E_("NUIT", .16)
 def lum(o, diffuse=True, glossy=True): o.visible_camera = False; o.visible_diffuse, o.visible_glossy = diffuse, glossy; return o
-lum(area(ici(.35, 1.6, 1.3), ici(0, 0, 0), 2.2, E_("SALLE", 9.), (.34, .55, 1.), "salle_bleue", size_y=.9)); lum(area(ici(-1.6, -.5, 1.1), ici(0, 0, 0), 1.0, E_("COTE", 1.6), (.40, .58, 1.), "cote_bleu"))
+lum(area(ici(.35, 1.6, 1.3), ici(0, 0, 0), 2.2, E_("SALLE", 9.), (.34, .55, 1.), "salle_bleue", size_y=.9)); lum(area(ici(-1.2, -1.5, .85), ici(-.05, -.05, 0), .9, E_("COTE", 5.), (.40, .58, 1.), "cote_bleu"))
 CAM = camera(lens=75, fstop=E_("OUV", 4.5)); S.render.film_transparent = True
 
 
 def vue(f):
     """caméra dans le repère du pupitre : déjà en marche à la coupe, avance à peine, se pose"""
-    e = K.smooth(.18 + .82 * (f - 1) / (LAST - 1)) if f > 1 else K.smooth(.18 + .82 * (f - 1) / (LAST - 1)); d = lerp(E_("D0", .960), E_("D1", .885), e); az, el = math.radians(lerp(-9., -5.5, e)), math.radians(lerp(E_("EL", 47.), E_("EL", 47.) + 1., e)); c = Vector((lerp(.052, .066, e), lerp(.008, .006, e), .004)); return c + d * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))), c, e
+    t = (f - 1) / (LAST - 1); e = K.smooth(.16 + .84 * t) if t < 1 else 1.; e = (e - K.smooth(.16)) / (1 - K.smooth(.16)); d = lerp(E_("D0", .925), E_("D1", .845), e); az, el = math.radians(lerp(10.5, 8., e)), math.radians(lerp(E_("EL", 45.), E_("EL", 45.) + 1., e)); c = Vector((lerp(.060, .076, e), lerp(.012, .013, e), 0)); return c + d * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))), c, e
 
 
 def animate(f):
-    p, c, e = vue(f); aim(CAM, ici(*p), ici(*c), focus=ici(.13, lerp(.010, -.012, K.smooth((f - 12) / 12)), .001), roll=math.radians(lerp(-1.1, -.5, e)), shake=.35, f=f); k = K.smooth((f - K.F_LAMPE[0]) / (K.F_LAMPE[1] - K.F_LAMPE[0])); LAMPE.data.energy = PW * (1 + .20 * k); LAMPE.data.color = (1., lerp(.80, .765, k), lerp(.56, .49, k)); LAMPE.data.keyframe_insert("color", frame=f)
+    p, c, e = vue(f); aim(CAM, ici(*p), ici(*c), focus=ici(.13, lerp(.010, -.012, K.smooth((f - 12) / 12)), .001), roll=math.radians(E_("ROLL", 1.) * lerp(-3.6, -3., e)), shake=.35, f=f); k = K.smooth((f - K.F_LAMPE[0]) / (K.F_LAMPE[1] - K.F_LAMPE[0])); LAMPE.data.energy = PW * (1 + .20 * k); LAMPE.data.color = (1., lerp(.80, .765, k), lerp(.56, .49, k)); LAMPE.data.keyframe_insert("color", frame=f)
 
 
 if not os.environ.get("SANS_CALCUL"): run("n9b", LAST, animate, [CAM, LAMPE], blur=.5, bounces=(5, 3, 3, 4, 8), clamp_indirect=6.0)

@@ -117,6 +117,14 @@ for x in (-1.17, 1.17):
     for z in (-.255, 0., .255): lie(pose(BOUL, PLAQ, (x, -.018, z)), PLAQ)
 lie(box("levre", (2.44, .075, .075), (0, 0, 0), SOMBRE, .010), ROUL, (0, -.262, 1.452))
 for x in np.linspace(-1.12, 1.12, 9): pose(BOUL, ROUL, (x+rng.normal(0, .002), -.304, 1.455))
+def chevrons():
+    """bandes de sécurité jaunes et noires, usées, aux deux bouts de la lèvre"""
+    m = material("chevrons", (.5, .5, .5), .42, Coat_Weight=.2); nt, L, p = arbre_(m); o = coord(nt); q = sep(nt, o); k = M_(nt, "GREATER_THAN", M_(nt, "FRACT", M_(nt, "MULTIPLY", M_(nt, "ADD", q[0], q[2]), 7.6)), .5); u = ramp(nt, bruit(nt, o, 46., 6, 0, .62), .56, .64); c = mixc(nt, k, (.022, .022, .023), (.66, .36, .015)); c = mixc(nt, M_(nt, "MULTIPLY", u, .85), c, (.10, .075, .055)); L.new(mixc(nt, ramp(nt, bruit(nt, o, 5., 4), .35, .75, 0, .55), c, (.20, .135, .09)), p.inputs["Base Color"]); return m
+CHEV = chevrons()
+for sg in (-1, 1): lie(box("bande", (.50, .006, .062), (0, 0, 0), CHEV, .001), ROUL, (sg*.955, -.3005, 1.452))
+for sg in (-1, 1):                                                     # ouïes d'aération et loquets de part et d'autre du nom
+    for i in range(5): lie(box("ouie", (.21, .010, .011), (0, 0, 0), CAOUT, .003), PLAQ, (sg*.955, -.0135, -.205+i*.026))
+    lie(box("loquet", (.030, .018, .085), (0, 0, 0), ACIERB, .005), PLAQ, (sg*.735, -.020, -.215))
 # ---- phares : boîtier, parabole, verre strié, diodes
 LUEUR = bpy.data.materials.new("diode"); LUEUR.use_nodes = True; nt = LUEUR.node_tree; nt.nodes.clear(); e = node(nt, "ShaderNodeEmission", {"Color": (1, .86, .66, 1), "Strength": E_("PHARE", 26)}); nt.links.new(e.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0])
 for sg in (-1, 1):
@@ -169,15 +177,15 @@ def bord_g(y): return XG+.018*fnoise(y*0+1.7, y, 3.1, 8, 3)*2
 def z_tapis(X, Y, fin=True):
     d = X-bord_d(Y); g = bord_g(Y)-X; z = NIV+.0050*fnoise(X, Y, 3.0, 1, 3)+(.0095*fnoise(X, Y, 42., 2, 2)+.0060*fnoise(X, Y, 120., 3, 2) if fin else 0); t = np.clip(d/.075, 0, 1); z = z*(1-t)+(-.052+.010*fnoise(X, Y, 30., 7, 2))*t; u = np.clip((g+.012)/.028, 0, 1); return z*(1-u)+(-.004)*u
 def reflet_vapeur(m, k=1.):
-    """l'acier reflète la vapeur claire au-dessus de l'enrobé (la vapeur elle-même est faite à la finition) : lueur vue seulement par les rayons réfléchis venus de plus de 25 cm"""
-    nt, L, p = arbre_(m); lp = node(nt, "ShaderNodeLightPath"); o = monde(nt); a = M_(nt, "MULTIPLY", lp.outputs["Is Glossy Ray"], M_(nt, "GREATER_THAN", lp.outputs["Ray Length"], .25)); n = ramp(nt, bruit(nt, etire(nt, o, (1., 1.6, 1.)), 1.7, 3.), .30, .72, .35, 1.45); L.new(M_(nt, "MULTIPLY", M_(nt, "MULTIPLY", a, n), k*E_("VREF", .085)), p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = (.95, .97, 1., 1); m.cycles.emission_sampling = "NONE"; return m
+    """l'acier reflète la vapeur claire au-dessus de l'enrobé (la vapeur elle-même est faite à la finition) : lueur vue seulement par les rayons réfléchis, plus forte avec la distance"""
+    nt, L, p = arbre_(m); lp = node(nt, "ShaderNodeLightPath"); o = monde(nt); a = M_(nt, "MULTIPLY", lp.outputs["Is Glossy Ray"], ramp(nt, lp.outputs["Ray Length"], .10, 1.7)); n = ramp(nt, bruit(nt, etire(nt, o, (1., 1.6, 1.)), 1.7, 3.), .30, .72, .35, 1.45); L.new(M_(nt, "MULTIPLY", M_(nt, "MULTIPLY", a, n), k*E_("VREF", .080)), p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = (.95, .97, 1., 1); m.cycles.emission_sampling = "NONE"; return m
 def bitume():
     """film de bitume chaud : noir brun, brillant, gras"""
     m = material("bitume", (.0085, .0078, .0074), .30, Specular_IOR_Level=.62, Coat_Weight=.0); nt, L, p = arbre_(m); o = monde(nt); r = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; n = bruit(nt, o, 260., 3.); g = bruit(nt, o, 7., 3.)
     L.new(mixc(nt, ramp(nt, r, .955, .985), mixc(nt, r, (.0075, .0068, .0064), (.017, .0145, .0125)), (.070, .058, .046)), p.inputs["Base Color"]); L.new(M_(nt, "ADD", ramp(nt, g, .32, .68, .12, .28), M_(nt, "MULTIPLY", r, .10)), p.inputs["Roughness"]); L.new(relief(nt, n, .0007, .8), p.inputs["Normal"]); return m
 BITUME = reflet_vapeur(bitume())
 def mastic():
-    m = material("mastic", (.0075, .0070, .0066), .45); nt, L, p = arbre_(m); o = monde(nt); n = node(nt, "ShaderNodeTexVoronoi", {"Vector": o, "Scale": 330.}, feature="SMOOTH_F1").outputs[0]; n2 = bruit(nt, o, 700., 3.); L.new(relief(nt, M_(nt, "MULTIPLY_ADD", n2, .5, M_(nt, "SUBTRACT", 1., n)), .0028, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .24, .50), p.inputs["Roughness"]); return m
+    m = material("mastic", (.0075, .0070, .0066), .45); nt, L, p = arbre_(m); o = monde(nt); n = node(nt, "ShaderNodeTexVoronoi", {"Vector": o, "Scale": 330.}, feature="SMOOTH_F1").outputs[0]; n2 = bruit(nt, o, 700., 3.); L.new(relief(nt, M_(nt, "MULTIPLY_ADD", n2, .5, M_(nt, "SUBTRACT", 1., n)), .0028, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .16, .36), p.inputs["Roughness"]); return m
 def compacte():
     """voie déjà compactée : fermée, fine, humide par plaques"""
     m = material("compacte", (.016, .0155, .015), .4); nt, L, p = arbre_(m); o = monde(nt); F = tex_files("asphalt_02"); uv = etire(nt, o, (1/1.6,)*3); d = image(nt, F["disp"], uv); c = image(nt, F["diff"], uv, False); v = node(nt, "ShaderNodeTexVoronoi", {"Vector": o, "Scale": 150.}, feature="SMOOTH_F1").outputs[0]
@@ -186,7 +194,7 @@ def compacte():
 MAST = reflet_vapeur(mastic()); xs = np.linspace(XG-.03, XD+.12, int(460*Q)); ys = np.r_[progr(-.9, .1, .010, .0040), progr(.1, 3.2, .0042, .012)[1:], progr(3.2, 9., .012, .09)[1:], progr(9., 70, .10, 2.)[1:]]; grille("tapis", xs, ys, z_tapis, MAST); grille("tapis_av", np.linspace(XG-.03, XD+.12, 40), np.linspace(-2.6, -.89, 60), lambda X, Y: z_tapis(X, Y, False), MAST)
 VOIE = reflet_vapeur(compacte(), .8); grille("voie", np.linspace(-4.75, XG+.01, 160), np.r_[np.linspace(-3.2, -1.5, 20), progr(-1.45, 9, .02, .10), progr(9.1, 170, .12, 4.)], lambda X, Y: .0022*fnoise(X, Y, 1.1, 21, 3)-.0005, VOIE); grille("voie_loin", np.linspace(XG, XD+.05, 8), np.linspace(9.5, 170, 60), lambda X, Y: X*0+.001, VOIE)
 # ---- latérite des accotements
-LATE = pbr("laterite", "red_laterite_soil_stones", 2.0, coords="Object", normal=1.2, bump=.012, rough=(.08, .92), tint=(.92, .80, .74))
+LATE = pbr("laterite", "red_laterite_soil_stones", 2.0, coords="Object", normal=1.2, bump=.012, rough=(.08, .92), tint=(.84, .98, .82))
 def z_dr(X, Y): return -.052+.030*fnoise(X, Y, 1.3, 31, 4)*np.clip((X-1.1)/.5, .1, 1)+.012*fnoise(X, Y, 14., 32, 3)+np.clip((X-3.2)/6, 0, 1)**1.5*1.1+.5*np.clip((X-9)/14, 0, 2)
 def z_ga(X, Y): return -.05+.035*fnoise(X, Y, .9, 33, 4)+.010*fnoise(X, Y, 11., 34, 3)-.10*np.clip((-X-4.8)/1.2, 0, 1)+.25*np.clip((-X-7)/10, 0, 2)
 grille("acc_d", np.r_[progr(XD+.03, 4, .008, .05), progr(4.05, 30, .08, 1.2)], np.r_[np.linspace(-40, -1, 60), progr(-.95, 9, .015, .07), progr(9.1, 150, .1, 4)], z_dr, LATE); grille("acc_g", np.r_[-progr(4.70, 9, .04, .12)[::1], ][::-1], np.r_[np.linspace(-40, 1.8, 60), progr(1.9, 14, .03, .12), progr(14.2, 150, .15, 4)], z_ga, LATE)
@@ -292,9 +300,18 @@ def animate(f):
     CACHE.location = (0, .02, .1) if f >= 75 else (0, 0, -3.); CACHE.rotation_euler = (math.radians(120), 0, 0)
     (x, y, z), pit, yaw = K.camera(f); d = K.tremble(f); a, b = math.radians(pit)+d[2], math.radians(yaw)+d[3]; o = Vector((x+d[0], y, z+d[1])); v = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), math.sin(a)))
     aim(C, o, o+v*10, focus=K.point(f), roll=d[4]+.004); ROUL.location = (K.X0, K.y_axe(f), .0006*math.sin(f*2.4)); TAMB.rotation_euler = (K.angle(f), 0, 0)
+for f in range(1, K.LAST+1): S.render.motion_blur_shutter = K.obturateur(f); S.render.keyframe_insert("motion_blur_shutter", frame=f); C.data.dof.aperture_fstop = K.diaphragme(f); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
 S.render.film_transparent = True                                       # ciel recalculé sans bruit à la finition
 VUE = os.environ.get("VUE")
 if VUE:                                                                # vues de contrôle
     P = {"face": ((K.X0, 1.6, 1.75), (K.X0, 4, 1.72), 35), "contact": ((-.6, 2.3, .35), (.1, 3.6, .1), 50), "cote": ((4.5, .5, 1.8), (0, 4, 1.1), 35), "dessus": ((0, .2, 1.2), (0, .8, 0), 35), "gauche": ((0, -.4, .14), (-5, 9, 1.6), 50), "droite": ((0, -.4, .14), (4.5, 9, 1.4), 40)}[VUE]
     def animate(f): aim(C, P[0], P[1], lens=P[2], focus=(Vector(P[1])-Vector(P[0])).length); C.data.dof.aperture_fstop = 8; ROUL.location = (K.X0, 4.0, 0); TAMB.rotation_euler = (1.0, 0, 0)
-run("n4", K.LAST, animate, [C, ROUL, TAMB, CACHE], blur=.5, bounces=(5, 2, 3, 3, 6), clamp_indirect=6.)
+def avant(out):
+    """carte d'ombre du feuillage vue du soleil, une seule fois, sans la machine (son ombre est ajoutée à la finition)"""
+    p = os.path.join(N4, "soleil")
+    if os.path.exists(p+".exr") and not os.environ.get("SOLEIL_NEUF"): return
+    L_ = [o for o in bpy.data.objects if o.parent is not None and (o.parent == ROUL or o.parent == CAB or o.parent == TAMB or o.parent == PLAQ or (o.parent.parent is not None))]+[RF]
+    for o in L_: o.hide_render = True
+    sun_map(K.SOLEIL, (0, 26, 2), 62, p, 2400)
+    for o in L_: o.hide_render = False
+run("n4", K.LAST, animate, [C, ROUL, TAMB, CACHE], blur=.5, before=None if VUE else avant, bounces=(5, 2, 3, 3, 6), clamp_indirect=6.)
