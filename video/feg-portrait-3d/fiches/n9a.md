@@ -1,5 +1,11 @@
 # n9a « Porter la voix » : 107 images (4,458 s ; dans le film de 58,708 à 63,167 s)
 
+**Mise à jour du 25/12, 14 h 05 (dernière décision ; elle passe avant tout le reste).** Vos images de 10:39 (1, 107) et l'essai de mouvement montrent une très belle salle. Trois défauts restent, à traiter dans cet ordre, puis c'est fini :
+1. **Son crâne lisse et brillant** : c'est ce qui trahit le plus la 3D, et ce n'est pas lui. Cheveux ras, courts, gris argentés sur les côtés et la nuque (duvet dense, relief fin, bord doux sur la nuque et derrière l'oreille), peau mate. Jamais de profil ni de visage.
+2. **Les lumières font une veillée aux bougies** : petits points orange réguliers. Il faut de grands disques flous (18 à 40 pixels en 1600 de large), **vert clair laiteux**, tailles et forces inégales, par petits groupes ; le sien, sur le pupitre, doré, s'allume le dernier (image 95). Même flou de la salle du début à la fin.
+3. **Le logo lumineux de la FEG au fond de la salle** : absent des images de 10:39. Au-dessus du dernier rang, lisible malgré le flou de l'image 6 à la fin (fichier déjà utilisé ailleurs : voir `plans/n9b_textures.py`). C'est lui qui dit « Fédération des Entreprises du Gabon ».
+Le veston : col, couture d'épaule, fente ; pas un pull. Pupitre plus sombre, moins rose.
+
 **Mise à jour du 25/12, 10 h 30 (second jury et votre essai de 10:18 ; elle passe avant tout le reste).** Le plan a trouvé son image : lui, de dos, devant une salle floue. La règle : **garder l'optique de l'image 1 jusqu'au bout.** Vers l'image 97 la salle redevient presque nette et l'on voit des mannequins, tous dans la même pose. Donc :
 1. Même flou du début à la fin (ouverture plus grande si la caméra recule) : aucun visage, aucun buste lisible. Les anneaux deviennent de grands disques inégaux, coupés en amande vers les bords.
 2. L'onde vient du fond vers lui (10 h 20) : irrégulière, par petits groupes, jamais une grille ; disques **vert clair laiteux**, le sien doré.

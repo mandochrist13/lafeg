@@ -1,4 +1,4 @@
-"""Plan n1 « Le nom sur la pierre » : COLAS GABON / GROUPE BOUYGUES gravés au-dessus de la grande porte, vue du dehors ; le soleil taille les lettres, la grue recule. (24 i/s, 96 images)
+"""Plan n1 « Le nom sur la pierre » : COLAS GABON gravé au-dessus de la grande porte, vue du dehors ; le soleil descend et creuse les lettres, la grue recule. (24 i/s, 96 images)
 Géométrie, caméra, soleil : n1_commun.py. Relief des pierres et des lettres : n1_prep.py (à lancer une fois) → lib/n1/. Porte : celle du plan 2 (n1_formes.py).
 
 DEUX PASSES par image, mélangées par n1_fini.py : <dossier>/soleil/%04d.exr (le soleil seul, partout) puis <dossier>/%04d.exr (le ciel seul).
@@ -106,7 +106,14 @@ box("haut", (32, .5, 5), (0, YW + .27, 12.55 + 2.5), MORTIER); box("noir", (9, .
 
 # ================================================================ la porte et le sol
 VD, VG = vantail(1), vantail(-1)
-SOL = sol_mouille("sol", (.80, .70, .56), sec=(.40, .72), eau=.60); TERRE = material("terre", (.055, .046, .034), .95)
+def laterite(m, k, y0=-60.0, y1=-50.0):
+    """poussière rouge du pays, par plaques ; plus dense de y0 vers y1"""
+    t = m.node_tree; p = principled(m); src = p.inputs["Base Color"].links[0].from_socket; pos = nd(t, "ShaderNodeNewGeometry").outputs["Position"]; a = nd(t, "ShaderNodeTexNoise", {"Vector": pos, "Scale": .8, "Detail": 7.0, "Roughness": .62}).outputs[0]; b = nd(t, "ShaderNodeTexNoise", {"Vector": pos, "Scale": 14.0, "Detail": 4.0}).outputs[0]
+    y = nd(t, "ShaderNodeMapRange", {0: nd(t, "ShaderNodeSeparateXYZ", {0: pos}).outputs[1], 1: y0, 2: y1, 3: .45, 4: 1.0}).outputs[0]; f = nd(t, "ShaderNodeMapRange", {0: nd(t, "ShaderNodeMath", {0: b, 1: .34, 2: a}, operation="MULTIPLY_ADD").outputs[0], 1: .56, 2: .82, 3: .10 * k, 4: k}).outputs[0]
+    q = nd(t, "ShaderNodeMix", {}, data_type="RGBA"); t.links.new(nd(t, "ShaderNodeMath", {0: f, 1: y}, operation="MULTIPLY").outputs[0], q.inputs[0]); t.links.new(src, q.inputs[6]); q.inputs[7].default_value = (.190, .078, .036, 1); t.links.new(q.outputs[2], p.inputs["Base Color"]); return m
+
+
+SOL = laterite(sol_mouille("sol", (.80, .70, .56), sec=(.40, .72), eau=.60), .62, -9.0, -3.2); TERRE = material("terre", (.112, .056, .032), .95)
 dalles("parvis", -14.0, 14.0, -21.5, G.YP - .02, 0.0, SOL, n=(7, 5, 1), creux=False); dalles("palier", -14.0, 14.0, G.YP + .50, .30, ZP, SOL, graine=6, creux=False)
 x = np.r_[-14.0, np.cumsum(rng.uniform(1.25, 1.95, 24)) - 14.0]; x = x[x < 15.5]; n = len(x) - 1
 C = np.c_[(x[1:] + x[:-1]) / 2, np.full(n, G.YP + .25) + rng.normal(0, .006, n), np.full(n, ZP - .15) + rng.normal(0, .003, n)]; H = np.c_[(x[1:] - x[:-1]) / 2 - .008, np.full(n, .262), np.full(n, .15)]
@@ -120,7 +127,7 @@ from mathutils import Matrix, Euler
 def modeles(aid):
     """objets d'un modèle Poly Haven, échelle appliquée ; renvoie [(objet, hauteur)]"""
     O = []
-    for o in sorted((o for o in ph_model(aid, "1k").values() if o.type == "MESH"), key=lambda o: o.name):
+    for o in sorted((o for o in ph_model(aid, "1k").values() if o.type == "MESH" and "geometry_nodes" not in o.name and not o.name.endswith(("LOD1", "LOD2", "LOD3"))), key=lambda o: o.name):
         M = o.matrix_basis.copy(); M.translation = (0, 0, 0); o.data.transform(M); o.matrix_basis = Matrix(); b = np.array([list(c) for c in o.bound_box]); O.append((o, b[:, 2].max() - max(0, b[:, 2].min())))
         for m in o.data.materials:
             for q in (m.node_tree.nodes if m and m.use_nodes else ()):
@@ -144,11 +151,16 @@ def joint(x, z):
     q = NOEUDS[np.argmin(np.hypot(NOEUDS[:, 0] - x, (NOEUDS[:, 1] - z) * 1.6))]; return float(q[0]), float(q[1])
 
 
-FOUG = modeles("fern_02"); HERBE = modeles("grass_medium_01"); MAUV = modeles("weed_plant_02"); ARB = modeles("shrub_04"); P = []
-for i, (x, z, t) in enumerate(((-7.3, 8.3, .42), (-9.7, 6.8, .50), (-11.6, 8.1, .36), (-3.2, 5.5, .34), (3.5, 4.9, .40), (8.9, 7.4, .46), (10.7, 5.0, .52), (12.1, 8.4, .40), (-12.4, 3.7, .55), (-3.7, 2.6, .30), (4.4, 2.2, .36), (9.6, 2.9, .44), (5.1, 6.3, .26), (-5.0, 6.75, .30), (-8.4, 3.0, .38), (6.9, 10.1, .34), (-1.4, 9.7, .26), (3.0, 10.6, .30))):
-    x, z = joint(x, z); P.append((x, YW - .012, z + .012, t, tourne(math.radians(r_.uniform(48, 68)), r_.uniform(0, 6.28), r_.uniform(-.25, .25)), i))
-P += [(-1.93, YW + .012, 9.235, .20, tourne(1.05, 1.0, .1), 2), (4.80, YW + .01, 7.76, .24, tourne(1.0, 2.0, -.2), 3), (-4.80, YW + .01, 8.79, .20, tourne(.95, 4.0, .2), 1), (R + .33, YW + .0, 6.05, .26, tourne(1.0, 3.0, -.3), 2)]
-for s in (-1, 1): P += [(s * (G.CF_X + .15), YW - .05, 7.02, .34, tourne(.7, 1.2 + s, 0), 1), (s * (G.CF_X + 1.7), YW - .06, 7.02, .28, tourne(.8, 2.2 + s, 0), 2)]
+DX0, DX1, DZ0, DZ1 = G.DALLE; FOUG = modeles("fern_02"); HERBE = modeles("grass_medium_01"); MAUV = modeles("weed_plant_02"); ARB = modeles("shrub_04"); P = []
+def fougere(x, z, t, n=1, y=None):
+    """touffe de fougères : une grande et ses petites, dans le même joint"""
+    if y is None: x, z = joint(x, z)
+    for i in range(n): k = len(P); u = 0 if i == 0 else r_.normal(0, .26 * t / .4); P.append((x + u, (YW + .02) if y is None else y, z + .004 + (abs(u) * .1 if y is None else 0), t * (1 if i == 0 else r_.uniform(.35, .75)), tourne(math.radians(r_.uniform(26, 46) if y is None else r_.uniform(8, 26)), r_.uniform(0, 6.28), r_.uniform(-.4, .4)), int(r_.integers(0, 4)) + k * 0))
+
+
+for q in ((-10.3, 7.2, .46, 3), (-12.9, 4.6, .40, 2), (-3.5, 5.7, .24, 1), (3.7, 5.25, .26, 2), (10.9, 5.9, .42, 3), (12.7, 7.9, .34, 1), (4.35, 3.1, .22, 1), (-9.2, 9.0, .28, 1), (9.4, 3.3, .34, 2), (-2.75, 3.3, .18, 1)): fougere(*q)
+P += [(-1.93, YW + .015, DZ1 - .004, .19, tourne(.62, 1.0, .1), 2), (-2.05, YW + .015, DZ1 - .004, .11, tourne(.72, 2.4, -.2), 0), (DX1 + .02, YW + .01, 7.86, .20, tourne(.7, 2.0, -.2), 3), (R + .33, YW + .01, 6.05, .20, tourne(.7, 3.0, -.3), 2)]
+for s_, u, t, n in ((-1, .30, .36, 3), (-1, 1.75, .20, 1), (1, 1.50, .30, 2), (1, .12, .16, 1)): fougere(s_ * (G.CF_X + u), 7.00, t, n, YW - .06)
 semer("fougeres", FOUG, P); P = []
 for i in range(150):                                                                                                      # herbes : pied du mur et des contreforts, marche, joints du dallage, glacis
     k = r_.random(); a = (r_.normal(0, .20), r_.normal(0, .20), r_.uniform(0, 6.28))
@@ -159,7 +171,7 @@ for i in range(150):                                                            
     elif k < .60: P.append((r_.uniform(-13, 13), G.YP - .03 - abs(r_.normal(0, .02)), -.015, r_.uniform(.06, .22), a, i))
     elif k < .80: P.append((r_.uniform(-11, 11), r_.uniform(-16, -3.4), -.02, r_.uniform(.03, .08), a, i))
     else: s = r_.choice((-1, 1)); u = r_.random(); P.append((s * (G.CF_X + u * G.CF_L), YW - .04 - abs(r_.normal(0, .05)), 7.03, r_.uniform(.06, .20), a, i))
-for x, z in ((-4.2, 9.24), (-3.1, 9.24), (-.9, 9.24), (.4, 9.24), (1.7, 9.24), (2.9, 9.24), (4.1, 9.24), (-2.6, 7.215), (3.3, 7.215), (-6.3, 7.76), (6.4, 9.24)): P.append((x + r_.normal(0, .1), YW - .004, z, r_.uniform(.07, .16), tourne(r_.uniform(.5, 1.1), r_.uniform(0, 6.28), r_.uniform(-.5, .5)), int(r_.integers(0, 99))))
+for x, z in ((-4.3, DZ1), (-3.0, DZ1), (.55, DZ1), (.75, DZ1), (2.9, DZ1), (3.1, DZ1), (4.4, DZ1), (-3.6, DZ0), (3.3, DZ0), (3.5, DZ0), (-6.3, 7.76), (DX0 - .03, 8.1), (DX1 + .03, 8.4), (-8.7, 5.7), (-8.5, 5.7), (10.2, 7.2), (3.1, 4.3)): P.append((x + r_.normal(0, .1), YW - .004, z, r_.uniform(.07, .16), tourne(r_.uniform(.5, 1.1), r_.uniform(0, 6.28), r_.uniform(-.5, .5)), int(r_.integers(0, 99))))
 semer("herbes", HERBE, P); P = []
 for i in range(34):
     x = r_.choice((-1, 1)) * r_.uniform(R + .3, 13); y = YW - .07 - abs(r_.normal(0, .05)); y -= (G.CF_P * .99) if G.CF_X - .1 < abs(x) < G.CF_X + G.CF_L + .1 else 0; P.append((x, y, ZP - .01, r_.uniform(.10, .30), (r_.normal(0, .15), r_.normal(0, .15), r_.uniform(0, 6.28)), i))
@@ -186,10 +198,13 @@ def racine(x, z, a, lon, r0, r, S_, niveau=0):
     S_.append(tube(P, Q))
 
 
-FIG = (6.42, 8.79); PR = []; r2 = np.random.default_rng(77)
+FIG = (8.75, 8.06); PR = []; r2 = np.random.default_rng(77)
 for a, l, q in ((-1.35, 2.3, .034), (-1.95, 1.7, .026), (-.75, 1.3, .020), (-2.6, .8, .014)): racine(FIG[0], FIG[1] + .01, a, l, q, r2, PR)
 V, F = solide(PR); maille("racines", V, F, ECORCE)
 semer("figuier", ARB, [(FIG[0] + dx, YW - .01, FIG[1] + .02, h, tourne(p, s, c), i) for i, (dx, h, p, s, c) in enumerate(((0, .95, .55, 1.0, .15), (.05, .75, .85, 2.6, -.45), (-.05, .70, .75, 4.0, .55), (.02, .50, 1.15, 5.0, 0)))])
+
+z = ZP + 1.30; b = min((q for q in JO["pierres"] if q[2] < z + .12 < q[3]), key=lambda q: abs((q[0] + q[1]) / 2 - 3.6)); x = (b[0] + b[1]) / 2 + .05; y = YW - float(relief(np.array([x]), np.array([z + .12]))[0]) - .004      # anneau de fer pour les chevaux : la seule mesure humaine
+V, F = solide([boite((x, y - .006, z + .125), (.052, .010, .070), .004), tore((x, y - .018, z + .125), .034, .0105, (0, -1, 0), (1, 0, 0), 20, 8), tore((x + .004, y - .046, z), .112, .0118, (math.cos(.16), -math.sin(.16), 0), (.02, .06, 1), 40, 10)] + [clou((x + a, y - .016, z + .125 + c), .010) for a in (-.036, .036) for c in (-.052, .052)]); maille("anneau", V, F, FER); print("INFO anneau", round(x, 2), round(y, 3), round(z, 2), flush=True)
 
 FEU = [material("feuille", (.16, .075, .030), .62, Thin_Wall=True, Subsurface_Weight=.45, Subsurface_Radius=(1.0, .55, .25)), material("feuille2", (.21, .125, .045), .60, Thin_Wall=True, Subsurface_Weight=.45, Subsurface_Radius=(1.0, .6, .3))]; parts = [[], []]
 for i in range(130):                                                                                                      # feuilles mortes poussées contre la marche, le mur et la porte
@@ -203,7 +218,6 @@ a = r_.uniform(0, 6.28, n); rot = np.zeros((n, 3, 3)); rot[:, 0, 0] = rot[:, 1, 
 CIEL = hdri("drackenstein_quarry_puresky", rot=-133 - 33.5, strength=float(os.environ.get("CF", ".42"))); t = CIEL.node_tree; bg = next(n for n in t.nodes if n.type == "BACKGROUND"); s = bg.inputs[0].links[0].from_socket
 t.links.new(nd(t, "ShaderNodeVectorMath", {0: s, 1: (4, 4, 4)}, operation="MINIMUM").outputs[0], bg.inputs[0])                # le disque du soleil photographié est écrêté : il est donné par la passe soleil
 SOLEIL = sun(G.SOLEIL, 21.0, (1, .57, .28), .55)
-a, e = math.radians(50), math.radians(15); LAME = sun((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)), 21.0, (1, .57, .28), .55, "lame"); PORTE = collection("porte", [VD, VG] + list(VD.children) + list(VG.children)); LAME.light_linking.receiver_collection = PORTE     # second soleil, qui n'éclaire que la porte : la finition n'en garde qu'un trait sur le joint
 
 # ================================================================ mouvement et rendu
 C_ = camera(lens=G.FOCALE, clip=(.05, 400))
@@ -214,4 +228,4 @@ def animate(f):
 print("INFO sommets : %d k, polygones : %d k" % (sum(len(o.data.vertices) for o in S.objects if o.type == "MESH") // 1000, sum(len(o.data.polygons) for o in S.objects if o.type == "MESH") // 1000), flush=True)
 ARGS = list(sys.argv); A = parse(); OUT = A.out or os.path.join(ROOT, "epreuves", "n1")
 S.world = None; sys.argv += ["--out", OUT + "/soleil", "--spp", str(max(4, int(round(A.spp * .5))))]; run("n1 soleil", G.LAST, animate, [C_], bounces=(2, 2, 1, 1, 5))
-S.world = CIEL; SOLEIL.data.energy = LAME.data.energy = 0; sys.argv[:] = ARGS; run("n1", G.LAST, animate, [C_], bounces=(3, 3, 1, 1, 5))
+S.world = CIEL; SOLEIL.data.energy = 0; sys.argv[:] = ARGS; run("n1", G.LAST, animate, [C_], bounces=(3, 3, 1, 1, 5))

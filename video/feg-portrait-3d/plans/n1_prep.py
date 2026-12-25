@@ -138,6 +138,9 @@ def vieillir(M, graine=1, base=True, sources=(), mousse=1.0, coul=1.0, bas=0.0, 
     hum = np.clip(.10 + .9 * np.exp(-np.maximum(Y - bas, 0) / 1.0) * base + .7 * eau, 0, 1); mo = bruit(Z, .55, .42, g + 9, 5, .62); gr = bruit(Z, .016, .016, g + 10, 2); jj = np.maximum(M.j, lisse(-cav, .35, 1) * .7); mj = lisse(mo + .50 * jj + .16 * hum + .16 * (gr - .5), .93, 1.10) * mousse
     vert = (np.array([.060, .066, .022], f32) + np.array([.035, .030, .004], f32) * lisse(t2, .4, .7)[..., None]) * (.35 + 1.25 * gr)[..., None]; c += (vert - c) * (mj * .88)[..., None]; M.h += mj * (.003 + .009 * gr) * (Z.p < .02)
     if base: p = np.exp(-np.maximum(Y - bas, 0) / .55) * (.55 + .7 * mo); c *= 1 - np.clip(p, 0, .75)[..., None] * (1 - np.array([.40, .36, .30], f32))                                           # pied de mur noirci par la terre
+    if base:                                                                                                                  # latérite : la pluie éclabousse le premier mètre du mur
+        d = np.maximum(Y - max(bas, G.ZP), 0); e1 = bruit(Z, .50, .30, g + 14, 4, .6); e2 = bruit(Z, .040, .034, g + 15, 3, .6); e3 = bruit(Z, 1.9, .9, g + 16, 2)
+        la = np.clip(np.exp(-(d / (.26 + .40 * e3)) ** 1.5) * (.30 + 1.0 * e1), 0, 1); ec = lisse(e2 + .50 * np.exp(-d / .45) - .22 * (1 - e1), .74, .88) * (1 - lisse(d, .9, 1.35)); k = np.clip(.74 * la * (.6 + .6 * fin) + .58 * ec, 0, .86)[..., None]; c += (np.array([.275, .098, .040], f32) * (.65 + .7 * fin)[..., None] - c) * k
     M.mousse = mj; return M
 
 
@@ -216,14 +219,14 @@ def dalle(p=.0015, pas=.0045):
     Z = Zone(DX0, DX1, DZ0, DZ1, p); M = Mur(Z, -.036); X, Y = Z.XZ(); r = np.random.default_rng(71)
     # --- tracé des lettres
     T_ = np.zeros((Z.H, Z.W), f32); infos = {}
-    for lig, (txt, (z, cap), lon, gr) in enumerate((("COLAS GABON", G.LIG1, G.LARG1, 640), ("GROUPE BOUYGUES", G.LIG2, G.LARG2, 700))):
+    for lig, (txt, (z, cap), lon, gr) in enumerate((("COLAS GABON", G.LIG1, G.LARG1, 640),)):
         P, w, air = lettres(txt, cap, lon, gr, p); print("  %s : %.2f m, blanc %.2f capitale" % (txt, w, air)); infos[txt] = [(c, x0, x0 + (a.shape[1] - 4) * k) for c, x0, a, k in P]
         for c, x0, a, k in P:
             ch = a.shape[0] / 1.4; dy, dx, rot = r.normal(0, .0022), r.normal(0, .0020), r.normal(0, .0016); xm = x0 + a.shape[1] * k / 2                                                            # la main du graveur
             u = ((X - x0 - dx + (Y - z) * rot) / k + 2 - .5).astype(f32); v = (1.2 * ch - (Y - z - dy - (X - xm) * rot) / k - .5).astype(f32); b = cv2.GaussianBlur(a, (0, 0), .35 * p / k) if p / k > 1 else a
             T_ = np.maximum(T_, cv2.remap(b, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0))
-    # --- joint entre les deux pierres : dans le blanc entre les mots, et entre deux lettres de la seconde ligne
-    A, B_ = infos["COLAS GABON"], infos["GROUPE BOUYGUES"]; k = [c for c, _, _ in A].index("S"), 5; g0, g1 = max(A[k[0]][2], B_[k[1]][2]), min(A[k[0] + 1][1], B_[k[1] + 1][1]); xj = (g0 + g1) / 2; print("  joint x = %.3f (blanc %.3f..%.3f)" % (xj, g0, g1))
+    # --- joint entre les deux pierres : dans le blanc entre les mots
+    A = infos["COLAS GABON"]; k = [c for c, _, _ in A].index("S"); g0, g1 = A[k][2], A[k + 1][1]; xj = g0 + (g1 - g0) * .54; print("  joint x = %.3f (blanc %.3f..%.3f)" % (xj, g0, g1))
     json.dump(dict(lettres=infos, joint=xj), open(L + "/inscription.json", "w"))
     # --- la pierre elle-même : photo recousue par plaques aux contours irréguliers
     P = photo("C"); q = P.rects[0]; e = 1.22; cw, chh = (q[2] - q[0]) * P.larg * e, (q[3] - q[1]) * P.larg * e; col = np.zeros((Z.H, Z.W, 3), f32); hau = np.zeros((Z.H, Z.W), f32); nor = np.zeros((Z.H, Z.W, 2), f32); poids = np.full((Z.H, Z.W), -9.0, f32); k = 0; bq = bruit(Z, .22, .22, 300, 3)
@@ -238,13 +241,15 @@ def dalle(p=.0015, pas=.0045):
     hs = .022 + hau * .85 + (bruit(Z, .9, .5, 83, 3) - .5) * .012 + tail
     # --- lettres creusées en V, arêtes adoucies, éclats
     n1, n2 = bruit(Z, .045, .045, 84, 3), bruit(Z, .16, .12, 85, 3); D = cv2.distanceTransform((T_ > .5).astype(np.uint8), cv2.DIST_L2, 5) * p - cv2.distanceTransform((T_ <= .5).astype(np.uint8), cv2.DIST_L2, 5) * p; D = cv2.GaussianBlur(D, (0, 0), 1.0) + (n1 - .5) * .0045 + (n2 - .5) * .003
-    lig1 = Y > (G.LIG2[0] + G.LIG2[1] + G.LIG1[0]) / 2; pente = np.where(lig1, 1.02, 1.12); V = np.minimum(np.maximum(D, 0) * pente, np.where(lig1, .042, .026)); bord = .0035 * np.exp(-(D / .006) ** 2)                                # arête de la gravure adoucie
+    V = np.minimum(np.maximum(D, 0) * 1.02, .046); bord = .0035 * np.exp(-(D / .006) ** 2)                                # arête de la gravure adoucie
     V = V + bord; V -= lisse(n2, .55, .75) * .010 * lisse(V, .018, .036)                                                      # terre et mousse au fond
     ecl = np.zeros_like(hs); by, bx = np.nonzero(np.abs(D) < p); sel = r.choice(len(by), 170, replace=False)
     def eclat(i, j, ra, pr):
         k = int(ra / p * 1.6) + 2; a0, a1, b0, b1 = max(0, j - k), min(Z.H, j + k), max(0, i - k), min(Z.W, i + k); xx, yy = np.meshgrid(np.arange(b0, b1) - i, np.arange(a0, a1) - j); an = r.uniform(0, 6.3); u, v = (xx * math.cos(an) + yy * math.sin(an)) * p / ra, (yy * math.cos(an) - xx * math.sin(an)) * p / ra / r.uniform(.45, .9)
         s = np.sqrt(u * u + v * v) + (n1[a0:a1, b0:b1] - .5) * .9; ecl[a0:a1, b0:b1] = np.maximum(ecl[a0:a1, b0:b1], pr * np.clip(1 - s, 0, 1) ** .6 * (1 + .5 * u))
     for i in sel: ra = math.exp(r.uniform(math.log(.007), math.log(.030))); eclat(bx[i], by[i], ra, ra * r.uniform(.16, .34))
+    for n_, fx, fz, ra in ((2, .10, .02, .060), (6, .93, .03, .052), (7, .86, .30, .070), (4, .12, .22, .046)):              # arêtes ébréchées : pied du L, pied du A, panse du B, S
+        x_, z_ = A[n_][1] + (A[n_][2] - A[n_][1]) * fx, G.LIG1[0] + G.LIG1[1] * fz; q_ = np.argmin(np.hypot(bx - (x_ - Z.x0) / p, by - (Z.z1 - z_) / p)); eclat(bx[q_], by[q_], ra, ra * .30); eclat(bx[q_] + int(ra * .7 / p), by[q_] - int(ra * .3 / p), ra * .55, ra * .16)
     for _ in range(150): eclat(int(r.integers(0, Z.W)), int(r.integers(0, Z.H)), math.exp(r.uniform(math.log(.006), math.log(.030))), r.uniform(.001, .005))
     h = hs - V - ecl * (1 - .7 * lisse(V, .01, .03))
     # --- bords : deux pierres, arêtes écornées

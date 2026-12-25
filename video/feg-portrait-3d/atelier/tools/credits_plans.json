@@ -1,0 +1,48 @@
+{
+ "images": [
+  [
+   "Portrait dans le cadre (`p3`)",
+   "`public/images/président2.png`",
+   "Photo officielle de la FEG, fond d'origine compris. Elle est seulement recadrée ; le fond gris uni est prolongé de quelques millimètres en haut. Aucune retouche."
+  ],
+  [
+   "Objet en laiton en forme de Gabon (`p3`)",
+   "Modelé pour ce film",
+   "D'après celui du bureau du président, visible sur une photo de la FEG (`public/images/presi.jpeg`). Contour du pays : © les contributeurs d'OpenStreetMap (ODbL) et Natural Earth. Logo FEG réduit au croissant et au sigle."
+  ],
+  [
+   "Logo FEG (`p3`, `n9a`, `n9b`, `p5`)",
+   "`video/feg-portrait-kit/assets/img/feg-logo*.png`",
+   "Logo de la FEG, mis en relief. Dans `p5`, le nom complet de la fédération a été retiré : trop petit pour être lu."
+  ],
+  [
+   "Logos Holding ACK, Mika Services, Soleo, Trans'Form (`n4`, `n6`)",
+   "`video/feg-portrait-kit/assets/img/logos/` (sources : `LOGOS.md`)",
+   "Marques de leurs propriétaires, reproduites en une seule couleur, sans déformation. LSA, GME, Smith Services, La Ruche Assurances et MBA sont écrites en lettres simples : logo introuvable ou non vérifié."
+  ],
+  [
+   "Colas Gabon, Groupe Bouygues (`n1`)",
+   "Aucun fichier",
+   "Noms gravés en lettres simples ; aucun logo."
+  ]
+ ],
+ "creations": "La forteresse, la forêt, la porte, la salle, la montre, le camion, le rouleau, le panneau de laiton, la maquette, le document, les lettres et\nles bâtiments sont modélisés pour ce film. Les corps des personnages viennent de MakeHuman / MPFB (CC0) ; leurs costumes et\nleurs accessoires sont des créations originales ou des vêtements CC0 du même projet.",
+ "cartes": "**Libreville et Lambaréné** : rues, rivages, îles et emprises des bâtiments d'OpenStreetMap (ODbL 1.0, https://www.openstreetmap.org/copyright) ;\nrelief des Terrain Tiles (projet Tilezen, hébergement AWS), données GMTED2010 et SRTM fournies par l'U.S. Geological Survey. Les hauteurs que\nla carte n'indique pas, les façades, les chantiers, les grues et le dessin de l'échangeur sont inventés : le film évoque ces lieux, il ne\nles documente pas.",
+ "polices": [
+  [
+   "Hyundai Sans Head Office",
+   "Nom en laiton (`p5`), sous-titres",
+   "Fournie par la FEG (`public/Police Feg/`). Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG**."
+  ],
+  [
+   "Carlito",
+   "Plaque du bureau (`p3`)",
+   "Libre (SIL Open Font License)"
+  ],
+  [
+   "Inter",
+   "Mention des cartes (fin du film)",
+   "Libre (SIL Open Font License)"
+  ]
+ ]
+}

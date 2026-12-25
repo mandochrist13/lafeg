@@ -38,13 +38,16 @@ def brume(dist, cam, f, dens=.0034, haut=15., pas_=40, loin=230.):
 def cercle(dobj, f, w):
     """un quart du diamètre du cercle de flou, en pixels : rien de plus fin n'existe dans l'image à cet endroit"""
     s_ = K.point(f); d = cv2.medianBlur(dobj, 5); c = (K.FOCALE/1000)**2/K.diaphragme(f)*np.abs(d-s_)/np.maximum(d*s_, 1e-4)/.036*w; return cv2.GaussianBlur(np.clip(.27*c, 0, 7.5*w/1600).astype(f4), (0, 0), 1.5)
-def guide(a, rgb, n, eps=2e-6):
-    """la couleur est débruitée, la couverture ne l'est pas : on la recale localement sur la couleur (filtre guidé à trois canaux), sinon les contours contre le ciel se couvrent de points"""
-    b = lambda x: cv2.boxFilter(x, -1, (2*n+1, 2*n+1), borderType=cv2.BORDER_REFLECT); I = np.minimum(rgb, 1.5).astype(np.float64); a = a.astype(np.float64); zone = cv2.dilate(((a > .004) & (a < .996)).astype(np.uint8), np.ones((2*n+3, 2*n+3), np.uint8)) > 0
-    mI, ma = b(I), b(a); cov = np.stack([b(I[..., i]*a)-mI[..., i]*ma for i in range(3)], -1); V = np.zeros(a.shape+(3, 3))
+def guide(A, rgb, n, zone, eps=2e-6):
+    """la couleur est débruitée ; la couverture et la distance ne le sont pas : on les recale localement sur la couleur (filtre guidé à trois canaux), seulement dans les contours, sinon ils se couvrent de points"""
+    A = np.atleast_3d(A).astype(f4); b = lambda x: cv2.boxFilter(x, -1, (2*n+1, 2*n+1), borderType=cv2.BORDER_REFLECT); I = np.minimum(rgb, 1.5).astype(np.float64); C = A.shape[2]; el = lambda z, m: cv2.dilate(z.astype(np.uint8), np.ones((2*m+1, 2*m+1), np.uint8)) > 0; zone = el(zone, 1); g = el(zone, n)
+    mI, mA = b(I), np.atleast_3d(b(A.astype(np.float64))); cov = np.stack([np.stack([b(I[..., i]*A[..., c])-mI[..., i]*mA[..., c] for c in range(C)], -1)[g] for i in range(3)], -2); V = np.zeros((int(g.sum()), 3, 3))
     for i in range(3):
-        for j in range(i, 3): V[..., i, j] = V[..., j, i] = b(I[..., i]*I[..., j])-mI[..., i]*mI[..., j]
-    V += np.eye(3)*eps; k = np.linalg.solve(V, cov[..., None])[..., 0]; c = ma-(k*mI).sum(-1); q = (b(k)*I).sum(-1)+b(c); return np.where(zone, q.clip(0, 1), a).astype(f4)
+        for q in range(i, 3): V[:, i, q] = V[:, q, i] = (b(I[..., i]*I[..., q])-mI[..., i]*mI[..., q])[g]
+    k_ = np.linalg.solve(V+np.eye(3)*eps, cov); out = A.copy()
+    for c in range(C):
+        k = np.zeros(I.shape); k[g] = k_[..., c]; o = mA[..., c]-(k*mI).sum(-1); q = (b(k)*I).sum(-1)+b(o); lo, hi = cv2.erode(A[..., c], np.ones((2*n+1,)*2)), cv2.dilate(A[..., c], np.ones((2*n+1,)*2)); out[..., c] = np.where(zone, np.clip(q, lo, hi), A[..., c])
+    return out.astype(f4)
 def lisse(a, v):
     """flou gaussien d'écart type v, variable d'un point à l'autre. Sert à débruiter couverture et brume là où l'image est floue (le débruiteur de Cycles ne traite que la couleur)"""
     w = a.shape[1]; v = v if a.ndim == 2 else v[..., None]; q, o = a.copy(), 0.
@@ -89,7 +92,7 @@ def vapeur(r, dist, cam, f, force=1.):
         c = np.s_[ou[0]:ou[-1]+1]; X, Z = X[c], Z[c]; ca = max(1., .00625*ech*w/(dy*36/K.FOCALE)); n = min(int(f)-1+dt, SIM.shape[1]-1); a = 0.
         for q in (0, 1): j_ = (k+q) % 4 if not pied else k; img = (.6*SIM[j_, max(n-2*q, 0)].astype(f4)+.4*SIM[j_, max(n-2*q-1, 0)])/255; img = np.concatenate([img, img[:, :8]], 1); a = a+.5*cv2.remap(img, (((X-K.X0)*(sens if q == 0 else -sens)/ech+dx+1.13*q)/.00625 % 512).astype(f4), (Z/ech/.00625-.5).astype(f4), cv2.INTER_LINEAR, borderValue=0)
         a = a*pas(X, -2.3, -1.2)*(1-pas(X, 1.15, 1.45))*(.25+.75*pas(Z, .0, .09)); fl = .27*(K.FOCALE/1000)**2/K.diaphragme(f)*abs(dy-nf)/(dy*nf)/.036*w; a = cv2.GaussianBlur(a.astype(f4), (0, 0), min(max(fl, .5), 16))
-        al = 1-np.exp(-force*e_("DENS", .25)*(1.25 if pied else 1.)*m*a); al = al*np.clip((D[c]-s[c])/.22+.4, 0, 1); q3 = np.stack([X, np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.10, j*.10, i*.05), f)*feuillage(q3+A_(i*.10, j*.10, 0)) for i, j in ((-1.3, -1), (1, -.5), (-.6, .5), (1.6, 1), (.2, 0)))/5; vis = cv2.GaussianBlur(vis, (0, 0), 7*w/800)
+        al = 1-np.exp(-force*e_("DENS", .25)*(1.25 if pied else 1.)*m*a); al = al*cv2.GaussianBlur(np.clip((D[c]-s[c])/.22+.4, 0, 1).astype(f4), (0, 0), 1.1*w/800+.25); q3 = np.stack([X, np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.10, j*.10, i*.05), f)*feuillage(q3+A_(i*.10, j*.10, 0)) for i, j in ((-1.3, -1), (1, -.5), (-.6, .5), (1.6, 1), (.2, 0)))/5; vis = cv2.GaussianBlur(vis, (0, 0), 7*w/800)
         co = A_(.50, .55, .62)*e_("VAMB", .50)+A_(1., .84, .63)*(ph[c]*vis*e_("VSOL", .55))[..., None]; L[c] += (T[c]*al)[..., None]*co; T[c] *= 1-al
     L, T = (cv2.GaussianBlur(q, (0, 0), .6*w/800+.2) for q in (L, T)); up = lambda q: cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC) if e > 1 else q; return r*up(T)[..., None]+up(L)
 def ondule(r, dist, cam, f):
@@ -98,12 +101,12 @@ def ondule(r, dist, cam, f):
     def b(q, sx, sy, v): return cv2.remap(np.tile(q, (2, 2)), ((x/k/sx) % 256).astype(f4), ((y/k/sy+v*t) % 256).astype(f4), cv2.INTER_LINEAR)
     m = cv2.GaussianBlur((pas(dist, 5, 16)*np.exp(-np.maximum(el, 0)/5.5)*pas(el, -4, -.5)).astype(f4), (0, 0), 3*k)*1.5*k; return cv2.remap(r, x+m*b(g[0], 2.4, 1.1, 34.), y+m*.8*b(g[1], 2.1, 1.0, 41.), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 def fini(E, cam, f, d):
-    h, w = E["rgb"].shape[:2]; k = w/1600; t = K.seconde(f); Pf, _ = RP.fill_pos(E, cam); df = np.linalg.norm(Pf-np.asarray(cam["matrix"], f4)[:3, 3], axis=-1).astype(f4); v_ = cercle(df, f, w); al = np.clip(E["alpha"], 0, 1).astype(f4); al = guide(al, E["rgb"], max(2, round(4*k))) if e_("GUI", 1) else al; al = lisse(al, v_*(.6 if e_("GUI", 1) else 1)); ouv = 1-al
+    h, w = E["rgb"].shape[:2]; k = w/1600; t = K.seconde(f); Pf, _ = RP.fill_pos(E, cam); df = np.linalg.norm(Pf-np.asarray(cam["matrix"], f4)[:3, 3], axis=-1).astype(f4); v_ = cercle(df, f, w); al = np.clip(E["alpha"], 0, 1).astype(f4); al = guide(al, E["rgb"], max(1, round(2*k)), (al > .004) & (al < .996))[..., 0]; al = lisse(al, v_*.6); ouv = 1-al
     P, _ = RP.clean_pos(E, cam); R, o = cam_rays(cam, h, w); dist = np.linalg.norm(P-o, axis=-1).astype(f4); hit = al > .5; mu = (R@S_).clip(-1, 1); th = np.degrees(np.arccos(mu))
     fond = ciel(cam, h, w)*A_(1.06, 1., .92)*e_("CIEL4", 1.)+A_(1, .80, .52)*(230*np.exp(-(th/.40)**4)+2.2*np.exp(-th/2.4)+.30*np.exp(-th/8.))[..., None]      # ciel, disque, couronne
     # le ciel et les objets sont voilés séparément, puis assemblés : le bord des objets garde sa part de ciel
-    b_ = e_("BRU", .0034); T1, L1 = (lisse(q, v_) for q in brume(df, cam, f, b_)); T2, L2 = brume(np.full_like(df, 1e4), cam, f, b_); r = E["rgb"]*T1+al[..., None]*L1+ouv[..., None]*(fond*T2+L2); r = ondule(r, dist, cam, f)
-    r = vapeur(r, np.where(hit, dist, 99.), cam, f, e_("VAP", 1.))
+    b_ = e_("BRU", .0034); T1, L1 = brume(df, cam, f, b_); B1 = np.concatenate([np.atleast_3d(T1), L1], -1).astype(f4); y_ = L1@LUM; n_ = np.ones((3, 3), np.uint8); B1 = guide(B1, E["rgb"], max(2, round(4*k)), cv2.dilate(y_.astype(f4), n_)-cv2.erode(y_.astype(f4), n_) > .10*y_+.004); B1 = lisse(B1, np.maximum(v_*.7, .7)); T1, L1 = B1[..., :1], B1[..., 1:]; T2, L2 = brume(np.full_like(df, 1e4), cam, f, b_); r = E["rgb"]*T1+al[..., None]*L1+ouv[..., None]*(fond*T2+L2); r = ondule(r, cv2.medianBlur(dist, 5), cam, f)
+    r = vapeur(r, cv2.medianBlur(np.where(hit, dist, 99.).astype(f4), 5), cam, f, e_("VAP", 1.))
     M = np.asarray(cam["matrix"], f4); v = M[:3, :3].T@S_; sx, sy = .5-v[0]/v[2]*cam["fx"], .5+v[1]/v[2]*cam["fx"]*w/h; lum = np.minimum(r, 6.)*(ouv*np.exp(-(th/13.)**2))[..., None]; r = shafts(r, np.repeat((lum@LUM)[..., None], 3, 2), (sx, sy), e_("RAY", .20), .62, 48, (1, .82, .58)) if .02 > -v[2] or True else r
     r = bloom(r, .085, (3, 10, 32, 110), 80.); r = aberration(vignette(r, .26), .5);
     u = np.clip((np.log2(np.maximum(r@LUM, 1e-5))-np.log2(.18))/3+.5, 0, 1)[..., None]; r = r*((1-u)*A_(.93, 1., 1.10)+u*A_(1.07, 1., .90))

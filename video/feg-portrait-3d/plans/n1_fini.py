@@ -12,33 +12,25 @@ def ombre(P):
     S = G.SOLEIL.astype(f32); t = (G.YW - P[..., 1]) / S[1]; return P[..., 0] + S[0] * t, P[..., 2] + S[2] * t
 
 
-# hauteur de la limite d'ombre sur la muraille : elle descend sur COLAS GABON (0,30 → 0,95 s), attend entre les deux lignes, découvre GROUPE BOUYGUES (3,05 → 3,45 s), puis s'arrête sous la pierre
+# hauteur de la limite d'ombre sur la muraille : elle descend sur COLAS GABON (dix lettres ensemble, 0,30 → 0,95 s), puis sur tout le mur pendant que la grue recule ; elle rampe encore à la coupe
 im = lambda s_: 1 + 24 * s_
-NIVEAU = [(1, 9.42), (im(.30), 8.74), (im(.95), 7.875), (im(1.4), 7.835), (im(2.95), 7.800), (im(3.45), 7.30), (im(3.75), 6.50), (im(3.95), 6.20)]
-MARCHES = np.array([(-9, .02), (-6.9, -.05), (-5.1, .035), (-3.55, -.035), (-2.35, .045), (-.55, -.02), (.65, .04), (2.45, -.045), (3.6, .025), (5.3, -.05), (6.8, .04), (8.6, -.02), (11, .03)], f32)
-def marches(u):
-    """profil des créneaux usés, hors champ, qui portent cette ombre : des marches basses, un peu floues"""
-    h = np.full(u.shape, MARCHES[0, 1], f32)
-    for k in range(1, len(MARCHES)): h = h + (MARCHES[k, 1] - MARCHES[k - 1, 1]) * doux((u - MARCHES[k, 0]) / .09 + .5)
-    return h + .012 * np.sin(u * 2.3 + .4)
+NIVEAU = [(1, 8.93), (im(.30), 8.42), (im(.95), 7.45), (45, 6.35), (66, 4.60), (82, 3.22), (91, 2.70), (96, 2.60)]
+# profil des créneaux hors champ qui portent cette ombre : presque plat au milieu (les dix lettres s'allument ensemble), créneaux francs sur les côtés
+MARCHES = np.array([(-16, .20), (-13.2, -.22), (-11.6, .24), (-9.7, -.20), (-7.9, .17), (-5.5, .03), (-3.6, -.030), (-2.35, .034), (-.55, -.022), (.75, .030), (2.75, -.034), (4.1, .026), (5.6, -.20), (7.1, .22), (9.0, -.19), (10.5, .23), (12.4, -.21)], f32)
+def marches(u, f):
+    k = 1 + 3.6 * float(doux((f - 30) / 36.0)); c = lambda x, a: a * (k if abs(x) < 5.55 else 1.0); h = np.full(u.shape, c(*MARCHES[0]), f32)
+    for a, b in zip(MARCHES, MARCHES[1:]): h = h + (c(*b) - c(*a)) * doux((u - b[0]) / .13 + .5)
+    return h + .012 * np.sin(u * 2.3 + .4) + .006 * np.sin(u * 7.1)
 
 
 def jour(P, f):
     """part du soleil (0..1) reçue au point P à l'image f (muraille, pierre gravée, contreforts, sol)"""
-    u, v = ombre(np.asarray(P, f32)); return doux((v - G.pchip(NIVEAU, f) - marches(u - .010 * (f - 40))) / .085 + .5)
+    u, v = ombre(np.asarray(P, f32)); return doux((v - G.pchip(NIVEAU, f) - marches(u - .010 * (f - 40), f)) / .11 + .5)
 
 
-def renvoi(P, f):
-    """lueur chaude que le mur éclairé renvoie dans l'ébrasement et sur le haut de la porte"""
-    n = G.pchip(NIVEAU, f); k = doux((G.ZA + .9 - n) / 1.6); return k * doux((P[..., 2] - n + 3.4) / 4.2) * doux((P[..., 0] + 3.2) / 5.0)
-
-
-# la lame : le dernier trait de soleil, sur le joint des deux vantaux ; sa pointe descend du sommet de l'arche au seuil (3,40 → 3,90 s)
-POINTE = [(im(3.36), 7.35), (im(3.55), 5.6), (im(3.78), 1.6), (im(3.90), .15)]
-def lame(P, f, px=.013):
-    x, z = P[..., 0] + .006, P[..., 2]; b = G.pchip(POINTE, f)
-    if f < POINTE[0][0]: return np.zeros(x.shape, f32)
-    l = .026 + .020 * np.clip((z - b) / 3.5, 0, 1); return (doux((l - np.abs(x)) / (2 * px) + .5) * doux((z - b) / .30)).astype(f32)
+def dedans(P, f):
+    """ébrasement et porte : le jambage y porte son ombre ; ne reste que la lueur du mur éclairé, qui descend en fondu"""
+    return doux((P[..., 2] + .9 - G.pchip(NIVEAU, f)) / 3.4 + .5)
 
 
 # ================================================================ la vie : air, poussière, sable, oiseaux (tout est placé dans le décor puis projeté : exact sous n'importe quelle image)
@@ -70,7 +62,7 @@ def sable(r, P, cam, f):
     """un filet de sable coule du joint, au-dessus du bord droit de la pierre gravée : un caillou a bougé"""
     g = np.random.default_rng(17); n = 1500; b = np.where(g.random(n) < .72, g.uniform(-6, 34, n), g.uniform(30, 58, n)); t = (f - b) / 24; ok = (t > 0) & (t < 1.6)
     if not ok.any(): return r
-    H, W = r.shape[:2]; k = W / 1600; x0 = 4.47 + g.normal(0, .010, n); dx = g.normal(0, .055, n); y0 = G.YW - .045 - np.abs(g.normal(0, .012, n)); dy = np.abs(g.normal(0, .10, n)); vz = lambda t: .5 * t + 3.6 * t * t; pt = lambda t: np.stack([x0 + dx * t, y0 - dy * t, 9.235 - vz(t)], -1).astype(f32)
+    H, W = r.shape[:2]; k = W / 1600; x0 = G.DALLE[1] + .022 + g.normal(0, .010, n); dx = g.normal(0, .055, n); y0 = G.YW - .045 - np.abs(g.normal(0, .012, n)); dy = np.abs(g.normal(0, .10, n)); vz = lambda t: .5 * t + 3.6 * t * t; pt = lambda t: np.stack([x0 + dx * t, y0 - dy * t, G.DALLE[3] - .01 - vz(t)], -1).astype(f32)
     a, c = pt(np.maximum(t - .5 / 24, 0)), pt(t); xa, ya, za = RP.project(a, cam, H, W); xb, yb, zb = RP.project(c, cam, H, W); m = jour(c, f); ss = 3; A = np.zeros((H, W), f32); w = g.uniform(.35, 1.0, n)
     for i in np.nonzero(ok & (xb > 2) & (xb < W - 3) & (yb > 2) & (yb < H - 3))[0]:
         L = math.hypot(xb[i] - xa[i], yb[i] - ya[i]); q = max(2, int(L / .8)); s = max(.50 * k, .0016 * 1244 * k / zb[i])
@@ -78,7 +70,7 @@ def sable(r, P, cam, f):
     A = 1 - np.exp(-A); return r * (1 - .5 * A[..., None]) + A[..., None] * np.array([1.75, 1.10, .60], f32)
 
 
-# --- deux oiseaux quittent le contrefort de droite pendant que la lumière attend
+# --- deux oiseaux quittent le contrefort de droite quand le soleil les touche
 VOLS = [(45.0, [(0, (6.35, -1.62, 6.98)), (.22, (6.75, -1.95, 7.32)), (.55, (7.75, -2.7, 8.25)), (.95, (9.2, -3.9, 9.55)), (1.5, (11.2, -5.4, 11.4))], .92, .3), (49.5, [(0, (6.05, -1.50, 7.04)), (.25, (6.35, -1.95, 7.42)), (.60, (7.05, -2.9, 8.45)), (1.0, (8.0, -4.2, 9.85)), (1.5, (9.4, -5.9, 11.8))], .80, 1.9)]
 def _pos(K, t): return np.array([G.pchip([(a, b[k]) for a, b in K], t) for k in range(3)])
 def oiseau(i, f):
@@ -142,13 +134,19 @@ def passe_soleil(E, cam, f, d, r=2):
 
 
 # ================================================================ finition
+def flou(r, P, cam, f):
+    """profondeur de champ discrète : mise au point sur les lettres, puis sur la muraille"""
+    M = np.asarray(cam["matrix"], f32); H, W = r.shape[:2]; z = np.maximum((P - M[:3, 3]) @ -M[:3, 2], .5); zf = G.pchip([(1, 4.9), (24, 7.8), (50, 15.2), (90, 20.7)], f); s = np.clip(.030 * cam["fx"] * W * np.abs(1 / z - 1 / zf) * .26, 0, 2.4 * W / 1600); s = cv2.GaussianBlur(s, (0, 0), 1.5)
+    a, b = 1.0 * W / 1600, 2.4 * W / 1600; A, B = cv2.GaussianBlur(r, (0, 0), a), cv2.GaussianBlur(r, (0, 0), b); u, v = np.clip(s / a, 0, 1)[..., None], np.clip((s - a) / (b - a), 0, 1)[..., None]; q = r + (A - r) * u; return q + (B - q) * v
+
+
 TEINTE_CIEL = np.array([.86, .97, 1.14], f32); TEINTE_SOLEIL = np.array([.97, 1.02, .96], f32)
 def fini(E, cam, f, d):
-    ciel, soleil, P = E["rgb"], passe_soleil(E, cam, f, d), E["pos"].astype(f32); vue = os.environ.get("VUE", "")
-    porte = doux((P[..., 1] + .32) / .04) * (P[..., 2] > G.ZP + .012) * (np.hypot(P[..., 0], np.maximum(P[..., 2] - G.ZS, 0)) < G.R - .045); dedans = doux((P[..., 1] - G.YW - .05) / .12); m = np.ones(P.shape[:2], f32) if vue == "plein" else jour(P, f) * (1 - porte) + P_("K_LAME", 1.5) * lame(P, f) * porte
-    ciel = ciel * TEINTE_CIEL * (1 + (dedans * renvoi(P, f))[..., None] * P_("K_RENVOI", 1.0) * np.array([1.6, .62, .06], f32)); pose_ = lambda q: ciel * P_("KC", 1) + soleil * TEINTE_SOLEIL * q[..., None] * P_("KS", 1)
+    ciel, soleil, P = E["rgb"], passe_soleil(E, cam, f, d), E["pos"].astype(f32); vue = os.environ.get("VUE", ""); W = P.shape[1]
+    fond = doux((P[..., 1] + .32) / .06) * (P[..., 2] > G.ZP + .012); m = np.ones(P.shape[:2], f32) if vue == "plein" else cv2.GaussianBlur(jour(P, f) * (1 - fond) + dedans(P, f) * fond, (0, 0), .62 * W / 1600)      # fond : la porte ; le léger flou recolle les bords d'objets, où la position n'est pas adoucie
+    pose_ = lambda q: ciel * TEINTE_CIEL * P_("KC", 1) + soleil * TEINTE_SOLEIL * (q * (1 + (P_("K_PORTE", 1.6) - 1) * fond))[..., None] * P_("KS", 1)
     r = ciel if vue == "ciel" else oiseaux(pose_, m, cam, f)
-    if not vue: r = air(poussiere(sable(r, P, cam, f), P, cam, f), P, cam, f)
+    if not vue: r = flou(air(poussiere(sable(r, P, cam, f), P, cam, f), P, cam, f), P, cam, f)
     if "cams" in E: r = RP.motion_blur(r, P, *E["cams"])
     r = bloom(r, .08); r = aberration(vignette(r, .24), .5); t = np.clip((np.log2(r @ LUM + 1e-4) - np.log2(.18)) / 3 + .5, 0, 1)[..., None]
     r = r * ((1 - t) * np.array([.90, 1., 1.14], f32) + t * np.array([1.10, 1., .86], f32)); im_ = to_display(r, "AgX - High Contrast", exposure=P_("EXPO", .70)); g = (im_ @ LUM)[..., None]; return (g + (im_ - g) * 1.12).clip(0, 1)

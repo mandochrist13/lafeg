@@ -16,9 +16,9 @@ ZA = ZS + R                     # clé (6,81 m)
 ZP = .23                        # niveau du palier devant la porte
 YP = -3.05                      # nez du palier
 ANN = .40                       # largeur de l'anneau de claveaux : la pierre gravée repose dessus
-DALLE = (-4.98, 4.98, 7.21, 8.70)       # pierre gravée : x0, x1, z0, z1 (deux fois la hauteur des lettres, la ligne au milieu)
-LIG1 = (7.565, .780)            # COLAS GABON : pied des lettres, hauteur
-LARG1 = 8.75                    # longueur de la ligne
+DALLE = (-5.10, 5.10, 7.21, 8.70)       # pierre gravée : x0, x1, z0, z1 (deux fois la hauteur des lettres, la ligne au milieu)
+LIG1 = (7.580, .750)            # COLAS GABON : pied des lettres, hauteur
+LARG1 = 9.25                    # longueur de la ligne
 CORDON = (10.55, 10.93)         # corniche au-dessus de l'inscription
 CF_X, CF_L, CF_P = 5.42, 2.24, 1.35     # contreforts : bord intérieur, largeur, saillie au pied
 CF_Z = (6.15, 7.05)             # haut de la face, haut du glacis contre le mur
@@ -48,7 +48,7 @@ def pchip(keys, f):
 # ------------------------------------------------------------------ caméra : 28 mm ; tout près des lettres, en contre-plongée, puis recul en grue qui descend
 FOCALE = 28.0
 CAM1, VISE1 = np.array([.05, -21.75, .99]), np.array([.02, 0.0, 3.38])        # = p2, image 1
-CAM0, VISE0 = np.array([-4.66, YW - 4.25, 6.42]), np.array([-1.66, YW, 7.90])
+CAM0, VISE0 = np.array([-4.92, YW - 4.35, 6.40]), np.array([-1.78, YW, 7.90])
 ROULIS0 = math.radians(-5.0)                                                   # léger dévers au départ : la ligne de lettres ne tombe pas
 ARRIVEE = 90                                                                   # immobile ensuite
 

@@ -1,0 +1,236 @@
+[
+ {
+  "plan": "p1",
+  "debut": 1.406,
+  "fin": 3.747,
+  "pose": 1.4,
+  "fichier": "C01.wav",
+  "coupe": [
+   0.0,
+   2.52
+  ],
+  "gain": 0.0,
+  "texte": "Il y a des forteresses que l'on croit imprenables."
+ },
+ {
+  "plan": "n1",
+  "debut": 5.339,
+  "fin": 8.491,
+  "pose": 5.32,
+  "fichier": "C02.wav",
+  "coupe": [
+   0.0,
+   3.62
+  ],
+  "gain": -0.03,
+  "texte": "Colas Gabon, filiale du puissant groupe français Bouygues."
+ },
+ {
+  "plan": "p2",
+  "debut": 10.122,
+  "fin": 11.59,
+  "pose": 10.05,
+  "fichier": "C02.wav",
+  "coupe": [
+   4.02,
+   5.72
+  ],
+  "gain": 0.64,
+  "texte": "Un homme en a pris le contrôle."
+ },
+ {
+  "plan": "p3",
+  "debut": 13.823,
+  "fin": 16.258,
+  "pose": 13.8,
+  "fichier": "C03.wav",
+  "coupe": [
+   0.0,
+   2.72
+  ],
+  "gain": -2.17,
+  "texte": "Cet homme, c'est Alain-Claude Kouakoua."
+ },
+ {
+  "plan": "p3",
+  "debut": 16.967,
+  "fin": 17.91,
+  "pose": 16.86,
+  "fichier": "C03.wav",
+  "coupe": [
+   3.08,
+   4.32
+  ],
+  "gain": 4.0,
+  "texte": "Le patron des patrons."
+ },
+ {
+  "plan": "n2",
+  "debut": 18.713,
+  "fin": 20.618,
+  "pose": 18.67,
+  "fichier": "L08.wav",
+  "coupe": [
+   0.0,
+   1.98
+  ],
+  "gain": 0.08,
+  "texte": "Pour le comprendre, il faut remonter le temps."
+ },
+ {
+  "plan": "n2",
+  "debut": 21.324,
+  "fin": 22.519,
+  "pose": 21.3,
+  "fichier": "C04.wav",
+  "coupe": [
+   0.0,
+   1.4
+  ],
+  "gain": -1.38,
+  "texte": "Né en mille neuf cent cinquante-neuf,"
+ },
+ {
+  "plan": "n3",
+  "debut": 23.11,
+  "fin": 27.804,
+  "pose": 23.078,
+  "fichier": "C05.wav",
+  "coupe": [
+   0.0,
+   5.36
+  ],
+  "gain": 0.23,
+  "texte": "il débute modestement, avec Mika Transports : produits pétroliers et gaz."
+ },
+ {
+  "plan": "n4",
+  "debut": 28.913,
+  "fin": 31.278,
+  "pose": 28.828,
+  "fichier": "C05.wav",
+  "coupe": [
+   5.44,
+   8.1
+  ],
+  "gain": -1.45,
+  "texte": "Puis Mika Services : hydrocarbures et BTP."
+ },
+ {
+  "plan": "n5",
+  "debut": 32.401,
+  "fin": 36.209,
+  "pose": 32.367,
+  "fichier": "C06.wav",
+  "coupe": [
+   0.0,
+   4.1
+  ],
+  "gain": -0.09,
+  "texte": "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire."
+ },
+ {
+  "plan": "n6",
+  "debut": 37.396,
+  "fin": 42.447,
+  "pose": 37.35,
+  "fichier": "C07.wav",
+  "coupe": [
+   0.0,
+   5.3
+  ],
+  "gain": -0.62,
+  "texte": "Trois ans plus tard, il réunit ses sociétés sous une seule bannière : la Holding A.C.K."
+ },
+ {
+  "plan": "n7",
+  "debut": 44.075,
+  "fin": 48.737,
+  "pose": 44.075,
+  "fichier": "N06.wav",
+  "coupe": [
+   0.0,
+   5.0
+  ],
+  "gain": 1.74,
+  "texte": "Près de mille salariés. Et, derrière eux, des milliers de familles gabonaises."
+ },
+ {
+  "plan": "n8",
+  "debut": 49.95,
+  "fin": 53.215,
+  "pose": 49.9,
+  "fichier": "C08.wav",
+  "coupe": [
+   0.0,
+   3.76
+  ],
+  "gain": -1.49,
+  "texte": "Carrefour Acaé, échangeur du Camp de Gaulle, front de mer :"
+ },
+ {
+  "plan": "p4",
+  "debut": 54.498,
+  "fin": 57.974,
+  "pose": 54.418,
+  "fichier": "L23.wav",
+  "coupe": [
+   0.86,
+   4.466
+  ],
+  "gain": -0.18,
+  "texte": "Chantier après chantier, le nouveau visage de la capitale se dessine."
+ },
+ {
+  "plan": "n9a",
+  "debut": 58.9,
+  "fin": 65.913,
+  "pose": 58.828,
+  "fichier": "C09.wav",
+  "coupe": [
+   0.0,
+   7.4
+  ],
+  "gain": -0.17,
+  "texte": "À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : deux cent cinquante-huit recommandations en deux mille vingt-six."
+ },
+ {
+  "plan": "n10",
+  "debut": 66.676,
+  "fin": 72.523,
+  "pose": 66.595,
+  "fichier": "N10.wav",
+  "coupe": [
+   0.0,
+   5.97
+  ],
+  "gain": 1.25,
+  "texte": "Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique."
+ },
+ {
+  "plan": "p5",
+  "debut": 73.494,
+  "fin": 74.66,
+  "pose": 73.45,
+  "fichier": "C10.wav",
+  "coupe": [
+   0.0,
+   1.36
+  ],
+  "gain": 1.13,
+  "texte": "Alain-Claude Kouakoua."
+ },
+ {
+  "plan": "p5",
+  "debut": 75.074,
+  "fin": 76.636,
+  "pose": 75.01,
+  "fichier": "N12.wav",
+  "coupe": [
+   0.42,
+   2.08
+  ],
+  "gain": 2.4,
+  "texte": "Un nom qui se suffit à lui-même."
+ }
+]

@@ -1,5 +1,13 @@
 # n9c « La feuille de route » : 77 images (3,208 s ; dans le film de 63,167 à 66,375 s)
 
+**Mise à jour du 25/12, 14 h 05 (dernière décision ; elle passe avant tout le reste).** Bravo : votre essai de mouvement de 10:52 est **choisi pour le film** (n9b est écarté). La page 258, la longue table, la grande porte, lui sur le seuil : tout se comprend d'un seul geste. Il reste, dans cet ordre :
+1. **La table est brûlée** : à partir de l'image 37 les feuilles ne sont plus qu'une nappe blanche. On doit voir **258 feuilles séparées**, texte gris imprimé, ombres fines entre elles, bois visible entre les rangées : baissez la lumière rasante sur la table et sur le papier (blanc du papier à 0,75 au plus dans l'image finale), laissez le reflet de la porte seulement sur le dernier tiers.
+2. **Dehors** : l'ordre vient de n10b (vol face à la côte) : ciel clair, puis forêt verte, trait de sable doré, mer bleue en bas, en bandes horizontales douces et brumeuses, de l'autre côté de l'eau. Aujourd'hui : forêt à gauche, mer à droite. Le sable doit se voir.
+3. **Lui** : à peine plus grand (un cinquième de la hauteur du cadre, donc rapprochez la caméra finale ou avancez-le), silhouette d'homme en costume qui se tient droit, bras le long du corps, jambes visibles et séparées ; cheveux ras gris ; il respire. Aujourd'hui il est un peu tassé et coupé aux genoux par la table.
+4. La page de titre : le jour rasant blanchit les chiffres (258 est gris) : encre bien noire et nette, papier moins blanc, grain visible.
+5. Bords crénelés de la porte sur le ciel (ligne pointillée sur l'arc et le montant de droite) : à lisser.
+Puis mesurez le temps par image et écrivez les commandes finales dans `plans/n9c.md`.
+
 **Mise à jour du 25/12, 10 h 30 (ce qui a changé depuis la première lecture ; le texte plus bas est déjà corrigé).**
 1. **Dehors, par la porte** : en face, de l'autre côté d'un bras de mer, trois bandes horizontales douces et floues : forêt verte en haut, trait de sable doré, mer bleue en bas, ciel clair au-dessus. Le même ordre que le drapeau, que le plan suivant (n10b, vol face à la côte) révèle. Plus de « forêt à gauche, mer à droite ».
 2. **La table est cirée mate** (rugosité 0,5 ou plus) : un reflet net empêcherait de sauter des images.
