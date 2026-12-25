@@ -6,7 +6,12 @@ from n9c_salle import *
 import resource, time as _t
 E_ = lambda k, d: float(os.environ.get(k, d)); D = os.path.join(LIB, "n9c"); LAST = K.LAST
 VD.rotation_euler, VG.rotation_euler = (0, 0, K.OUVERT[0]), (0, 0, -K.OUVERT[1])
-for o in [o for o in S.objects if o.name.split(".")[0] in ("parapet", "chaussee")]: bpy.data.objects.remove(o)                 # dehors : rien entre le seuil et le pays
+for o in [o for o in S.objects if o.name.split(".")[0] in ("parapet", "chaussee", "gravats", "feuilles")]: bpy.data.objects.remove(o)                 # dehors : rien entre le seuil et le pays ; dedans : le sol a été balayé, on travaille ici
+def couper(o, garde):
+    """retire d'un objet les sommets pour lesquels garde(x, y, z) est faux"""
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[v for v in b.verts if not garde(*(o.matrix_world @ v.co))], context="VERTS"); b.to_mesh(o.data); b.free()
+for o in [o for o in S.objects if o.name.split(".")[0] == "terre"]: couper(o, lambda x, y, z: y < 3.3)
 dalles("perron", -3.4, 3.4, 1.24, 3.5, Z0 - .02, graine=14, n=(3, 3, 1), creux=False)
 
 
@@ -95,7 +100,16 @@ def poser_objet(o, x, y, z, rz, rx=0., s=1.):
 def centre(o):
     """origine au milieu, en bas"""
     c = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", c); c = c.reshape(-1, 3); c -= [(c[:, 0].min() + c[:, 0].max()) / 2, (c[:, 1].min() + c[:, 1].max()) / 2, c[:, 2].min()]; o.data.vertices.foreach_set("co", c.ravel()); o.data.update(); return o
-poser_objet(centre(lu), .36, -13.02, K.ZT + .004, math.radians(196)); poser_objet(centre(st["stationery_supplies_pencil_new_a"]), .33, -13.40, K.ZT + .004, math.radians(28)); poser_objet(centre(st["stationery_supplies_pencil_used"]), -.805, -13.75, K.ZT + .0005, math.radians(82)); poser_objet(centre(st["stationery_supplies_pen_fancy"]), -.62, -18.62, K.ZT + .004, math.radians(64))
+O_ = K.OBJETS; ZF = K.ZT + .0009                                     # sur une feuille
+for o, k in ((lu, "lunettes"), (st["stationery_supplies_pencil_new_a"], "crayon"), (st["stationery_supplies_pen_fancy"], "stylo")): poser_objet(centre(o), O_[k][0], O_[k][1], ZF, math.radians(O_[k][2]))
+poser_objet(centre(st["stationery_supplies_pencil_used"]), -.805, -13.75, K.ZT + .0002, math.radians(82))
+KRAFT, VERT, BLANCS = material("chemise_kraft", (.46, .33, .19), .72), material("chemise_verte", (.13, .19, .15), .66), material("liasse", (.74, .71, .64), .7)
+def dossier(x, y, a, mat, ep=.011):
+    """chemise cartonnée posée sur l'assise d'une chaise"""
+    bpy.context.view_layer.update(); z = S.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, y, .72)), Vector((0, 0, -1)))[1].z; e = link(bpy.data.objects.new("dossier", None)); e.location, e.rotation_euler[2] = (x, y, z + .001), a
+    L = [box("chemise", (.245, .320, .0014), (0, 0, .0007), mat, .0006, 1), box("liasse", (.210, .297, ep), (.004, -.003, .0016 + ep / 2), BLANCS, .0008, 1), box("chemise", (.245, .320, .0014), (.003, .002, ep + .0065), mat, .0006, 1)]; L[1].rotation_euler[2] = .012; L[2].rotation_euler = (0, -.030, .02)
+    for o in L: o.parent = e
+dossier(-1.18, -12.40, .20, KRAFT); dossier(1.38, -14.88, 1.42, VERT, .017)
 CERAM = material("faience", (.80, .79, .75), .22, Coat_Weight=.4, Coat_Roughness=.06); CAFE = material("cafe", (.018, .008, .004), .12)
 def tour(prof, n=40): pr = np.asarray(prof, float); a = np.arange(n) * math.tau / n; V = np.concatenate([np.stack([r * np.cos(a), r * np.sin(a), np.full(n, z)], -1) for r, z in pr]); return V, np.array([(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(pr) - 1) for j in range(n)])
 def tasse(x, y, a):
@@ -114,9 +128,13 @@ def homme():
         k = o.data.shape_keys.key_blocks.get("Souffle") if o.type == "MESH" and o.data.shape_keys else None
         if k:
             for f_ in range(0, LAST + 3, 3): k.value = .5 + .5 * math.sin(f_ / 24 * math.tau * .24 - .9); k.keyframe_insert("value", frame=f_)
+    for o in O:                                                        # il parcourt le pays des yeux : la tête tourne à peine vers la gauche
+        k = o.data.shape_keys.key_blocks.get("Tete_gauche_8deg") if o.type == "MESH" and o.data.shape_keys else None
+        if k:
+            for f_ in range(0, LAST + 3, 3): k.value = -.30 + 1.0 * K.smooth((f_ - 46) / 34); k.slider_min = -1; k.keyframe_insert("value", frame=f_)
     v = bpy.data.objects["Veste"]; c = np.empty(len(v.data.vertices) * 3, np.float32); v.data.vertices.foreach_get("co", c); c = c.reshape(-1, 3); b = np.clip((1.02 - c[:, 2]) / .27, 0, 1) ** 1.8 * np.clip((.30 - np.abs(c[:, 0] - .02)) / .10, 0, 1); an = np.arctan2(c[:, 0] - .02, -(c[:, 1] - .03)); nx, ny = np.sin(an), -np.cos(an)      # le bas de la veste bouge un peu quand l'air entre
     for nom, ph in (("Vent_a", 0.), ("Vent_b", math.pi / 2)):
-        k = v.shape_key_add(name=nom, from_mix=False); w = np.sin(3.2 * an + 7. * c[:, 2] + ph) * b; d = c.copy(); d[:, 0] += nx * w * .016; d[:, 1] += ny * w * .020 - b * .010; k.data.foreach_set("co", d.ravel())
+        k = v.shape_key_add(name=nom, from_mix=False); w = np.sin(3.2 * an + 7. * c[:, 2] + ph) * b; d = c.copy(); d[:, 0] += nx * w * .030; d[:, 1] += ny * w * .030 - b * .012; k.data.foreach_set("co", d.ravel())
         for f_ in range(0, LAST + 3): s = K.SEC(f_); g = .16 + 1.0 * math.exp(-((s - 1.62) / .42) ** 2) * (s < 1.62) + (s >= 1.62) * (.16 * 0 + 1.0 * math.exp(-(s - 1.62) / .75)); k.value = max(-1, min(1, g * math.sin(7.4 * s + ph))); k.slider_min = -1; k.keyframe_insert("value", frame=f_)
     for n_, sat, val in (("H_Laine", .55, .50), ("H_Laine_pantalon", .55, .50), ("H_Laine_col", .55, .55)):
         m = bpy.data.materials.get(n_)
@@ -148,7 +166,7 @@ t.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = E_("REFLET
 C_ = camera(lens=K.FOCALE, fstop=K.OUV, clip=(.03, 400))
 def animate(f):
     p, v = K.chemin(f); aim(C_, p, v, focus=K.foyer(f), shake=.35, f=f); g = f / 24; CHAINE.rotation_euler = (math.radians(.10 * math.sin(g * 1.02 + .5)), math.radians(.12 * math.sin(g * 1.02)), .3)
-    HOM.location = (HX, HY, HOM_Z); HOM.rotation_euler = (math.radians(.10 * math.sin(g * 1.3)), math.radians(.14 * math.sin(g * .9 + 1.)), math.radians(E_("CAP", 0.)))
+    HOM.location = (HX, HY, HOM_Z); HOM.rotation_euler = (math.radians(.12 * math.sin(g * 1.3)), math.radians(.30 * math.sin(g * .95 + 1.)), math.radians(E_("CAP", 0.)))
 
 
 def before(out):

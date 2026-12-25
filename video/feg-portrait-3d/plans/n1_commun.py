@@ -16,10 +16,9 @@ ZA = ZS + R                     # clé (6,81 m)
 ZP = .23                        # niveau du palier devant la porte
 YP = -3.05                      # nez du palier
 ANN = .40                       # largeur de l'anneau de claveaux : la pierre gravée repose dessus
-DALLE = (-4.76, 4.76, 7.22, 9.24)       # pierre gravée : x0, x1, z0, z1 (son bord haut est hors champ à la fin)
-LIG1 = (7.930, .690)            # COLAS GABON : pied des lettres, hauteur
-LIG2 = (7.385, .345)            # GROUPE BOUYGUES
-LARG1, LARG2 = 8.36, 6.30       # longueurs visées
+DALLE = (-4.98, 4.98, 7.21, 8.70)       # pierre gravée : x0, x1, z0, z1 (deux fois la hauteur des lettres, la ligne au milieu)
+LIG1 = (7.565, .780)            # COLAS GABON : pied des lettres, hauteur
+LARG1 = 8.75                    # longueur de la ligne
 CORDON = (10.55, 10.93)         # corniche au-dessus de l'inscription
 CF_X, CF_L, CF_P = 5.42, 2.24, 1.35     # contreforts : bord intérieur, largeur, saillie au pied
 CF_Z = (6.15, 7.05)             # haut de la face, haut du glacis contre le mur
@@ -49,8 +48,8 @@ def pchip(keys, f):
 # ------------------------------------------------------------------ caméra : 28 mm ; tout près des lettres, en contre-plongée, puis recul en grue qui descend
 FOCALE = 28.0
 CAM1, VISE1 = np.array([.05, -21.75, .99]), np.array([.02, 0.0, 3.38])        # = p2, image 1
-CAM0, VISE0 = np.array([-3.75, YW - 3.90, 6.75]), np.array([-1.30, YW, 8.10])
-ROULIS0 = math.radians(-6.0)                                                   # léger dévers au départ : la ligne de lettres ne tombe pas
+CAM0, VISE0 = np.array([-4.66, YW - 4.25, 6.42]), np.array([-1.66, YW, 7.90])
+ROULIS0 = math.radians(-5.0)                                                   # léger dévers au départ : la ligne de lettres ne tombe pas
 ARRIVEE = 90                                                                   # immobile ensuite
 
 
@@ -65,7 +64,7 @@ def chemin(f):
     d = d0 * (d1 / d0) ** (e ** .92) * .55 + (d0 + (d1 - d0) * e) * .45         # recul : entre l'exponentielle (agrandissement régulier) et la droite
     w = (d - d0) / (d1 - d0); q = 1 - (1 - e) ** 1.7
     x = CAM0[0] + (CAM1[0] - CAM0[0]) * q; z = CAM0[2] + (CAM1[2] - CAM0[2]) * (.35 * w + .65 * e)
-    a = 1 - (1 - e) ** 1.35                                                    # le regard rejoint l'axe un peu avant le corps
+    a = 1 - (1 - e) ** 2.1                                                     # le regard rejoint l'axe un peu avant le corps
     vx = VISE0[0] + (VISE1[0] - VISE0[0]) * a; vz = VISE0[2] + (VISE1[2] - VISE0[2]) * (e ** 1.25); vy = YW * (1 - e)
     return (x, YW - d, z), (vx, vy, vz)
 

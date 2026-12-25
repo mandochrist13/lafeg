@@ -38,6 +38,13 @@ def brume(dist, cam, f, dens=.0034, haut=15., pas_=40, loin=230.):
 def cercle(dobj, f, w):
     """un quart du diamètre du cercle de flou, en pixels : rien de plus fin n'existe dans l'image à cet endroit"""
     s_ = K.point(f); d = cv2.medianBlur(dobj, 5); c = (K.FOCALE/1000)**2/K.diaphragme(f)*np.abs(d-s_)/np.maximum(d*s_, 1e-4)/.036*w; return cv2.GaussianBlur(np.clip(.27*c, 0, 7.5*w/1600).astype(f4), (0, 0), 1.5)
+def guide(a, rgb, n, eps=2e-6):
+    """la couleur est débruitée, la couverture ne l'est pas : on la recale localement sur la couleur (filtre guidé à trois canaux), sinon les contours contre le ciel se couvrent de points"""
+    b = lambda x: cv2.boxFilter(x, -1, (2*n+1, 2*n+1), borderType=cv2.BORDER_REFLECT); I = np.minimum(rgb, 1.5).astype(np.float64); a = a.astype(np.float64); zone = cv2.dilate(((a > .004) & (a < .996)).astype(np.uint8), np.ones((2*n+3, 2*n+3), np.uint8)) > 0
+    mI, ma = b(I), b(a); cov = np.stack([b(I[..., i]*a)-mI[..., i]*ma for i in range(3)], -1); V = np.zeros(a.shape+(3, 3))
+    for i in range(3):
+        for j in range(i, 3): V[..., i, j] = V[..., j, i] = b(I[..., i]*I[..., j])-mI[..., i]*mI[..., j]
+    V += np.eye(3)*eps; k = np.linalg.solve(V, cov[..., None])[..., 0]; c = ma-(k*mI).sum(-1); q = (b(k)*I).sum(-1)+b(c); return np.where(zone, q.clip(0, 1), a).astype(f4)
 def lisse(a, v):
     """flou gaussien d'écart type v, variable d'un point à l'autre. Sert à débruiter couverture et brume là où l'image est floue (le débruiteur de Cycles ne traite que la couleur)"""
     w = a.shape[1]; v = v if a.ndim == 2 else v[..., None]; q, o = a.copy(), 0.
@@ -64,28 +71,34 @@ def couverture(E, dobj, f):
 _rg = np.random.default_rng(404); N_T, N_C = 34, 17
 TAPIS = np.c_[_rg.uniform(-1.0, 1.25, N_T), -.35+4.6*_rg.random(N_T)**1.25, _rg.uniform(.26, .55, N_T), _rg.uniform(.22, .55, N_T), _rg.uniform(.25, 1., N_T), _rg.random((N_T, 3))*50]      # x, y, largeur, hauteur, densité, décalages
 CONT = np.c_[np.linspace(-1.10, 1.05, N_C)+_rg.normal(0, .05, N_C), _rg.uniform(-.38, -.16, N_C), _rg.uniform(.34, .60, N_C), _rg.uniform(.35, .80, N_C), _rg.uniform(.30, 1., N_C), _rg.random((N_C, 3))*50]        # le long du contact, liées au compacteur
+SIM = np.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib/n4/vapeur.npy"), mmap_mode="r")                   # plans/n4_vapeur.py : [fumée, image, z, x], case de 6,25 mm
+_rv = np.random.default_rng(12)
+#        y        fumée  décalage x           sens                 avance dans le temps     échelle   densité
+NAPPES = [(y, int(_rv.integers(0, 3)), _rv.uniform(0, 3.2), _rv.choice([-1, 1]), int(_rv.integers(0, 6)), _rv.uniform(*e), d) for y, e, d in ((-.62, (.55, .65), .55), (-.30, (.55, .7), .6), (.02, (.6, .75), .8), (.32, (.6, .8), .8), (.62, (.65, .85), .9), (.92, (.7, .9), 1.), (1.25, (.75, .95), 1.), (1.6, (.8, 1.), 1.), (2.0, (.9, 1.1), 1.), (2.45, (.9, 1.1), 1.), (3.0, (1., 1.2), 1.))]
+PIED = [(y, 3 if k % 2 else 1, _rv.uniform(0, 3.2), _rv.choice([-1, 1]), int(_rv.integers(0, 6)), e, d) for k, (y, e, d) in enumerate(((-.16, .55, 1.2), (-.22, .50, 1.1), (-.30, .62, 1.), (-.40, .75, .8)))]          # au pied du cylindre, avancent avec lui
 def vapeur(r, dist, cam, f, force=1.):
-    """volutes de vapeur : nappes verticales posées dans le décor (2,5 D), dessinées par un bruit replié et tordu qui monte et se défait ; éclairées par le soleil à contre-jour, éteintes dans l'ombre du compacteur"""
-    H, W = r.shape[:2]; e = 2 if W > 700 else 1; h, w = H//e, W//e; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(dist, (w, h), interpolation=cv2.INTER_AREA); t = K.seconde(f); V1, V2 = noise3(41), noise3(42); ya = K.y_axe(f); M = np.asarray(cam["matrix"], f4); av = -M[:3, 2]
-    mu = (R@S_).clip(-1, 1); g = .62; ph = np.minimum((1-g*g)/np.power(1+g*g-2*g*mu, 1.5), 4.6); T = np.ones((h, w), f4); L = np.zeros((h, w, 3), f4)
-    P = [(x+.10*t, y-.05*t, b, c, d*.28, q) for x, y, b, c, d, *q in TAPIS]+[(x+K.X0, y+ya, b, c, d*.42, q) for x, y, b, c, d, *q in CONT]; P = sorted(((y-o[1]), x, y, b, c, d, q) for x, y, b, c, d, q in P)
-    for dy, x, y, larg, ht, de, q in P:                                                       # d'avant en arrière
-        if dy < .22: continue
-        s = dy/np.maximum(R[..., 1], 1e-3); X, Z = o[0]+R[..., 0]*s, o[2]+R[..., 2]*s; u, v = (X-x)/larg, Z/ht; y0, y1 = np.nonzero(((np.abs(u) < 1.5) & (v > -.02) & (v < 1)).any(1))[0][[0, -1]] if ((np.abs(u) < 1.5) & (v > -.02) & (v < 1)).any() else (0, -1)
-        if y1 < y0: continue
-        c = np.s_[y0:y1+1]; X, Z, u, v = X[c], np.maximum(Z[c], 0), u[c], np.clip(v[c], 0, 1); m = float(pas(dy, .22, .75))
-        a = np.stack([X*1.0+q[0], Z*.62-.40*t+q[1], np.full_like(X, .10*t+q[2])], -1); w1 = lire3(V2, a*15.)-.5; w2 = lire3(V1, a*15.+11.)-.5; u = u+(.55*w1+.30)*v*1.1-.12*v; b_ = a+np.stack([.20*w1, .12*w2, 0*w1], -1); n1, n2 = lire3(V1, b_*A_(1, .46, 1)*36.), lire3(V2, b_*A_(1, .7, 1)*95.+3.)
-        fil = np.clip((1-np.abs(2*n1-1)*1.35-.28)/.72, 0, 1)**2.1*(.30+1.4*n2)*.72+.42*np.clip(n1*1.25-.32, 0, 1)**1.5*(.4+1.2*n2); col = np.exp(-(u/(.42+.75*v))**2*2.2)*pas(v, -.02, .10)*(1-pas(v, .30, 1.))
-        al = 1-np.exp(-force*de*m*fil*col*.75); al = al*np.clip((D[c]-s[c])/.30+.35, 0, 1); q3 = np.stack([X+1.5*w1+.7*(n1-.5), np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.13+.10*j*k_, j*.24, i*.05), f)*feuillage(q3+A_(i*.13, j*.24, 0)) for i, j, k_ in ((-2.2, -1, 1), (1.4, -.5, -1), (-1.2, .5, 1), (2.4, 1, 1), (.4, 0, -1), (-.5, 1.4, 1)))/6; vis = cv2.GaussianBlur(vis, (0, 0), 14*w/800)
-        co = A_(.50, .55, .62)*.52+A_(1., .84, .63)*(ph[c]*vis*.42)[..., None]; L[c] += (T[c]*al)[..., None]*co; T[c] *= 1-al
-    k = .7*w/800; L, T = (cv2.GaussianBlur(q, (0, 0), k+.3) for q in (L, T)); up = lambda q: cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC) if e > 1 else q; return r*up(T)[..., None]+up(L)
+    """vapeur : nappes verticales de vrai fluide (2,5 D) posées dans le décor à plusieurs profondeurs, éclairées à contre-jour, éteintes dans l'ombre du compacteur, floues selon la mise au point"""
+    H, W = r.shape[:2]; e = 2 if W > 700 else 1; h, w = H//e, W//e; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(dist, (w, h), interpolation=cv2.INTER_AREA); t = K.seconde(f); ya = K.y_axe(f)
+    mu = (R@S_).clip(-1, 1); g = .60; ph = np.minimum((1-g*g)/np.power(1+g*g-2*g*mu, 1.5), 4.2); T = np.ones((h, w), f4); L = np.zeros((h, w, 3), f4); nf = K.point(f)
+    P = sorted([(y-o[1], y, 0, *q) for y, *q in NAPPES]+[(y+ya-o[1], y+ya, 1, *q) for y, *q in PIED])
+    for dy, y, pied, k, dx, sens, dt, ech, dens in P:                                      # d'avant en arrière
+        m = float(pas(dy, .16, .60))*dens
+        if dy < .16 or (not pied and y > ya+.1): continue
+        s = dy/np.maximum(R[..., 1], 1e-3); X, Z = o[0]+R[..., 0]*s, o[2]+R[..., 2]*s; ou = np.nonzero(((Z > -.01) & (Z < 1.24*ech)).any(1))[0]
+        if not len(ou): continue
+        c = np.s_[ou[0]:ou[-1]+1]; X, Z = X[c], Z[c]; ca = max(1., .00625*ech*w/(dy*36/K.FOCALE)); n = min(int(f)-1+dt, SIM.shape[1]-1); a = 0.
+        for q in (0, 1): j_ = (k+q) % 4 if not pied else k; img = (.6*SIM[j_, max(n-2*q, 0)].astype(f4)+.4*SIM[j_, max(n-2*q-1, 0)])/255; img = np.concatenate([img, img[:, :8]], 1); a = a+.5*cv2.remap(img, (((X-K.X0)*(sens if q == 0 else -sens)/ech+dx+1.13*q)/.00625 % 512).astype(f4), (Z/ech/.00625-.5).astype(f4), cv2.INTER_LINEAR, borderValue=0)
+        a = a*pas(X, -2.3, -1.2)*(1-pas(X, 1.15, 1.45))*(.25+.75*pas(Z, .0, .09)); fl = .27*(K.FOCALE/1000)**2/K.diaphragme(f)*abs(dy-nf)/(dy*nf)/.036*w; a = cv2.GaussianBlur(a.astype(f4), (0, 0), min(max(fl, .5), 16))
+        al = 1-np.exp(-force*e_("DENS", .25)*(1.25 if pied else 1.)*m*a); al = al*np.clip((D[c]-s[c])/.22+.4, 0, 1); q3 = np.stack([X, np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.10, j*.10, i*.05), f)*feuillage(q3+A_(i*.10, j*.10, 0)) for i, j in ((-1.3, -1), (1, -.5), (-.6, .5), (1.6, 1), (.2, 0)))/5; vis = cv2.GaussianBlur(vis, (0, 0), 7*w/800)
+        co = A_(.50, .55, .62)*e_("VAMB", .50)+A_(1., .84, .63)*(ph[c]*vis*e_("VSOL", .55))[..., None]; L[c] += (T[c]*al)[..., None]*co; T[c] *= 1-al
+    L, T = (cv2.GaussianBlur(q, (0, 0), .6*w/800+.2) for q in (L, T)); up = lambda q: cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC) if e > 1 else q; return r*up(T)[..., None]+up(L)
 def ondule(r, dist, cam, f):
     """air chaud : l'arrière-plan vu au ras du tapis ondule de un à deux pixels"""
     H, W = r.shape[:2]; k = W/1600; R, o = cam_rays(cam, H, W); el = np.degrees(np.arcsin(R[..., 2])); t = K.seconde(f); g = np.random.default_rng(77).normal(size=(2, 256, 256)).astype(f4); g = np.stack([cv2.GaussianBlur(np.tile(q, (3, 3)), (0, 0), 2.6)[256:512, 256:512] for q in g]); g /= g.std(); y, x = np.mgrid[0:H, 0:W].astype(f4)
     def b(q, sx, sy, v): return cv2.remap(np.tile(q, (2, 2)), ((x/k/sx) % 256).astype(f4), ((y/k/sy+v*t) % 256).astype(f4), cv2.INTER_LINEAR)
     m = cv2.GaussianBlur((pas(dist, 5, 16)*np.exp(-np.maximum(el, 0)/5.5)*pas(el, -4, -.5)).astype(f4), (0, 0), 3*k)*1.5*k; return cv2.remap(r, x+m*b(g[0], 2.4, 1.1, 34.), y+m*.8*b(g[1], 2.1, 1.0, 41.), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 def fini(E, cam, f, d):
-    h, w = E["rgb"].shape[:2]; k = w/1600; t = K.seconde(f); Pf, _ = RP.fill_pos(E, cam); df = np.linalg.norm(Pf-np.asarray(cam["matrix"], f4)[:3, 3], axis=-1).astype(f4); v_ = cercle(df, f, w); al = lisse(np.clip(E["alpha"], 0, 1).astype(f4), v_); ouv = 1-al
+    h, w = E["rgb"].shape[:2]; k = w/1600; t = K.seconde(f); Pf, _ = RP.fill_pos(E, cam); df = np.linalg.norm(Pf-np.asarray(cam["matrix"], f4)[:3, 3], axis=-1).astype(f4); v_ = cercle(df, f, w); al = np.clip(E["alpha"], 0, 1).astype(f4); al = guide(al, E["rgb"], max(2, round(4*k))) if e_("GUI", 1) else al; al = lisse(al, v_*(.6 if e_("GUI", 1) else 1)); ouv = 1-al
     P, _ = RP.clean_pos(E, cam); R, o = cam_rays(cam, h, w); dist = np.linalg.norm(P-o, axis=-1).astype(f4); hit = al > .5; mu = (R@S_).clip(-1, 1); th = np.degrees(np.arccos(mu))
     fond = ciel(cam, h, w)*A_(1.06, 1., .92)*e_("CIEL4", 1.)+A_(1, .80, .52)*(230*np.exp(-(th/.40)**4)+2.2*np.exp(-th/2.4)+.30*np.exp(-th/8.))[..., None]      # ciel, disque, couronne
     # le ciel et les objets sont voilés séparément, puis assemblés : le bord des objets garde sa part de ciel

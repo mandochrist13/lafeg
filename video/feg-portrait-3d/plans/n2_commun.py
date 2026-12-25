@@ -16,6 +16,8 @@ HC = 3.4                        # hauteur d'un chiffre
 # ---------------------------------------------------------------- instants (secondes du plan)
 BATTEMENTS = [.0, .2, .4, .6, .8, 1.0, 1.2]     # tic-tac : 18 000 alternances à l'heure, 5 par seconde ; le dernier est l'arrêt
 ARRET, RETOUR, CLIC = 1.2, 1.36, 3.765          # la trotteuse s'arrête ; les aiguilles repartent à l'envers ; 1959 s'encliquette, tout s'arrête
+T_REPART = (4.15, 4.483)                      # 1959 est là, le temps repart : la trotteuse refait deux pas en avant (visibles aux images 101 et 109)
+RAYON = (3.80, 4.40)                           # un rayon de soleil doux glisse sur l'année, de gauche à droite, et reste
 ANNEES = [(1.44, 2026), (1.62, 2025), (1.77, 2024), (1.90, 2023), (2.02, 2021.4), (2.20, 2016), (2.39, 2006.5), (2.58, 1995), (2.76, 1983.2),
           (2.92, 1973), (3.04, 1967.2), (3.15, 1963), (3.28, 1962), (3.42, 1961), (3.585, 1960), (CLIC, 1959)]
 
@@ -54,17 +56,18 @@ def tambours(y):
 
 
 # ---------------------------------------------------------------- aiguilles : 10 h 09 au départ, 1 h 50 à l'arrivée, soit 8 h 19 en arrière ; la grande tourne exactement 12 fois plus vite que la petite, la trotteuse 60 fois plus vite que la grande
-M0 = 10*60+9.0; S0 = 20.0; FIN = 60+49+44/60           # minutes au départ (hors secondes) ; seconde affichée à l'image 1 ; heure d'arrivée, en minutes (trotteuse à 44 s : hors du cadre final)
+M0 = 10*60+9.0; S0 = 20.0; FIN = 60+49+21.9/60           # minutes au départ (hors secondes) ; seconde affichée à l'image 1 ; heure d'arrivée, en minutes (trotteuse à 21,9 s : entre IIII et V, à droite de la fenêtre)
 _vit = lambda x: lisse5(x, 0, .42)*(1-lisse5(x, .55, 1.0))
 _N = 2000; _cum = [0.0]
 for _i in range(_N): _cum.append(_cum[-1]+_vit((_i+.5)/_N))
 def chemin(t):
     """0 → 1 entre RETOUR et CLIC : départ lourd, plateau, freinage"""
     x = min(1.0, max(0.0, (t-RETOUR)/(CLIC-RETOUR)))*_N; i = min(_N-1, int(x)); return (_cum[i]+(_cum[i+1]-_cum[i])*(x-i))/_cum[-1]
+def _pas(q): return 0.0 if q < 0 else .2-.2*math.exp(-q/.012)+.045*math.exp(-q/.022)*math.sin(q*2*math.pi/.05)      # un battement : saut sec d'un cinquième de seconde, minuscule rebond
 def aiguilles(t):
     """angles (radians, sens horaire depuis XII) de la petite, de la grande et de la trotteuse ; une seule variable, l'heure en secondes, donc rapports exacts 1 : 12 : 720"""
     if t < RETOUR: n = sum(1 for b in BATTEMENTS[1:] if t >= b); q = t-BATTEMENTS[n]; s = S0+.2*n-(.2*math.exp(-q/.012)-.045*math.exp(-q/.022)*math.sin(q*2*math.pi/.05))*(n > 0)
-    else: a = M0*60+S0+1.2; s = a+(FIN*60-a)*chemin(t)-M0*60
+    else: a = M0*60+S0+1.2; s = a+(FIN*60-a)*chemin(t)-M0*60+sum(_pas(t-r) for r in T_REPART)
     m = M0+s/60; return math.radians(m*.5), math.radians(m*6), math.radians(m*360)
 
 
@@ -75,6 +78,11 @@ _VL = [(1.36, 0.0), (1.60, .07), (1.90, .40), (2.20, 1.02), (2.52, 1.80), (2.85,
 _li = _pchip(_VL)
 def heure(t): return U0+NUITS-_li(t)*(NUITS+U0-U1)/_VL[-1][1]
 def ciel(t):
+    """état de la lumière à l'instant t : azimut du soleil (degrés, négatif = à gauche de la caméra), hauteur, force du soleil, jour (0 à 1), chaleur (0 blanc, 1 orange)"""
+    u = heure(t) % 1.0; x = u/JOUR; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))
+    az = 62-124*min(1.15, x) if x < 1.4 else 62-124*(u-1)/JOUR; so = lisse(x, .0, .10)*(1-lisse(x, .92, 1.0)); j = lisse(x, -.02, .20)*(1-lisse(x, .84, 1.06)) if x < 1.3 else 0.0
+    return {"u": u, "x": x, "az": az, "el": 15+27*b(x), "soleil": so, "jour": j, "chaud": 1-b(x)**.7 if x <= 1 else 1.0}
+def ciel_b(t):
     """état de la lumière à l'instant t : azimut de l'astre (degrés, négatif = à gauche de la caméra : il passe toujours de gauche à droite, donc la tache de lumière va de droite à gauche), hauteur, force du soleil,
     force de la lune, jour (0 à 1), chaleur (0 blanc, 1 orange), course (0 à 1) de l'astre dans sa journée ou sa nuit à rebours"""
     u = heure(t) % 1.0; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))

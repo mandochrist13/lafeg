@@ -9,7 +9,7 @@ from n2_base import *
 import n2_commun as K
 from n2_commun import RC, FY, RI, RO, PAS, RT, FENTE, sec
 LAST = K.DERNIERE; D2 = os.path.join(LIB, "n2"); E_ = lambda k, d: float(os.environ.get(k, d)); VUE = os.environ.get("VUE", "")
-if not all(os.path.exists(os.path.join(D2, k)) for k in ("cadran.png", "tambour.png", "verre.png", "flinque.png", "usure.png")):
+if not all(os.path.exists(os.path.join(D2, k)) for k in ("cadran_b.png", "tambour.png", "verre.png", "flinque.png", "usure.png")):
     import subprocess; subprocess.run([os.path.join(ROOT, "venv", "bin", "python"), os.path.join(H_, "n2_textures.py")], check=True)
 rg = np.random.default_rng(12); TAU = 2*math.pi
 
@@ -79,7 +79,7 @@ BLEU = acier_bleui()
 ACIER = material("acier", (.62, .61, .58), .16, 1.0); wire(ACIER, remap(ACIER, noise(ACIER, objco(ACIER), 700, 3), .3, .7, .10, .26), "Roughness")
 def email():
     """émail blanc cassé, cuit au four : surface presque lisse, fêlures, encre légèrement en relief, salissures aux bords"""
-    m = material("email", (.76, .70, .59), .42, Coat_Weight=1.0, Coat_IOR=1.52); uv = N_(m, "ShaderNodeTexCoord").outputs["UV"]; t = N_(m, "ShaderNodeSeparateColor", {0: image(m, tex("cadran.png"), uv)}).outputs; enc, fel, sal = t[0], t[1], t[2]; q = usure(m, uv)
+    m = material("email", (.76, .70, .59), .42, Coat_Weight=1.0, Coat_IOR=1.52); uv = N_(m, "ShaderNodeTexCoord").outputs["UV"]; t = N_(m, "ShaderNodeSeparateColor", {0: image(m, tex("cadran_b.png"), uv)}).outputs; enc, fel, sal = t[0], t[1], t[2]; q = usure(m, uv)
     base = mixc(m, remap(m, q[0], .25, .80), (.770, .720, .620), (.715, .655, .545)); base = mixc(m, math_(m, "MULTIPLY", sal, .66), base, (.30, .20, .105)); base = mixc(m, math_(m, "MULTIPLY", fel, .74), base, (.20, .135, .075)); base = mixc(m, math_(m, "MULTIPLY", enc, .97), base, (.012, .010, .011)); wire(m, base, "Base Color")
     n = bump(m, math_(m, "ADD", math_(m, "MULTIPLY_ADD", enc, .6, math_(m, "MULTIPLY", fel, -1.0)), math_(m, "MULTIPLY_ADD", q[0], 2.2, math_(m, "MULTIPLY", q[1], -.35))), 6.5e-6, 1.0); wire(m, n, "Coat Normal"); wire(m, n, "Normal")
     wire(m, math_(m, "ADD", remap(m, q[2], .2, .8, .03, .09), math_(m, "MULTIPLY_ADD", enc, .12, math_(m, "MULTIPLY_ADD", sal, .25, math_(m, "MULTIPLY", q[1], .3))), clamp_=True), "Coat Roughness"); return m
@@ -280,10 +280,10 @@ def _roulis():
 ROULIS = _roulis()
 def tache(t):
     """tache de soleil dans le plan de la montre (mètres, en travers des rayons) : centre, demi-largeur, douceur du bord, demi-largeur du montant (-1 : pas de montant)"""
-    c = K.ciel(t); q = c["course"]; ca = math.cos(math.radians(c["az"])); uf = (FEN-CADRAN).dot(Vector((ca, math.sin(math.radians(c["az"])), 0)))
+    c = K.ciel_b(t); q = c["course"]; ca = math.cos(math.radians(c["az"])); uf = (FEN-CADRAN).dot(Vector((ca, math.sin(math.radians(c["az"])), 0)))
     if c["nuit"]: return .10-.20*q, .30, .05, -1.0                         # clair de lune : large, sans bord net sur le cadran, les chiffres restent lisibles
     if t > 3.3: fin = K.lisse5(t, 3.38, 3.84); return uf+(.042*(1-fin)-.0010)*ca, .0118*ca, .0060*ca, -1.0        # la dernière lame de soleil glisse et s'arrête sur 1959
-    if t < 2.0: q0 = K.ciel(0)["course"]; p = max(0.0, (q-q0)/(1-q0)); return lerp(.002, -.135, p), lerp(.043, .070, smooth(min(1, 2*p))), .010, -1.0
+    if t < 2.0: q0 = K.ciel_b(0)["course"]; p = max(0.0, (q-q0)/(1-q0)); return lerp(.002, -.135, p), lerp(.043, .070, smooth(min(1, 2*p))), .010, -1.0
     return .135-.27*q, .070, .012, .004
 def key(sock, v, f): sock.default_value = v; sock.keyframe_insert("default_value", frame=f)
 def animate(f):
@@ -295,7 +295,7 @@ def animate(f):
     loc = cible+d*D; net = CADRAN.lerp(FEN, clamp(e*1.4)); dist = (net-loc).dot(-d); k = K.lisse(f, 1, 10); inv = lerp(1/.36, 1/dist, k); aim(C, loc, cible, focus=1/inv, roll=lerp(0, ROULIS, q), shake=.10*(1-q)+.02*(1-K.lisse(t, 4.0, sec(LAST))), f=f)
     C.data.dof.aperture_fstop = lerp(lerp(2.0, 4.0, k), 12.0, smooth(clamp(e/.95))); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
     # ciel : le soleil puis la lune passent de gauche à droite, donc la tache de lumière balaie la table de droite à gauche
-    c = K.ciel(t); a_, e_ = math.radians(c["az"]), math.radians(c["el"]); ca = math.cos(a_); ds = Vector((math.sin(a_)*math.cos(e_), -ca*math.cos(e_), math.sin(e_))); SOL.location = CADRAN+ds*SOL_D; SOL.rotation_quaternion = ds.to_track_quat("Z", "Y"); key(K_JOUR, c["jour"], f); key(K_CHAUD, c["chaud"], f)
+    c = K.ciel_b(t); a_, e_ = math.radians(c["az"]), math.radians(c["el"]); ca = math.cos(a_); ds = Vector((math.sin(a_)*math.cos(e_), -ca*math.cos(e_), math.sin(e_))); SOL.location = CADRAN+ds*SOL_D; SOL.rotation_quaternion = ds.to_track_quat("Z", "Y"); key(K_JOUR, c["jour"], f); key(K_CHAUD, c["chaud"], f)
     (x0, h, dx, mt), (x1, _, _, _) = tache(t), tache(t+.5/24); xm = tache(t-.5/24)[0]; key(K_CEN, x0, f); key(K_FILE, (x1-xm)*E_("FLOU", .5) if abs(x1-xm) < .12 else 0.0, f); key(K_DEMI, h, f); key(K_DOUX, dx, f); key(K_MONT, mt, f)
     cc = c["chaud"]**.8; col = (.40, .60, 1.0) if c["nuit"] else tuple(lerp(a, b, cc) for a, b in zip((1.0, .87, .70), (1.0, .50, .20))); key(K_COUL.outputs[0], (*col, 1), f); key(K_FORCE, c["lune"]*E_("LUNE", .055) if c["nuit"] else c["soleil"], f); SOL.data.energy = E_("SOL", 7000)
 if VUE:                                                                   # vues de contrôle fixes

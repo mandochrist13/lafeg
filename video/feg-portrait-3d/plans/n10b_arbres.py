@@ -16,7 +16,7 @@ def matieres():
     """feuille mince et translucide, teinte portée par la face et décalée d'un arbre à l'autre ; bois"""
     m = material("n10b_feuille", (.05, .1, .02), .44, Specular_IOR_Level=.34); N, L = m.node_tree.nodes, m.node_tree.links; p = principled(m); p.inputs["Thin Wall"].default_value = True; p.inputs["Subsurface Weight"].default_value = .42
     a = N.new("ShaderNodeAttribute"); a.attribute_name = "teinte"; oi = N.new("ShaderNodeObjectInfo"); r = N.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; r.color_ramp.interpolation = "LINEAR"
-    for i, (q, c) in enumerate(((0, (.70, .80, .80)), (.28, (.92, .98, .92)), (.55, (1.04, 1.0, .90)), (.80, (1.28, 1.16, .94)), (1.0, (.82, .94, 1.12)))):
+    for i, (q, c) in enumerate(((0, (.56, .66, .66)), (.28, (.84, .91, .84)), (.55, (1.02, .97, .84)), (.80, (1.32, 1.13, .84)), (1.0, (.76, .87, 1.00)))):
         k = e[i] if i < 2 else e.new(q); k.position = q; k.color = (*c, 1)
     L.new(oi.outputs["Random"], r.inputs[0]); x = N.new("ShaderNodeMix"); x.data_type, x.blend_type = "RGBA", "MULTIPLY"; x.inputs[0].default_value = 1; x.clamp_result = False; L.new(a.outputs["Color"], x.inputs[6]); L.new(r.outputs[0], x.inputs[7]); L.new(x.outputs[2], p.inputs["Base Color"])
     b = material("n10b_bois", (.2, .2, .2), .92, Specular_IOR_Level=.2); N, L = b.node_tree.nodes, b.node_tree.links; a = N.new("ShaderNodeAttribute"); a.attribute_name = "teinte"; L.new(a.outputs["Color"], principled(b).inputs["Base Color"]); return m, b
@@ -27,8 +27,8 @@ def _mats():
     return FEUILLE, BOIS
 ECORCE, ECORCE_CLAIRE, GRIS = (.095, .080, .064), (.25, .22, .185), (.36, .33, .29)
 # albédo linéaire : feuille âgée ou à l'ombre → feuille jeune au soleil
-TEINTES = {"okoume": ((.024, .068, .015), (.074, .150, .030)), "sombre": ((.013, .044, .015), (.037, .096, .027)), "clair": ((.045, .098, .016), (.128, .205, .034)), "gris": ((.050, .092, .046), (.112, .170, .088)), "bleu": ((.015, .056, .028), (.042, .118, .052)),
-           "liane": ((.034, .104, .019), (.080, .190, .031)), "roux": ((.040, .066, .017), (.110, .125, .034)), "palme": ((.022, .066, .014), (.066, .140, .026)), "coco": ((.036, .082, .014), (.120, .185, .030))}
+TEINTES = {"okoume": ((.019, .050, .013), (.060, .112, .026)), "sombre": ((.010, .031, .012), (.028, .066, .021)), "clair": ((.036, .074, .015), (.102, .152, .032)), "gris": ((.042, .070, .038), (.092, .128, .070)), "bleu": ((.013, .043, .022), (.034, .088, .040)),
+           "liane": ((.026, .072, .015), (.064, .136, .026)), "roux": ((.036, .050, .015), (.098, .100, .032)), "palme": ((.020, .054, .013), (.058, .112, .024)), "coco": ((.032, .068, .013), (.104, .152, .028))}
 ROUSSE, JAUNIE = np.array((.215, .088, .042)), np.array((.30, .235, .060))
 def barre(a, b, r, r2=None, n=5):
     a, b = np.array(a, float), np.array(b, float); d = unit(b-a); u = unit(np.cross(d, [.31, .9, .22] if abs(d[2]) > .5 else [0, 0, 1.0])); v = np.cross(d, u); t = np.arange(n)*math.tau/n+.4; o = np.cos(t)[:, None]*u+np.sin(t)[:, None]*v; r2 = r if r2 is None else r2; j = np.roll(np.arange(n), -1); return np.stack([a+o*r, a+o[j]*r, b+o[j]*r2, b+o*r2], 1)
@@ -38,10 +38,12 @@ def fini(name, F, C, B, ecorce=ECORCE, rng=None):
 def limbe(P, t, n, s, asp, pli=.18):
     """feuilles : P base-milieu, t direction de la nervure, n normale, s demi-longueur, asp demi-largeur relative ; bout qui retombe, limbe un peu plié"""
     b = np.cross(n, t); s = np.asarray(s)[:, None]; return np.stack([P-t*s, P+b*s*asp-n*s*pli*.5-t*s*.10, P+t*s-n*s*pli*1.4, P-b*s*asp-n*s*pli*.5-t*s*.10], 1)
-def couronne(rng, R, H, pal, plat=.75, nl=18, tr=.45, nf=70, s=.13, asp=.42, mode="dome", vide=.04, nt=24, ouvert=0.0, rousses=0.0, jaunies=.012):
+def couronne(rng, R, H, pal, plat=.75, nl=18, tr=.45, nf=70, s=.13, asp=.42, mode="dome", vide=.04, nt=24, ouvert=0.0, rousses=0.0, jaunies=.012, jupe=.55):
     """R rayon, H hauteur du sommet ; nl lobes, nt touffes par lobe de rayon tr, nf feuilles par touffe de demi-longueur s ; ouvert : lobes séparés (étages). → quadrilatères, albédo, centres des lobes"""
     k = np.arange(nl); g = k*2.39996+rng.random()*6+rng.normal(0, .22, nl); q0 = np.sqrt((k+.45)/nl); r0 = R*.80*q0*rng.uniform(.90, 1.08, nl); rl = R*(1.02/np.sqrt(nl))*rng.uniform(.82, 1.32, nl)*(1.12-.22*q0)*(1-.22*ouvert)
     z = H-R*plat*(1-np.sqrt(np.maximum(1-(r0/R*.93)**2, 0)))-rl*.6-rng.uniform(0, .30+.5*ouvert, nl)*R*plat*.55; c = np.c_[r0*np.cos(g), r0*np.sin(g), z]
+    nj = int(round(nl*jupe*(1-.6*ouvert)))                                  # lobes des flancs : de côté, la couronne est un dôme et non une ombrelle
+    if nj: gj = rng.random()*6+np.arange(nj)*math.tau/nj+rng.normal(0, .25, nj); rj, lj = R*rng.uniform(.62, .90, nj), R*(1.02/np.sqrt(nl))*rng.uniform(.85, 1.28, nj); c = np.r_[c, np.c_[rj*np.cos(gj), rj*np.sin(gj), H-R*(.35+.65*plat)*rng.uniform(.85, 1.80, nj)-lj*.4]]; rl = np.r_[rl, lj]; nl += nj; k = np.arange(nl)
     i = np.repeat(k, nt); j = np.tile(np.arange(nt), nl); ct = 1-1.28*(j+.5)/nt; a = j*2.39996+rng.random(nl)[i]*6; st = np.sqrt(np.maximum(1-ct*ct, 0)); d = np.c_[st*np.cos(a), st*np.sin(a), ct]; d = unit(d+rng.normal(0, .16, d.shape)); eq = np.array([1, 1, .62 if mode != "plume" else .40]); q = c[i]+d*rl[i][:, None]*eq*rng.uniform(.86, 1.12, len(i))[:, None]
     # une touffe enfouie dans un autre lobe ne se voit pas
     D = np.linalg.norm((q[:, None]-c[None])/eq/rl[None, :, None], axis=-1); D[np.arange(len(i)), i] = 9; ok = (D.min(1) > .72) & (rng.random(len(i)) > vide); q, d, i = q[ok], d[ok], i[ok]; tt = tr*rng.uniform(.72, 1.38, len(q))

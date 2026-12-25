@@ -1,5 +1,5 @@
 """n9b_textures.py : l'impression des pages, en noir (0 = papier, 255 = encre). Police de la charte (Hyundai Sans Head Office, dépôt du client), chiffres de même largeur : d'une page à l'autre, les deux premiers chiffres restent en place et le dernier tourne comme un compteur.
-Lancement : venv/bin/python plans/n9b_textures.py → lib/n9b/page258.png (couleur), planche_a.png (dernières feuilles), planche_b.png (les autres), papier.png (épair et fibres), toile.png (couverture)."""
+Lancement : venv/bin/python plans/n9b_textures.py → lib/n9b/page258.png (couleur), planche_a.png (dernières feuilles), planche_b.png (les autres), papier.png (épair et fibres), toile.png (couverture), bois_col.jpg et bois_fin.jpg (extraits de lib/p5)."""
 import os, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H0 = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H0); import n9b_commun as K
@@ -52,3 +52,10 @@ if __name__ == "__main__":
     # ---- toile de reliure : armure simple, 1024 px = 24 mm (0,5 mm par fil), fils irréguliers
     n = 1024; N = 48; y, x = np.mgrid[0:n, 0:n] / n * N; jx = cv2.resize(rng.normal(0, .10, (N, 8)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC); jy = cv2.resize(rng.normal(0, .10, (8, N)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC); u, v = x + jy.T.T * 1., y + jx; fx, fy = np.floor(u), np.floor(v); du, dv = u - fx - .5, v - fy - .5; sur = ((fx + fy) % 2) > 0
     trame, chaine = np.sqrt(np.clip(1 - (dv * 2.1) ** 2, 0, 1)) * (.62 + .38 * np.cos(du * np.pi)), np.sqrt(np.clip(1 - (du * 2.1) ** 2, 0, 1)) * (.62 + .38 * np.cos(dv * np.pi)); h = np.where(sur, np.maximum(trame, .45 * chaine), np.maximum(chaine, .45 * trame)) + rng.normal(0, .03, (n, n)); h = cv2.GaussianBlur(h.astype(np.float32), (0, 0), 1.2, borderType=cv2.BORDER_REFLECT); cv2.imwrite(os.path.join(LIB, "toile.png"), ((h - h.min()) / (h.max() - h.min()) * 255).astype(np.uint8))
+    # ---- bois : la partie utile des textures du plan p5 (okoumé), pour ne pas charger 12288 pixels de large
+    for nom in ("bois_col", "bois_fin"):
+        q = os.path.join(LIB, "..", "p5", nom + ".jpg")
+        if os.path.exists(q): a = cv2.imread(q, cv2.IMREAD_COLOR if nom == "bois_col" else 0); h, w = a.shape[:2]; cv2.imwrite(os.path.join(LIB, nom + ".jpg"), a[int(.57 * h):int(.97 * h), int(.18 * w):int(.56 * w)], [cv2.IMWRITE_JPEG_QUALITY, 95])
+    # ---- la salle : position des micros de n9a, pour les bulles ambre du fond (le fichier existant est gardé si n9a_commun.py n'est pas lisible)
+    try: import n9a_commun as C; np.savez(os.path.join(LIB, "micros.npz"), P=C.ANNEAUX[~C.P_["vide"]].astype(np.float32))
+    except Exception as x: print("micros de n9a non relus :", x)

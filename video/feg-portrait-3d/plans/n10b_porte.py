@@ -1,13 +1,13 @@
-"""La porte de la forteresse vue de l'intérieur (plan n10b, images 1 à F_PORTE) : pierres, dalles, vantaux et ferrures repris tels quels de plans/p2.py (sans la salle du fond, l'homme ni les feuilles).
+"""La porte de la forteresse vue de l'intérieur (plan n10b, images 1 à F_PORTE) : pierres, dalles, vantaux et ferrures repris tels quels de plans/p2.py (sans la salle du fond ni la table), l'homme de dos sur le seuil comme à la fin de n9c.py.
 Repère de p2 : x vers la droite, y vers le dehors (la porte est en y = 0), z vers le haut ; n10b.py y ramène la caméra (n10b_commun.vers_porte) : les matières calées sur la position restent celles de p2."""
-import math
+import math, os
 import numpy as np
 from b3d import *
 import p2_commun as G
 from p2_commun import Z0, YM, RV, RP, ZS, EP, CHAN, JEU, AXE, LARG, BAS, Y1, HOMME
 
 
-def construire(K, ouvert=74.0):
+def construire(K, ouvert=88.0):
     """renvoie les objets de la porte (maillages et lampes)"""
     S = bpy.context.scene; avant = set(S.collection.objects); rng = np.random.default_rng(29); SOL_Y0, MUR_X, HAUT = -27.0, 7.2, 11.0; PIL_X, PIL_C, PIL_Y = 4.30, 1.15, (-3.75, -8.95, -14.15, -19.35, -24.55)
     def nd(t, typ, ent=None, **props):
@@ -239,16 +239,13 @@ def construire(K, ouvert=74.0):
     C = np.c_[(xs[1:] + xs[:-1]) / 2, np.full(len(xs) - 1, YM + .25) + rng.normal(0, .006, len(xs) - 1), np.full(len(xs) - 1, Z0 - .15) + rng.normal(0, .003, len(xs) - 1)]; H = np.c_[(xs[1:] - xs[:-1]) / 2 - .008, np.full(len(xs) - 1, .262), np.full(len(xs) - 1, .15)]
     blocs("marche", C, H, .026, DALLE, FT, n=(12, 4, 2), faces="+z,-y,-x,+x", amp=.005, freq=2.2, usure=1.3, graine=12)
     dalles("pied_marche", -MUR_X, MUR_X, YM - .42, YM - .02, 0.0, prof=(.5, .6), graine=9)
-    for y0, y1, z, na, nb in ((-24.5, YM - .02, -.0165, 320, 420), (YM + .45, .30, Z0 - .0165, 260, 70), (.25, 10.45, Z0 - .036, 40, 60)):                    # terre tassée dans les joints, presque à fleur
+    for y0, y1, z, na, nb in ((-24.5, YM - .02, -.0165, 320, 420), (YM + .45, .30, Z0 - .0165, 260, 70), (.25, 3.44, Z0 - .036, 40, 30)):                    # terre tassée dans les joints, presque à fleur
         lx = 7.3 if y0 < 0 else 2.6; X, Y = np.meshgrid(np.linspace(-lx, lx, na), np.linspace(y0, y1, nb)); P = np.stack([X, Y, np.zeros_like(X)], -1).reshape(-1, 3); P[:, 2] = z + (bruit(P * 2.3, 51, 3) - .5) * .008 - .010 * np.exp(-(P[:, 0] / 1.1)**2); i = (np.arange(nb - 1)[:, None] * na + np.arange(na - 1)[None]).ravel(); maille("terre", P, np.stack([i, i + 1, i + na + 1, i + na], 1), TERRE)
     C = [(-1.42, .72, Z0 - .1), (.12, .70, Z0 - .1), (1.46, .72, Z0 - .1)]; H = [(.68, .52, .105), (.84, .52, .10), (.48, .52, .106)]
     o = blocs("seuil", C, H, .03, DALLE, FT, n=(14, 8, 1), faces="+z,-y,+y,-x,+x", amp=.004, freq=2.0, usure=1.2, graine=13)
     co = np.zeros(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3); co[:, 2] -= .022 * np.exp(-(co[:, 0] / .75)**2) * (co[:, 2] > Z0 - .06); o.data.vertices.foreach_set("co", co.ravel()); o.data.update()     # seuil creusé par les pas
-    # dehors : chaussée et parapets
-    dalles("chaussee", -3.4, 3.4, 1.24, 10.5, Z0 - .02, graine=14, n=(3, 3, 1), creux=False)
-    for s in (-1, 1):
-        C, H = appareil([Z0 - .1, .55, .92], 0, 7.8, l=(.8, 1.4)); H[:, 1] = .22; C[:, 1] += .12
-        blocs("parapet", C, H, .03, PIERRE, MB, n=(3, 2, 2), base=((-2.45, 2.75, 0), (0, 1, 0), (-1, 0, 0), (0, 0, 1)) if s < 0 else ((2.45, 10.55, 0), (0, -1, 0), (1, 0, 0), (0, 0, 1)), graine=70 + s)
+    # dehors : une avancée de pierre de 0,8 m, puis le vide
+    dalles("chaussee", -3.4, 3.4, 1.24, 3.50, Z0 - .02, graine=14, n=(3, 3, 1), creux=False)
 
     def pixels(path):
         im = bpy.data.images.load(path); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h, w, 4)[..., 0]
@@ -330,6 +327,23 @@ def construire(K, ouvert=74.0):
     V, F = solide(P); maille("gonds", V, F, FER, None, True)
 
     VD.rotation_euler = (0, 0, math.radians(ouvert)); VG.rotation_euler = (0, 0, -math.radians(.975 * ouvert))
+    # ---- lui : debout sur le seuil, de dos ; cheveux ras grisonnants
+    e = link(bpy.data.objects.new("homme", None)); O = list(append(os.path.join(LIB, "human", "homme.blend")).values())
+    for o in O:
+        link(o)
+        if o.parent is None: o.parent = e
+        for m in o.modifiers:
+            if m.type == "SUBSURF" and o.name != "Tete": m.levels = m.render_levels = 0 if o.name in ("Veste", "Pantalon") else 1
+        if o.name.startswith("Lunettes_verres"): o.hide_render = True; e["verres"] = o.name
+    for n_ in ("H_Laine", "H_Laine_pantalon", "H_Laine_col"):
+        m = bpy.data.materials.get(n_); q = principled(m).inputs["Base Color"]
+        if q.links: h = nd(m.node_tree, "ShaderNodeHueSaturation", {"Color": q.links[0].from_socket}); h.inputs["Saturation"].default_value = .55; h.inputs["Value"].default_value = .52; m.node_tree.links.new(h.outputs[0], q)
+    t = bpy.data.objects["Tete"].data.materials[0].node_tree; q = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); xyz = nd(t, "ShaderNodeSeparateXYZ", {0: nd(t, "ShaderNodeTexCoord").outputs["Object"]}); M_ = lambda op, *a: nd(t, "ShaderNodeMath", dict(enumerate(a)), operation=op).outputs[0]
+    av = M_("MULTIPLY", M_("MAXIMUM", M_("SUBTRACT", xyz.outputs[1], .045), 0.0), .95); masque = nd(t, "ShaderNodeMapRange", {0: M_("SUBTRACT", xyz.outputs[2], av), 1: 1.612, 2: 1.640}).outputs[0]                      # au-dessus de la nuque, sauf le visage
+    grain = nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeTexCoord").outputs["Object"], "Scale": 420.0, "Detail": 2.0}).outputs[0]; r = nd(t, "ShaderNodeValToRGB", {0: grain}); E_ = r.color_ramp.elements; E_[0].position, E_[0].color, E_[1].position, E_[1].color = .42, (.016, .014, .013, 1), .66, (.30, .29, .28, 1)
+    mx = nd(t, "ShaderNodeMix", data_type="RGBA"); t.links.new(masque, mx.inputs[0]); src = q.inputs["Base Color"]
+    if src.links: t.links.new(src.links[0].from_socket, mx.inputs[6])
+    t.links.new(r.outputs[0], mx.inputs[7]); t.links.new(mx.outputs[2], src); e.location = (0.0, -.95, Z0-.004)
     # ---- lumière : le jour entre par la porte (le ciel), un reste de jour froid vient des hautes fenêtres du fond
     def sans(o, **k):
         for a, v in k.items(): setattr(o, "visible_" + a, v)

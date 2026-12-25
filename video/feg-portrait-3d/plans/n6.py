@@ -53,7 +53,7 @@ def noir():
 NOIR = noir()
 def bronze(nom="bronze", c0=(.125, .080, .046), c1=(.045, .030, .020), usure=(.56, .38, .20)):
     """bronze patiné, gras : sombre dans les creux, poli par le frottement sur les arêtes (attribut « bord »)."""
-    m = material(nom, c0, .4, 1.0); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; n1, n2 = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: (1, 1, .45)}).outputs[0], 150., 7.), bruit(nt, q, 520., 3.)
+    m = material(nom, c0, .4, 1.0); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; n1, n2 = bruit(nt, q, 130., 7.), bruit(nt, q, 520., 3.)
     b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]; us = math_(nt, "MULTIPLY", ramp(nt, math_(nt, "MULTIPLY_ADD", n1, .9, math_(nt, "SUBTRACT", b, .55)), .30, .75), b); c = mixc(nt, ramp(nt, n1, .20, .85), c1, c0); L.new(mixc(nt, us, c, usure), p.inputs["Base Color"])
     L.new(math_(nt, "ADD", ramp(nt, n1, .3, .7, .30, .52), math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n2, .5), .22)), p.inputs["Roughness"]); L.new(node(nt, "ShaderNodeBump", {"Height": n2, "Distance": .00006, "Strength": .8}).outputs[0], p.inputs["Normal"]); return m
 BRONZE = bronze(); VIS = material("vis_laiton", (.900, .660, .240), .15, 1.)                  # têtes de vis polies par le tournevis et le chiffon
@@ -151,7 +151,7 @@ FIXES.append(s.objet("butee", [BRONZE, NOIR], loc=(0, 0, -bh/2)))
 # ---------------------------------------------------------------- mur de travertin, en panneaux
 def pierre():
     m = material("travertin", (.70, .62, .50), .6); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; x0, x1, z0, z1 = C6.PIERRE; s = node(nt, "ShaderNodeSeparateXYZ", {0: q}); uv = node(nt, "ShaderNodeCombineXYZ", {0: ramp(nt, s.outputs[0], x0-(x1-x0), x1+(x1-x0), -1, 2), 1: ramp(nt, s.outputs[2], z0-(z1-z0), z1+(z1-z0), -1, 2)}).outputs[0]
-    L.new(mixc(nt, 1., image(nt, L6+"/pierre_col.jpg", uv, False, "MIRROR"), [E_("PIERRE", .62)*k for k in (1., .965, .90)], "MULTIPLY"), p.inputs["Base Color"]); r, v, _ = rvb(nt, image(nt, L6+"/pierre_don.png", uv, True, "MIRROR")); L.new(v, p.inputs["Roughness"]); p.inputs["Specular IOR Level"].default_value = .42; p.inputs["Diffuse Roughness"].default_value = .35
+    L.new(mixc(nt, 1., image(nt, L6+"/pierre_col.jpg", uv, False, "MIRROR"), [E_("PIERRE", .54)*k for k in (1., .965, .90)], "MULTIPLY"), p.inputs["Base Color"]); r, v, _ = rvb(nt, image(nt, L6+"/pierre_don.png", uv, True, "MIRROR")); L.new(v, p.inputs["Roughness"]); p.inputs["Specular IOR Level"].default_value = .42; p.inputs["Diffuse Roughness"].default_value = .35
     b = node(nt, "ShaderNodeBump", {"Height": r, "Distance": E_("PORES", .0022), "Strength": .9}); L.new(b.outputs[0], p.inputs["Normal"]); return m
 PIERRE = pierre(); j = C6.JOINT/2
 for i, (x0, x1, z0, z1) in enumerate(C6.PANNEAUX):
@@ -208,7 +208,7 @@ def souffle(f):
 
 # ---------------------------------------------------------------- lumière : soleil d'après-midi, rasant de gauche ; la rue et le ciel en remplissage et en reflet
 SUN = sun(SOLEIL, E_("SOLEIL", 11.5), (1., .80, .56), E_("DISQUE", .53))
-w = bpy.data.worlds.new("rue"); S.world = w; nt = w.node_tree; nt.nodes.clear(); o_ = nt.nodes.new("ShaderNodeOutputWorld"); mp = node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); mp.inputs["Rotation"].default_value[2] = math.radians(E_("TOUR", 32.)); en = node(nt, "ShaderNodeTexEnvironment", {0: mp.outputs[0]}); en.image = bpy.data.images.load(L6+"/rue.hdr")
+w = bpy.data.worlds.new("rue"); S.world = w; nt = w.node_tree; nt.nodes.clear(); o_ = nt.nodes.new("ShaderNodeOutputWorld"); mp = node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); mp.inputs["Rotation"].default_value[2] = math.radians(E_("TOUR", 34.)); en = node(nt, "ShaderNodeTexEnvironment", {0: mp.outputs[0]}); en.image = bpy.data.images.load(L6+"/rue.hdr")
 mp.inputs["Rotation"].default_value[0] = math.radians(-E_("BASCULE", 13.)); lp = node(nt, "ShaderNodeLightPath"); gl = lp.outputs["Is Glossy Ray"]; cl = mixc(nt, gl, mixc(nt, 1., en.outputs[0], (.78, 1.0, 1.14), "MULTIPLY"), en.outputs[0])
 bg = node(nt, "ShaderNodeBackground", {0: cl, 1: math_(nt, "ADD", math_(nt, "MULTIPLY", gl, E_("REFLET", 1.15)-E_("CIEL", .62)), E_("CIEL", .62))}); nt.links.new(bg.outputs[0], o_.inputs[0])
 def lueur():
@@ -220,7 +220,7 @@ GL = mesh("eclat", [(-.42, 0, -1.6), (.42, 0, -1.6), (.42, 0, 2.6), (-.42, 0, 2.
 C = camera(lens=C6.LENS, fstop=C6.FSTOP)
 def animate(f):
     p, T, larg, r = C6.camera(f); aim(C, p, T, focus=Vector((T[0], C6.FACE, T[2])), roll=r, shake=.30, f=f); place(f); souffle(f); t = C6.sec(f)
-    u = (t-C6.ECLAT[0])/(C6.ECLAT[1]-C6.ECLAT[0]); GL.location = (lerp(-1.05, 3.33, u) if 0 <= u <= 1 else 30., -4.6, 0.)
+    u = (t-C6.ECLAT[0])/(C6.ECLAT[1]-C6.ECLAT[0]); GL.location = (lerp(-1.05, 1.95, u) if 0 <= u <= 1 else 30., -4.6, 0.)
 def cles():
     """plaques : quatre clés par image autour des chocs (vrai flou de mouvement) ; ailleurs, une par image."""
     from bpy_extras import anim_utils

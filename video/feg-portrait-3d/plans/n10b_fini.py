@@ -3,7 +3,7 @@ reflet du ciel photographié, sable mouillé), l'air, l'ombre d'un nuage, les oi
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *
 import reproj as RP, n10b_commun as K
-GRAIN = .011; f4 = np.float32; MER = K.DON+"/mer/"
+GRAIN = .011; f4 = np.float32; MER = K.DON+"/mer2/"
 NF, NX, NY, DX, VS0 = 260, 1200, 200, .20, -33.0; EX, EY, ED, EV0 = 3000, 350, .08, -22.0
 DECAL, DV, DU = 29, -.2, 100.0                                         # image de la simulation = image du plan + DECAL ; la limite moyenne sable-bleu tombe en v = 0 ; décalage le long de la côte
 E_SOL = np.array(K.C_SOLEIL, f4)*K.F_SOLEIL; E_CIEL = np.array((1.14, 1.35, 2.01), f4); E_TOT = E_SOL*K.SUN[2]+E_CIEL

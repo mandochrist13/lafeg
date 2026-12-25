@@ -1,5 +1,5 @@
 """film.py [--brouillon] [--son mix.wav] [--st] [--sortie x.mp4] [--taille 1920|1280|960] [--crf 18] [--de plan --a plan] : assemble le film complet d'après son2/montage.json.
-Images : fini/<plan>/fini_%04d.png. En brouillon, une image manquante est remplacée par l'épreuve la plus proche (epreuves/<plan>/), ou par un carton gris au nom du plan.
+Images : fini/<plan>/fini_%04d.png. En brouillon, une image manquante est remplacée par l'image d'essai la plus proche (epreuves/<plan>_mvt/ ou epreuves/<plan>/), ou par un carton gris au nom du plan.
 La mention de la carte (son2/mention.ass) est sur toutes les versions ; --st incruste les sous-titres."""
 import argparse, json, os, re, subprocess, sys, tempfile
 B = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); A = ap.add_argument
@@ -11,7 +11,8 @@ def carton(p):
     if not os.path.exists(q): subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x20242a:s=1920x1080", "-frames:v", "1", "-vf", "drawbox=0:0:1920:138:black:fill,drawbox=0:942:1920:138:black:fill,drawtext=text='%s':fontsize=90:fontcolor=0x8a93a0:x=(w-tw)/2:y=(h-th)/2" % p, q], check=True)
     return q
 for p, k in P[i0:i1]:
-    d = B + "/epreuves/" + p; E = sorted((int(m.group(1)), d + "/" + f) for f in (os.listdir(d) if os.path.isdir(d) else []) if (m := re.fullmatch(r"fini_(\d{4})\.png", f)))
+    lot = lambda d: sorted((int(m.group(1)), d + "/" + f) for f in (os.listdir(d) if os.path.isdir(d) else []) if (m := re.fullmatch(r"fini_(\d{4})\.png", f)))
+    E = lot(B + "/epreuves/" + p + "_mvt"); E = E if len(E) >= 8 else lot(B + "/epreuves/" + p)      # brouillon : l'essai de mouvement s'il existe, sinon les épreuves fixes
     for f in range(1, k + 1):
         q = "%s/fini/%s/fini_%04d.png" % (B, p, f)
         if not os.path.exists(q):

@@ -9,7 +9,7 @@ from n2_base import *
 import n2_commun as K
 from n2_commun import RC, FY, RI, RO, PAS, RT, FENTE, sec
 LAST = K.DERNIERE; D2 = os.path.join(LIB, "n2"); E_ = lambda k, d: float(os.environ.get(k, d)); VUE = os.environ.get("VUE", "")
-if not all(os.path.exists(os.path.join(D2, k)) for k in ("cadran.png", "tambour.png", "verre.png", "flinque.png")):
+if not all(os.path.exists(os.path.join(D2, k)) for k in ("cadran.png", "tambour.png", "verre.png", "flinque.png", "pouce.png")):
     import subprocess; subprocess.run([os.path.join(ROOT, "venv", "bin", "python"), os.path.join(H_, "n2_textures.py")], check=True)
 rg = np.random.default_rng(12); TAU = 2*math.pi
 
@@ -90,9 +90,10 @@ TAMB = tambour_mat()
 def verre_mince(nom, voile=1.0, refl=1.6):
     """verre bombé : transparent + reflet de Fresnel, voile de doigts, poussière et micro-rayures qui prennent la lumière. Aucun rayon dévié, donc aucun bruit."""
     m = bpy.data.materials.new(nom); m.use_nodes = True; t = m.node_tree; out = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL"); t.nodes.remove(principled(m)); geo = N_(m, "ShaderNodeNewGeometry").outputs; sp = N_(m, "ShaderNodeSeparateColor", {0: image(m, tex("verre.png"), N_(m, "ShaderNodeTexCoord").outputs["UV"])}).outputs
+    an, cx, cy = math.radians(27), -15.0, -6.2; ca, sa = math.cos(an), math.sin(an); X, Y = (27+cx)/26, (27+cy)/26; po = image(m, tex("pouce.png"), N_(m, "ShaderNodeMapping", {"Vector": N_(m, "ShaderNodeTexCoord").outputs["UV"], "Scale": (54/26, 54/26, 1), "Rotation": (0, 0, an), "Location": (.5-(ca*X-sa*Y), .5-(sa*X+ca*Y), 0)}).outputs[0], ext="CLIP")      # pouce posé à gauche de la fenêtre de l'année
     cs = math_(m, "ABSOLUTE", N_(m, "ShaderNodeVectorMath", {0: geo["Incoming"], 1: geo["Normal"]}, operation="DOT_PRODUCT").outputs["Value"]); fr = math_(m, "MULTIPLY", math_(m, "MULTIPLY_ADD", math_(m, "POWER", math_(m, "SUBTRACT", 1.0, cs), 5.0), .96, .04), refl, clamp_=True)
-    gl = N_(m, "ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": math_(m, "MULTIPLY_ADD", sp[0], .075, .004)}).outputs[0]; mx = N_(m, "ShaderNodeMixShader", {0: fr, 1: N_(m, "ShaderNodeBsdfTransparent").outputs[0], 2: gl}).outputs[0]
-    k = math_(m, "ADD", math_(m, "MULTIPLY", sp[0], .028*voile), math_(m, "ADD", math_(m, "MULTIPLY", sp[1], .55*voile), math_(m, "MULTIPLY", sp[2], .10*voile)), clamp_=True); df = N_(m, "ShaderNodeBsdfDiffuse", {"Color": (.8, .79, .76, 1)}).outputs[0]; t.links.new(N_(m, "ShaderNodeMixShader", {0: k, 1: mx, 2: df}).outputs[0], out.inputs["Surface"]); return m
+    gl = N_(m, "ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": math_(m, "MULTIPLY_ADD", po, .05, math_(m, "MULTIPLY_ADD", sp[0], .075, .004))}).outputs[0]; mx = N_(m, "ShaderNodeMixShader", {0: fr, 1: N_(m, "ShaderNodeBsdfTransparent").outputs[0], 2: gl}).outputs[0]
+    k = math_(m, "ADD", math_(m, "MULTIPLY", sp[0], .028*voile), math_(m, "MULTIPLY_ADD", po, E_("POUCE", .075), math_(m, "ADD", math_(m, "MULTIPLY", sp[1], .55*voile), math_(m, "MULTIPLY", sp[2], .10*voile))), clamp_=True); df = N_(m, "ShaderNodeBsdfDiffuse", {"Color": (.8, .79, .76, 1)}).outputs[0]; t.links.new(N_(m, "ShaderNodeMixShader", {0: k, 1: mx, 2: df}).outputs[0], out.inputs["Surface"]); return m
 VERRE = verre_mince("verre_montre")
 NOIR = material("noir", (.004, .004, .004), .8)
 
@@ -243,7 +244,7 @@ def reflet():
     a, e = math.radians(-30), math.radians(30); dr = Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e))); o = mesh("fenetre_reflet", [(-.25, -.70, 0), (.25, -.70, 0), (.25, .70, 0), (-.25, .70, 0)], [(0, 1, 2, 3)], m); o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", [1, 0, 0, 0, 0, 1, 1, 1]); o.matrix_world = Matrix.Translation(CADRAN+dr*2.0) @ dr.to_track_quat("Z", "Y").to_matrix().to_4x4()
     for k in ("camera", "diffuse", "transmission", "volume_scatter", "shadow"): setattr(o, "visible_"+k, False)
 reflet()
-K_CEN, K_FILE, K_FORCE, K_NAPPE, K_DEMI, K_DOUX = (val(ST_, k) for k in ("centre", "file", "force", "nappe", "demi", "doux")); K_COUL = N_(ST_, "ShaderNodeRGB"); ST_.links.new(K_COUL.outputs[0], EM_.inputs["Color"])
+K_CEN, K_FILE, K_FORCE, K_NAPPE, K_DEMI, K_DOUX = (val(ST_, k) for k in ("centre", "file", "force", "nappe", "demi", "doux")); K_RAC, K_RAG, K_RAL = (val(ST_, k) for k in ("rayon_centre", "rayon_gain", "rayon_large")); K_COUL = N_(ST_, "ShaderNodeRGB"); ST_.links.new(K_COUL.outputs[0], EM_.inputs["Color"])
 def motif(t, u, w):
     """deux vantaux, un montant, des petits bois, que le soleil promène sur la table (centre), moyennés sur la durée d'ouverture (file : chemin parcouru pendant la pose) ; par-dessus, la nappe entre deux lames de store (nappe, demi-largeur, douceur) et sa voisine ; feuillage léger au-dehors"""
     s_ = .011; pen = math_(t, "MULTIPLY_ADD", w, .10, u); T = None
@@ -251,7 +252,8 @@ def motif(t, u, w):
         ab = math_(t, "ABSOLUTE", math_(t, "SUBTRACT", pen, math_(t, "MULTIPLY_ADD", K_FILE, k, K_CEN))); p = math_(t, "MULTIPLY", math_(t, "SUBTRACT", 1.0, remap(t, ab, .285-s_*1.6, .285+s_*1.6)), remap(t, ab, .012, .012+2*s_)); T = p if T is None else math_(t, "ADD", T, p)
     def lame(dec, larg): x = math_(t, "ABSOLUTE", math_(t, "SUBTRACT", math_(t, "SUBTRACT", pen, K_NAPPE), dec)); h = math_(t, "MULTIPLY", K_DEMI, larg); return math_(t, "SUBTRACT", 1.0, N_(t, "ShaderNodeMapRange", {0: x, 1: math_(t, "SUBTRACT", h, K_DOUX), 2: math_(t, "ADD", h, K_DOUX), 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0])
     L = math_(t, "MAXIMUM", lame(0.0, 1.0), math_(t, "MULTIPLY", lame(.118, .36), .9)); bois = remap(t, math_(t, "PINGPONG", math_(t, "ADD", w, .062+.5*.185), .185), .005, .005+2*s_)
-    leaf = remap(t, noise(t, N_(t, "ShaderNodeCombineXYZ", {0: u, 1: w, 2: K_CEN}).outputs[0], 9.0, 2, .5), .34, .62, .80, 1.0); return math_(t, "MULTIPLY", math_(t, "MULTIPLY", math_(t, "MULTIPLY", T, 1/3), L), math_(t, "MULTIPLY", bois, leaf))
+    leaf = remap(t, noise(t, N_(t, "ShaderNodeCombineXYZ", {0: u, 1: w, 2: K_CEN}).outputs[0], 9.0, 2, .5), .34, .62, .80, 1.0); ray = N_(t, "ShaderNodeMapRange", {0: math_(t, "ABSOLUTE", math_(t, "SUBTRACT", pen, K_RAC)), 1: math_(t, "MULTIPLY", K_RAL, .35), 2: math_(t, "MULTIPLY", K_RAL, 1.75), 3: 1.0, 4: 0.0}, interpolation_type="SMOOTHSTEP").outputs[0]
+    return math_(t, "MULTIPLY", math_(t, "MULTIPLY", math_(t, "MULTIPLY", math_(t, "MULTIPLY", T, 1/3), L), math_(t, "MULTIPLY", bois, leaf)), math_(t, "MULTIPLY_ADD", ray, K_RAG, 1.0))         # le rayon : un tiers de diaphragme de plus, bord flou
 ST_.links.new(math_(ST_, "MULTIPLY", motif(ST_, _u, _w), K_FORCE), EM_.inputs["Strength"])
 
 # ================================================================ mouvement
@@ -263,7 +265,7 @@ def _roulis():
 ROULIS = _roulis()
 def key(sock, v, f): sock.default_value = v; sock.keyframe_insert("default_value", frame=f)
 def animate(f):
-    t = sec(f); h, m, s = K.aiguilles(t); G["heures"].rotation_euler = (0, 0, -h); G["minutes"].rotation_euler = (0, 0, -m); G["secondes"].rotation_euler = (0, 0, -s)
+    t = sec(f); h, m, s = K.aiguilles(t); G["heures"].rotation_euler = (0, 0, -h); G["minutes"].rotation_euler = (0, 0, -m); G["secondes"].rotation_euler = (0, 0, -s); G["secondes"].hide_render = abs(K.aiguilles(sec(f+.5))[2]-K.aiguilles(sec(f-.5))[2])*E_("FLOU", .5) > 5.0; G["secondes"].keyframe_insert("hide_render", frame=f)      # au-delà de 290° pendant la pose, son filé couvre moins d'un centième du cadran
     y = K.annee(t); u = y % 10; T = math.floor(y/10+1e-9)+max(0.0, u-9); c2 = max(0.0, T % 10-9) if u > 9 else 0.0; Hn = math.floor(y/100+1e-9)+c2; c3 = max(0.0, Hn % 10-9) if c2 > 0 else 0.0; Mi = math.floor(y/1000+1e-9)+c3
     for o, p in zip(G["tambours"], (Mi, Hn, T, y)): o.rotation_euler = (TAU*p/10, 0, 0)
     # caméra : d'une vue basse où la fenêtre luit derrière la montre, jusqu'à l'aplomb de la petite fenêtre
@@ -275,6 +277,7 @@ def animate(f):
     ux = Vector((math.cos(a_), math.sin(a_), 0)); uf = (FEN-CADRAN).dot(ux); ouv = K.lisse(t, 1.40, 1.80)*(1-K.lisse(t, 3.36, 3.46)); fin = K.lisse5(t, 3.38, 3.84)      # nappe serrée sur la montre, qui s'ouvre quand le temps file ; à la fin une seule lame de soleil glisse de droite à gauche et s'arrête sur 1959
     if t < 2.5: key(K_NAPPE, .002, f); key(K_DEMI, lerp(.043, .60, ouv), f); key(K_DOUX, lerp(.009, .05, ouv), f)
     else: key(K_NAPPE, lerp(uf+(.040*(1-fin)-.0010)*math.cos(a_), .0, ouv), f); key(K_DEMI, lerp(.0135*math.cos(a_), .60, ouv), f); key(K_DOUX, lerp(.0062*math.cos(a_), .05, ouv), f)
+    a0, b0 = K.RAYON; key(K_RAC, uf+(-.0175*(1-K.lisse5(t, a0, b0))-.0002)*math.cos(a_), f); key(K_RAG, (2**(1/3)-1)*K.lisse(t, a0-.04, a0+.14), f); key(K_RAL, .0066*math.cos(a_), f)
     cc = c["chaud"]; col = [lerp(a, b, cc**.8) for a, b in zip((1.0, .87, .70), (1.0, .50, .20))]; key(K_COUL.outputs[0], (*col, 1), f); SOL.data.energy = E_("SOL", 9000)
 if VUE:                                                                   # vues de contrôle fixes
     _an = animate

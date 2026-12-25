@@ -33,6 +33,7 @@ def place(k):
     r, c = divmod(k - 1, NX); return (c - (NX - 1) / 2) * PX, rang_y(r)
 assert rang_y(NY - 1) + LO / 2 < TY1 - .12 and NX * PX / 2 < TL - .05
 
+OBJETS = {"lunettes": (.372, -13.03, 196), "crayon": (.35, -13.36, 28), "stylo": (-.62, -18.60, 64)}                    # posés sur des feuilles : celles-là restent à plat (x, y, angle)
 NU, NV = 9, 12                                                       # sommets par feuille (en travers, en long)
 _f = {}
 def _donnees():
@@ -47,6 +48,7 @@ def _donnees():
             a = np.where(r.random(n) < (.60 if sv > 0 else .34), np.clip(r.exponential(.0034, n), 0, .013), 0)[:, None]; t0 = r.uniform(.55, 1.35, n)[:, None]; z = z + a * np.clip((su * u + sv * v - t0) / (2 - t0), 0, 1) ** 1.9
     ts = F_SOUFFLE + (0 - (cy + LO / 2)) / V_SOUFFLE + r.normal(0, .75, n) + 1.1 * np.sin(cx * 3.1 + 1.) + .9 * np.sin(cy * 1.7)
     A = np.clip(np.exp(r.normal(math.log(.024), .42, n)), .007, .050); A[r.random(n) < .10] *= .25; sg = np.clip(r.normal(0, .7, n), -1, 1)
+    for x, y, _ in OBJETS.values(): k = int(np.argmin((cx - x) ** 2 + ((cy - y) * .7) ** 2)); A[k] = .0006; z[k] = .0007
     _f.update(cx=cx + dx, cy=cy + dy, an=np.radians(an), u=u, v=v, z=z, ts=ts, A=A, sg=sg, ph=r.random(n) * 6.28, ca=np.cos(np.radians(an)), sa=np.sin(np.radians(an))); return _f
 
 
@@ -84,7 +86,7 @@ T_PASSAGE = SEC(F_SOUFFLE + 15.6 / V_SOUFFLE)
 HOMME = (_e("HX", .0), _e("HY", -.95))
 
 # ------------------------------------------------------------------ soleil du matin : juste au-dessus de l'arc, hors champ ; il rase la table jusqu'à la page de titre
-AZ, EL = math.radians(_e("AZ", -4.5)), math.radians(_e("EL", 15.4))
+AZ, EL = math.radians(_e("AZ", -3.0)), math.radians(_e("EL", 14.5))
 SOLEIL = np.array([math.sin(AZ) * math.cos(EL), math.cos(AZ) * math.cos(EL), math.sin(EL)])
 DISQUE = math.radians(.80)
 P2._SA, P2._CA, P2._TE, P2.DISQUE = math.sin(AZ), math.cos(AZ), math.tan(EL), DISQUE       # les fonctions de p2_commun lisent ces variables : même calcul, soleil de n9c

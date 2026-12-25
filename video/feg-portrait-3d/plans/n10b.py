@@ -1,6 +1,6 @@
-"""Plan n10b « Le pays » (24 i/s, 153 images) : on franchit la porte de la forteresse, on s'élève au-dessus de la côte, l'appareil bascule à la verticale et le paysage devient le drapeau.
-Blender calcule la terre (forêt, sable, route, pirogue, billes de bois) et, à part, la porte de p2 vue de l'intérieur (n10b_porte.py). Mer, écume, ciel, air, oiseaux, ombre de nuage et étalonnage : n10b_fini.py.
-PASSE=porte : la porte seule, fond transparent, flou de mouvement (images 1 à F_PORTE, toutes). PASSE=paysage : le reste. Sans PASSE (épreuves), les deux à la suite. LEGER=1 : arbres simplifiés."""
+"""Plan n10b « Le pays » (24 i/s, 153 images) : on franchit la porte de la forteresse, à côté de lui ; face à la côte, on avance, on s'élève, l'appareil bascule à la verticale et le paysage devient le drapeau.
+Blender calcule la terre (forêt, sable, pirogue, trois personnes) et, à part, la porte de p2 vue de l'intérieur avec l'homme de dos (n10b_porte.py). Mer, écume, ciel, brume, oiseaux, ombre de nuage et étalonnage : n10b_fini.py.
+PASSE=porte : la porte seule, fond transparent, flou de mouvement et de profondeur (images 1 à F_PORTE, toutes). PASSE=paysage : le reste. Sans PASSE (épreuves), les deux à la suite. LEGER=1 : arbres simplifiés."""
 import sys, os; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(ICI, "..", "tools"), ICI]
 from b3d import *
 import numpy as np, n10b_commun as K, n10b_prep_donnees as PD
@@ -13,10 +13,9 @@ def vnoise(x, y, f, g):
     return (h(xi, yi)*(1-u)+h(xi+1, yi)*u)*(1-v)+(h(xi, yi+1)*(1-u)+h(xi+1, yi+1)*u)*v
 def fbm(x, y, f, g, o=4): return sum(vnoise(x, y, f*2**k, g+k)*.5**k for k in range(o))/sum(.5**k for k in range(o))
 def pas_(x, a, b): t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1); return t*t*(3-2*t)
-def monde(x, v): c, p = K.cote(x); return c-K.B+np.asarray(v, float)*np.sqrt(1+p*p)
-def cap(x, v): return pas_(np.asarray(x, float)-.55*np.maximum(np.asarray(v, float), 0), K.XCAP-160, K.XCAP+30)            # la terre s'arrête au cap
+def monde(x, v): return np.asarray(v, float)-K.B+0*np.asarray(x, float)
 def sol_z(x, v, y=None):
-    y = monde(x, v) if y is None else y; h = pas_(v, 130, 900)*(12+58*fbm(x, y, 1/620, 3)**1.6)+pas_(v, 900, 4500)*150*fbm(x, y, 1/2300, 9)**1.8; z = K.profil(v)+h; k = cap(x, v); return z*(1-k)-4.0*k
+    y = monde(x, v) if y is None else y; return K.profil(v)+pas_(v, 110, 760)*(10+64*fbm(x, y, 1/560, 3)**1.5)+pas_(v, 700, 4200)*190*fbm(x, y, 1/1900, 9)**1.7
 def nappe(name, xs, vs, z, mat, uv=False):
     X, V = np.meshgrid(xs, vs); Y = monde(X, V); P = np.stack([X, Y, z(X, V)], -1).reshape(-1, 3); n, w = len(vs), len(xs); i = (np.arange(n-1)[:, None]*w+np.arange(w-1)).ravel(); F = np.stack([i, i+1, i+w+1, i+w], -1); me = bpy.data.meshes.new(name); me.vertices.add(len(P)); me.vertices.foreach_set("co", P.astype(f4).ravel()); me.loops.add(F.size); me.loops.foreach_set("vertex_index", F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set("loop_start", np.arange(0, F.size, 4, dtype=np.int32)); me.polygons.foreach_set("use_smooth", np.ones(len(F), bool))
     if uv: q = np.stack([(X-PD.X0)/(PD.X1-PD.X0), (V-PD.VB)/(PD.VH-PD.VB)], -1).reshape(-1, 2); me.uv_layers.new(name="UVMap").data.foreach_set("uv", q[F.ravel()].astype(f4).ravel())
@@ -25,6 +24,7 @@ def crois(a, b, d0, r):
     x = [a]; d = d0
     while x[-1] < b: x.append(x[-1]+d); d *= r
     return np.array(x)
+def gauss_(r, n, l=5): q = np.convolve(r.normal(size=n+2*l), np.hanning(2*l+1), "valid")[:n]; return q/max(q.std(), 1e-6)
 def mat_sable():
     m = material("sable", (.5, .35, .16), .92, Specular_IOR_Level=.25); N, L = m.node_tree.nodes, m.node_tree.links; p = principled(m); u = N.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; o = []
     for f, data in (("plage_c.png", False), ("plage_h.png", True)):
@@ -32,22 +32,13 @@ def mat_sable():
         if data: t.image.colorspace_settings.name = "Non-Color"
         L.new(u.outputs[0], t.inputs[0]); o.append(t.outputs[0])
     L.new(o[0], p.inputs["Base Color"]); b = N.new("ShaderNodeBump"); b.inputs["Strength"].default_value = 1.0; b.inputs["Distance"].default_value = PD.H_MAX; L.new(o[1], b.inputs["Height"]); L.new(b.outputs[0], p.inputs["Normal"]); return m
-if PAYS:
-    xs = np.r_[np.arange(-135, 170, 1.5), crois(170, K.XCAP+200, 2.0, 1.03)]; nappe("plage", xs, np.r_[np.arange(-8, 36.1, .5)], lambda X, V: np.where(V < -7.5, -.92, np.maximum(K.profil(V), -.9))*(1-cap(X, V))-4.0*cap(X, V), mat_sable(), True)
-    HUMUS = material("sous_bois", (.030, .036, .014), 1.0, Specular_IOR_Level=0.0); xs = np.r_[np.arange(-135, 300, 9.0), crois(300, 14000, 12, 1.035)]; vs = np.r_[36.0, np.arange(42, 130, 8.0), crois(130, 13000, 10, 1.04)]; nappe("terre", xs, vs, sol_z, HUMUS)
-# ---------------------------------------------------------------- route neuve : enrobé noir, bas-côtés de latérite, fossés enherbés
-V_ROUTE = 59.5
-def axe(x): return V_ROUTE+2.6*np.sin(np.asarray(x, float)/95.0+.6)+5.0*np.sin(np.asarray(x, float)/310.0)*pas_(x, 150, 500)
-def route():
-    lat = pbr("laterite", "red_laterite_soil_stones", 3.0, coords="Object", normal=1.0, rough=(.35, .6), tint=(1.10, .74, .56), blend=.2); noir = pbr("enrobe", "clean_asphalt", 3.2, coords="Object", normal=.7, rough=(-.02, .92), tint=(.20, .20, .215), blend=.2); herbe = material("talus", (.050, .082, .022), .95)
-    xs = np.r_[np.arange(-135, 420, 3.0), crois(420, K.XCAP-250, 4, 1.02)]; a = axe(xs); P = []; prof = [(-9.2, .02, 2), (-6.6, .10, 2), (-6.0, .62, 0), (-3.75, .72, 0), (-3.62, .80, 1), (0, .90, 1), (3.62, .80, 1), (3.75, .72, 0), (6.0, .62, 0), (6.6, .10, 2), (9.2, .02, 2)]; r = np.random.default_rng(6); C = []; F, M = [], []
-    for d, dz, _ in prof: ec = 0 if abs(d) < 3.7 else gauss_(r, len(xs))*(.10 if abs(d) < 4 else .35); v = a+d+ec; C.append(np.stack([xs, monde(xs, v), sol_z(xs, v)+dz], -1))
-    n = len(xs); C = np.concatenate(C)
-    for k in range(len(prof)-1): m = 1 if 4 <= k <= 5 else 0 if 2 <= k <= 7 else 2; i = np.arange(n-1); F.append(np.stack([k*n+i, k*n+i+1, (k+1)*n+i+1, (k+1)*n+i], -1)); M += [m]*(n-1)
-    o = mesh("route", C, np.concatenate(F).tolist(), lat, False); o.data.materials.append(noir); o.data.materials.append(herbe); o.data.polygons.foreach_set("material_index", np.array(M, np.int32))
-def gauss_(r, n, l=5): q = np.convolve(r.normal(size=n+2*l), np.hanning(2*l+1), "valid")[:n]; return q/max(q.std(), 1e-6)
-if PAYS: route()
+def terrain():
+    xs = np.arange(-186, 187, 1.5); nappe("plage", xs, np.arange(-8, 36.1, .5), lambda X, V: np.where(V < -7.5, -.92, np.maximum(K.profil(V), -.9)), mat_sable(), True)
+    HUMUS = material("sous_bois", (.026, .034, .013), 1.0, Specular_IOR_Level=0.0); q = crois(190, 9800, 12, 1.05); xs = np.r_[-q[::-1], np.arange(-180, 181, 10.0), q]; vs = np.r_[36.0, np.arange(42, 130, 8.0), crois(130, 11800, 10, 1.04)]; nappe("terre", xs, vs, sol_z, HUMUS)
+if PAYS: terrain()
 # ---------------------------------------------------------------- forêt
+ECH = .62                                                               # les modèles sont dessinés grands ; posés à cette échelle : couronnes de 5 à 8 m, comme sur la côte
+def champ(x, y, m=12.0): return np.abs(x) < .80*(np.asarray(y, float)-K.Y0)+m   # ce que la caméra peut voir au cours du vol
 def famille():
     """modèles vus de près : (objets, rayon, hauteur, poids en forêt)"""
     k = .30 if LEGER else 1.0; T = []
@@ -69,49 +60,54 @@ def poser(name, objs, P):
     """P : lignes (x, y, z, échelle, échelle en hauteur, angle, n° de modèle, penchant)"""
     P = np.asarray(P, float)
     if len(P): scatter(name, objs, P[:, :3], np.c_[rng.normal(0, .03, (len(P), 2)), P[:, 5]], np.c_[P[:, 3], P[:, 3], P[:, 4]], P[:, 6].astype(int))
+def bord(ye, r, h): return ye*(120-h)/120+r                                # y du pied pour que le bord de la couronne, vu de 120 m, tombe à ye
 def foret():
-    T = famille(); objs = [t[0] for t in T]; R = np.array([t[1] for t in T]); H = np.array([t[2] for t in T]); w = np.array([t[3] for t in T]); nb = len(T)-3
+    T = famille(); objs = [t[0] for t in T]; R = np.array([t[1] for t in T])*ECH; H = np.array([t[2] for t in T])*ECH; w = np.array([t[3] for t in T]); nb = len(T)-3
     # ---- près : couronnes posées des plus grandes aux plus petites, chacune touche ses voisines
-    x0, x1, v0, v1 = -128.0, 205.0, 30.0, 122.0; L_, pris = [], []
-    def essai(n, tire, serre, vmin):
-        for _ in range(n):
-            i = tire(); e = rng.uniform(.80, 1.16); r = R[i]*e; x, v = rng.uniform(x0, x1), rng.uniform(v0, v1); h = H[i]*e*rng.uniform(.90, 1.10)
-            if v < vmin+r*.75 or abs(v-axe(x)) < 7.6+r*.72: continue
-            if pris: q = np.array(pris); d = np.hypot(q[:, 0]-x, q[:, 1]-v); g = q[:, 2]+r; m = np.where(np.abs(q[:, 3]-h) > 6.5, serre*.62, serre)
-            if pris and (d < g*m).any(): continue
-            pris.append((x, v, r, h)); L_.append((x, v, e, h/H[i], i))
-    for x, v, i, e in ((-66, 41.5, nb, 1.0), (13, 43.0, nb+1, 1.0), (72, 40.5, nb+2, .92), (-14, 77, nb+2, 1.0), (118, 44, nb, 1.0), (150, 84, nb+1, 1.05), (-98, 82, nb+1, 1.0), (52, 92, nb, 1.0)): pris.append((x, v, R[i]*e, H[i]*e)); L_.append((x, v, e, e, i))
-    p = w[:nb]/w[:nb].sum(); essai(5200, lambda: rng.choice(nb, p=p), .74, 28.5); essai(5200, lambda: rng.choice(nb, p=p*np.where(R[:nb] < 5.2, 1, 0)/(p*(R[:nb] < 5.2)).sum()), .66, 28.0)
-    L_ = np.array(L_); poser("foret", objs, np.c_[L_[:, 0], monde(L_[:, 0], L_[:, 1]), sol_z(L_[:, 0], L_[:, 1])-.3, L_[:, 2], L_[:, 3], rng.random(len(L_))*math.tau, L_[:, 4]])
+    L_, pris = [], []; Q = np.zeros((6000, 4)); np_ = 0
+    for x, y, i, e in ((-61, 30.5, nb, 1.0), (19, 33.5, nb+1, 1.0), (75, 29.5, nb+2, .92), (-24, 50, nb+2, 1.0), (47, 55, nb, 1.0), (-101, 35, nb+1, .95), (106, 34, nb, 1.0), (-82, 60, nb+1, 1.05), (131, 58, nb+2, 1.0), (4, 66, nb, 1.0), (-140, 62, nb, 1.0)): Q[np_] = (x, y, R[i]*e, H[i]*e); np_ += 1; L_.append((x, y, e*ECH, e*ECH, i))
+    def essai(n, p, serre, np_):
+        ii = rng.choice(nb, n, p=p); ee = rng.uniform(.74, 1.24, n); hh = rng.uniform(.86, 1.16, n); xx, yy = rng.uniform(-165, 165, n), rng.uniform(14.5, 68, n)
+        for i, e, h_, x, y in zip(ii, ee, hh, xx, yy):
+            r, h = R[i]*e, H[i]*e*h_
+            if y < bord(13.3, r, h) or not champ(x, y): continue
+            d = np.hypot(Q[:np_, 0]-x, Q[:np_, 1]-y); m = np.where(np.abs(Q[:np_, 3]-h) > 4.2, serre*.62, serre)
+            if (d < (Q[:np_, 2]+r)*m).any(): continue
+            Q[np_] = (x, y, r, h); np_ += 1; L_.append((x, y, e*ECH, e*h_*ECH, i))
+        return np_
+    p = w[:nb]/w[:nb].sum(); np_ = essai(15000, p, .76, np_); p2 = p*(R[:nb] < 5.2*ECH); np_ = essai(15000, p2/p2.sum(), .66, np_)
+    q = np.array(L_); poser("foret", objs, np.c_[q[:, 0], q[:, 1], sol_z(q[:, 0], q[:, 1]+K.B)-.3, q[:, 2], q[:, 3], rng.random(len(q))*math.tau, q[:, 4]])
     # ---- lisière : le bord vu à la verticale doit tomber à y = +12,6 ; recul calculé d'après la hauteur et le rayon
-    PE, BU = sous_etage(); bord = lambda ye, r, h: ye*(120-h)/120+r
+    PE, BU = sous_etage(); X1 = 124.0
     def rang(M, pas, ye, ec, prob, e0=.75, e1=1.2, abs_=False):
-        out = []; x = -128.0
-        while x < 205:
+        out = []; x = -X1
+        while x < X1:
             x += pas*rng.uniform(.7, 1.3)
             if rng.random() > prob: continue
-            i = rng.integers(len(M)); e = rng.uniform(e0, e1); q = rng.normal(0, ec); q = abs(q) if abs_ else q; r, h = M[i][1]*e, M[i][2]*e; v = bord(ye+q, r, h)+K.B; out.append((x, monde(x, v), sol_z(x, v)-.15, e, e*rng.uniform(.85, 1.15), rng.random()*math.tau, i))
+            i = rng.integers(len(M)); e = rng.uniform(e0, e1); q = rng.normal(0, ec); q = abs(q) if abs_ else q; r, h = M[i][1]*e, M[i][2]*e; y = bord(ye+q, r, h); out.append((x, y, sol_z(x, y+K.B)-.15, e, e*rng.uniform(.85, 1.15), rng.random()*math.tau, i))
         return out
-    poser("buissons", [b[0] for b in BU], rang(BU, 1.45, 12.62, .38, .93)+rang(BU, 1.9, 14.3, .7, .9, .9, 1.35)+rang(BU, 2.4, 16.8, 1.2, .8, 1.0, 1.5)); poser("petits", [b[0] for b in PE], rang(PE, 3.9, 13.7, .9, .80, .70, 1.1, True)+rang(PE, 4.4, 17.5, 1.3, .85, .8, 1.2)); LI = [A.liseron("lis%d" % i, 50+i) for i in range(3)]; q = np.array(rang([(l, 1.0, .1) for l in LI], 2.1, 12.05, .45, .85, .7, 1.5)); poser("liserons", LI, q)
-    # ---- cocotiers penchés vers la mer, palmiers à huile, arbre mort
+    poser("buissons", [b[0] for b in BU], rang(BU, 1.25, 12.62, .38, .93, .60, 1.0)+rang(BU, 1.5, 13.9, .6, .9, .7, 1.1)+rang(BU, 1.9, 15.6, .9, .85, .8, 1.25)); poser("petits", [b[0] for b in PE], rang(PE, 2.7, 13.5, .8, .82, .48, .80, True)+rang(PE, 3.0, 15.8, 1.0, .9, .55, .90)+rang(PE, 3.2, 18.5, 1.2, .9, .6, 1.0)); LI = [A.liseron("lis%d" % i, 50+i) for i in range(3)]; poser("liserons", LI, rang([(l, 1.0, .1) for l in LI], 2.1, 12.05, .45, .85, .7, 1.5))
+    # ---- cocotiers penchés vers la mer, palmiers à huile, arbres morts
     CO = [A.palmier("coco%d" % i, 60+i, h, n, lg, pe) for i, (h, n, lg, pe) in enumerate([(10.5, 27, (4.3, 5.2), (.8, -2.0)), (8.6, 25, (4.0, 4.9), (-.9, -1.6)), (12.2, 28, (4.4, 5.3), (1.6, -1.2)), (9.6, 26, (4.2, 5.0), (.2, -2.6))])]; q = []
-    for x, y, i, e in ((-86, 15.6, 0, 1.0), (-79.5, 18.8, 2, .95), (-50, 15.2, 3, 1.0), (-31, 16.8, 1, 1.05), (-25.5, 19.6, 2, .9), (5, 15.5, 0, .95), (27.5, 17.6, 1, 1.0), (33, 15.0, 3, 1.0), (59, 18.4, 2, .95), (64.5, 15.6, 0, 1.0), (86, 16.6, 1, 1.05), (91, 19.2, 3, .9), (109, 16, 0, 1), (123, 17, 1, 1), (131, 15.5, 3, 1), (149, 16.5, 2, 1), (166, 16, 0, 1), (183, 17, 1, 1), (-104, 16.5, 3, 1.0), (-116, 18, 1, 1.0)): q.append((x, y, sol_z(x, y+K.B)-.1, e, e, rng.normal(0, .35), i))
+    for x, y, i, e in ((-112, 16.4, 1, 1.0), (-104, 15.8, 3, 1.0), (-86, 14.6, 0, 1.0), (-80.5, 17.2, 2, .95), (-77, 14.9, 1, .9), (-50, 14.4, 3, 1.0), (-33, 15.6, 1, 1.05), (-28, 17.8, 2, .9), (4, 14.6, 0, .95), (27.5, 16.2, 1, 1.0), (32, 14.2, 3, 1.0), (35.5, 16.6, 0, .92), (59, 16.4, 2, .95), (63.5, 14.8, 0, 1.0), (84, 15.4, 1, 1.05), (88.5, 17.4, 3, .9), (101, 15, 0, 1), (112, 16, 1, 1), (120, 15, 3, 1)): e *= .78; q.append((x, y, sol_z(x, y+K.B)-.1, e, e*rng.uniform(.9, 1.15), rng.normal(0, .5), i))
     poser("cocotiers", CO, q); HU = [A.palmier("elaeis%d" % i, 70+i, h, 38, (4.6, 5.8), (0, 0), "palme", 40, .72, .060, False, 5) for i, h in enumerate((10.0, 12.5))]; q = []
-    for _ in range(60):
-        x, v = rng.uniform(-125, 200), rng.uniform(33, 118); d = np.array([(abs(v-axe(x)))]); P_ = np.array(pris); k = np.hypot(P_[:, 0]-x, P_[:, 1]-v); j = k.argmin()
-        if d[0] > 11 and k[j] > P_[j, 2]*.80: q.append((x, monde(x, v), sol_z(x, v), rng.uniform(.95, 1.2), rng.uniform(.95, 1.35), rng.random()*6.28, rng.integers(2)))
-    poser("elaeis", HU, q); poser("morts", [A.mort("mort1", 80, 23, 5.5), A.mort("mort2", 81, 20, 4.6)], [(-39, monde(-39, 41), 2, 1, 1, .4, 0), (98, monde(98, 47), 2, 1, 1, 2.0, 1), (-92, monde(-92, 46), 2, 1, 1, 1.1, 1)])
+    for _ in range(150):
+        x, y = rng.uniform(-160, 160), rng.uniform(19, 66); k = np.hypot(Q[:np_, 0]-x, Q[:np_, 1]-y); j = k.argmin()
+        if champ(x, y) and k[j] > Q[j, 2]*.86: e = rng.uniform(.62, .80); q.append((x, y, sol_z(x, y+K.B), e, e*rng.uniform(1.0, 1.35), rng.random()*6.28, rng.integers(2)))
+    poser("elaeis", HU, q); poser("morts", [A.mort("mort1", 80, 23, 5.5), A.mort("mort2", 81, 20, 4.6)], [(x, y, 2, ECH, ECH, a, i) for x, y, a, i in ((-39, 28.5, .4, 0), (92, 33, 2.0, 1), (-112, 44, 1.1, 1), (60, 63, .3, 0))])
     # ---- sous-bois au pied des grands arbres : bouche les trous
-    st = 4.6; x, v = np.meshgrid(np.arange(-126, 204, st), np.arange(31, 122, st)); x, v = x.ravel()+rng.normal(0, 1.1, x.size), v.ravel()+rng.normal(0, 1.1, v.size); k = (np.abs(v-axe(x)) > 9.8) & (v-K.B > 17.5); x, v = x[k], v[k]; e = rng.uniform(1.0, 1.55, len(x)); poser("etage", [p_[0] for p_ in PE], np.c_[x, monde(x, v), sol_z(x, v)-.3, e, e*rng.uniform(1.0, 1.45, len(x)), rng.random(len(x))*6.28, rng.integers(0, 4, len(x))])
-    n = 1500; x, v = rng.uniform(-128, 205, n), rng.uniform(27.5, 122, n); k = np.abs(v-axe(x)) > 9.5; x, v = x[k], v[k]; poser("fourre", [A.arbre("four%d" % i, 40+i, 2.3, 5.0, p_, fin=.22, nl=8, nt=16, tr=.4, nf=40, s=.12) for i, p_ in enumerate(("sombre", "okoume", "bleu"))], np.c_[x, monde(x, v), sol_z(x, v)-.4, rng.uniform(.7, 1.6, len(x)), rng.uniform(.6, 1.5, len(x)), rng.random(len(x))*6.28, rng.integers(0, 3, len(x))])
+    st = 3.0; x, y = np.meshgrid(np.arange(-164, 164, st), np.arange(18.5, 70, st)); x, y = x.ravel()+rng.normal(0, .75, x.size), y.ravel()+rng.normal(0, .75, y.size); k = champ(x, y, 14); x, y = x[k], y[k]; e = rng.uniform(.62, 1.0, len(x)); poser("etage", [p_[0] for p_ in PE], np.c_[x, y, sol_z(x, y+K.B)-.3, e, e*rng.uniform(1.0, 1.45, len(x)), rng.random(len(x))*6.28, rng.integers(0, 4, len(x))])
+    n = 2200; x, y = rng.uniform(-164, 164, n), rng.uniform(15.2, 68, n); k = champ(x, y, 14); x, y = x[k], y[k]; poser("fourre", [A.arbre("four%d" % i, 40+i, 2.3, 5.0, p_, fin=.22, nl=8, nt=16, tr=.4, nf=40, s=.12) for i, p_ in enumerate(("sombre", "okoume", "bleu"))], np.c_[x, y, sol_z(x, y+K.B)-.4, rng.uniform(.5, 1.1, len(x)), rng.uniform(.45, 1.0, len(x)), rng.random(len(x))*6.28, rng.integers(0, 3, len(x))])
     # ---- à mi-distance : mêmes espèces, moins de feuilles
-    FM = [(6.0, 20, "okoume", {}), (6.8, 23, "roux", dict(rousses=.2)), (5.0, 18, "sombre", {}), (6.2, 21, "clair", dict(mode="plume", plat=.45, s=.12)), (5.6, 19, "bleu", {}), (5.2, 17, "liane", {}), (4.6, 16, "gris", {}), (8.4, 29, "okoume", dict(ouvert=.7, plat=.45)), (5.8, 20, "sombre", dict(plat=.6)), (6.4, 21, "clair", {})]; MO = [A.arbre("mi%d" % i, 90+i, r, h, p_, fin=.10, **{"nl": int(.55*r*r), "nt": 18, "tr": .62, "nf": 80, "s": .16, **k_}) for i, (r, h, p_, k_) in enumerate(FM)]
-    st = 7.4; gx, gv = np.meshgrid(np.arange(-70, 900, st), np.arange(28, 1000, st)); gx, gv = gx.ravel()+rng.normal(0, st*.27, gx.size), gv.ravel()+rng.normal(0, st*.27, gx.size); gy = monde(gx, gv); az = np.degrees(np.arctan2(gy-34, gx+92)); d = np.hypot(gx+92, gy-34); k = (az < 58) & (d < 850) & ((gx > 205) | (gv > 121)) & (np.abs(gv-axe(gx)) > 10.5) & (gv > 30.5); gx, gv, gy = gx[k], gv[k], gy[k]; n = len(gx); e = rng.uniform(.78, 1.22, n)*np.clip(.55+(gv-28)/40, .55, 1); poser("mi", MO, np.c_[gx, gy, sol_z(gx, gv, gy)-.4, e, e*rng.uniform(.85, 1.15, n), rng.random(n)*6.28, rng.choice(10, n, p=[.17, .11, .15, .10, .13, .08, .06, .03, .10, .07])]); nm = n
-    # ---- au loin : carrés de soixante couronnes
-    st = 68.0; gx, gy = np.meshgrid(np.arange(100, 12500, st), np.arange(-2600, 9000, st)); gx, gy = gx.ravel()+rng.normal(0, 7, gx.size), gy.ravel()+rng.normal(0, 7, gx.size); gv = K.vers_mer(gx, gy); d = np.hypot(gx+92, gy-34); az = np.degrees(np.arctan2(gy-34, gx+92)); k = (az < 50) & (az > -46) & (d > 860) & (gv > 62) & (cap(gx, gv) < .1); gx, gy, gv = gx[k], gy[k], gv[k]; n = len(gx); poser("loin", [A.plaque("pl%d" % i, 100+i) for i in range(7)], np.c_[gx, gy, sol_z(gx, gv, gy)-2.0, np.ones(n), rng.uniform(.9, 1.15, n), rng.integers(0, 4, n)*math.pi/2+rng.normal(0, .05, n), rng.integers(0, 7, n)])
-    gx = crois(870, K.XCAP-60, 10, 1.0); gv = 38+rng.normal(0, 4, len(gx)); gx = np.repeat(gx, 3); gv = 34+np.tile([0, 11, 22], len(gx)//3)+rng.normal(0, 3, len(gx)); n = len(gx); e = rng.uniform(.8, 1.2, n); poser("frange", MO, np.c_[gx, monde(gx, gv), sol_z(gx, gv)-.4, e, e, rng.random(n)*6.28, rng.integers(0, 10, n)]); print("INFO arbres : %d de près, %d à mi-distance, %d carrés au loin" % (len(L_), nm, len(gy)), flush=True)
+    FM = [(6.0, 20, "okoume", {}), (6.8, 23, "roux", dict(rousses=.2)), (5.0, 18, "sombre", {}), (6.2, 21, "clair", dict(mode="plume", plat=.55, s=.12)), (5.6, 19, "bleu", {}), (5.2, 17, "liane", {}), (4.6, 16, "gris", {}), (8.4, 29, "okoume", dict(ouvert=.7, plat=.55)), (5.8, 20, "sombre", dict(plat=.8)), (6.4, 21, "clair", {})]; MO = [A.arbre("mi%d" % i, 90+i, r, h, p_, fin=.10, **{"nl": int(.55*r*r), "nt": 18, "tr": .62, "nf": 80, "s": .16, "plat": 1.0, **k_}) for i, (r, h, p_, k_) in enumerate(FM)]
+    st = 4.75; gx, gy = np.meshgrid(np.arange(-540, 541, st), np.arange(64, 560, st)); gx, gy = gx.ravel()+rng.normal(0, st*.27, gx.size), gy.ravel()+rng.normal(0, st*.27, gx.size); k = champ(gx, gy, 6) & (gy < 545); gx, gy = gx[k], gy[k]; n = len(gx); e = rng.uniform(.72, 1.26, n)*ECH*np.where(rng.random(n) < .03, 1.35, 1); poser("mi", MO, np.c_[gx, gy, sol_z(gx, gy+K.B)-.4, e, e*rng.uniform(.82, 1.18, n), rng.random(n)*6.28, rng.choice(10, n, p=[.17, .11, .16, .08, .14, .08, .07, .03, .11, .05])]); nm = n
+    # ---- au loin : carrés de soixante couronnes, trois couronnes de distance
+    PL = [A.plaque("pl%d" % i, 100+i) for i in range(7)]; nl_ = 0
+    for k_, (a_, b_, e_) in enumerate(((545, 1500, .66), (1500, 3300, 1.0), (3300, 9500, 1.75))):
+        st = 68.0*e_; m = .80*(b_-K.Y0)+st; gx, gy = np.meshgrid(np.arange(-m, m, st), np.arange(a_+st*.45, b_+st*.45, st)); gx, gy = gx.ravel()+rng.normal(0, st*.08, gx.size), gy.ravel()+rng.normal(0, st*.08, gx.size); k = champ(gx, gy, st*.7); gx, gy = gx[k], gy[k]; n = len(gx); nl_ += n; poser("loin", PL, np.c_[gx, gy, sol_z(gx, gy+K.B)-2.0*e_, np.full(n, e_), e_*rng.uniform(.8, 1.15, n), rng.integers(0, 4, n)*math.pi/2+rng.normal(0, .05, n), rng.integers(0, 7, n)])
+    print("INFO arbres : %d de près, %d à mi-distance, %d carrés au loin" % (np_, nm, nl_), flush=True)
 if PAYS: foret()
-# ---------------------------------------------------------------- pirogue tirée au sec, billes de bois
+# ---------------------------------------------------------------- pirogue tirée au sec, trois personnes
 def pirogue():
     n, m = 36, 13; V, C = [], []; t = np.linspace(0, 1, n+1); L_, larg, creux = 9.8, .58, .60; q = np.linspace(-1, 1, m)
     def coque(e, z0):
@@ -135,30 +131,56 @@ def pirogue():
     ms = [pbr("coque_ext", "weathered_planks", 2.2, coords="Object", blend=.3, tint=(.52, .60, .62)), pbr("coque_int", "weathered_planks", 2.0, coords="Object", blend=.3, tint=(.80, .62, .46)), material("liston", (.42, .085, .045), .7), pbr("bancs", "weathered_planks", 1.4, coords="Object", blend=.3, tint=(1.15, .98, .78)), material("filet", (.05, .12, .10), .9), material("bidon", (.62, .60, .55), .5)]
     o = maille_("pirogue", F, M, ms); x, v, a = PD.PIROGUE; o.location = (x, monde(x, v), float(K.profil(v))-.03); o.rotation_euler = (math.radians(6), math.radians(-math.degrees(math.atan(K.PENTE))*.55), math.radians(a)); return link(o)
 def maille_(name, F, M, mats): o = A.maille(name, np.array([np.asarray(f, float) for f in F]), None, M, mats); return o
-def billes():
-    ec = material("bille", (.17, .125, .085), .9); N, L = ec.node_tree.nodes, ec.node_tree.links; p = principled(ec); tc, mp, no, r = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeMapping"), N.new("ShaderNodeTexNoise"), N.new("ShaderNodeValToRGB"); mp.inputs["Scale"].default_value = (.35, 6, 6); no.inputs["Scale"].default_value = 2.2; no.inputs["Detail"].default_value = 6; L.new(tc.outputs["Object"], mp.inputs[0]); L.new(mp.outputs[0], no.inputs["Vector"]); L.new(no.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[0].color, e[1].position, e[1].color = .32, (.060, .044, .030, 1), .70, (.31, .245, .175, 1); L.new(r.outputs[0], p.inputs["Base Color"]); b = N.new("ShaderNodeBump"); b.inputs["Distance"].default_value = .06; L.new(no.outputs[0], b.inputs["Height"]); L.new(b.outputs[0], p.inputs["Normal"]); bout = material("bout", (.36, .20, .115), .85)
-    for k, (x, v, a, l, d) in enumerate(((-54.0, 9.6, 9, 9.4, 1.05), (-48.2, 11.6, -14, 7.6, .92), (-41.5, 8.3, 24, 8.4, 1.15))):
-        r_ = np.random.default_rng(k); n, m = 26, 28; t = np.linspace(-.5, .5, n+1); q = np.arange(m)*math.tau/m; ra = d/2*(1+.05*t[:, None]*(1 if k % 2 else -1)+.030*np.sin(3*q+k)+.022*np.sin(5*q+7*t[:, None]+k)+r_.normal(0, .008, (n+1, m))); P = np.stack([np.repeat((t*l)[:, None], m, 1), ra*np.cos(q), ra*np.sin(q)+.10*np.sin(t[:, None]*2.2+k)*d], -1); F, M = [], []
-        for i in range(n):
-            for j in range(m): F.append([P[i, j], P[i, (j+1) % m], P[i+1, (j+1) % m], P[i+1, j]]); M.append(0)
-        for i in (0, n):
-            c = P[i].mean(0)
-            for j in range(0, m, 2): F.append([c, P[i, j], P[i, (j+1) % m], P[i, (j+2) % m]]); M.append(1)
-        o = link(maille_("bille%d" % k, F, M, [ec, bout])); o.location = (x, monde(x, v), float(K.profil(v))+d*.36); o.rotation_euler = (r_.random()*6, 0, math.radians(a)); o.data.polygons.foreach_set("use_smooth", np.array(M) == 0)
-if PAYS: pirogue(); billes()
+def personne(name, haut, bas, tete=None, marche=False, penche=0.0):
+    """silhouette simple, vue de plus de cent mètres : tronc, tête sans visage, membres articulés aux hanches et aux épaules ; regarde vers +x. Renvoie le pivot et ses membres."""
+    peau = material("p_peau", (.085, .045, .028), .55); mh, mb = material("p_h_"+name, haut, .85), material("p_b_"+name, bas, .85); ms = [peau, mh, mb, material("p_paille", (.46, .34, .15), .9), material("p_bassine", (.42, .46, .50), .5)]
+    def tube(P, rx, ry, m):
+        F = []; q = np.arange(10)*math.tau/10
+        for (a, ra, ya), (b, rb, yb) in zip(zip(P, rx, ry), zip(P[1:], rx[1:], ry[1:])):
+            A_, B_ = (np.array(p)+np.c_[r*np.cos(q), y*np.sin(q), 0*q] for p, r, y in ((a, ra, ya), (b, rb, yb))); j = np.roll(np.arange(10), -1); F += [np.stack([A_[i], A_[j[i]], B_[j[i]], B_[i]]) for i in range(10)]
+        return F, [m]*len(F)
+    def piece(n, parts, parent, loc):
+        F, M = [], []
+        for f, m in parts: F += f; M += m
+        o = link(maille_(name+n, F, M, ms)); o.data.polygons.foreach_set("use_smooth", np.ones(len(F), bool)); o.parent = parent; o.location = loc; return o
+    e = link(bpy.data.objects.new(name, None)); t = math.radians(penche); z = lambda h: (h*math.sin(t), 0, h*math.cos(t))
+    P = [tube([z(-.08), z(.06), z(.24), z(.42), z(.52), z(.56)], (.13, .13, .11, .125, .10, .05), (.17, .17, .15, .195, .19, .06), 1), tube([z(.54), z(.60)], (.05, .05), (.055, .055), 0), tube([z(.58), z(.62), z(.70), z(.78), z(.82)], (.05, .088, .102, .085, .01), (.05, .072, .082, .070, .01), 0)]
+    if bas_long(name): P.append(tube([(0, 0, -.52), (0, 0, -.20), (0, 0, .05)], (.17, .16, .13), (.20, .19, .17), 2))
+    if tete == "chapeau": P.append(tube([z(.755), z(.77), z(.80), z(.86), z(.87)], (.24, .235, .11, .085, .01), (.24, .235, .10, .08, .01), 3))
+    if tete == "bassine": P.append(tube([z(.83), z(.84), z(.98), z(.96), z(.85)], (.02, .17, .27, .255, .02), (.02, .17, .27, .255, .02), 4))
+    piece("_tronc", P, e, (0, 0, .92)); L_ = []
+    for s in (-1, 1):
+        j = piece("_jambe%d" % s, [tube([(0, 0, 0), (.02, 0, -.44), (-.02, 0, -.86)], (.075, .055, .038), (.075, .055, .038), 2 if not bas_long(name) else 0), tube([(-.06, 0, -.90), (.05, 0, -.885), (.17, 0, -.905)], (.02, .05, .02), (.03, .04, .025), 0)], e, (0, s*.095, .92)); ep = np.array(z(.47)); b = piece("_bras%d" % s, [tube([(0, 0, 0), (.0, s*.02, -.29)], (.050, .040), (.050, .040), 1), tube([(0, s*.02, -.27), (.05, s*.02, -.56), (.07, s*.01, -.64)], (.038, .030, .02), (.038, .030, .03), 0)], e, (ep[0], s*.215, ep[2]+.92)); L_.append((j, b, s))
+    return e, L_
+def bas_long(name): return name == "marcheuse"
+GENS = {}
+CHEMIN = np.array([(-112, 7.4), (-80, 8.6), (-46, 11.8), (-10, 9.2), (20, 8.4), (43, 9.6)], float)      # la trace de pas dessinée sur le sable (n10b_prep.py)
+def gens():
+    """une femme marche vers la pirogue, une bassine sur la tête ; deux pêcheurs près de la coque"""
+    GENS["marcheuse"] = personne("marcheuse", (.62, .60, .55), (.10, .055, .20), "bassine"); GENS["pecheur1"] = personne("pecheur1", (.50, .47, .40), (.030, .045, .075), "chapeau"); GENS["pecheur2"] = personne("pecheur2", (.24, .060, .040), (.10, .095, .075), None, penche=52.0)
+    for n_, (x, y, a) in {"pecheur1": (45.0, -3.9, 40.0), "pecheur2": (47.8, -.9, -118.0)}.items():
+        e, L_ = GENS[n_]; e.location = (x, y, float(K.profil(y+K.B))-.02); e.rotation_euler = (0, 0, math.radians(a))
+        for j, b, s in L_: j.rotation_euler = (0, math.radians(7*s), 0); b.rotation_euler = (0, math.radians(-62 if n_ == "pecheur2" else -10-18*s), 0)
+def marcher(f):
+    if "marcheuse" not in GENS: return
+    t = K.seconde(f); e, L_ = GENS["marcheuse"]; x = -30.5+1.22*t; v = float(np.interp(x, CHEMIN[:, 0], CHEMIN[:, 1])); v2 = float(np.interp(x+.4, CHEMIN[:, 0], CHEMIN[:, 1])); p = t*1.22/.74*math.pi; e.location = (x, v-K.B, float(K.profil(v))+.018*abs(math.cos(p))-.03); e.rotation_euler = (0, 0, math.atan2(v2-v, .4))
+    for j, b, s in L_: j.rotation_euler = (0, math.radians(23*s*math.sin(p)), 0); b.rotation_euler = (0, math.radians(-19*s*math.sin(p) if s > 0 else -4), 0)
+    e2, L2 = GENS["pecheur2"]; L2[0][1].rotation_euler = (0, math.radians(-62+9*math.sin(t*3.1)), 0); L2[1][1].rotation_euler = (0, math.radians(-60+8*math.sin(t*3.1+1.2)), 0)
+if PAYS: pirogue(); gens()
 # ---------------------------------------------------------------- lumière, caméra
 w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; N.clear(); e_, bg, o_, tc, mp = (N.new(x) for x in ("ShaderNodeTexEnvironment", "ShaderNodeBackground", "ShaderNodeOutputWorld", "ShaderNodeTexCoord", "ShaderNodeMapping")); e_.image = bpy.data.images.load(D+"/lumiere.hdr"); mp.inputs["Rotation"].default_value[2] = math.radians(K.CIEL_ROT); L.new(tc.outputs["Generated"], mp.inputs[0]); L.new(mp.outputs[0], e_.inputs[0]); L.new(e_.outputs[0], bg.inputs[0]); L.new(bg.outputs[0], o_.inputs[0])
 SOL = sun(Vector(K.SUN.tolist()), K.F_SOLEIL, K.C_SOLEIL, .6); S.render.film_transparent = True; C = camera(K.FOC, None, K.CAPTEUR, (.08, 80000))
-CP = camera(K.FOC, None, K.CAPTEUR, (.08, 400), "cam_porte"); S.camera = C
+CP = camera(K.FOC, None, K.CAPTEUR, (.08, 400), "cam_porte"); CP.data.dof.use_dof = True; CP.data.dof.aperture_fstop, CP.data.dof.focus_distance = K.OUV, 60.0; S.camera = C
 def animate(f):
+    marcher(f)
     for c, m in ((C, K.matrice(f)), (CP, K.matrice_porte(f))): m = Matrix(m.tolist()); c.location = m.to_translation(); c.rotation_quaternion = m.to_quaternion()
 COUCHE_P = [o for o in S.collection.objects if o.type == "MESH"]+[SOL]; COUCHE_G = []
-if PORTE: import n10b_porte; COUCHE_G = n10b_porte.construire(K)+[sun(Vector((np.linalg.inv(K.T_PORTE)[:3, :3]@K.SUN).tolist()), K.F_SOLEIL, K.C_SOLEIL, .6, "soleil_porte")]
+if PORTE: import n10b_porte; COUCHE_G = n10b_porte.construire(K)+[sun(Vector(K.SUN.tolist()), K.F_SOLEIL, K.C_SOLEIL, .6, "soleil_porte")]
 print("INFO sommets", sum(len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH"), flush=True)
 def montrer(g, p):
     for o in COUCHE_G: o.hide_render = not g
     for o in COUCHE_P: o.hide_render = not p
-    S.camera = CP if g else C; mp.inputs["Rotation"].default_value[2] = math.radians(K.CIEL_ROT-(90 if g else 0))      # la porte est calculée dans le repère de p2, tourné d'un quart de tour
+    S.camera = CP if g else C
 def before(out):
     """épreuves : calcule d'abord la couche de la porte pour les images demandées, avec flou de mouvement"""
     if not COUCHE_G or PASSE == "porte": return

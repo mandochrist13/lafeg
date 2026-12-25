@@ -35,4 +35,4 @@ def poussiere(rgb, cam, f, force):
     voile = cv2.GaussianBlur(out, (0, 0), 16*k); return rgb+force*(out+5.5*voile)[..., None]*np.float32([1., .86, .66])               # grains, et le nuage fin qui les accompagne
 def fini(E, cam, f, d):
     r = poussiere(E["rgb"], cam, f, E_("POUSSIERE", .15)); r = bloom(r, .055); r = aberration(vignette(r, .27), .5)
-    return to_display(r, exposure=E_("EXPO", -.80))
+    return to_display(r, exposure=E_("EXPO", -.95))

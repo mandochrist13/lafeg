@@ -16,15 +16,15 @@ def disque(im, R):
     if R < .6: return im
     n = int(math.ceil(R)); y, x = np.mgrid[-n:n + 1, -n:n + 1].astype(f4); k = np.clip(R + .5 - np.hypot(x, y), 0, 1); return cv2.filter2D(im, -1, k / k.sum(), borderType=cv2.BORDER_REPLICATE)
 KP, XP = V_("KP", .30), V_("XP", 535.)                                  # réduction du paysage dans la porte ; colonne de l'image de n10b placée dans l'axe
-BRUME = np.array([1.42, 1.36, 1.20], f4) * V_("BRUME", 1.)
+BRUME = np.array([1.42, 1.36, 1.20], f4) * V_("BRUME", .66)
 def dehors(cam, H, W, f):
     if not _pays:
         z = np.load(DN + "/pays.npz"); _pays.update(rgb=cv2.GaussianBlur(z["rgb"], (0, 0), .8), al=z["al"], YH=float(z["YH"]), FX=float(z["FX"]), ciel=np.load(DN + "/ciel.npy").astype(f4))
     R, o = cam_rays(cam, H, W); R = R.astype(f4); y = np.maximum(R[..., 1], .1); u, v = R[..., 0] / y, R[..., 2] / y; mu = (R @ K.SOLEIL.astype(f4)).clip(-1, 1); th = np.degrees(np.arccos(mu))
-    C = cv2.remap(_pays["ciel"], ((u + .40) / .80 * 1199).astype(f4), ((.50 - v) / .55 * 824).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * V_("CIELP", 4.2); g = (C @ LUM)[..., None]; C = g + (C - g) * 1.0
-    kh = np.exp(-(np.maximum(v, 0) / .060) ** 1.25)[..., None] * .86; C = C * (1 - kh) + BRUME * kh; C = C + (SOL ** .5 * 2.2)[None, None] * np.exp(-(th / 5.5) ** 1.25)[..., None]
+    C = cv2.remap(_pays["ciel"], ((u + .40) / .80 * 1199).astype(f4), ((.50 - v) / .55 * 824).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * V_("CIELP", 1.7); g = (C @ LUM)[..., None]; C = np.maximum(g + (C - g) * V_("SATC", 2.4), 0)
+    kh = np.exp(-(np.maximum(v, 0) / V_("BRUMEH", .045)) ** 1.25)[..., None] * V_("BRUMEK", .72); C = C * (1 - kh) + BRUME * kh; C = C + (SOL ** .7 * V_("LUEUR", 1.1))[None, None] * np.exp(-(th / V_("LUEURA", 4.5)) ** 1.2)[..., None]
     e = _pays["FX"] / KP; x, yy = (XP + u * e).astype(f4), (_pays["YH"] - v * e).astype(f4); L = cv2.remap(_pays["rgb"], x, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); A = cv2.remap(_pays["al"], x, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[..., None]
-    p = np.maximum(-v, 0) * 1.; h = (.16 + .74 * np.exp(-(p / .019)))[..., None]; L = L * V_("TERRE", 2.6) * (1 - h) + BRUME * .86 * h; C = C * (1 - A) + L * A
+    p = np.maximum(-v, 0) * 1.; h = (V_("VOILE0", .10) + V_("VOILE1", .68) * np.exp(-(p / V_("VOILEP", .016))))[..., None]; L = L * V_("TERRE", 2.1) * (1 - h) + BRUME * .86 * h; C = C * (1 - A) + L * A
     return disque(C.astype(f4), max(.9 * W / 1600, K.flou_loin(f, W)))
 
 
@@ -49,7 +49,7 @@ def sans_homme(x, y, z, d, flou=0.):
 
 # ------------------------------------------------------------------ air de la salle : faisceau de la porte
 def phase(mu, g=.56, iso=.14): return iso + (1 - iso) * (1 - g * g) / np.power(1 + g * g - 2 * g * mu, 1.5)
-def souffle_air(f): return clef(f, (1, 1.), (34, 1.), (46, 2.2), (77, 1.35))
+def souffle_air(f): return clef(f, (1, 1.), (36, 1.), (48, 1.9), (77, 1.4))
 def _marche(R, o, dist, f, d, n):
     vol = noise3(5); T = np.ones(dist.shape, f4); Ls = np.zeros_like(T); La = np.zeros_like(T); SA, CA, TE = K.P2._SA, K.P2._CA, K.P2._TE; dq = np.abs(R[..., 0] * CA - R[..., 1] * SA); dt = -(R[..., 0] * SA + R[..., 1] * CA); dh = np.abs(R[..., 2] + TE * dt)
     for i in range(n):
@@ -83,7 +83,7 @@ def poussiere(rgb, pos, hit, cam, f, d, n=7000):
             k = int(s * 2.6) + 1; x0, y0 = int(u[i]), int(w_[i])
             if x0 - k < 0 or y0 - k < 0 or x0 + k >= W or y0 + k >= H: continue
             yy, xx = np.mgrid[-k:k + 1, -k:k + 1]; rr = ((xx + x0 + .5 - u[i]) ** 2 + (yy + y0 + .5 - w_[i]) ** 2) / s ** 2; out[y0 - k:y0 + k + 1, x0 - k:x0 + k + 1] += e[i] / 3 / s ** 2 * np.exp(-.5 * rr ** (1. if s < 1.2 else 2.))
-    return rgb + out[..., None] * AIR * PSS
+    return rgb + out[..., None] * AIR * PSS * souffle_air(f)
 
 
 def fini(E, cam, f, d):

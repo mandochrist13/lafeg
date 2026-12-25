@@ -93,7 +93,7 @@ def pose(k, t):
         tx += a*.42*dg*e*math.sin(2*math.pi*9.3*s+h2(k, 8+j)); ry += a*.060*dg*e*math.sin(2*math.pi*7.7*s+3*h2(k, 20+j)); dy += a*.22*mm*e*math.sin(2*math.pi*8.4*s+2*h2(k, 40+j)); tz += a*.030*dg*e*math.sin(2*math.pi*6.9*s+3*h2(k, 60+j))
     return dx, dy, z, tx, tz, ry
 # ---------------------------------------------------------------- vent dans le palmier (0..1 et phase), éclat de soleil qui court sur le laiton
-ECLAT = (4.44, 5.55)                                                  # début et fin du passage, de gauche à droite
+ECLAT = (4.44, 5.20)                                                  # début et fin du passage, de gauche à droite (il sort du laiton avant d'entrer dans la vitre)
 def vent(t): return .55+.25*math.sin(.9*t+.4)+.20*math.sin(2.1*t+1.1)+.55*math.exp(-((t-4.75)/.55)**2)
 # ---------------------------------------------------------------- caméra
 LENS, FSTOP, CY = 60., 2.8, FACE
@@ -103,7 +103,7 @@ K_SITE = [(1, 5.0), (41, 3.0), (82, 2.6), (118, 2.2), (153, 2.0)]     # légère
 K_X = [(1, -.045), (41, -.005), (82, .0), (100, .025), (119, .058), (153, .062)]
 def _suivi(f):
     """altitude visée : au pas de la pile, puis retour au centre du tableau."""
-    return keys([(1, .105), (20, .075), (34, .040), (39.3, .036), (47, .076), (54.6, .124), (62.3, .170), (69.9, .216), (77.6, .262), (85.3, .308), (92.9, .346), (100, .371), (104, .366), (108.2, .334), (113, .288), (119, .255), (127, .2440), (153, .2430)], f)
+    return keys([(1, .108), (20, .100), (34, .080), (39.3, .066), (47, .084), (54.6, .124), (62.3, .170), (69.9, .216), (77.6, .262), (85.3, .308), (92.9, .346), (100, .371), (104, .366), (108.2, .334), (113, .288), (119, .255), (127, .2440), (153, .2430)], f)
 def choc_camera(t):
     """le sol transmet le choc : petite secousse verticale (m) et de roulis (rad)."""
     z = r = 0.

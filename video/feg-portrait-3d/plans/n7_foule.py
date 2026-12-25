@@ -57,6 +57,7 @@ def m_tissu(nom, habit, canal):
     m = material(nom, (.2, .2, .2), .88, Sheen_Weight=.12, Specular_IOR_Level=.25); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; uv = n.N.new("ShaderNodeTexCoord").outputs["UV"]
     c = n.attr(canal, True).outputs["Color"]; r = n.math("MULTIPLY", n.alea(), 60.); ao = n.img("%s/tex/%s_ao.jpg" % (N7, habit), uv).outputs[0]; v = n.bruit(rp, 3.2, 3., .6, r); f = n.bruit(rp, 46., 1., .6, r)
     c = n.mix(1., c, n.mix(n.rampe(v, .30, .72), (.70, .72, .76), (1.16, 1.12, 1.06)), "MULTIPLY"); c = n.mix(1., c, n.mix(f, (.86, .86, .86), (1.12, 1.12, 1.12)), "MULTIPLY"); c = n.mix(.9, c, ao, "MULTIPLY")
+    if canal == "c_haut": c = imprime(n, c, rp)
     if canal == "c_haut":                                                            # chemises rayées ou à carreaux, dos mouillé de sueur
         a = n.alea(); a2 = n.math("FRACT", n.math("MULTIPLY", a, 17.3)); ux, uy, _ = n.xyz(uv); on = lambda q: n.rampe(n.math("SINE", n.math("MULTIPLY", q, 34 * math.tau)), .15, .45); fx, fy = on(ux), on(uy); motif = n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", fx, .5), n.math("MULTIPLY", fy, n.math("MULTIPLY", n.math("GREATER_THAN", a2, .91), .5))), n.math("GREATER_THAN", a2, .80))
         c = n.mix(n.math("MULTIPLY", motif, .62), c, n.mix(1., c, (.30, .34, .42), "MULTIPLY")); x, y, z = n.xyz(rp); dos = n.math("MULTIPLY", n.math("MULTIPLY", n.rampe(n.math("ABSOLUTE", x), .15, .03), n.rampe(y, -.02, .05)), n.math("MULTIPLY", n.rampe(z, 1.02, 1.22), n.rampe(z, 1.52, 1.40))); a3 = n.math("FRACT", n.math("MULTIPLY", a, 31.7))
@@ -146,3 +147,68 @@ def habiller(bande, rng):
     C["c_peau"] = PEAUX[rng.integers(len(PEAUX), size=n)] * v(.10); C["c_casque"] = CASQUES[bande] * v(.10) * np.exp(rng.normal(0, .06, (n, 3)))
     for b in range(3): k = bande == b; q = int(k.sum()); C["c_haut"][k] = HAUTS[b][rng.integers(len(HAUTS[b]), size=q)]; C["c_bas"][k] = BAS[b][rng.integers(len(BAS[b]), size=q)]; C["c_gilet"][k] = GILETS[b][0][rng.choice(3, q, p=GILETS[b][1])]
     C["c_haut"] *= v(.18); C["c_bas"] *= v(.18); C["c_gilet"] *= v(.12); return {k: np.clip(c, 0, .92) for k, c in C.items()}
+
+
+# ------------------------------------------------------------------ les familles (plans/n7_familles.py, maillages lib/n7/p_<nom>.npz)
+def imprime(n, c, rp):
+    """étoffe imprimée : ronds cernés ou rayures, couleur du motif et force données par personne (attributs c_motif et motif)"""
+    mo = n.xyz(n.attr("motif", True).outputs["Vector"]); c2 = n.attr("c_motif", True).outputs["Color"]; vo = n.N.new("ShaderNodeTexVoronoi"); vo.feature = "F1"; n.L.new(rp, vo.inputs["Vector"]); n.L.new(mo[1], vo.inputs["Scale"]); vo.inputs["Randomness"].default_value = .35; d = vo.outputs["Distance"]
+    rond = n.math("MAXIMUM", n.rampe(d, .17, .11), n.math("MULTIPLY", n.rampe(d, .27, .32), n.rampe(d, .45, .40))); x, y, z = n.xyz(rp); raie = n.rampe(n.math("SINE", n.math("MULTIPLY", z, n.math("MULTIPLY", mo[1], 6.2832 * .55))), .0, .5); return n.mix(n.math("MULTIPLY", mo[0], n.mix(mo[2], rond, raie)), c, c2)
+
+
+def m_etoffe(nom, canal, plis, motif=False, bas=.0):
+    """étoffe sans carte MakeHuman : jupes, foulards, porte-bébé, vêtements des petits"""
+    m = material(nom, (.2, .2, .2), .86, Sheen_Weight=.14, Specular_IOR_Level=.25); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; c = n.attr(canal, True).outputs["Color"]; r = n.math("MULTIPLY", n.alea(), 60.); v, f = n.bruit(rp, 3.6, 3., .6, r), n.bruit(rp, 46., 1., .6, r)
+    if motif: c = imprime(n, c, rp)
+    c = n.mix(1., c, n.mix(n.rampe(v, .30, .72), (.72, .73, .77), (1.14, 1.11, 1.06)), "MULTIPLY"); c = n.mix(1., c, n.mix(f, (.88, .88, .88), (1.10, 1.10, 1.10)), "MULTIPLY")
+    if bas: c = poussiere(n, c, rp, bas, .45, .06)
+    n.L.new(c, n.p.inputs["Base Color"]); n.L.new(n.bosse(froisse(n, rp, r, plis), .010, .8), n.p.inputs["Normal"]); return m
+
+
+def matieres_familles():
+    mats, _ = matieres(); H = {}; mats["autre"] = m_etoffe("autre", "c_autre", (1., 1., .8)); mats["jupe"] = m_etoffe("jupe", "c_jupe", (1.5, 1.5, .30), True, .30); mats["petit_bas"] = material("petit_bas", (.035, .050, .095), .9); b = material("canne", (.16, .075, .030), .5); mats["canne"] = b
+    def tissu(h, c):
+        if (h, c) not in H: H[h, c] = m_tissu("%s_%s" % (h, c), h, c)
+        return H[h, c]
+    return mats, tissu
+
+
+def proche(nom, mats, tissu, cles=True):
+    """un objet Blender pour une personne des familles ; pieds au sol, mètres, face au soleil pour un angle nul"""
+    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v = d["v"].astype(np.float32); z0 = v[:, 2].min(); v[:, 2] -= z0; me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
+    me.vertices.add(nv); me.vertices.foreach_set("co", v.ravel()); me.loops.add(nl); me.loops.foreach_set("vertex_index", d["li"].astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set("loop_start", d["ls"].astype(np.int32)); me.update(calc_edges=True); me.uv_layers.new(name="UVMap").data.foreach_set("uv", d["uv"].ravel()); me.attributes.new("rp", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d["rp"].ravel())
+    for m in (mats["peau"], tissu(h, "c_haut"), tissu(h, "c_bas"), mats["gilet"], mats["soulier"], mats["casque"], mats["cheveux"], mats["papier"], mats["canne"], mats["autre"], mats["jupe"], mats["petit_bas"]): me.materials.append(m)
+    me.polygons.foreach_set("material_index", d["mt"].astype(np.int32)); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)
+    if cles:
+        o.shape_key_add(name="base")
+        for q, c in enumerate(d["cles"]): s = o.shape_key_add(name=str(c)); s.data.foreach_set("co", (v + d["d"][q].astype(np.float32)).ravel()); s.slider_min = -1.; s.slider_max = 1.5
+    return o
+
+
+CASQ = np.array([(.78, .78, .74), (.74, .44, .006), (.82, .17, .008), (.016, .115, .56), (.008, .235, .075)]); PCASQ = (.36, .30, .13, .13, .08)
+VESTE = np.array([(.84, .20, .010), (.62, .62, .015), (.30, .58, .020), (.84, .53, .005)])
+CLAIR = {"blanc": (.64, .62, .56), "creme": (.60, .52, .36), "ciel": (.17, .32, .52), "marine": (.020, .038, .13), "ocre": (.50, .28, .05), "brique": (.36, .075, .030), "canard": (.015, .19, .20), "gris": (.20, .20, .20), "olive": (.105, .12, .042), "rose": (.56, .17, .22), "jaune": (.66, .46, .06), "indigo": (.030, .050, .23), "emeraude": (.012, .17, .085), "bordeaux": (.21, .016, .030), "moutarde": (.55, .30, .025), "corail": (.60, .14, .075), "turquoise": (.018, .27, .29), "violet": (.125, .032, .21), "orange": (.66, .21, .020), "jean": (.040, .070, .15), "kaki": (.17, .13, .070), "sable": (.34, .24, .13), "noir": (.030, .030, .034)}
+TENUES = {  # (haut, bas, jupe, autre, (couleur du motif, force, échelle, rayures)) des personnes du cadre final
+    "parents_pere": ("ciel", "marine", None, None, None), "parents_fille": ("jaune", None, "jaune", None, ("corail", .85, 15, 0)), "parents_mere": ("emeraude", None, "emeraude", None, ("creme", .8, 11, 0)),
+    "bebe_garcon": ("corail", "jean", None, None, None), "bebe_pere": ("olive", "kaki", None, None, None), "bebe_mere": ("creme", None, "indigo", "orange", ("ciel", .8, 9, 0)),
+    "epaules_fille": ("blanc", "jean", None, None, None), "epaules_pere": ("gris", "marine", None, "turquoise", None), "epaules_mere": ("bordeaux", None, "bordeaux", None, ("rose", .6, 8, 0)),
+    "canne_mamie": ("blanc", None, "violet", "moutarde", ("jaune", .7, 8, 0)), "canne_mere": ("marine", "marine", None, None, None), "canne_petit": ("jaune", "kaki", None, None, None),
+    "attente_pere": ("brique", "kaki", None, None, None), "attente_mere": ("turquoise", None, "turquoise", None, ("blanc", .55, 13, 0)),
+    "pepe_pere": ("blanc", "indigo", None, None, None), "pepe_petit": ("rose", None, "rose", None, ("blanc", .7, 16, 0)), "pepe_pepe": ("ciel", "sable", None, "sable", None), "pepe_fille": ("orange", "marine", None, None, None),
+    "signe_mere": ("corail", None, "corail", "blanc", ("bordeaux", .75, 10, 0)), "signe_pere": ("canard", "marine", None, None, None), "signe_garcon": ("blanc", "marine", None, None, None),
+    "ouvriere_petite": ("turquoise", None, "turquoise", None, ("jaune", .7, 16, 0)), "ouvriere_mere": ("blanc", "marine", None, None, None), "ouvriere_fils": ("brique", "jean", None, None, None),
+    "bras_ado": ("indigo", "sable", None, None, None), "bras_pere": ("sable", "marine", None, "corail", None), "bras_mere": ("moutarde", "jean", None, None, None),
+    "escalier_pere": ("olive", "jean", None, None, None), "escalier_ado": ("blanc", None, "canard", None, ("blanc", .0, 10, 0)), "escalier_garcon": ("orange", "kaki", None, None, None), "escalier_petite": ("ciel", None, "ciel", None, ("blanc", .8, 15, 0)),
+    "couple_lui": ("marine", "jean", None, None, None), "couple_elle": ("orange", None, "orange", None, ("jaune", .7, 10, 1)), "ensemble_elle": ("ciel", "marine", None, None, None), "ensemble_petite": ("blanc", None, "blanc", None, ("corail", .8, 14, 0)), "ensemble_lui": ("olive", "kaki", None, None, None)}
+TENTES = np.array([(.095, .050, .030), (.062, .034, .021), (.135, .076, .046), (.044, .025, .017), (.110, .062, .040), (.078, .043, .028)])
+
+
+def vetir(noms, final, loin, rng):
+    """couleurs de chaque personne ; final : tenue choisie à la main ; loin (0..1) : teintes plus sourdes, pour que l'œil ne voie d'abord que les casques"""
+    n = len(noms); C = {k: np.zeros((n, 3)) for k in ("c_haut", "c_bas", "c_gilet", "c_casque", "c_peau", "c_jupe", "c_autre", "c_motif", "motif")}; L = list(CLAIR); v = lambda s: math.exp(rng.normal(0, s)); ic = -1
+    for i, nom in enumerate(noms):
+        T = TENUES[nom]; vif = 1. if final[i] else 1 - .45 * loin[i]; h, b, j, a, m = T
+        if not final[i]: h = L[rng.integers(22)]; b = ("jean", "marine", "kaki", "sable", "noir", "olive")[rng.integers(6)]; a = L[rng.integers(22)]; m = (L[rng.integers(22)], float(rng.choice([0, 0, .7, .85])), rng.uniform(7, 16), float(rng.random() < .3)); j = h if j == T[0] or j is None else L[rng.integers(22)]
+        q = lambda c, s=.12: np.array(CLAIR[c]) * v(s) * vif if c else np.array((.1, .1, .1)); C["c_haut"][i] = q(h); C["c_bas"][i] = q(b, .15); C["c_jupe"][i] = C["c_haut"][i] if j == h else q(j); C["c_autre"][i] = q(a); C["c_motif"][i] = np.array(CLAIR[m[0]]) * vif if m else 0; C["motif"][i] = (m[1], m[2], m[3]) if m else (0, 10, 0)
+        k = int(rng.choice(5, p=PCASQ)); k = k if k != ic else int(rng.choice(5, p=PCASQ)); ic = k; C["c_casque"][i] = CASQ[k] * v(.07); C["c_gilet"][i] = VESTE[rng.choice(4, p=(.42, .26, .16, .16))] * v(.08) * (1 - .35 * loin[i]); C["c_peau"][i] = TENTES[rng.integers(6)] * v(.10)
+    return {k: np.clip(c, 0, .92) if k != "motif" else c for k, c in C.items()}
