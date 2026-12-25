@@ -130,7 +130,7 @@ def vol():
     r = np.random.default_rng(8); V = np.array((11.8, 4.6)); L = []
     for i, (a, b) in enumerate(((0, 0), (-3.6, 2.0), (-3.2, -2.6), (-7.4, 3.6), (-6.8, -4.9), (-10.8, 5.9), (-10.4, -.6), (-14.6, 7.9), (-13.4, -3.4))): L.append(dict(p=np.array((a, b))+r.normal(0, .55, 2), z=33+r.normal(0, 1.6), ph=r.random()*6.28, w=2*math.pi*r.uniform(2.3, 2.8), k=r.uniform(.90, 1.12), der=r.normal(0, .25, 2)))
     return V, L
-VOL, T_VOL, P_VOL = vol(), 5.35, np.array((-8.0, -22.5))             # le groupe passe au-dessus de l'eau, de gauche à droite, au milieu du temps posé
+VOL, T_VOL, P_VOL = vol(), 5.35, np.array((-43.0, -22.5))            # le groupe entre par le bord gauche de l'image (dès la 95) et passe au-dessus de l'eau, de gauche à droite, au milieu du temps posé
 def oiseau(b, t):
     """polygones (points 3D, éclairement) d'un oiseau à l'instant t : corps, queue, ailes en deux segments cambrés"""
     V, _ = VOL; c = P_VOL+V*(t-T_VOL)+b["p"]+b["der"]*(t-T_VOL); a = math.atan2(V[1], V[0])+.06*math.sin(t*1.3+b["ph"]); ax, ay, up = np.array((math.cos(a), math.sin(a), 0)), np.array((-math.sin(a), math.cos(a), 0)), np.array((0, 0, 1.0)); bat = .35+.65*max(0, math.sin(t*1.1+b["ph"]*2)); q, q2 = bat*math.sin(b["w"]*t+b["ph"])+.10, bat*math.sin(b["w"]*t+b["ph"]-.9); o = np.array((c[0], c[1], b["z"]+.08*bat*math.cos(b["w"]*t+b["ph"]))); k = b["k"]
@@ -234,7 +234,7 @@ def fini(E, cam, f, d_, brut=False):
     zp, D_ = np.maximum(P[..., 2], 0), np.where(dist > 9e5, 0, dist); D_, zp = cv2.medianBlur(D_.astype(f4), 5), cv2.medianBlur(zp.astype(f4), 5); dz = zp-o[2]; pr = np.abs(dz) < .5; mo = np.where(pr, np.exp(-zp/H_BR), np.clip(H_BR/np.where(pr, 1.0, dz)*(np.exp(-o[2]/H_BR)-np.exp(-zp/H_BR)), 0, 1)); br_ = K_BR*np.maximum(D_-240, 0)*mo*(.55+.9*nappe(P[..., 0], P[..., 1], 2600, 52))
     # terre : sable de la frange remplacé par l'eau là où elle passe ; ailleurs, la terre vue par Cycles, puis l'air
     terre_a = air(terre, D_, br_.astype(f4)); T = np.where(sm[..., None] > .5, fond_, terre_a) if SV == 1 else terre_a*(1-sm[..., None])+red(np.where(sol[..., None], eau, 0)); T = np.where((sm > 0)[..., None] & (red((cou*1.0)) <= 0)[..., None], terre_a, T); im = T*al[..., None]+fond_*(1-al)[..., None]
-    if 4.45 < t: im = oiseaux(im, cam, t, h, w)
+    if 3.65 < t: im = oiseaux(im, cam, t, h, w)                             # aucun oiseau n'est encore dans le cadre à cet instant : personne ne surgit en pleine mer
     if E.get("cams") or True:
         ca, cb = K.cam(max(1, f-1)), K.cam(f+1); Q = np.where((al < .5)[..., None], o+d*np.minimum(np.where(d[..., 2] < -1e-3, -o[2]/np.minimum(d[..., 2], -1e-3), 9e3), 9e3)[..., None], P).astype(f4); im = RP.motion_blur(im.astype(f4), Q, ca, cb, .30, 13, 60*w/1600)
     # la porte, devant

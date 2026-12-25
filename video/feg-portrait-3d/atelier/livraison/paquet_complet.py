@@ -31,7 +31,7 @@ for p in sorted(glob.glob(B + "tools/retouche_*.py")) + [B + "tools/%s.py" % n f
 ecrire("tools/retouche_n1_ombre.json", lire("tools/retouche_n1_ombre.json")); ecrire("plans/RETOUCHES.md", net(lire("plans/RETOUCHES.md")))
 for n in ("inventaire", "revue_film"): ecrire("tools/%s.py" % n, propre(B + "tools/%s.py" % n, 1))
 ecrire("tools/credits.py", propre(B + "tools/credits_complet.py", 1)); ecrire("tools/credits_plans.json", lire("tools/credits_plans.json"))
-os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, net(lire("flux/" + n))) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_brouillon.js", "corriger.js", "revue_film.js")]
+os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, net(lire("flux/" + n))) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_brouillon.js", "corriger.js", "relire_plan.js", "revue_film.js")]
 os.makedirs(D + "rendus", exist_ok=True)                                         # les commandes exactes de chaque rendu final, dans l'ordre où elles ont été lancées
 for p in sorted(glob.glob(B + "file/fait/*.sh")): ecrire("rendus/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace(BR, "."), True)
 for n in ("place.sh", "film_livrer.sh", "file.sh", "preparer_complet.sh", "controle_final.sh"):
