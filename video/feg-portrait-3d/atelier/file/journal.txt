@@ -9,3 +9,5 @@
 16:36:25 début 02d_n6
 17:43:06 fin 02d_n6 (fait, code 0, 4001 s)
 17:43:06 début 02d2_n9c
+18:13:34 fin 02d2_n9c (fait, code 0, 1828 s)
+18:13:34 début 02d3_n9c

@@ -70,14 +70,14 @@
     "pose": 33.54
    }
   ],
-  "disparition": 36.7,
-  "parti": 36.94
+  "disparition": 36.34,
+  "parti": 36.56
  },
  "B": {
   "plan": "n6",
   "de": 2009,
   "a": 2012,
-  "chiffres_arrivent": 37.02,
+  "chiffres_arrivent": null,
   "roulement": 37.3,
   "crans": [
    37.53,
@@ -86,8 +86,8 @@
   ],
   "declic": 37.95,
   "lignes": [],
-  "disparition": 38.78,
-  "parti": 39.06
+  "disparition": 38.7,
+  "parti": 38.93
  },
  "C": {
   "plan": "n10b",

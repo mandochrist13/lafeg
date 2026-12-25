@@ -24,12 +24,13 @@ OBT = .5                                                           # durée d'ou
 
 # ---------------------------------------------------------------- instants (secondes du film). marche : (seconde, année) ; le dernier point est le déclic
 LEG = {
-    "A": dict(plans=["n5"], chiffres=(32.05, 32.33, 36.70, 36.94), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
-              lignes=[("Lambaréné, fêtes tournantes de l’indépendance", 33.10, 33.36), ("une série de marchés publics", 33.27, 33.54)], depart=(36.70, 36.94), base=2),
-    "B": dict(plans=["n6"], chiffres=(37.02, 37.26, 38.78, 39.06), marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.78, 39.06), base=0),      # partis avant que la tablette ne monte derrière eux
+    "A": dict(plans=["n5"], chiffres=(32.05, 32.33, None, None), glisse=(36.54, 36.90, "B"), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
+              lignes=[("Lambaréné, fêtes tournantes de l’indépendance", 33.10, 33.36), ("une série de marchés publics", 33.27, 33.54)], depart=(36.34, 36.56), base=2),
+    "B": dict(plans=["n6"], chiffres=(None, None, 38.70, 38.93), bas=16, marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.70, 38.93), base=0),      # partis avant que la tablette ne monte derrière eux
     "C": dict(plans=["n10b"], chiffres=(66.55, 66.73, 69.25, 69.50), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
               lignes=[("La Holding ACK prend le contrôle de Colas Gabon", 67.10, 67.36)], depart=(69.25, 69.50), base=1, bas=10)}
-# « bas » : pixels de moins dans la marge du bas (C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
+# « glisse » (A) : pendant que ses lignes s'effacent, « 2009 » descend à la place qu'il a dans le plan suivant ; il traverse la coupe sans s'éteindre et repart de là vers 2012.
+# « bas » : pixels de moins dans la marge du bas (B : pour dégager la tablette d'inox ; C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
 _loi = {k: _pchip(v["marche"]) for k, v in LEG.items()}
 
 def annee(k, t):
@@ -91,13 +92,21 @@ def ligne(x, i):
 _lin = np.where((_v := np.arange(256) / 255) <= .04045, _v / 12.92, ((_v + .055) / 1.055) ** 2.4).astype(np.float32)
 def _cod(l): l = np.clip(l, 0, 1); return np.where(l <= .0031308, l * 12.92, 1.055 * np.power(np.maximum(l, 1e-9), 1 / 2.4) - .055) * 255
 
+def place(k, t, base, bas):
+    """hauteur de la base des chiffres à l'instant t (pixels, continue)"""
+    y = float(round(bas - DESC - (base - 1) * INTER - ligne("L", 0)[2] - ECART)) if base else float(bas); g = LEG[k].get("glisse")
+    return y + (BAS + LEG[g[2]].get("bas", 0) - y) * lisse(t, g[0], g[1]) if g else y
+
 def applique(plan, image, img):
     e = etat(plan, image)
     if e is None: return img
     k, t, o, L, (base, bas) = e; x1, y0 = 1720, 138; C = np.zeros((942 - y0, x1), np.float32)              # couverture du texte, dans le coin en bas à gauche seulement
-    cap = ligne("L", 0)[2]; yb = bas - DESC - (base - 1) * INTER; yc = round(yb - cap - ECART) if base else bas       # base de la première ligne ; base des chiffres
+    cap = ligne("L", 0)[2]; yb = bas - DESC - (base - 1) * INTER; yc = round(place(k, t, base, bas))       # base de la première ligne ; base des chiffres
     if o > 0:
-        q = chiffres(k, t) * o; y = yc - H // 2 - OUV - y0; x = round(X0 - G2); C[y:y + 2 * OUV, x:x + 4 * PASX] = q
+        q = chiffres(k, t) * o; x = round(X0 - G2); Y = [place(k, t + (j / 8 - .5) * OBT / 24, base, bas) - H // 2 - OUV - y0 for j in range(9)]
+        if max(Y) - min(Y) < .02: y = round(Y[4]); C[y:y + 2 * OUV, x:x + 4 * PASX] = q
+        else:                                                      # la date se déplace : même flou de mouvement que les plans
+            y = int(min(Y)) - 1; n = min(2 * OUV + int(max(Y)) - y + 3, 942 - y0 - y); C[y:y + n, x:x + 4 * PASX] = sum(cv2.warpAffine(q, np.float32([[1, 0, 0], [0, 1, v - y]]), (q.shape[1], n), flags=cv2.INTER_LINEAR) for v in Y) / 9
     large, haut, force = X0 + 4 * PASX, 942 - (yc - H), o
     for i, (x, a) in enumerate(L):
         if a <= 0: continue
