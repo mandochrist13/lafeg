@@ -61,19 +61,21 @@ def bout(nom, clair, sombre):
     nt.links.new(c, p.inputs["Base Color"]); p.inputs["Roughness"].default_value = .62; nt.links.new(relief(nt, tr, .00012), p.inputs["Normal"]); return m
 def laiton(nom, rug=.27, c=(.84, .61, .31)):
     m, nt, p = neuf(nom); q = bruit(nt, nd(nt, "ShaderNodeNewGeometry").outputs["Position"], 420.0, 3.0, .6); nt.links.new(mel(nt, rampe(nt, q, .35, .75), c, (c[0]*.62, c[1]*.52, c[2]*.42)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0; nt.links.new(rampe(nt, q, .3, .8, rug-.07, rug+.16), p.inputs["Roughness"]); return m
-def brosse(nom, c=(.86, .64, .34)):
-    """laiton brossé en long (repère de l'objet)."""
-    m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 3: (60, 6000, 60)}).outputs[0], 1.0, 3.0, .6); t = bruit(nt, q, 160.0, 4.0, .6); nt.links.new(mel(nt, rampe(nt, t, .35, .8), c, (c[0]*.70, c[1]*.60, c[2]*.48)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0; nt.links.new(ma(nt, "ADD", rampe(nt, b, .3, .7, .26, .42), rampe(nt, t, .4, .8, 0, .10)), p.inputs["Roughness"]); nt.links.new(relief(nt, b, .000006), p.inputs["Normal"]); return m
+def brosse(nom, c=(.84, .55, .21)):
+    """laiton brossé en long (repère de l'objet) : le reflet s'étire en travers des rayures ; un peu de patine."""
+    m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 3: (110, 15000, 110)}).outputs[0], 1.0, 3.0, .6); t = bruit(nt, q, 120.0, 4.0, .6); nt.links.new(mel(nt, rampe(nt, t, .40, .85), c, (c[0]*.80, c[1]*.72, c[2]*.62)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0
+    nt.links.new(ma(nt, "ADD", rampe(nt, b, .3, .7, .25, .33), rampe(nt, t, .4, .85, 0, .10)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .75; nt.links.new(nd(nt, "ShaderNodeVectorTransform", {0: (0, 1, 0)}, vector_type="VECTOR", convert_from="OBJECT", convert_to="WORLD").outputs[0], p.inputs["Tangent"]); return m
 def resine(nom, amp=.00010, ech=60.0, rug=.035, col=(.0035, .0090, .0130)):
     """résine sombre coulée, à peine ondulée."""
     m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = ma(nt, "ADD", bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 2: (0, 0, .5), 3: (1, .42, 1)}).outputs[0], ech, 2.0, .45, .4), ma(nt, "MULTIPLY", bruit(nt, q, ech*3.7, 1.5, .5), .16)); p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rug; p.inputs["IOR"].default_value = 1.50; nt.links.new(relief(nt, b, amp), p.inputs["Normal"]); return m
 M = {}
 def matieres():
-    M.update(socle=fil("socle", "black_walnut_veneer_01", .55, (.40, .33, .28), (.45, .2), tranche="plis", feuille=.19), sol0=fil("sol0", "okoume_veneer", .56, (.60, .47, .40), (.36, .2), tranche="plis", pore=.6, feuille=.163), sol1=fil("sol1", "okoume_veneer", .52, (.68, .55, .46), (.36, .2), tranche="plis", pore=.6), sol2=fil("sol2", "okoume_veneer", .60, (.76, .62, .52), (.36, .2), tranche="plis", pore=.6), marche=fil("marche", "okoume_veneer", .56, (.55, .42, .35), tranche="plis"),
-             nu=fil("nu", "ash_veneer", .60, (.74, .66, .58), (.40, .2), tranche="plis", pore=.7, feuille=.21), quai=fil("quai", "okoume_veneer", .56, (.5, .4, .33), tranche="plis"),
-             erable=fil("erable", "white_maple_veneer", .45, (1.0, .97, .92), (.33, .18), vernis=.10, tranche="lame", grain=.6, pore=.16), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .84, .72), (.33, .18), vernis=.10, tranche="lame", grain=.6, pore=.16), vert=fil("vert", "ash_veneer", .40, (.26, .37, .20), (.48, .2), tranche="lame", pore=.6),
-             resine=resine("resine", .00006, 90.0), laiton=laiton("laiton"), laiton2=brosse("laiton2"), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, .97, .92), (.33, .18), uv=True, vernis=.10, tranche="lame", grain=.6, pore=.16),
-             b0=fil("b0", "white_maple_veneer", .42, (.80, .68, .55), uv=True, pore=.2), b2=fil("b2", "okoume_veneer", .42, (.86, .74, .64), uv=True, pore=.6), b4=fil("b4", "cherry_veneer", .42, (.74, .58, .45), uv=True, pore=.3), b1=bout("b1", (.40, .29, .19), (.24, .155, .09)), b3=bout("b3", (.33, .185, .11), (.18, .092, .052)), b5=bout("b5", (.34, .175, .092), (.18, .080, .040)))
+    ply = lambda n, t: fil(n, "plywood", .34, t, (.46, .16), tranche="plis", pore=.25, grain=1.3, sature=.88); rue = lambda n: fil(n, "ash_veneer", .50, (.64, .60, .56), (.48, .16), tranche="plis", pore=.7)
+    M.update(socle=rue("socle"), marche=rue("marche"), quai=rue("quai"), sol0=ply("sol0", (.86, .95, 1.10)), sol1=ply("sol1", (.97, 1.06, 1.22)), sol2=ply("sol2", (1.08, 1.17, 1.32)),
+             nu=fil("nu", "ash_veneer", .60, (.60, .54, .49), (.46, .16), tranche="plis", pore=.7, feuille=.21),
+             erable=fil("erable", "white_maple_veneer", .45, (1.0, .97, .92), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .84, .72), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), vert=fil("vert", "ash_veneer", .40, (.25, .35, .20), (.50, .2), tranche="lame", pore=.6),
+             resine=resine("resine", .00006, 90.0), laiton=laiton("laiton"), laiton2=brosse("laiton2"), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, .97, .92), (.36, .18), uv=True, vernis=.10, tranche="lame", grain=.8, pore=.26),
+             b0=fil("b0", "white_maple_veneer", .42, (.80, .71, .60), uv=True, pore=.25), b2=fil("b2", "okoume_veneer", .42, (.74, .74, .72), uv=True, pore=.6, sature=.9), b4=fil("b4", "cherry_veneer", .42, (.60, .57, .56), uv=True, pore=.35, sature=.9), b1=bout("b1", (.40, .29, .19), (.24, .155, .09)), b3=bout("b3", (.31, .19, .12), (.17, .095, .056)), b5=bout("b5", (.28, .165, .095), (.15, .078, .042)))
 def perle(nom, clair, sombre, rug=.45):
     """bille tournée : cernes autour de l'axe."""
     m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; r = nd(nt, "ShaderNodeObjectInfo").outputs["Random"]; o = nd(nt, "ShaderNodeVectorMath", {0: q, 1: nd(nt, "ShaderNodeCombineXYZ", {0: ma(nt, "MULTIPLY", r, 9.0), 1: ma(nt, "MULTIPLY", r, 3.0), 2: ma(nt, "MULTIPLY", r, 17.0)}).outputs[0]}, operation="ADD").outputs[0]
@@ -199,14 +201,24 @@ def cartouche(v):
     for t in T: t.parent = pl; t.matrix_parent_inverse = Matrix(); t.matrix_basis = Matrix()
     for sx in (-1, 1): s_ = bmo("clou", M["laiton"], ("s", (sx*(L/2-.0016), 0, e/2), .00052, .42), lisse=True); s_.matrix_world = P; link(s_)
 # ================================================================ lumière : la fenêtre au crépuscule, puis la lampe
-def lampe(v, loc, cible, E, ray=.026, ouv=95, doux=.75, coul=(1.0, .76, .52)):
+def lampe(v, loc, cible, E, ray=.026, ouv=95, doux=.75, coul=(1.0, .81, .59)):
     l = bpy.data.lights.new("lampe_"+v, "SPOT"); l.color = coul; l.shadow_soft_size = ray; l.spot_size = math.radians(ouv); l.spot_blend = doux; l.energy = E; o = link(bpy.data.objects.new("lampe_"+v, l)); x, y = C.SITE[v]; loc = Vector((loc[0]+x, loc[1]+y, loc[2])); o.location = loc; o.rotation_euler = (Vector((cible[0]+x, cible[1]+y, cible[2]))-loc).to_track_quat("-Z", "Y").to_euler(); return o
-def fenetre(v, loc, cible, w, h, E, coul=(.26, .46, 1.0)):
-    x, y = C.SITE[v]; o = area((loc[0]+x, loc[1]+y, loc[2]), (cible[0]+x, cible[1]+y, cible[2]), w, E, coul, "fenetre_"+v, size_y=h); return o
-def plafond(v, E0, E1):
-    """rebonds du plafond clair de l'atelier : bleu de la fenêtre, chaud de la lampe."""
-    x, y = C.SITE[v]; area((x, y, 1.9), (x, y, 0), 2.4, E0, (.30, .48, 1.0), "plafond_"+v)
-    if E1: area((x-.3, y-.2, 1.88), (x, y, 0), 1.6, E1, (1.0, .76, .54), "rebond_"+v)
+def fenetre(v, loc, cible, w, h, E, coul=(.26, .46, 1.0), reflet=True):
+    x, y = C.SITE[v]; o = area((loc[0]+x, loc[1]+y, loc[2]), (cible[0]+x, cible[1]+y, cible[2]), w, E, coul, "fenetre_"+v, size_y=h); o.visible_glossy = reflet; return o
+def carte(nom, loc, cible, w, h, L, coul=(1, 1, 1), droite=(1, 0, 0)):
+    """panneau qui n'existe que dans les reflets des métaux et des vernis ; L : luminance ; droite : sens de la largeur."""
+    loc, cible = Vector(loc), Vector(cible); z = (loc-cible).normalized(); x = Vector(droite); x = (x-z*x.dot(z)).normalized(); o = area(loc, cible, w, L*4*w*h, coul, nom, size_y=h); o.rotation_euler = Matrix((x, z.cross(x), z)).transposed().to_euler(); o.visible_diffuse = o.visible_camera = o.visible_transmission = False; return o
+def miroir(P, N, cam): V = (cam-P).normalized(); return (2*N.dot(V)*N-V).normalized()
+def eclat(v, f, L, L2, dev, coul=(1.0, .90, .76), w=.11):
+    """ce que la plaque de laiton renvoie vers la caméra : une bande claire décalée de dev le long de la plaque, sur un fond doux."""
+    q = C.PLAQUES[v]; ca, inc = math.radians(q["cap"]), math.radians(q["inc"]); av, dr = Vector((math.sin(ca), math.cos(ca), 0)), Vector((math.cos(ca), -math.sin(ca), 0)); c = C.camera(f, v); o = Vector((*C.SITE[v], 0)); P = Vector((*q["c"], .004)); d = miroir(P, Vector((0, 0, math.cos(inc)))-av*math.sin(inc), Vector(c["p"]))
+    carte("eclat_"+v, P+o+d*.85+dr*dev, P+o, w, .7, L, coul, dr); carte("fond_"+v, P+o+d*.95+dr*dev*.5, P+o, .8, .9, L2, coul, dr)
+def plafond(v, E0, E1, L=.10):
+    """rebonds du plafond clair de l'atelier : bleu de la fenêtre, chaud de la lampe ; dans les reflets, un plafond sombre (L)."""
+    x, y = C.SITE[v]; O = [area((x, y, 1.9), (x, y, 0), 2.4, E0, (.30, .48, 1.0), "plafond_"+v)]
+    if E1: O.append(area((x-.3, y-.2, 1.88), (x, y, 0), 1.6, E1, (1.0, .80, .60), "rebond_"+v))
+    for o in O: o.visible_glossy = False
+    if L: carte("plafond_reflet_"+v, (x, y, 2.0), (x, y, 0), 2.6, 2.6, L, (.52, .70, 1.0))
 def monde():
     w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); e = nd(nt, "ShaderNodeTexEnvironment", {0: nd(nt, "ShaderNodeTexCoord").outputs["Generated"]}); e.image = bpy.data.images.load(DON+"/ciel.hdr"); bg = nd(nt, "ShaderNodeBackground", {0: e.outputs[0], 1: 1.0}); nd(nt, "ShaderNodeOutputWorld", {0: bg.outputs[0]}); return bg
 def charge(v): return json.load(open(DON+"/%s.json" % v)), np.load(DON+"/%s.npz" % v)
@@ -214,7 +226,7 @@ matieres(); FOND = monde()
 # ================================================================ A
 def vue_a():
     o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a"); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
-    cartouche("a"); fenetre("a", (.95, 1.15, .80), (0, 0, 0), 1.6, 1.1, 20.0); plafond("a", 6.0, 8.0); lampe("a", (-.15, .20, .40), (.012, -.018, 0), 21.0, ouv=74, doux=.85)
+    cartouche("a"); fenetre("a", (1.27, .80, .80), (0, 0, 0), 1.5, 1.1, 13.0); plafond("a", 4.0, 3.0); lampe("a", (-.15, .20, .40), (.006, -.012, 0), 15.0, ouv=46, doux=1.0); eclat("a", 15, .80, .20, -.05)
 PORTEE = 20.0                                                              # demi-longueur de la dernière travée (m réels)
 PROFIL = lambda w, e, c=.10: [(-w+c, -e), (w-c, -e), (w, -e+c), (w, -c), (w-c, 0), (-w+c, 0), (-w, -c), (-w, -e+c)]
 def garde(w): return [[(a-.16, -.25), (a+.16, -.25), (a+.16, .85), (a+.11, .90), (a-.11, .90), (a-.16, .85)] for a in (-(w-.02), w-.02)]
@@ -238,7 +250,7 @@ def vue_b():
             if not bas[i] and abs(p[0]+4) > 7.5: pile(p, P[i+1]-P[i], h, w, r["pil"], o)
             t += pas
     crayon(o, (-58, -58), (-226, -96), .6); reglet(o, (-70, -78), (-262, -132), .7); cartouche("b"); brucelles()
-    fenetre("b", (.75, 1.5, .85), (0, 0, 0), 1.7, 1.1, 24.0); plafond("b", 7.0, 5.0); lampe("b", (-.37, -.20, .33), (-.085, -.055, 0), 34.0, ouv=58, doux=1.0)
+    fenetre("b", (-.42, 1.55, .72), (0, 0, 0), 1.5, 1.1, 18.0); plafond("b", 5.0, 2.0); lampe("b", (-.37, -.20, .33), (-.085, -.055, 0), 24.0, ouv=56, doux=1.0); eclat("b", 50, .60, .17, -.09)
 GESTE = {}
 def piece(p, d, r, o):
     """la dernière travée : tablier d'érable, garde-corps de laiton ; repère : milieu de la chaussée, x le long de l'ouvrage."""
@@ -246,18 +258,26 @@ def piece(p, d, r, o):
     for g in garde(w): q = balaye("parapet_travee", X, g, M["laiton"], (0, 0)); q.parent = t
     q = quads("marques_travee", np.array([[(x, -.085, .012), (x+3, -.085, .012), (x+3, .085, .012), (x, .085, .012)] for x in (-17.5, -9.5, -1.5, 6.5, 14.5)])*K, M["brulure"]); link(q); q.parent = t
     t.rotation_mode = "QUATERNION"; GESTE.update(piece=t, base=Matrix.Translation((p[0]*K+o[0], p[1]*K+o[1], p[2]*K)) @ Matrix.Rotation(a, 4, "Z"), w=w)
+def axes():
+    """repère de la pince dans celui de la travée : écartement, largeur, axe (de la pointe au talon)."""
+    z = Vector((math.tan(math.radians(C.PINCE_ANGLE)), math.tan(math.radians(C.PINCE_DEVERS)), 1)).normalized(); x = Vector((0, 1, 0)); x = (x-z*z.y).normalized(); return x, z.cross(x), z
 def brucelles():
-    """pince brucelles d'acier, 160 mm : deux branches, pivot au talon. Repère : x = écartement, z = vers le talon."""
-    m, nt, p = neuf("inox"); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 3: (4200, 4200, 34)}).outputs[0], 1.0, 3.0, .6); t = bruit(nt, q, 90.0, 4.0, .6); nt.links.new(mel(nt, rampe(nt, t, .35, .75), (.60, .61, .63), (.44, .45, .47)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0; nt.links.new(ma(nt, "ADD", rampe(nt, b, .3, .7, .17, .30), rampe(nt, t, .45, .8, 0, .12)), p.inputs["Roughness"]); nt.links.new(relief(nt, b, .000008), p.inputs["Normal"])
-    w0 = GESTE["w"]+.17; T = np.r_[np.arange(0, 12, .4), np.arange(12, 158, .55), 158.0]; f = lambda k: np.interp(T, *zip(*k)); lis = lambda y: np.convolve(np.pad(y, 9, "edge"), np.ones(19)/19, "valid"); X0, W, E = lis(f([(0, w0), (5, w0+.02), (30, w0+1.9), (72, w0+3.0), (110, w0+1.4), (146, .35), (158, .02)])), lis(f([(0, .42), (4, .55), (26, 1.7), (58, 4.1), (80, 4.6), (112, 4.5), (150, 4.0), (158, 3.4)])), lis(f([(0, .42), (10, .62), (40, 1.0), (80, 1.25), (158, 1.3)])); X0[:6] = w0; g = np.where((T > 62) & (T < 97), .20*(np.abs(((T-62)/2.4) % 1-.5)*2-.5), 0); GESTE["bras"] = []
+    """pince brucelles d'acier, 160 mm : deux branches bombées, soudées au talon ; les pointes serrent le garde-corps de la travée. Repère : x = écartement, z = vers le talon (0)."""
+    m, nt, p = neuf("inox"); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; t = bruit(nt, q, 70.0, 4.0, .6); nt.links.new(mel(nt, rampe(nt, t, .40, .80), (.66, .67, .69), (.52, .53, .55)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0; nt.links.new(rampe(nt, t, .35, .80, .20, .32), p.inputs["Roughness"])
+    T = np.r_[np.arange(0, 12, .4), np.arange(12, 158, .55), 158.0]; f = lambda k: np.interp(T, *zip(*k)); lis = lambda y: np.convolve(np.pad(y, 9, "edge"), np.ones(19)/19, "valid"); X0, W, E = lis(f([(0, .17), (5, .24), (22, 1.7), (52, 4.7), (84, 6.3), (112, 5.0), (146, .6), (158, .02)])), lis(f([(0, .26), (5, .40), (26, 1.35), (58, 3.2), (82, 4.0), (112, 4.1), (150, 3.8), (158, 3.2)])), lis(f([(0, .30), (10, .55), (40, 1.0), (80, 1.3), (158, 1.3)])); X0[:5] = .17; G = np.where((T > 62) & (T < 97), .18*(np.abs(((T-62)/2.4) % 1-.5)*2-.5), 0); n = len(T); GESTE["bras"] = []
     for sg in (-1, 1):
-        V = []; c = np.minimum(.22, W*.35)
-        for x0, w, e, z, cc, gg in zip(X0, W, E, T, c, g): a, b = x0, x0+e+gg; ce = min(cc, e*.3); V += [(sg*x, y, z-158) for x, y in ((a, -w+cc), (a+ce, -w), (b-ce, -w), (b, -w+cc), (b, w-cc), (b-ce, w), (a+ce, w), (a, w-cc))]
-        n = len(T); F = [(i*8+j, i*8+(j+1) % 8, (i+1)*8+(j+1) % 8, (i+1)*8+j) for i in range(n-1) for j in range(8)]+[tuple(range(8)), tuple((n-1)*8+j for j in range(8))]; ob = mesh("branche", [(x*K, y*K, z*K) for x, y, z in V], [q[::-1] if sg < 0 else q for q in F], m); ob.rotation_mode = "QUATERNION"; GESTE["bras"].append((sg, ob))
+        V, F = [], []
+        def bande(P):                                                       # une bande lisse de la pointe au talon ; bandes voisines séparées : arêtes vives
+            k, o = P.shape[1], len(V); V.extend((sg*x*K, y*K, z*K) for x, y, z in P.reshape(-1, 3)); q_ = [(o+i*k+a, o+i*k+a+1, o+(i+1)*k+a+1, o+(i+1)*k+a) for i in range(n-1) for a in range(k-1)]; F.extend(q_ if sg > 0 else [c[::-1] for c in q_])
+        z = T-158; u = np.linspace(-1, 1, 11); dehors = np.stack([X0[:, None]+(E+G)[:, None]*(.62+.38*(1-u**2)), W[:, None]*u, np.repeat(z[:, None], 11, 1)], -1); w1 = W*.90; dedans = np.stack([np.repeat(X0[:, None], 2, 1), np.stack([w1, -w1], 1), np.repeat(z[:, None], 2, 1)], -1); cote = lambda s_: np.stack([np.stack([X0+(E+G)*.62, X0+E*.16, X0], 1), np.stack([s_*W, s_*W, s_*w1], 1), np.repeat(z[:, None], 3, 1)], -1)
+        bande(dehors); bande(cote(1)); bande(dedans); bande(cote(-1)[:, ::-1])
+        for i in (0, n-1): o_ = len(V); R = [(sg*x*K, y*K, zz*K) for x, y, zz in np.vstack([dehors[i], dedans[i]])]; V.extend(R); c = tuple(range(o_, o_+len(R))); F.append(c if (i == 0) == (sg < 0) else c[::-1])
+        ob = mesh("branche", V, F, m, True); ob.rotation_mode = "QUATERNION"; GESTE["bras"].append((sg, ob))
+    B = GESTE["base"]; ex, _, ez = axes(); P = B @ (Vector((0, -(GESTE["w"]-.02), .3))*K+ez*.045); N = (B.to_3x3() @ -ex).normalized(); d = miroir(P, N, Vector(C.camera(50, "b")["p"])+Vector((*C.SITE["b"], 0))); print("INFO reflet de la pince : hauteur %.1f degres, cap %.0f" % (math.degrees(math.asin(d.z)), math.degrees(math.atan2(d.x, d.y)) % 360)); carte("eclat_pince", P+d*.75, P, .26, .30, 1.0, (.80, .90, 1.0), (d.y, -d.x, 0))
 def geste(f):
     if not GESTE: return
     pc, to, ouv = C.pince(f); rep = lambda q: GESTE["base"] @ Matrix.Translation((q[0]*K, q[1]*K, q[2]*K)) @ Matrix.Rotation(math.radians(q[3]), 4, "Z") @ Matrix.Rotation(math.radians(q[4]), 4, "Y"); W = rep(pc); t = GESTE["piece"]; t.location, t.rotation_quaternion = W.to_translation(), W.to_quaternion()
-    i = math.radians(C.PINCE_ANGLE); ez = Vector((math.sin(i), 0, math.cos(i))); ex = Vector((0, 1, 0)); ey = ez.cross(ex); R = Matrix((ex, ey, ez)).transposed().to_4x4(); T = rep(to) @ Matrix.Translation((0, 0, -.55*K)) @ R @ Matrix.Translation((0, 0, 158*K))
+    T = rep(to) @ Matrix.Translation((0, -(GESTE["w"]-.02)*K, .30*K)) @ Matrix(axes()).transposed().to_4x4() @ Matrix.Translation((0, 0, 158*K))
     for sg, ob in GESTE["bras"]: Q = T @ Matrix.Rotation(-sg*ouv/158.0, 4, "Y"); ob.location, ob.rotation_quaternion = Q.to_translation(), Q.to_quaternion()
 def mur(V, w, o):
     """culée : prisme plein du sol au tablier."""
@@ -306,12 +326,12 @@ def palmiers(Q, o):
         for i in range(3): T.append(("t", tuple(P[i]), tuple(P[i+1]), .27-.05*i, 6, .22-.05*i))
         S_ = P[-1]; e = h/14.0; n = int(r.integers(9, 13)); a0 = r.random()*6.28
         for k in range(n):
-            b = a0+k*math.tau/n+r.normal(0, .12); L = e*r.uniform(3.7, 5.0); u0 = r.uniform(.15, .85); dd = Vector((math.cos(b), math.sin(b), 0)); nn = Vector((-dd.y, dd.x, 0)); q = lambda t_: S_+dd*L*t_*(1-.12*t_*t_)+Vector((0, 0, L*(u0*t_-1.05*t_*t_))); m = 11
+            b = a0+k*math.tau/n+r.normal(0, .12); L = e*r.uniform(4.3, 5.9); u0 = r.uniform(.30, 1.10); dd = Vector((math.cos(b), math.sin(b), 0)); nn = Vector((-dd.y, dd.x, 0)); q = lambda t_: S_+dd*L*t_*(1-.12*t_*t_)+Vector((0, 0, L*(u0*t_-1.05*t_*t_))); m = 11
             for j in range(m):
                 t0, t1 = (j+.15)/m, (j+.85)/m; p0, p1 = q(t0), q(t1); lg = L*.30*math.sin(math.pi*(.12+.86*(t0+t1)/2))**.8
                 i0 = len(V); V += [p0-nn*.05, p1-nn*.05, p1+nn*.05, p0+nn*.05]; F.append((i0, i0+1, i0+2, i0+3))
                 for sg in (-1, 1): i0 = len(V); V += [p0, p1, p1+nn*sg*lg+(p1-p0)*.9-Vector((0, 0, lg*.42)), p0+nn*sg*lg*.94+(p1-p0)*.9-Vector((0, 0, lg*.42))]; F.append((i0, i0+1, i0+2, i0+3))
-    ob = mesh("palmes", [v*K for v in V], F, M["laiton"]); ob.location = (*o, 0); st = bmo("stipes", M["laiton"], *T, lisse=True); st.data.transform(Matrix.Diagonal((K, K, K, 1))); st.location = (*o, 0); link(st)
+    ob = mesh("palmes", [v*K for v in V], F, laiton("palme", .36, (.66, .47, .20))); ob.location = (*o, 0); st = bmo("stipes", M["laiton"], *T, lisse=True); st.data.transform(Matrix.Diagonal((K, K, K, 1))); st.location = (*o, 0); link(st)
 def pirogue(p, cap, lg, o):
     """pirogue taillée dans le noyer, fanal de laiton."""
     n, V, F = 15, [], []; W, H = .62, .95
@@ -331,7 +351,7 @@ def vue_c():
         for v in bm.verts: k = v.co.normalized(); v.co *= 1+.22*math.sin(7*k.x+i*2.1)*math.cos(5*k.y+i)+.16*math.sin(9*k.z+3*i); v.co.z *= .72
         me = bpy.data.meshes.new("pierre"); bm.to_mesh(me); bm.free(); me.materials.append(pm); g.append(bpy.data.objects.new("pierre", me))
     n = len(R); scatter("rochers", g, np.c_[R[:, 0]*K+o[0], R[:, 1]*K+o[1], R[:, 2]*K], r.random((n, 3))*6.28, R[:, 3]*K*r.uniform(.8, 1.3, n))
-    cartouche("c"); fenetre_c(o); fenetre("c", (.55, -.45, .75), (-.25, .25, 0), 1.5, .9, 16.0, (.34, .52, 1.0)); plafond("c", 16.0, 0); LUEUR.append((lampe("c", (-.06, .50, .33), (-.31, .39, 0), 7.5), 7.5))
+    cartouche("c"); fenetre_c(o); fenetre("c", (.55, -.45, .75), (-.25, .25, 0), 1.5, .9, 14.0, (.34, .52, 1.0), False); fenetre("c", (-1.25, 1.0, .55), (-.45, .35, 0), 1.2, .9, 3.0, (.42, .58, 1.0), False); plafond("c", 14.0, 0, 0); eclat("c", 80, .42, .16, -.03, (1.0, .95, .88)); LUEUR.append((lampe("c", (-.06, .50, .33), (-.31, .39, 0), 7.5), 7.5))
 LUEUR = []                                                                 # la lampe restée loin à gauche : elle s'éteint d'elle-même pendant la descente
 def fenetre_c(o):
     """au bout de la table : baguette de noyer, puis les montants de la fenêtre (très flous), devant le ciel du plan 4."""

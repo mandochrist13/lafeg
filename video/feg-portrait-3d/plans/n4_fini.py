@@ -31,7 +31,7 @@ def lire3(vol, p):
     return ((g(i, i, i)*(1-a)+g(j, i, i)*a)*(1-b)+(g(i, j, i)*(1-a)+g(j, j, i)*a)*b)*(1-c)+((g(i, i, j)*(1-a)+g(j, i, j)*a)*(1-b)+(g(i, j, j)*(1-a)+g(j, j, j)*a)*b)*c
 def brume(dist, cam, f, dens=.0034, haut=15., pas_=40, loin=230.):
     """brume du matin : (transmission, lumière) jusqu'à la distance donnée ; le soleil n'y entre que par les trouées du feuillage et hors de l'ombre du compacteur"""
-    H, W = dist.shape; h, w = H//2, W//2; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(np.minimum(dist, loin), (w, h), interpolation=cv2.INTER_NEAREST); jit = np.random.default_rng(900+f).random((h, w), f4); T, L = np.ones((h, w), f4), np.zeros((h, w, 3), f4); mu = (R@S_).clip(-1, 1); g = .70; ph = (1-g*g)/np.power(1+g*g-2*g*mu, 1.5); V = noise3(1); amb, sol = A_(.215, .245, .295), A_(.62, .455, .285)
+    H, W = dist.shape; h, w = H//2, W//2; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(np.minimum(dist, loin), (w, h), interpolation=cv2.INTER_NEAREST); jit = np.random.default_rng(900+f).random((h, w), f4); T, L = np.ones((h, w), f4), np.zeros((h, w, 3), f4); mu = (R@S_).clip(-1, 1); g = .70; ph = (1-g*g)/np.power(1+g*g-2*g*mu, 1.5); V = noise3(1); amb, sol = A_(.33, .365, .42), A_(.62, .455, .285)
     for i in range(pas_):
         a, b = (i/pas_)**1.9, ((i+1)/pas_)**1.9; s = D*(a+(b-a)*jit); ds = D*(b-a); q = o+R*s[..., None]; n = lire3(V, (q+A_(.6, 0, 0)*K.seconde(f))*A_(1, 1, 2)/5.5*3); rho = dens*np.exp(-np.maximum(q[..., 2], 0)/haut)*(.45+1.1*n); tr = np.exp(-rho*ds); vis = feuillage(q)*(ombre(q, f) if D.min() >= 0 and a*D.max() < 12 else 1.); L += (T*(1-tr))[..., None]*(amb+sol*(ph*vis)[..., None]); T = T*tr
     ld = np.log1p(D); bo = lambda x: cv2.copyMakeBorder(x, 8, 8, 8, 8, cv2.BORDER_REPLICATE); L = joint_blur(bo(L), bo(ld), 6, .08)[8:-8, 8:-8]; T = joint_blur(bo(T)[..., None], bo(ld), 6, .08)[8:-8, 8:-8, 0]; gh = np.log1p(np.minimum(dist, loin)).astype(f4); return joint_up(T[..., None], ld, gh), joint_up(L, ld, gh)
@@ -50,7 +50,7 @@ def lire3(vol, p):
     return ((g(i, i, i)*(1-a)+g(j, i, i)*a)*(1-b)+(g(i, j, i)*(1-a)+g(j, j, i)*a)*b)*(1-c)+((g(i, i, j)*(1-a)+g(j, i, j)*a)*(1-b)+(g(i, j, j)*(1-a)+g(j, j, j)*a)*b)*c
 def brume(dist, cam, f, dens=.0034, haut=15., pas_=40, loin=230.):
     """brume du matin : (transmission, lumière) jusqu'à la distance donnée ; le soleil n'y entre que par les trouées du feuillage et hors de l'ombre du compacteur"""
-    H, W = dist.shape; h, w = H//2, W//2; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(np.minimum(dist, loin), (w, h), interpolation=cv2.INTER_NEAREST); jit = np.random.default_rng(900+f).random((h, w), f4); T, L = np.ones((h, w), f4), np.zeros((h, w, 3), f4); mu = (R@S_).clip(-1, 1); g = .70; ph = (1-g*g)/np.power(1+g*g-2*g*mu, 1.5); V = noise3(1); amb, sol = A_(.215, .245, .295), A_(.62, .455, .285)
+    H, W = dist.shape; h, w = H//2, W//2; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(np.minimum(dist, loin), (w, h), interpolation=cv2.INTER_NEAREST); jit = np.random.default_rng(900+f).random((h, w), f4); T, L = np.ones((h, w), f4), np.zeros((h, w, 3), f4); mu = (R@S_).clip(-1, 1); g = .70; ph = (1-g*g)/np.power(1+g*g-2*g*mu, 1.5); V = noise3(1); amb, sol = A_(.33, .365, .42), A_(.62, .455, .285)
     for i in range(pas_):
         a, b = (i/pas_)**1.9, ((i+1)/pas_)**1.9; s = D*(a+(b-a)*jit); ds = D*(b-a); q = o+R*s[..., None]; n = lire3(V, (q+A_(.6, 0, 0)*K.seconde(f))*A_(1, 1, 2)/5.5*3); rho = dens*np.exp(-np.maximum(q[..., 2], 0)/haut)*(.45+1.1*n); tr = np.exp(-rho*ds); vis = feuillage(q)*(ombre(q, f) if D.min() >= 0 and a*D.max() < 12 else 1.); L += (T*(1-tr))[..., None]*(amb+sol*(ph*vis)[..., None]); T = T*tr
     ld = np.log1p(D); bo = lambda x: cv2.copyMakeBorder(x, 8, 8, 8, 8, cv2.BORDER_REPLICATE); L = joint_blur(bo(L), bo(ld), 6, .08)[8:-8, 8:-8]; T = joint_blur(bo(T)[..., None], bo(ld), 6, .08)[8:-8, 8:-8, 0]; gh = np.log1p(np.minimum(dist, loin)).astype(f4); return joint_up(T[..., None], ld, gh), joint_up(L, ld, gh)
@@ -68,7 +68,7 @@ def vapeur(r, dist, cam, f, force=1.):
     """volutes de vapeur : nappes verticales posées dans le décor (2,5 D), dessinées par un bruit replié et tordu qui monte et se défait ; éclairées par le soleil à contre-jour, éteintes dans l'ombre du compacteur"""
     H, W = r.shape[:2]; e = 2 if W > 700 else 1; h, w = H//e, W//e; R, o = cam_rays(cam, h, w); o = o.astype(f4); D = cv2.resize(dist, (w, h), interpolation=cv2.INTER_AREA); t = K.seconde(f); V1, V2 = noise3(41), noise3(42); ya = K.y_axe(f); M = np.asarray(cam["matrix"], f4); av = -M[:3, 2]
     mu = (R@S_).clip(-1, 1); g = .62; ph = np.minimum((1-g*g)/np.power(1+g*g-2*g*mu, 1.5), 4.6); T = np.ones((h, w), f4); L = np.zeros((h, w, 3), f4)
-    P = [(x+.10*t, y-.05*t, b, c, d*.36, q) for x, y, b, c, d, *q in TAPIS]+[(x+K.X0, y+ya, b, c, d*.55, q) for x, y, b, c, d, *q in CONT]; P = sorted(((y-o[1]), x, y, b, c, d, q) for x, y, b, c, d, q in P)
+    P = [(x+.10*t, y-.05*t, b, c, d*.28, q) for x, y, b, c, d, *q in TAPIS]+[(x+K.X0, y+ya, b, c, d*.42, q) for x, y, b, c, d, *q in CONT]; P = sorted(((y-o[1]), x, y, b, c, d, q) for x, y, b, c, d, q in P)
     for dy, x, y, larg, ht, de, q in P:                                                       # d'avant en arrière
         if dy < .22: continue
         s = dy/np.maximum(R[..., 1], 1e-3); X, Z = o[0]+R[..., 0]*s, o[2]+R[..., 2]*s; u, v = (X-x)/larg, Z/ht; y0, y1 = np.nonzero(((np.abs(u) < 1.5) & (v > -.02) & (v < 1)).any(1))[0][[0, -1]] if ((np.abs(u) < 1.5) & (v > -.02) & (v < 1)).any() else (0, -1)
@@ -76,8 +76,8 @@ def vapeur(r, dist, cam, f, force=1.):
         c = np.s_[y0:y1+1]; X, Z, u, v = X[c], np.maximum(Z[c], 0), u[c], np.clip(v[c], 0, 1); m = float(pas(dy, .22, .75))
         a = np.stack([X*1.0+q[0], Z*.62-.40*t+q[1], np.full_like(X, .10*t+q[2])], -1); w1 = lire3(V2, a*15.)-.5; w2 = lire3(V1, a*15.+11.)-.5; u = u+(.55*w1+.30)*v*1.1-.12*v; b_ = a+np.stack([.20*w1, .12*w2, 0*w1], -1); n1, n2 = lire3(V1, b_*A_(1, .46, 1)*36.), lire3(V2, b_*A_(1, .7, 1)*95.+3.)
         fil = np.clip((1-np.abs(2*n1-1)*1.35-.28)/.72, 0, 1)**2.1*(.30+1.4*n2)*.72+.42*np.clip(n1*1.25-.32, 0, 1)**1.5*(.4+1.2*n2); col = np.exp(-(u/(.42+.75*v))**2*2.2)*pas(v, -.02, .10)*(1-pas(v, .30, 1.))
-        al = 1-np.exp(-force*de*m*fil*col*.75); al = al*np.clip((D[c]-s[c])/.30+.35, 0, 1); q3 = np.stack([X, np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.10, j*.28, i*.05), f)*feuillage(q3+A_(i*.10, j*.28, 0)) for i, j in ((-1, -1), (1, -.5), (-1, .5), (1, 1), (0, 0)))/5; vis = cv2.GaussianBlur(vis, (0, 0), 9*w/800)
-        co = A_(.50, .55, .62)*.40+A_(1., .80, .56)*(ph[c]*vis*.62)[..., None]; L[c] += (T[c]*al)[..., None]*co; T[c] *= 1-al
+        al = 1-np.exp(-force*de*m*fil*col*.75); al = al*np.clip((D[c]-s[c])/.30+.35, 0, 1); q3 = np.stack([X+1.5*w1+.7*(n1-.5), np.full_like(X, y), Z], -1); vis = sum(ombre(q3+A_(i*.13+.10*j*k_, j*.24, i*.05), f)*feuillage(q3+A_(i*.13, j*.24, 0)) for i, j, k_ in ((-2.2, -1, 1), (1.4, -.5, -1), (-1.2, .5, 1), (2.4, 1, 1), (.4, 0, -1), (-.5, 1.4, 1)))/6; vis = cv2.GaussianBlur(vis, (0, 0), 14*w/800)
+        co = A_(.50, .55, .62)*.52+A_(1., .84, .63)*(ph[c]*vis*.42)[..., None]; L[c] += (T[c]*al)[..., None]*co; T[c] *= 1-al
     k = .7*w/800; L, T = (cv2.GaussianBlur(q, (0, 0), k+.3) for q in (L, T)); up = lambda q: cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC) if e > 1 else q; return r*up(T)[..., None]+up(L)
 def ondule(r, dist, cam, f):
     """air chaud : l'arrière-plan vu au ras du tapis ondule de un à deux pixels"""

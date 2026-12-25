@@ -44,6 +44,7 @@ def futs():
     # jonc : cote z la plus proche de 0, 0,31, 0,62, 0,93
     zj = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", math_(nt, "FRACT", math_(nt, "MULTIPLY_ADD", q[2], 1/.31, .5)), .5)); jon = ramp(nt, zj, .10, .02); rou = ramp(nt, math_(nt, "ADD", n1, math_(nt, "MULTIPLY", jon, .13)), .58, .66)
     r = image(nt, carte("rusty_metal_05", "diff"), ech(nt, ov, 1.3), False, boite=.25); c = mixc(nt, rou, c, r)
+    ecl_ = ramp(nt, math_(nt, "ADD", math_(nt, "MULTIPLY", bruit(nt, ov, 17., 8., .3, .7), .7), math_(nt, "MULTIPLY", n1, .3)), .575, .605); c = mixc(nt, math_(nt, "MULTIPLY", ecl_, .85), c, mixc(nt, ramp(nt, n2, .4, .6), (.10, .040, .018), (.30, .27, .22)))
     ang = node(nt, "ShaderNodeMath", {0: q[0], 1: q[1]}, operation="ARCTAN2").outputs[0]; vc = node(nt, "ShaderNodeCombineXYZ", {0: math_(nt, "ADD", math_(nt, "MULTIPLY", ang, 5.), dec), 1: math_(nt, "MULTIPLY", q[2], .55), 2: 0.}).outputs[0]
     cou = math_(nt, "MULTIPLY", ramp(nt, bruit(nt, vc, .85, 3., .6), .60, .70, doux=True), ramp(nt, math_(nt, "ADD", q[2], math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n1, .5), 1.3)), .42, .86, doux=True)); c = mixc(nt, math_(nt, "MULTIPLY", cou, .72), c, (.030, .018, .011)); lien(nt, c, p.inputs["Base Color"])
     rg = image(nt, D+"/barrel_03_rough_2k.jpg", uv); rg = node(nt, "ShaderNodeMix", {0: rou, 2: ramp(nt, rg, 0, 1, .22, .75), 3: .85}).outputs[0]; lien(nt, node(nt, "ShaderNodeMix", {0: cou, 2: rg, 3: .28}).outputs[0], p.inputs["Roughness"])
@@ -215,12 +216,18 @@ def construit():
         U.tube([(0, 0, -pas_*n+.012), (0, .006, -pas_*n-.02), (0, .020, -pas_*n-.045), (0, .036, -pas_*n-.036), (0, .040, -pas_*n-.018)], .006, 8); o = U.objet(nom, ACIER); o.location = loc; P(o); return o
     A["chaines"] = [chaine("chaine_poteau", 9, (1.272, .555, 1.395)), chaine("chaine_ar", 11, (1.262, -1.49, 1.42)), chaine("chaine_av", 7, (1.268, 3.72, 1.58))]
     # ================================================================ chargement
-    F0 = next(iter(ph_model("barrel_03", "2k").values())); F0.data.materials.clear(); F0.data.materials.append(futs()); me = F0.data; A["charge"] = []
+    F0 = next(iter(ph_model("barrel_03", "2k").values())); F0.data.materials.clear(); F0.data.materials.append(futs()); A["charge"] = []; MEF = []
+    f1 = link(bpy.data.objects.new("fut_fin", F0.data.copy())); [f1.data.attributes.remove(f1.data.attributes[a]) for a in ("custom_normal",) if a in f1.data.attributes]; sb = f1.modifiers.new("fin", "SUBSURF"); sb.subdivision_type, sb.levels, sb.render_levels = "SIMPLE", 2, 2; applique(f1); fin_ = f1.data.copy(); bpy.data.objects.remove(f1)
+    for v_ in range(5):                                                   # cinq fûts cabossés différemment
+        me = fin_.copy(); [me.attributes.remove(me.attributes[a]) for a in ("custom_normal",) if a in me.attributes]; Vf = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", Vf); Vf = Vf.reshape(-1, 3); rf = np.hypot(Vf[:, 0], Vf[:, 1]); mur = K.lis(rf, .20, .29); g_ = np.random.default_rng(500+v_)
+        for _ in range(5): a_, zc, la_, ha_, pr_ = g_.random()*6.283, g_.uniform(.12, .84), g_.uniform(.05, .16), g_.uniform(.05, .13), g_.uniform(.006, .024); da = (np.arctan2(Vf[:, 1], Vf[:, 0])-a_+math.pi) % math.tau-math.pi; k_ = 1-pr_/.317*np.exp(-(da*.317/la_)**2-((Vf[:, 2]-zc)/ha_)**2)*mur; Vf[:, 0] *= k_; Vf[:, 1] *= k_
+        me.vertices.foreach_set("co", Vf.ravel()); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(38)); MEF.append(me)
+    print("INFO fût :", len(F0.data.vertices), "→", len(fin_.vertices), "sommets, UV", [u.name for u in fin_.uv_layers], flush=True)
     TEINTES = [(.020, .085, .215), (.260, .024, .013), (.022, .125, .062), (.460, .235, .022), (.070, .180, .280), (.330, .310, .260), (.310, .085, .018)]; ordre = [0, 3, 1, 4, 2, 0, 5, 1, 3, 0, 2, 4, 6, 0, 1, 2, 3, 5, 0, 4, 1, 6]; k = 0
     for i, y in enumerate((-1.13, -.52, .09, .70, 1.31, 1.92)):
         for j, x in enumerate((.865, .262, -.342, -.946)):
             if (i, j) in ((5, 3), (4, 3)): continue
-            o = link(bpy.data.objects.new("fut", me)); o.parent = caisse; o.location = (x+rng.normal(0, .010), y+rng.normal(0, .010)+(.03 if j % 2 else 0), K.PLATEAU); o.rotation_euler = (rng.normal(0, .004), rng.normal(0, .004), rng.random()*6.28); o.scale = (.915, .915, .945*rng.uniform(.995, 1.005)); o.color = (*TEINTES[ordre[k % len(ordre)]], 1); k += 1; A["charge"].append((o, o.location.copy(), o.rotation_euler.copy(), j < 2))
+            o = link(bpy.data.objects.new("fut", MEF[(k*3+i) % 5])); o.parent = caisse; o.location = (x+rng.normal(0, .010), y+rng.normal(0, .010)+(.03 if j % 2 else 0), K.PLATEAU); o.rotation_euler = (rng.normal(0, .004), rng.normal(0, .004), rng.random()*6.28); o.scale = (.915, .915, .945*rng.uniform(.995, 1.005)); o.color = (*TEINTES[ordre[k % len(ordre)]], 1); k += 1; A["charge"].append((o, o.location.copy(), o.rotation_euler.copy(), j < 2))
     B0 = next(iter(ph_model("propane_tank", "2k").values())); MB = [bouteille(c) for c in ("bleu", "vert", "orange")]; MES = []
     for m in MB: q = B0.data.copy(); q.materials.clear(); q.materials.append(m); [q.attributes.remove(q.attributes[a]) for a in ('custom_normal',) if a in q.attributes]; q.polygons.foreach_set('use_smooth', [True]*len(q.polygons)); q.set_sharp_from_angle(angle=math.radians(24)); MES.append(q)
     H = .602
@@ -236,7 +243,10 @@ def construit():
         P_ = np.asarray(ch, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]; u = np.linspace(0, s[-1], int(s[-1]/.03)); Q_ = np.stack([np.interp(u, s, P_[:, k]) for k in range(3)], 1); Q_ = np.stack([np.convolve(np.pad(Q_[:, k], 2, "edge"), np.ones(5)/5, "valid") for k in range(3)], 1); T = np.gradient(Q_, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; la = np.array([0, 1., 0]); N_ = np.cross(T, la); N_ /= np.linalg.norm(N_, axis=1)[:, None]; la = np.cross(N_, T); V = np.stack([Q_-la*l/2-N_*e/2, Q_+la*l/2-N_*e/2, Q_+la*l/2+N_*e/2, Q_-la*l/2+N_*e/2], 1).reshape(-1, 3); n = len(Q_); U.ajoute(V, [(4*i+j, 4*i+(j+1) % 4, 4*i+4+(j+1) % 4, 4*i+4+j) for i in range(n-1) for j in range(4)])
     for y, d in ((-1.245, .05), (.355, -.04)):
         zt = 2.098; ch = [(1.262, y, 1.105), (1.262, y, 1.30), (1.250, y+.2*d, 1.80), (1.236, y+.3*d, 1.880), (1.155, y+.5*d, zt-.012), (1.10, y+.5*d, zt)]+[(x, y+d*(1-x), zt-.018*(1 if k % 2 else 0)) for k, x in enumerate(np.linspace(.86, -.94, 7))]+[(-1.155, y+d*2, zt-.012), (-1.236, y+d*2, 1.88), (-1.262, y+d*2, 1.105)]; ruban(ch)
-    for z in (2.20,): ch = [(1.168, 2.20, 1.72), (1.172, 2.235, 1.95), (1.180, 2.27, z-.03)]+[(1.186, yy, z+.012*math.sin(yy*5)) for yy in (2.45, 2.75, 3.05, 3.35)]+[(1.176, 3.66, z), (1.13, 3.75, z+.01)]; U.tube(np.array([[np.interp(t, np.linspace(0, 1, len(ch)), [c[k] for c in ch]) for k in range(3)] for t in np.linspace(0, 1, 60)]), .0075, 8)
-    P(U.objet("sangles", TOILE_, angle=50)); U = Lot()
+    for z in (2.20,): ch = [(1.168, 2.20, 1.72), (1.172, 2.235, 1.95), (1.180, 2.27, z-.03)]+[(1.186, yy, z+.012*math.sin(yy*5)) for yy in (2.45, 2.75, 3.05, 3.35)]+[(1.176, 3.66, z), (1.13, 3.75, z+.01)]; corde = np.array(ch)
+    P(U.objet("sangles", TOILE_, angle=50)); U = Lot()                      # corde à trois torons autour des bouteilles
+    d_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(corde, axis=0), axis=1))]; u = np.linspace(0, d_[-1], 420); C_ = np.stack([np.interp(u, d_, corde[:, k]) for k in range(3)], 1); C_ = np.stack([np.convolve(np.pad(C_[:, k], 9, "edge"), np.ones(19)/19, "valid") for k in range(3)], 1); T_ = np.gradient(C_, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; a_ = np.cross(T_, [.3, .1, .9]); a_ /= np.linalg.norm(a_, axis=1)[:, None]; b_ = np.cross(T_, a_)
+    for k in range(3): ph_ = u/.030*math.tau+k*math.tau/3; U.tube(C_+.0040*(np.cos(ph_)[:, None]*a_+np.sin(ph_)[:, None]*b_), .0043, 6)
+    CORDE = material("corde", (.21, .145, .080), .95, Specular_IOR_Level=.15); salir(CORDE, .5, .3, taille=9.); P(U.objet("corde", CORDE, angle=70)); U = Lot()
     for y in (-1.245, .355): U.boite((.030, .075, .115), (1.272, y, 1.40), rotm(0, .02, 0)); U.tube([(1.29, y-.035, 1.45), (1.30, y, 1.47), (1.29, y+.035, 1.45)], .006, 8)
     P(U.objet("cliquets", ACIER, .004, 2)); A["pieces"] = piece; return A

@@ -14,13 +14,13 @@ SITE = {"a": (0.0, 0.0), "b": (6.0, 0.0), "c": (12.0, 0.0)}             # place 
 def vue(f): return "a" if f <= 30 else "b" if f <= 69 else "c"
 def pas(x, a, b): t = min(1, max(0, (x-a)/(b-a))); return t*t*(3-2*t)
 def doux(t): t = min(1, max(0, t)); return t*t*t*(t*(6*t-15)+10)
-PINCE_ANGLE = 27.0                                                        # inclinaison de la pince sur la verticale (degrés), le long du tablier, vers la caméra
+PINCE_ANGLE, PINCE_DEVERS = -21.8, 31.0                                    # inclinaisons de la pince sur la verticale (degrés) : le long du tablier (vers la gauche), en travers (vers le fond) ; à l'image elle monte presque droit et ses deux branches se voient
 def pince(f):
     """geste de la vue B : (pièce, pince), chacun (le long du tablier, en travers, hauteur en mm, lacet, tangage en degrés), et l'ouverture des pointes (mm, de chaque côté)."""
     t = min(1.0, max(0.0, (f-28)/(F_POSE-28))); r = (1-t)**2.3; v = 1-pas(f, 47, F_POSE-.5); tr = lambda k, a: a*v*(math.sin(f*1.9+k)+.6*math.sin(f*3.1+2*k))      # approche qui ralentit, main qui tremble un peu
     pc = (13.0*r+tr(1, .10), -5.0*r+tr(2, .09), 46.0*(1-t)**1.6+tr(3, .07)*min(1, 40*r), 7.0*r+tr(4, .25), 3.5*r+.5*pas(f, 50, 54)*(1-pas(f, 55.5, F_POSE)))
     if f <= F_POSE: return pc, pc, 0.0
-    m = max(0.0, f-59.6)/9.4; h = 92.0*m**1.75; return (0, 0, 0, 0, 0), (9.0*m**1.5, -2.0*m, h, 0, 0), .50*pas(f, 57.6, 59.8)+2.6*pas(f, 60.6, 65)
+    m = max(0.0, f-59.4)/9.6; h = 96.0*m**1.7; return (0, 0, 0, 0, 0), (h*math.tan(math.radians(PINCE_ANGLE))*.9, h*math.tan(math.radians(PINCE_DEVERS))*.9, h, 0, 0), .55*pas(f, 57.6, 59.6)+1.9*pas(f, 60.4, 66)
 # ---------------------------------------------------------------- caméras : position, cible, focale, ouverture, point de netteté (mètres de maquette, repère du site)
 PIROGUE = ((-622.3, 352.0), -108.0, 11.5)                                # position (m réels), cap, longueur : celle du plan 4 à sa première image
 P4_P0, P4_CAP, P4_FOC, P4_HORIZON = (-.790, .470, .011), 118.0, 50.0, .60

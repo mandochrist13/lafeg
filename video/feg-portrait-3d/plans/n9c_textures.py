@@ -1,6 +1,7 @@
 """n9c_textures.py : l'impression. Police de la charte (Hyundai Sans Head Office, dépôt du client), d'après n9b_textures.py.
-venv/bin/python plans/n9c_textures.py → lib/n9c/page.png (A4 à l'italienne : 258 / RECOMMANDATIONS / 2026, petit logo), lignes.png (6 feuilles à la française : lignes grises sans texte). Le grain du papier est celui de n9b (copié dans lib/n9c)."""
-import os, sys, shutil, numpy as np, cv2
+venv/bin/python plans/n9c_textures.py → lib/n9c/page.png (A4 à l'italienne : 258 / RECOMMANDATIONS / 2026, petit logo), lignes.png (6 feuilles à la française : lignes grises, simples traits qui ont l'air de lettres sans en être),
+numeros.png (les 258 numéros, un par case, dans l'ordre), papier.png (épair et grain, repris de n9b)."""
+import os, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H0 = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H0, "..", "lib", "n9c"); os.makedirs(D, exist_ok=True)
 FP = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"; LOGO = "/home/user/lafeg/video/feg-portrait-kit/assets/img/feg-logo.png"
@@ -24,25 +25,51 @@ def page(e=9, W=297., H=210., LARG=204., HAUT=29.):
     print("page", rgb.shape, "bas du bloc à %.0f mm sur %.0f" % (y + 16.6 * r, H)); return rgb.clip(0, 255).astype(np.uint8)
 
 
-def lignes(rng, e=2.6, W=210., H=297.):
-    """une page courante : titre, paragraphes, numéro ; tout est illisible, ce sont des traits"""
-    im = np.zeros((int(H * e), int(W * e)), np.float32); X0, X1 = 24., 186.
-    def trait(x, y, l, h, v): im[int((y - h) * e):max(int((y - h) * e) + 1, int(y * e)), int(x * e):max(int(x * e) + 1, int((x + l) * e))] = v
-    y = rng.uniform(26, 34); trait(X0, y, rng.uniform(40, 95), 4.2, .85); y += 5; trait(X0, y, X1 - X0, .5, .5); y += 11
-    while y < 262:
-        for li in range(int(rng.integers(3, 8))):
-            x = X0; fin = X1 if li else X1
+E_ = 4.0                                                             # pixels par millimètre des pages courantes
+def mot(im, rng, x, y, n, h, v):
+    """n signes abstraits de hauteur h (mm), ligne de base y : jambages et arrondis tirés au hasard, aucun n'est une vraie lettre"""
+    s = 8; ep = max(1, int(round(h * .17 * E_)))                       # tracé au 1/8 de pixel
+    P = lambda a, b: (int(round((x + a) * E_ * s)), int(round((y - b) * E_ * s))); L = lambda *p: cv2.polylines(im, [np.array([P(*q) for q in p], np.int32)], False, float(v), ep, cv2.LINE_AA, 3)
+    for _ in range(n):
+        l = h * rng.uniform(.42, .60); t = rng.integers(0, 6); H = h * (1.42 if rng.random() < .22 else 1.)
+        if t in (0, 1): L((0, 0), (0, H)); L((0, h * .9), (l * .55, h), (l, h * .75), (l, 0))
+        elif t == 2: L((l, h * .85), (l * .4, h), (0, h * .5), (l * .4, 0), (l, h * .15))
+        elif t == 3: L((0, h * .5), (l * .5, h), (l, h * .5), (l * .5, 0), (0, h * .5)); L((l, H), (l, 0))
+        elif t == 4: L((l * .3, H), (l * .3, 0)); l *= .6
+        else: L((0, h), (0, h * .2), (l * .5, 0), (l, h * .25)); L((l, h), (l, 0))
+        x += l + h * .24
+    return x
+
+
+def lignes(rng, W=210., H=297.):
+    """une page courante : titre, paragraphes ; de loin, du texte ; de près, des signes sans sens"""
+    im = np.zeros((int(H * E_), int(W * E_)), np.float32); ti = np.zeros_like(im); X0, X1 = 25., 185.; y = rng.uniform(28, 38); x = X0
+    for _ in range(int(rng.integers(3, 6))): x = mot(ti, rng, x, y, int(rng.integers(3, 10)), 3.9, .92) + 1.9
+    y += 5; cv2.rectangle(im, (int(X0 * E_), int(y * E_)), (int(X1 * E_), int(y * E_) + 1), .45, -1); y += 12
+    while y < 258:
+        n = int(rng.integers(3, 8))
+        for li in range(n):
             if y > 262: break
-            der = rng.random() < .22; fin = X0 + (X1 - X0) * (rng.uniform(.3, .75) if der else 1.)
-            while x < fin - 3: m = min(rng.uniform(4, 16), fin - x); trait(x, y, m, 1.9, rng.uniform(.42, .60)); x += m + 1.9
-            y += 5.4
-            if der: break
-        y += 6.5
-        if rng.random() < .25 and y < 250: trait(X0, y, rng.uniform(30, 70), 2.8, .8); y += 9
-    trait(100., 280., 10., 3.4, .75); return cv2.GaussianBlur(im, (0, 0), .45)
+            fin = X1 if li < n - 1 else X0 + (X1 - X0) * rng.uniform(.25, .8); x = X0
+            while x < fin - 5: x = mot(im, rng, x, y, min(int(rng.integers(2, 11)), int((fin - x) / 1.45) + 1), 2.0, rng.uniform(.74, .84)) + 1.15
+            y += 5.6
+        y += 5.2
+        if rng.random() < .24 and y < 240:
+            x = X0; y += 2
+            for _ in range(int(rng.integers(2, 5))): x = mot(ti, rng, x, y, int(rng.integers(3, 9)), 2.7, .92) + 1.4
+            y += 7.5
+    return cv2.GaussianBlur(im, (0, 0), 1.0) + cv2.GaussianBlur(ti, (0, 0), 2.6)                       # adouci : on voit du texte, on ne peut rien lire
+
+
+NC, NL, CW, CH = 16, 17, 96, 48                                      # cases des numéros : 14 x 7 mm chacune
+def numeros(n=258):
+    im = Image.new("L", (NC * CW, NL * CH), 0); d = ImageDraw.Draw(im); f = police("Medium", 40)
+    for k in range(n): d.text(((k % NC + .5) * CW, (k // NC + .5) * CH), str(k + 1), font=f, fill=240, anchor="mm")
+    return np.asarray(im)
 
 
 if __name__ == "__main__":
     rng = np.random.default_rng(43); Image.fromarray(page()).save(D + "/page.png")
-    A = [lignes(rng) for _ in range(6)]; P = np.vstack([np.hstack(A[:3]), np.hstack(A[3:])]); cv2.imwrite(D + "/lignes.png", (P * 255).astype(np.uint8)); print("lignes", P.shape, "part d'encre %.3f" % P.mean())
+    A = [lignes(rng) for _ in range(6)]; P = np.vstack([np.hstack(A[:3]), np.hstack(A[3:])]); cv2.imwrite(D + "/lignes.png", (P.clip(0, 1) * 255).astype(np.uint8)); print("lignes", P.shape, "part d'encre %.3f" % P.mean())
+    N = numeros(); cv2.imwrite(D + "/numeros.png", N); print("numéros", N.shape)
     im = cv2.imread(os.path.join(H0, "..", "lib", "n9b", "papier.png")); cv2.imwrite(D + "/papier.png", cv2.resize(im, (1024, 1024), interpolation=cv2.INTER_AREA))

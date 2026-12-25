@@ -1,65 +1,94 @@
-"""n9c_commun.py : mesures et calendrier du plan n9c « La feuille de route », lus par n9c_feuilles.py (papier), n9c.py (Blender), n9c_fini.py (finition) et le mixage du son. Python + numpy seulement.
+"""n9c_commun.py : mesures et calendrier du plan n9c « La feuille de route », lus par n9c.py (Blender), n9c_fini.py (finition) et le mixage du son. Python + numpy seulement.
 
-Repère de la salle : x vers la droite, y vers le dehors (la porte est dans le plan y = 0), z vers le haut. Mètres ; images à 24 i/s, plan numéroté à partir de 1 ; seconde du plan = (image - 1) / 24.
-Pour le son : T_ENVOL (la page part), POSES (secondes où les 257 autres feuilles touchent le sol, triées), T_DERNIERE (la page se pose, la 258e)."""
-import math, os, random
+Repère de la salle (celui de p2) : x vers la droite, y vers le dehors (la porte est dans le plan y = 0), z vers le haut. Mètres ; images à 24 i/s, plan numéroté à partir de 1 ; seconde du plan = (image - 1) / 24.
+Pour le son : T_REGARD (la caméra commence à se relever), T_SOUFFLE (l'air entre par la porte), T_PASSAGE (le frisson des feuilles passe sous nous)."""
+import math, os
 import numpy as np
 import p2_commun as P2
 from p2_commun import Z0, YM, RV, RP, ZS, EP, CHAN, JEU, AXE, LARG, BAS, Y1, doux, arc, plan_vantail
 
 LAST, FPS = 77, 24
 SEC = lambda f: (f - 1) / FPS
-# ------------------------------------------------------------------ le compte : 6 feuilles de large x 43 rangs = 258, page comprise
+_e = lambda k, d: float(os.environ.get(k, d))
+def smooth(t): t = np.clip(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10)
+
+
+# ------------------------------------------------------------------ calendrier (images)
+F_REGARD, F_POSE = 18.0, 60.0                                        # la caméra se relève ; le cadre se pose
+F_SOUFFLE, V_SOUFFLE = 36.0, .72                                     # l'air entre par la porte (y = 0) ; il court à 0,72 m par image vers nous
+T_REGARD, T_SOUFFLE = SEC(F_REGARD), SEC(F_SOUFFLE)
+
+# ------------------------------------------------------------------ la table, et le compte : une page de titre, puis 6 feuilles de front x 43 rangs = 258
 NX, NY = 6, 43
 NB = NX * NY
 assert NB == 258
-LA, LO = .210, .297                                                  # A4, posées en long : 21 cm en travers, 29,7 cm dans le sens de la marche
-PX, PY = .246, .336                                                  # pas moyen : 3,5 à 4 cm de pierre visible entre deux feuilles
-NP = 10                                                              # rangs sur le palier, au-dessus de la marche ; les 33 autres dans la salle
-Y_BAS, Y_HAUT = -3.365, -3.255                                       # bord du dernier rang de la salle, bord du premier rang du palier (nez de la marche : -3,312)
+LA, LO = .210, .297                                                  # A4 : 21 cm en travers, 29,7 cm dans le sens de la marche (la page de titre est à l'italienne)
+PX, PY = .250, .336                                                  # pas des feuilles
+ZT, TL, TEP, TY0, TY1 = .78, .875, .045, -19.40, -4.40               # dessus de la table, demi-largeur, épaisseur, bout proche, bout côté porte
+Y_TITRE = TY0 + .045 + LA / 2                                        # centre de la page de titre
+Y_RANG1 = Y_TITRE + LA / 2 + .045 + LO / 2
+def rang_y(r): return Y_RANG1 + r * PY                               # rang 0 : le plus proche de nous
+def place(k):
+    """centre de la feuille numéro k (1 à 258), de gauche à droite puis de rang en rang, vers la porte"""
+    r, c = divmod(k - 1, NX); return (c - (NX - 1) / 2) * PX, rang_y(r)
+assert rang_y(NY - 1) + LO / 2 < TY1 - .12 and NX * PX / 2 < TL - .05
+
+NU, NV = 9, 12                                                       # sommets par feuille (en travers, en long)
+_f = {}
+def _donnees():
+    """tirages au hasard, une fois pour toutes : pose à la main, coins relevés, réponse au souffle"""
+    if _f: return _f
+    r = np.random.default_rng(258); n = NB; C = np.array([place(k) for k in range(1, n + 1)]); cx, cy = C.T
+    dx, dy = np.clip(r.normal(0, .0036, (2, n)), -.009, .009); an = np.clip(r.normal(0, .70, n), -1.6, 1.6)
+    q = r.choice(n, 11, replace=False); an[q] += r.choice((-1, 1), 11) * r.uniform(.9, 1.8, 11); dx[q] += r.choice((-1, 1), 11) * r.uniform(.002, .007, 11)      # quelques-unes ont été reprises en main
+    u, v = np.meshgrid(np.linspace(-1, 1, NU), np.linspace(-1, 1, NV)); u, v = u.ravel(), v.ravel(); z = .0006 + .0004 * r.random((n, 1)) * (np.sin(1.9 * u + 6.28 * r.random((n, 1))) + 1)
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            a = np.where(r.random(n) < (.60 if sv > 0 else .34), np.clip(r.exponential(.0034, n), 0, .013), 0)[:, None]; t0 = r.uniform(.55, 1.35, n)[:, None]; z = z + a * np.clip((su * u + sv * v - t0) / (2 - t0), 0, 1) ** 1.9
+    ts = F_SOUFFLE + (0 - (cy + LO / 2)) / V_SOUFFLE + r.normal(0, .75, n) + 1.1 * np.sin(cx * 3.1 + 1.) + .9 * np.sin(cy * 1.7)
+    A = np.clip(np.exp(r.normal(math.log(.024), .42, n)), .007, .050); A[r.random(n) < .10] *= .25; sg = np.clip(r.normal(0, .7, n), -1, 1)
+    _f.update(cx=cx + dx, cy=cy + dy, an=np.radians(an), u=u, v=v, z=z, ts=ts, A=A, sg=sg, ph=r.random(n) * 6.28, ca=np.cos(np.radians(an)), sa=np.sin(np.radians(an))); return _f
 
 
-def rang_y(r):
-    """centre du rang r (0 = au seuil, 42 = à nos pieds)"""
-    k = NP - 1 - r
-    return Y_HAUT + LO / 2 + k * PY if r < NP else Y_BAS - LO / 2 - (r - NP) * PY
+def leve(f):
+    """hauteur (m) dont le bord lointain de chaque feuille se soulève à l'image f : l'air la prend, elle retombe en frémissant"""
+    D = _donnees(); t = f - D["ts"]; q = np.clip(t - 3.4, 0, None)
+    return D["A"] * smooth(t / 3.4) * np.exp(-q / 4.6) * (1 + .34 * np.sin(1.35 * q + D["ph"]) * (q > 0)) * (1 - smooth((t - 13) / 7))
 
 
-PAGE = (33, 3)                                                       # place de la page (rang, colonne) : la dernière libre, là où l'œil la suit
-MARCHE = (NP, 1)                                                     # la feuille à cheval sur la marche
-
-# ------------------------------------------------------------------ calendrier (images)
-F_NET = (1.0, 18.0)                                                  # la page est nette
-F_ENVOL = 18.0                                                       # le courant d'air la prend
-F_POINT = (18.5, 31.0)                                               # le point passe de la page à la salle
-F_POSES = (9.0, 62.0)                                                # première et dernière des 257 autres feuilles
-F_DERNIERE = 63.0                                                    # la page touche le sol
-F_JOUR = (62.0, 77.0)                                                # la lumière de la porte gonfle
+def feuilles(f):
+    """positions des sommets des 258 feuilles à l'image f : (258, NU*NV, 3)"""
+    D = _donnees(); h = leve(f)[:, None]; s = (1 + D["v"]) / 2; p = 2.1; w = s ** p * (1 + .55 * D["sg"][:, None] * D["u"]) / (1 + .55 * np.abs(D["sg"][:, None])); H = h * w
+    x = D["u"] * LA / 2 * np.ones((NB, 1)); y = D["v"] * LO / 2 - H ** 2 * p * p / (2 * LO * (2 * p - 1)) / np.maximum(s, .05)
+    return np.stack([D["cx"][:, None] + x * D["ca"][:, None] - y * D["sa"][:, None], D["cy"][:, None] + x * D["sa"][:, None] + y * D["ca"][:, None], ZT + D["z"] + H], -1)
 
 
-def calendrier():
-    """image où chaque feuille touche le sol {(rang, colonne): image} : de plus en plus nombreuses, puis de plus en plus rares ; ordre tiré au hasard, jamais rang par rang."""
-    al = random.Random(258); S = [(r, c) for r in range(NY) for c in range(NX) if (r, c) != PAGE]; a, b = F_POSES
-    q = sorted(al.betavariate(2.35, 2.15) for _ in S); q = [(x - q[0]) / (q[-1] - q[0]) for x in q]; al.shuffle(S)
-    return {s: a + (b - a) * x for s, x in zip(S, q)}
+def souleve(P, f):
+    """hauteur ajoutée par le souffle, à l'image f, au point de feuille le plus proche de P (..., 3) : sert à suivre les coins d'une image à l'autre"""
+    D = _donnees(); c = np.clip(np.rint(P[..., 0] / PX + (NX - 1) / 2), 0, NX - 1).astype(int); r = np.clip(np.rint((P[..., 1] - Y_RANG1) / PY), 0, NY - 1).astype(int); k = r * NX + c; h = leve(f)[k]
+    a, b = P[..., 0] - D["cx"][k], P[..., 1] - D["cy"][k]; u = np.clip((a * D["ca"][k] + b * D["sa"][k]) / (LA / 2), -1, 1); v = np.clip((b * D["ca"][k] - a * D["sa"][k]) / (LO / 2), -1, 1); return h * ((1 + v) / 2) ** 2.1 * (1 + .55 * D["sg"][k] * u) / (1 + .55 * np.abs(D["sg"][k]))
 
 
-T_POSE = calendrier()
-T_ENVOL, T_DERNIERE = SEC(F_ENVOL), SEC(F_DERNIERE)
-POSES = sorted(round(SEC(f), 4) for f in T_POSE.values())
+TU, TV = 27, 19
+def titre(f):
+    """page de titre (A4 à l'italienne) : à peine gondolée, le coin haut droit se soulève et frémit"""
+    u, v = np.meshgrid(np.linspace(-1, 1, TU), np.linspace(-1, 1, TV)); u, v = u.ravel(), v.ravel(); s = SEC(f); c = lambda su, sv, t: np.clip((su * u + sv * v - t) / (2 - t), 0, 1)
+    fr = .0085 + .0030 * math.sin(6.1 * s + .4) + .0016 * math.sin(14.3 * s + 1.) + .0022 * math.sin(23. * s) * math.exp(-((s - .30) / .16) ** 2) + .006 * math.exp(-((s - .42) / .10) ** 2)
+    z = .0008 + .0005 * (1 + np.sin(1.4 * u - .8 * v + 1)) + fr * c(1, 1, .72) ** 1.8 + .0030 * c(-1, 1, 1.0) ** 2 + .0018 * c(1, -1, 1.25) ** 2 + .0004 * math.sin(9. * s) * c(1, 1, -.2); a = math.radians(-.9); x, y = u * LO / 2, v * LA / 2
+    return np.stack([.002 + x * math.cos(a) - y * math.sin(a), Y_TITRE + x * math.sin(a) + y * math.cos(a), ZT + z], -1)
 
 
-def smooth(t):
-    t = min(1.0, max(0.0, t)); return t * t * t * (t * (6 * t - 15) + 10)
+T_PASSAGE = SEC(F_SOUFFLE + 15.6 / V_SOUFFLE)
 
+# ------------------------------------------------------------------ l'homme : debout sur le seuil, de dos
+HOMME = (_e("HX", .0), _e("HY", -.95))
 
-# ------------------------------------------------------------------ soleil : le même jour qu'à la fin de p2, un peu plus haut
-_e = lambda k, d: float(os.environ.get(k, d))
-AZ, EL = math.radians(_e("AZ", 2.6)), math.radians(_e("EL", 12.5))
+# ------------------------------------------------------------------ soleil du matin : juste au-dessus de l'arc, hors champ ; il rase la table jusqu'à la page de titre
+AZ, EL = math.radians(_e("AZ", -4.5)), math.radians(_e("EL", 15.4))
 SOLEIL = np.array([math.sin(AZ) * math.cos(EL), math.cos(AZ) * math.cos(EL), math.sin(EL)])
 DISQUE = math.radians(.80)
 P2._SA, P2._CA, P2._TE, P2.DISQUE = math.sin(AZ), math.cos(AZ), math.tan(EL), DISQUE       # les fonctions de p2_commun lisent ces variables : même calcul, soleil de n9c
-OUVERT = (math.radians(87.5), math.radians(84.0))                    # vantaux ouverts à fond : droit, gauche
+OUVERT = (math.radians(88.0), math.radians(85.5))                    # vantaux ouverts à fond : droit, gauche
 
 
 def soleil_porte(x, y, z, eq=.05, eh=.05):
@@ -67,30 +96,39 @@ def soleil_porte(x, y, z, eq=.05, eh=.05):
     return P2.soleil_porte(x, y, z, 1, OUVERT, eq, eh)
 
 
-def jour(f):
-    """gonflement de la lumière de la porte, 0 → 1"""
-    return smooth((f - F_JOUR[0]) / (F_JOUR[1] - F_JOUR[0] + 5)) / smooth((LAST - F_JOUR[0]) / (F_JOUR[1] - F_JOUR[0] + 5))
+# ------------------------------------------------------------------ caméra : de la page à la porte, d'un seul mouvement
+def quint(t, t0, t1, p0, p1, v0=0.0, v1=0.0):
+    """polynôme de degré 5 : position et vitesse données aux deux bouts, accélérations nulles ; prolongé en ligne droite"""
+    if t <= t0: return p0 + v0 * (t - t0)
+    if t >= t1: return p1 + v1 * (t - t1)
+    T = t1 - t0; s = (t - t0) / T; h = s * s * s * (s * (6 * s - 15) + 10)
+    return p0 + (p1 - p0) * h + v0 * T * (s - 6 * s**3 + 8 * s**4 - 3 * s**5) + v1 * T * (-4 * s**3 + 7 * s**4 - 3 * s**5)
 
 
-# ------------------------------------------------------------------ caméra : 24 mm, dans l'axe, avance droite d'un mètre
-FOCALE = _e("FOCALE", 24.0)
-HC = _e("HC", 1.4)
-CAM0, CAM1 = (.03, _e("YC", -18.85) - 1.0, HC + .02), (-.02, _e("YC", -18.85), HC)
-VISE_Z = _e("VZ", 1.55)                                              # hauteur visée au droit de la porte
+FOCALE, OUV = _e("FOCALE", 27.0), _e("OUV", 3.2)
+D_PAGE, P_PAGE = .405, -50.0                                         # distance à la page et plongée au départ
+Y_FIN, Z_FIN, X_FIN = _e("YC", -17.0), _e("ZC", 1.47), _e("XC", -.10)
+P_FIN = _e("PF", 2.7)                                                # assiette finale (degrés)
+_y0, _z0 = Y_TITRE - D_PAGE * math.cos(math.radians(P_PAGE)), ZT - D_PAGE * math.sin(math.radians(P_PAGE))
+
+
+def etat(f):
+    """position, assiette et cap (degrés) à l'image f"""
+    y = quint(f, F_REGARD + 2, F_POSE + 4, _y0 + .024, Y_FIN, .0014, .15 / FPS); z = quint(f, F_REGARD - 1, F_POSE, _z0 - .010, Z_FIN, -.0006, .0004)
+    x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = quint(f, F_REGARD - 1, F_POSE - 3, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0); return (x, y, z), p, c
 
 
 def chemin(f):
-    t = (f - 1) / (LAST - 1); e = .55 * t + .45 * (1 - (1 - t) ** 2.4)                                     # déjà en marche à la coupe, arrivée amortie
-    g = lambda a, b: tuple(p + (q - p) * e for p, q in zip(a, b)); return g(CAM0, CAM1), (.0, 0.0, VISE_Z)
+    """position et point visé"""
+    (x, y, z), p, c = etat(f); p, c = math.radians(p), math.radians(c); return (x, y, z), (x + math.sin(c) * math.cos(p) * 2, y + math.cos(c) * math.cos(p) * 2, z + math.sin(p) * 2)
 
 
-OUV = _e("OUV", 2.8)                                                 # diaphragme
-D_PAGE, D_SALLE = .355, 8.2                                          # distances de mise au point (m)
-
-
-def foyer(f):
-    """distance de mise au point : la page, puis la salle (bascule régulière en dioptries)"""
-    k = smooth((f - F_POINT[0]) / (F_POINT[1] - F_POINT[0])); return 1 / (1 / D_PAGE * (1 - k) + 1 / D_SALLE * k)
+TREMBLE = .35
+def cam(f, w=1600, h=670):
+    """la caméra de n9c.py à l'image f (même calcul que b3d.aim, bougé compris), pour la finition : flou de mouvement"""
+    o, v = (np.array(q, float) for q in chemin(f)); d = np.linalg.norm(v - o); n = lambda k, q: math.sin(f * q + k) + .5 * math.sin(f * q * 2.17 + 2.3 * k) + .25 * math.sin(f * q * 4.31 + 5.1 * k)
+    v = v + np.array([n(1., .13), n(2.7, .11), n(4.1, .15)]) * TREMBLE * .0016 * d; r = TREMBLE * .0012 * n(6.3, .09); a = (v - o) / np.linalg.norm(v - o); x = np.cross(a, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, a); c, s = math.cos(r), math.sin(r)
+    M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x * c + y * s, y * c - x * s, -a, o; return {"matrix": M.tolist(), "fx": FOCALE / 36., "shift": [0, 0], "res": [w, h]}
 
 
 def flou_loin(f, W):
@@ -98,6 +136,14 @@ def flou_loin(f, W):
     F = FOCALE * 1e-3; return .5 * F * F / OUV / max(foyer(f) - F, 1e-3) / 36e-3 * W
 
 
+def foyer(f):
+    """distance de mise au point (le long de l'axe) : la page, puis lui ; bascule régulière en dioptries, en avance sur le regard"""
+    k = smooth((f - 19) / 24); return 1 / (1 / _e("D0", D_PAGE - .004) * (1 - k) + 1 / 15.6 * k)
+
+
 if __name__ == "__main__":
-    print("feuilles : %d x %d = %d ; autres que la page : %d ; page à la place %s" % (NX, NY, NB, len(POSES), PAGE)); print("rangs de y = %.2f à %.2f m" % (rang_y(NY - 1) - LO / 2, rang_y(0) + LO / 2))
-    v = np.array(sorted(T_POSE.values())); print("posées à l'image", {f: int((v <= f).sum()) for f in (1, 10, 14, 18, 24, 32, 40, 45, 50, 55, 60, 62)}); print("T_ENVOL %.3f s, T_DERNIERE %.3f s, première pose %.3f s" % (T_ENVOL, T_DERNIERE, POSES[0]))
+    print("feuilles : %d x %d = %d ; rangs de y = %.2f à %.2f (table de %.2f à %.2f)" % (NX, NY, NB, rang_y(0) - LO / 2, rang_y(NY - 1) + LO / 2, TY0, TY1)); V = feuilles(1); print("sommets", V.shape, "coin le plus haut %.1f mm" % ((V[..., 2].max() - ZT) * 1e3))
+    b = np.array([[V[k, :, i].min() for i in (0, 1)] + [V[k, :, i].max() for i in (0, 1)] for k in range(NB)]); ch = [(i, j) for i in range(NB) for j in range(i + 1, min(NB, i + 8)) if b[i, 0] < b[j, 2] and b[j, 0] < b[i, 2] and b[i, 1] < b[j, 3] and b[j, 1] < b[i, 3]]; print("feuilles qui se touchent :", ch)
+    vmax = 0
+    for f in (1, 12, 22, 30, 36, 40, 44, 48, 52, 56, 60, 66, 70, 77): (x, y, z), p, c = etat(f); v = np.linalg.norm(np.subtract(etat(f + .5)[0], etat(f - .5)[0])) * 24; print("image %2d : x %.3f y %.3f z %.3f assiette %6.1f  %.2f m/s  %.0f deg/s foyer %.2f  levé max %.0f mm (%d feuilles)" % (f, x, y, z, p, v, (etat(f + .5)[1] - etat(f - .5)[1]) * 24, foyer(f), leve(f).max() * 1e3, (leve(f) > .003).sum()))
+    print("T_REGARD %.3f s, T_SOUFFLE %.3f s, T_PASSAGE %.3f s" % (T_REGARD, T_SOUFFLE, T_PASSAGE))

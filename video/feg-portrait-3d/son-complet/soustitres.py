@@ -10,6 +10,7 @@ for p in (V+"court/audio_meta.json", V+"long/audio_meta.json", H+"/../voix2/audi
     for k, v in (L_.items() if isinstance(L_, dict) else [(q["id"], q) for q in L_]): META[k] = v
 F = json.load(open(H+"/montage.json"))["plans"]; DEB, n = {}, 0
 for k, c in F: DEB[k] = n/24; n += c
+for a_, b_ in (("n9b", "n9c"), ("n10", "n10b")): DEB.setdefault(a_, DEB.get(b_))      # deux plans ont une autre version : même place dans le film
 DUR = n/24
 META.setdefault("N12", dict(words=[dict(text=m, start=a, end=b) for m, a, b in (("Un", .48, .62), ("nom", .62, .84), ("qui", .88, 1.0), ("se", 1.0, 1.14), ("suffit", 1.16, 1.50), ("à", 1.50, 1.62), ("lui-même.", 1.62, 2.02))]))      # mesuré sur le son ; remplacé par le minutage automatique s'il existe
 # (plan, fichier, premier mot, dernier mot, texte affiché)

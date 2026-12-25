@@ -156,20 +156,22 @@ def aigrettes(r, cam, f):
     return r
 # ---------------------------------------------------------------- assemblage
 def flou(r, P, f, W): return RP.motion_blur(r, P, K.cam(f-1), K.cam(f+1), .5, 11, 80*W/1600)
-def surface(P, a, rays, o, W):
-    """distance et part d'eau de chaque pixel. Près : la passe Position. Loin, en vue rasante, elle ne vaut plus rien pixel par pixel : plan du fleuve et carte des rives, cimes comprises"""
-    dz = np.minimum(rays[..., 2], -1e-4); tp = np.minimum((K.EAU-o[2])/dz, LOIN).astype(f4); bas = rays[..., 2] < -.004; D = np.where(a > .04, np.linalg.norm(P-o, axis=-1), LOIN).astype(f4); D = np.where(bas & (a > .04), np.clip(D, tp*.70, tp), np.where(a > .04, np.maximum(D, 12000), LOIN)); k = pas_(tp, 3200, 5200); D = D*(1-k)+np.minimum(D, tp)*k
-    e = ((a > .5) & (np.abs(P[..., 2]-K.EAU) < .15)).astype(f4); e = cv2.GaussianBlur(e, (0, 0), .45*W/1600+.05)
-    if k.max() > 0:
-        z = don("relief.npz"); df = z["dl"]; q = o+rays*tp[..., None]; v = np.ones_like(e); ec = 5+tp/1333*1600/W*.8
-        for h in (0, 8, 16, 24): t = tp*(1-h/(o[2]-K.EAU)); X, Y = o[0]+rays[..., 0]*t, o[1]+rays[..., 1]*t; v = np.minimum(v, np.clip(.5-carte(df, "loin", X, Y)/(2*ec), 0, 1))
-        e = e*(1-k)+v*k*bas
-    return D, e*(a > .5)
+def surface(P, a, C, rays, o, W):
+    """distance et part d'eau de chaque pixel. Près : la passe Position. Loin, en vue rasante, elle ne vaut plus rien pixel par pixel (elle vient en plus d'images recalées) : on suit le rayon jusqu'au
+    dessus du paysage (sol et cimes, n5_prep.py), l'eau étant ce qui reste sous 21 m et qui brille"""
+    H = P.shape[0]; dz = np.minimum(rays[..., 2], -1e-4); tp = np.minimum((K.EAU-o[2])/dz, LOIN).astype(f4); D = np.where(a > .04, np.linalg.norm(P-o, axis=-1), LOIN).astype(f4); lim = 2.43*W*K.FOC/36; k = pas_(tp, .78*lim, 1.15*lim)
+    e = ((a > .5) & (np.abs(P[..., 2]-K.EAU) < .15)).astype(f4); e = cv2.GaussianBlur(e, (0, 0), .45*W/1600+.05); D = np.where((a > .04) & (rays[..., 2] < -.004), np.clip(D, 0, tp), D); m = (k > 0) & (rays[..., 2] < -.004)
+    if m.any():
+        ys = np.nonzero(m.any(1))[0]; y0, y1 = ys.min(), ys.max()+1; R, q = rays[y0:y1], tp[y0:y1]; Z = don("toit.npz"); hau = 185*(1-np.linspace(0, 1, 30))**1.6; pre = np.full(q.shape, -1e3, f4); tk = np.zeros_like(q); T = q.copy(); fini_ = np.zeros(q.shape, bool)
+        for h in hau:
+            t = np.minimum(q*(1-h/(o[2]-K.EAU)), LOIN); X, Y = o[0]+R[..., 0]*t, o[1]+R[..., 1]*t; x0, x1, yy0, yy1, _ = K.GRILLES["fleuve"]; de = (X > x0+60) & (X < x1-60) & (Y > yy0+60) & (Y < yy1-60); S = np.where(de, carte(Z["f"], "fleuve", X, Y), carte(Z["l"], "loin", X, Y))-(h+K.EAU); hit = (S >= 0) & ~fini_; w = np.clip(-pre/np.maximum(S-pre, 1e-3), 0, 1); T = np.where(hit, tk+(t-tk)*w, T); fini_ |= S >= 0; pre, tk = S, t
+        T = np.exp(cv2.GaussianBlur(np.log(np.maximum(T, 1)), (0, 0), .9*W/1600+.1)); k_ = k[y0:y1]; D[y0:y1] = np.where(a[y0:y1] > .04, D[y0:y1]*(1-k_)+T*k_, D[y0:y1]); v = cv2.GaussianBlur((~fini_).astype(f4), (0, 0), .45*W/1600+.05)*pas_(C[y0:y1]@LUM, .06, .15); e[y0:y1] = e[y0:y1]*(1-k_)+v*k_
+    D = np.where((a > .04) & (rays[..., 2] >= -.004), LOIN*.8, D); return D, e*(a > .5)
 def fini(E, cam, f, d):
     H, W = E["rgb"].shape[:2]; rays, o = cam_rays(cam, H, W); mu = (rays @ SOL).clip(-1, 1); vide = f < K.F_PAYSAGE; far = o+rays*LOIN
     if vide: a, C, P = np.zeros((H, W), f4), np.zeros((H, W, 3), f4), far
     else: a, C = np.clip(E["alpha"], 0, 1), E["rgb"]; P = E["pos"] if "suite" in E else RP.clean_pos(E, cam, LOIN)[0]; C, a, P = np.nan_to_num(C), np.nan_to_num(a), np.nan_to_num(P)
-    D, eau = surface(P, a, rays, o, W) if not vide else (np.full((H, W), LOIN, f4), None); P = o+rays*D[..., None]; V = Volume(cam, H, W, f, _soleil(d) if f < 82 else None)
+    D, eau = surface(P, a, C, rays, o, W) if not vide else (np.full((H, W), LOIN, f4), None); P = o+rays*D[..., None]; V = Volume(cam, H, W, f, _soleil(d) if f < 82 else None)
     # paysage : ombres de nuages, soleil sur l'eau, air et brumes
     if not vide:
         nu = nuages(P[..., 0], P[..., 1], f)*(1-eau)+eau; C = C*(nu[..., None]*(1-(1-nu[..., None])*v3(.10, .04, -.08))); C = C*(1+.95*(1-eau))[..., None]; C = fleuve(C, eau, rays, o, f); C = bateaux(C, cam, rays, o, f, eau)

@@ -5,11 +5,11 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); 
 G_ = lambda n, v: float(os.environ.get(n, v))
 LUM = np.array([.2126, .7152, .0722], np.float32); SUN = np.array(K.SUN, np.float32); GRAIN = .016
 CIEL = os.path.join(HERE, "../lib/hdri/qwantani_dawn_puresky/qwantani_dawn_puresky_4k.hdr"); CF = G_("CF", 1.1)
-OR = np.array([1.0, G_("OR_V", .45), G_("OR_B", .15)], np.float32)                                # couleur du soleil dans l'air
+OR = np.array([1.0, G_("OR_V", .43), G_("OR_B", .13)], np.float32)                                # couleur du soleil dans l'air
 def ciel(cam, h, w):
     """ciel photographié (même réglage que dans Cycles), disque du soleil et auréole."""
-    d, _ = cam_rays(cam, h, w); S = RP.sky(cam, h, w, CIEL, K.SUN_AZ-124.8, CF*G_("CIEL", .32), (.86, .95, 1.12)); an = np.degrees(np.arccos(np.clip(d @ SUN, -1, 1)))
-    return S+OR*(G_("DISQUE", 42)*np.exp(-(an/.60)**6)+1.9*np.exp(-an/1.5)+.50*np.exp(-an/6.)+.16*np.exp(-an/18))[..., None]
+    d, _ = cam_rays(cam, h, w); S = RP.sky(cam, h, w, CIEL, K.SUN_AZ-124.8, CF*G_("CIEL", .24), (.86, .95, 1.12)); an = np.degrees(np.arccos(np.clip(d @ SUN, -1, 1)))
+    return S+OR*(G_("DISQUE", 42)*np.exp(-(an/.60)**6)+1.5*np.exp(-an/1.5)+.42*np.exp(-an/6.)+.13*np.exp(-an/18))[..., None]
 BOITES = [((-1.24, -1.5, 1.10), (1.24, 3.74, 2.02)), ((-1.08, 3.86, .95), (1.08, 5.36, 2.60)), ((.60, -.52, .02), (1.21, .52, 1.05)), ((-1.21, -.52, .02), (-.60, .52, 1.05)), ((.86, 4.31, .02), (1.12, 5.35, 1.05)), ((-.48, -1.5, .78), (.48, 5.4, 1.10)), ((.55, 1.28, .56), (1.05, 2.2, .98))]
 def ombre_camion(q, Yf, pen=.06):
     """1 : au soleil, 0 : à l'ombre du camion (boîtes, méthode des tranches), pénombre comprise."""
@@ -31,8 +31,8 @@ def panache(q, f):
 def marche(dist, rays, o, f, sun, n, graine, pres=None):
     """marche de rayons unique : brume du matin (dense dans le vallon), air sec, poussière des roues ; ombres des arbres (carte) et du camion (boîtes). → transmittance, lumière"""
     h, w = dist.shape; jit = np.random.default_rng(graine+f).random((h, w), dtype=np.float32); T = np.ones((h, w), np.float32); L = np.zeros((h, w, 3), np.float32); Tp, Lp = T.copy(), L.copy(); mu = (rays @ SUN).clip(-1, 1); hg = lambda g: ((1-g*g)/np.power(1+g*g-2*g*mu, 1.5)).astype(np.float32)
-    p1, p2, p3 = hg(.68)*.8+.2, hg(.80), hg(.52)*.6+.4; Yf = float(K.avance(f)); vol = noise3(3); BR, SEC, PO = G_("BR", .0065), G_("SEC", .0011), G_("P_DENS", 1.7)
-    ab, sb = np.array([.052, .064, .088], np.float32)*G_("BR_AMB", 1.), OR*G_("BR_SOL", .22); aa, sa = np.array([.070, .080, .105], np.float32), OR*.15; ap, sp = np.array([.080, .060, .054], np.float32), np.array([2.10, .88, .35], np.float32)*G_("P_SOL", .66)
+    p1, p2, p3 = hg(.68)*.8+.2, hg(.80), hg(.52)*.6+.4; Yf = float(K.avance(f)); vol = noise3(3); BR, SEC, PO = G_("BR", .0070), G_("SEC", .0011), G_("P_DENS", 1.7)
+    ab, sb = np.array([.052, .064, .088], np.float32)*G_("BR_AMB", 1.), OR*G_("BR_SOL", .15); aa, sa = np.array([.070, .080, .105], np.float32), OR*.15; ap, sp = np.array([.080, .060, .054], np.float32), np.array([2.10, .88, .35], np.float32)*G_("P_SOL", .66)
     for i in range(n):
         a, b = (i/n)**1.9, ((i+1)/n)**1.9; ds = dist*(b-a); q = o+rays*(dist*(a+(b-a)*jit))[..., None]; z = q[..., 2]
         nb = sample3(vol, q*np.array([2.4, 2.4, 6.], np.float32)+np.array([f*.02, 0, 0], np.float32))*.6+sample3(vol, q*np.array([7.3, 7.3, 15.], np.float32)+np.array([f*.05, 5, 0], np.float32))*.4
@@ -45,6 +45,7 @@ def marche(dist, rays, o, f, sun, n, graine, pres=None):
 LOIN = 900.
 def distance(E, cam):
     """distance de chaque pixel. La passe Position de Cycles ne garde que le premier échantillon : sur les contours elle vaut au hasard l'objet proche ou le fond (ou zéro, le ciel), sans être mélangée ; on ne la divise donc pas par la couverture, et les trous sont remplis par le voisin."""
+    if "mist" in E: a = np.clip(E["alpha"], 0, 1); return np.where(a > .02, np.clip((E["mist"]-(1-a))/np.maximum(a, .02), 0, 1)*900, LOIN).astype(np.float32)   # passe Mist : moyenne juste de tous les échantillons (0 à 900 m, ciel = 1)
     o = np.asarray(cam["matrix"], np.float32)[:3, 3]; D = np.where(np.abs(E["pos"]).sum(-1) > 1e-3, np.linalg.norm(E["pos"]-o, axis=-1), 1e5).astype(np.float32); V = cv2.erode(D, np.ones((5, 5), np.uint8)); D = np.where(D > 9e4, V, D); return np.minimum(D, LOIN)
 def air(E, S, D, cam, f, sun):
     """l'objet et le ciel sont traversés séparément puis mélangés selon la couverture. Le calcul se fait en petit, à deux profondeurs par bloc (la plus proche et la plus lointaine), puis chaque pixel lit entre les deux selon sa distance, lissée là où la passe est tirée au sort : contours nets, sans dents de scie."""
@@ -52,7 +53,7 @@ def air(E, S, D, cam, f, sun):
     k = np.ones((sc*2+3, sc*2+3), np.uint8); d0 = cv2.erode(D, k); d1 = cv2.dilate(np.where(D < LOIN, D, 0), k); d1 = np.where(d1 <= 0, LOIN, d1); d0 = np.minimum(d0, d1)
     pt = lambda x: cv2.resize(x, (w, h), interpolation=cv2.INTER_NEAREST); gr = lambda x: cv2.resize(x, (W, H), interpolation=cv2.INTER_LINEAR); d0, d1 = pt(d0), pt(d1); rays, _ = cam_rays(cam, h, w); T1, L1, T0, L0 = marche(d1, rays, o, f, sun, int(G_("PAS", 60)), 1000, d0)
     lo, hi = np.log1p(d0), np.log1p(d1); L0, L1 = joint_blur(L0, lo, 4, .12), joint_blur(L1, hi, 4, .12); T0, T1 = joint_blur(T0[..., None], lo, 4, .12), joint_blur(T1[..., None], hi, 4, .12); d0, d1 = gr(d0), gr(d1); t = np.clip((D-d0)/np.maximum(d1-d0, .02), 0, 1).astype(np.float32)
-    u = W/1600; m = cv2.medianBlur(t, 5); bruite = np.clip(cv2.GaussianBlur(np.abs(t-cv2.medianBlur(t, 3)), (0, 0), 2.6*max(u, .5))*7, 0, 1); t = (cv2.GaussianBlur(m, (0, 0), .8)*(1-bruite)+cv2.GaussianBlur(t, (0, 0), 2.4*max(u, .5))*bruite)[..., None]
+    u = W/1600; m = cv2.medianBlur(t, 5) if "mist" not in E else t; bruite = np.clip(cv2.GaussianBlur(np.abs(t-cv2.medianBlur(t, 3)), (0, 0), 2.6*max(u, .5))*7, 0, 1); t = t[..., None] if "mist" in E else (cv2.GaussianBlur(m, (0, 0), .8)*(1-bruite)+cv2.GaussianBlur(t, (0, 0), 2.4*max(u, .5))*bruite)[..., None]
     r = E["rgb"]*(gr(T0)[..., None]*(1-t)+gr(T1)[..., None]*t)+a*(gr(L0)*(1-t)+gr(L1)*t)
     if a.min() < .98:
         h, w = H//(sc*2), W//(sc*2); rays, _ = cam_rays(cam, h, w); T, L = marche(np.full((h, w), LOIN, np.float32), rays, o, f, sun, 56, 5000); T, L = cv2.GaussianBlur(T, (0, 0), 1.6), cv2.GaussianBlur(L, (0, 0), 1.6); r = r+(1-a)*(S*cv2.resize(T, (W, H))[..., None]+cv2.resize(L, (W, H)))
@@ -83,4 +84,4 @@ def fini(E, cam, f, d):
     if devant > .2 and -.4*W < x[0] < 1.4*W: lum = np.minimum(r, 12)*(1-np.clip(E["alpha"], 0, 1))[..., None]; r = shafts(r, lum, (float(x[0])/W, float(y[0])/H), G_("RAYONS", .10), .5, tint=(1., .74, .46))
     r = bloom(r, .075); r = aberration(vignette(r, .26), .5)
     t = np.clip((np.log2(r@LUM+1e-4)-np.log2(.18))/3+.5, 0, 1)[..., None]; r = r*((1-t)*np.array([.93, 1., 1.10], np.float32)+t*np.array([1.05, 1., .92], np.float32))
-    im = to_display(r, os.environ.get("LOOK", "AgX - High Contrast"), exposure=G_("EXPO", 0)+float(np.interp(f, (1, 40, 58, 110, 138), (.95, .90, .66, .70, .50)))); g = (im@LUM)[..., None]; return (g+(im-g)*G_("SAT", 1.08)).clip(0, 1)
+    im = to_display(r, os.environ.get("LOOK", "AgX - High Contrast"), exposure=G_("EXPO", 0)+float(np.interp(f, (1, 40, 58, 110, 138), (.92, .90, .70, .72, .40)))); g = (im@LUM)[..., None]; return (g+(im-g)*G_("SAT", 1.10)).clip(0, 1)

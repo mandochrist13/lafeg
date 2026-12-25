@@ -169,7 +169,7 @@ def site_a():
     med = [p for p in polys(Polygon(np.vstack([bA, bB[::-1]]) if np.hypot(*(bA[-1]-bB[0])) < 40 else np.vstack([bA, bB])).buffer(0).difference(PRF.buffer(.2)).difference(cercle(C, RA+LV/2))) if p.area > 60 and p.minimum_clearance > .3]
     lat = [p for p in polys(cercle(C, 46).difference(unary_union([PRF, RU]).buffer(.6)).difference(unary_union([LineString(bA), LineString(bB)]).convex_hull if False else Point(0, 0).buffer(.01))) if p.area > 40]
     ZV = unary_union([VERT, *ilots, *med, *lat]).difference(unary_union([PRF, TER, PK, RU]).buffer(.9)); ZV = conge(ZV, .8)
-    plat = unary_union([PRF.intersection(cercle(C, 150)), cercle(C, 75), TER.buffer(20), PK.buffer(12)]); NIV = niveaux(s, 6.2, plat, 8, 13); sol = Sol(NIV)
+    plat = unary_union([PRF.intersection(cercle(C, 150)), cercle(C, 50), TER.buffer(8), PK.buffer(6)]); NIV = niveaux(s, 4.6, plat, 8, 13); sol = Sol(NIV)
     EM = empreintes(s, 300, unary_union([PRF.buffer(.4), TER, PK]), .5); BT = [Polygon(b["P"]) for b in EM]; ZV = ZV.difference(unary_union(BT).buffer(1.2))
     terrain(s, NIV, unary_union([RU, PRF.buffer(.16)]), SOC, TROU)
     s.plaque(PRF, 0, PEAU+.12, "erable", .10); s.plaque(TER, 0, PEAU+.12, "erable2", .12, 1.5708); s.plaque(PK, 0, PEAU+.12, "erable2", .12, .2); s.plaque(ZV, PEAU, PEAU+.55, "vert", .16)
@@ -220,7 +220,7 @@ def site_b():
         P = np.asarray(P, float); k = int(np.argmin(np.abs(u-i))); a = np.array([axe[k+j]+n[k+j]*dec for j in range(-24*sg, 1, 6*sg)] if sg > 0 else [axe[k+j]+n[k+j]*dec for j in range(24, -1, -6)]); Q, v = regulier(lisse(np.vstack([a, P]), 10), 2.0); z0 = z_ax(i); t = np.clip((v-40)/(v[-1]-62), 0, 1); return np.c_[Q, z0+(.72-z0)*(t*t*(3-2*t))]
     BR = [bretelle([(-98, 6), (-60, -46), (-34, -98), (-21, -134), (-18.4, -150)], -152, -10.6, 1), bretelle([(112, -52), (62, -70), (28, -104), (10, -134), (6.4, -150)], 160, -10.6, -1), bretelle([(-96, 62), (-60, 78), (-34, 92), (-20, 106), (-16.4, 121)], -150, 10.6, 1), bretelle([(108, 0), (64, 26), (30, 66), (12, 100), (8.4, 121)], 156, 10.6, -1)]
     for g, dec in ((1, 5.6), (-1, -5.6)): s.rub.append(dict(p=np.round(tab(dec), 3).tolist(), w=9.6, e=1.25, m="erable", pil=1, par=1))
-    for b in BR: s.rub.append(dict(p=np.round(b, 3).tolist(), w=6.6, e=1.05, m="erable", pil=2, par=1))
+    for b in BR: q = b[:int(np.argmax(b[:, 2] < PEAU+.12+.05))]; s.rub.append(dict(p=np.round(q, 3).tolist(), w=6.6, e=1.05, m="erable", pil=2, par=1))
     sol_p = [LineString(NS).buffer(5.0, cap_style="flat"), LineString(NW2).buffer(4.2, cap_style="flat"), *[LineString(b[int(len(b)*.86):, :2]).buffer(3.3) for b in BR]]; PRF = ferme(unary_union(sol_p), 5)
     CJ = [np.array([-6.0, -150.0]), np.array([-4.0, 121.0])]
     PRF = ferme(unary_union([PRF, *[cercle(c, 17) for c in CJ]]), 4).difference(unary_union([cercle(c, 8.6) for c in CJ]))           # deux petits giratoires au pied des bretelles
@@ -231,7 +231,7 @@ def site_b():
     MILS = conge(MIL.difference(unary_union([ombre.buffer(6), PRF.buffer(5)])), 3).intersection(SOC.buffer(-2)); lac = [p for p in polys(unary_union(EAU).intersection(SOC.buffer(-3))) if p.area > 200]
     terrain(s, NIV, unary_union([RU, PRF.buffer(.16), *lac]), SOC, None); s.plaque(MILS, PEAU, PEAU+1.6, "nu", .25)                    # terrain militaire : une plaque de bois nue, sans bâtiment
     for p in lac: s.plaque(p.buffer(-.1), 0, PEAU-.25, "resine", .02)
-    s.plaque(PRF, 0, PEAU+.12, "erable", .10); fil = unary_union([LineString(h).buffer(.17) for p in polys(PRF) for h in [p.exterior, *p.interiors]]).intersection(SOC.buffer(-.5)); s.plaque(fil, PEAU-.1, PEAU+.34, "laiton", .05)
+    s.plaque(PRF, 0, PEAU+.12, "erable", .10); fil = unary_union([LineString(h).buffer(.17) for p in polys(PRF) for h in [p.exterior, *p.interiors]]).intersection(SOC.buffer(-.5)).difference(unary_union([LineString(b[:, :2]).buffer(3.5, cap_style="flat") for b in BR]+[LineString(b[-14:, :2]).buffer(3.2, cap_style="flat") for b in BR])); s.plaque(fil, PEAU-.1, PEAU+.34, "laiton", .05)
     # espaces verts dans les boucles des bretelles
     boucle = unary_union([*[Polygon(np.vstack([b[:, :2], [(0, 0)]])).buffer(0) for b in BR]]).difference(unary_union([ombre.buffer(2.0), PRF.buffer(1.2)])); ZV = conge(boucle, 1.5); s.plaque(ZV, PEAU, PEAU+.55, "vert", .16); s.plaque(unary_union([cercle(c, 7.6) for c in CJ]), 0, PEAU+.55, "vert", .16)
     EM = empreintes(s, 430, unary_union([MIL.buffer(6), PRF.buffer(3), ombre.buffer(4)]), .5); BT = [Polygon(b["P"]) for b in EM]
@@ -327,6 +327,6 @@ def site_ciel():
     H, W = 1024, 2048; el = (.5-(np.arange(H)+.5)/H)*180; u = (np.arange(W)+.5)/W; az = (90-(.5-u)*-360) % 360                   # Blender : u = .5 regarde +X, sens trigonométrique vers la gauche
     lon = (.5-u)*2*math.pi; x, y = np.cos(lon), np.sin(lon); az = np.degrees(np.arctan2(x, y)) % 360
     A, L = np.meshgrid(az/.125, np.maximum(el, 0)/.0625); im = cv2.remap(np.concatenate([T, T[:, :8]], 1), A.astype(np.float32), np.minimum(L, 1439).astype(np.float32), cv2.INTER_LINEAR); sol = np.array([.010, .012, .016], np.float32)
-    k = np.clip(-el/2.0, 0, 1)[:, None, None].astype(np.float32); im = im*(1-k)+sol*k; cv2.imwrite(DON+"/ciel.hdr", im[..., ::-1]); dit("panorama", im.max())
+    k = np.clip(-el/2.0, 0, 1)[:, None, None].astype(np.float32); im = im*(1-k)+sol*k; f = cv2.copyMakeBorder(im, 0, 0, 64, 64, cv2.BORDER_WRAP); f = cv2.GaussianBlur(f, (0, 0), 13, sigmaY=.1)[:, 64:-64]; k = np.clip((6.5-el)/3.5, 0, 1)[:, None, None].astype(np.float32); im = im*(1-k)+f*k; cv2.imwrite(DON+"/ciel.hdr", im[..., ::-1]); dit("panorama", im.max())
 if __name__ == "__main__":
     for k in (sys.argv[1] if len(sys.argv) > 1 else "A,B,C,CIEL").split(","): {"A": site_a, "B": site_b, "C": site_c, "CIEL": site_ciel}[k]()

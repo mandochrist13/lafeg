@@ -66,6 +66,7 @@ def tamp(C, x, v, l, w, a, co):
     yy, xx = np.mgrid[j0:j1, i0:i1]; dx, dy = (xx-i)*M, (yy-j)*M; s, t = dx*np.cos(a)+dy*np.sin(a), -dx*np.sin(a)+dy*np.cos(a); d = np.sqrt((s/(l/2))**2+(t/(w/2))**2); k = np.clip((1-d)*(w/2)/M+.5, 0, 1).astype(f4)
     if C.ndim == 2: C[j0:j1, i0:i1] = np.maximum(C[j0:j1, i0:i1], k*co)
     else: q = C[j0:j1, i0:i1]; q[..., :3] = q[..., :3]*(1-k[..., None])+k[..., None]*np.asarray(co, f4); q[..., 3] = q[..., 3]*(1-k)+k
+MER = os.environ.get("MER", D+"/mer")
 CIEL = K.RACINE+"/lib/hdri/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_4k.hdr"
 def ciel():
     im = np.maximum(cv2.imread(CIEL, cv2.IMREAD_UNCHANGED)[..., :3], 0); h, w = im.shape[:2]; y, x = np.mgrid[0:h, 0:w]; u, z = (x+.5)/w*2*np.pi, np.pi/2-(y+.5)/h*np.pi; us, zs = np.radians(214.19), np.radians(47.9); c = np.sin(z)*np.sin(zs)+np.cos(z)*np.cos(zs)*np.cos(u-us); a = np.degrees(np.arccos(c.clip(-1, 1)))
@@ -75,7 +76,7 @@ def fond():
     """fond marin de la simulation : pente, barre irrégulière au large, croissants de plage"""
     NX, NY, DX, V0 = 1200, 200, .2, -33.0; v = V0+(np.arange(NY)+.5)*DX; u = (np.arange(NX)+.5)*DX
     def b(L, s): n = np.random.default_rng(s).normal(size=(NY, NX)); n = gaussian_filter(n, (L/DX, L/DX), mode=("nearest", "wrap")); return (n-n.mean())/n.std()
-    z = np.where(v > -19, v*K.PENTE, -19*K.PENTE)[:, None]*np.ones(NX); prof = .44+.20*np.clip(b(7.0, 3)[100], -1.2, 1.6); bo = np.exp(-((v[:, None]+9.0+1.0*b(11., 8)[60])/1.45)**2); z = np.maximum(z, z*(1-bo)-prof*bo); k = np.clip((v[:, None]+16)/6, 0, 1); z = z+(.035*b(2.6, 11)+.05*b(6., 12))*k; z = z+.070*np.sin(2*np.pi*13*u/240+1.1*b(12., 21)[100])*np.exp(-((v[:, None]-.6)/2.4)**2); os.makedirs(D+"/mer", exist_ok=True); z.astype(f4).tofile(D+"/mer/fond.f32")
-def mer(): fond(); ex = K.RACINE+"/out/n10b_mer"; subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-o", ex, os.path.join(K.RACINE, "plans/n10b_mer.c"), "-lm"], check=True); subprocess.run([ex, D+"/mer", "440", "260", ".62"], check=True)
+    z = np.where(v > -19, v*K.PENTE, -19*K.PENTE)[:, None]*np.ones(NX); prof = .44+.20*np.clip(b(7.0, 3)[100], -1.2, 1.6); bo = np.exp(-((v[:, None]+9.0+1.0*b(11., 8)[60])/1.45)**2); z = np.maximum(z, z*(1-bo)-prof*bo); k = np.clip((v[:, None]+16)/6, 0, 1); z = z+(.035*b(2.6, 11)+.05*b(6., 12))*k; z = z+(.016*np.sin(2*np.pi*13*u/240+1.1*b(12., 21)[100])+.030*b(4.5, 22))*np.exp(-((v[:, None]-.6)/2.8)**2); os.makedirs(MER, exist_ok=True); z.astype(f4).tofile(MER+"/fond.f32")
+def mer(): fond(); ex = K.RACINE+"/out/n10b_mer"; subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-o", ex, os.path.join(K.RACINE, "plans/n10b_mer.c"), "-lm"], check=True); subprocess.run([ex, MER, "440", "260", ".56"], check=True)
 if __name__ == "__main__":
     for n in sys.argv[1:] or ["plage", "ciel", "mer"]: globals()[n]()

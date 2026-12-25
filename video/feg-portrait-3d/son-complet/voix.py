@@ -31,6 +31,7 @@ def niveau(s):
 if __name__ == "__main__":
     F = json.load(open(H+"/montage.json"))["plans"]; deb, t = {}, 0
     for n, k in F: deb[n] = t/24; t += k
+    for a_, b_ in (("n9b", "n9c"), ("n10", "n10b")): deb.setdefault(a_, deb.get(b_))      # deux plans ont une autre version : même place dans le film
     out = np.zeros(int(round(t/24*SR))); J = []; ref = None
     for plan, dt, f, a, b, txt in PHR:
         x, sr = sf.read(f); x = x if x.ndim == 1 else x.mean(1)

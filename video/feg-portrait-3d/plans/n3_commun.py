@@ -33,13 +33,13 @@ def lis(x, a, b): t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1); return t*t*
 def axe(y):
     """abscisse de l'axe de la piste : droite sous le camion, puis elle tourne doucement vers la lumière."""
     y = np.asarray(y, float); return np.where(y > 42, .00088*(y-42)**2, 0)*1.0+.25*np.sin(y*.045)*lis(y, 36, 60)
-EAU_Z = -.128                                                          # niveau de l'eau dans les flaques
+EAU_Z = -.112                                                          # niveau de l'eau dans les flaques
 FLAQUES = [(-2.25, 2.3, .62, .95), (-2.75, 6.6, .55, 1.5), (-2.1, 11.5, .5, 1.1), (-2.6, 17.5, .7, 1.7), (2.5, 23.5, .55, 1.4), (-.95, 37.6, .36, 1.5), (.98, 42.5, .40, 2.1), (.02, 47.5, .55, 1.3), (-.98, 53., .44, 2.6), (.90, 60., .46, 3.0), (-.4, 69., .95, 2.4), (1.1, 79., .8, 3.6), (-1.0, 90., .8, 4.0)]
 def flaque(q, x, y):
     """0..1 : creux des flaques (ellipses au bord irrégulier) ; q = distance à l'axe."""
     w = np.zeros(np.broadcast(q, y).shape); d = .55*(fbm(x, y, 1.7, 31, 3)-.5)
     for fx, fy, ax, ay in FLAQUES:
-        r = np.hypot((q-fx)/ax, (y-fy)/ay); w = np.maximum(w, lis(1.32-r+d, 0, .62))
+        r = np.hypot((q-fx)/ax, (y-fy)/ay); w = np.maximum(w, lis(1.42-r+d, 0, 1.05))
     return w
 def sol(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); q = x-axis_(y); a = np.abs(q)
@@ -49,7 +49,7 @@ def sol(x, y):
     tole = .013*np.sin(y*2*math.pi/.66+1.5*np.sin(q*.9)+2.2*vnoise(x, y, .25, 7))*lis(vnoise(x, y, .10, 8), .38, .62)*np.exp(-(a/2.6)**6)
     nid = -.11*lis(vnoise(x, y, .27, 9), .72, .92)*np.exp(-(a/2.9)**4)
     grain = .045*(fbm(x, y, 1.1, 11, 4)-.5)+.018*(fbm(x, y, 5.5, 15, 3)-.5)
-    piste = bombe+orn+bourre+tole+nid; w = flaque(q, x, y); piste = piste*(1-w)-.185*w
+    piste = bombe+orn+bourre+tole+nid; w = flaque(q, x, y); piste = piste*(1-w)-.150*w
     g, d = lis(-q, 3.1, 4.6), lis(q, 3.7, 5.3)                                                     # fossé puis talus à gauche ; à droite le terrain descend
     fosse = -.22*np.exp(-((q+4.0)/.55)**2)-.12*np.exp(-((q-4.7)/.6)**2)
     talus = g*(.75*lis(-q, 4.2, 7.5)+np.clip(-q-6, 0, 90)*.13+1.2*(fbm(x, y, .11, 21, 4)-.5))
@@ -66,5 +66,5 @@ def rayon(q):
     return .35+np.maximum(np.asarray(q, float)-1.23, 0)/math.sin(math.radians(SUN_AZ))*math.tan(math.radians(SUN_EL))
 # ---------------------------------------------------------------- caméra : (image, position, point visé) dans le repère du camion ; mise au point ; diaphragme
 FOCALE = 27
-CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (55, (4.30, -1.02, 1.62), (1.22, .82, 1.46)), (80, (4.12, -.98, 2.06), (1.22, .95, 1.62)), (98, (2.62, .66, 2.50), (.62, 2.42, 1.94)), (113, (2.08, 1.28, 2.50), (.70, 3.42, 2.10)), (126, (1.96, 1.70, 2.38), (1.46, 4.55, 2.18)), (138, (1.94, 1.95, 2.30), (2.10, 4.95, 2.215))]
+CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (55, (4.30, -1.02, 1.62), (1.22, .82, 1.46)), (80, (4.12, -.98, 2.06), (1.22, .95, 1.62)), (98, (2.62, .66, 2.50), (.62, 2.42, 1.94)), (113, (2.05, 1.42, 2.47), (.70, 3.76, 2.115)), (126, (1.97, 1.72, 2.38), (1.363, 4.35, 2.19)), (138, (1.94, 1.92, 2.30), (2.053, 4.617, 2.22))]
 FOY = [(1, 2.20), (36, 2.12), (55, 3.45), (80, 3.45), (98, 2.30), (113, 1.75), (126, 1.80), (138, 3.4)]; OUV = [(1, 3.6), (58, 4.8), (97, 4.0), (138, 4.5)]

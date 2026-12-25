@@ -141,7 +141,7 @@ def eclat(shape, cam, dist, foc):
     r = math.hypot(float(cercle(z, foc, W)) / 2, .13 / z * cam["fx"] * W); X, Y = np.meshgrid(np.arange(W), np.arange(H)); g = np.hypot(X - x, Y - y); m = np.clip(r + .5 - g, 0, 1).astype(np.float32); L = np.zeros((H, W), np.float32)
     for s, a in ((9, .35), (28, .10), (90, .030), (260, .012)): L += a / (1 + (g / (s * q)) ** 2) ** 1.5
     for t in np.radians((17, 77, 137)):                                      # fines aigrettes du diaphragme
-        u, v = (X - x) * math.cos(t) + (Y - y) * math.sin(t), -(X - x) * math.sin(t) + (Y - y) * math.cos(t); L += .10 * np.exp(-np.abs(v) / (1.6 * q)) / (1 + (u / (34 * q)) ** 2)
+        u, v = (X - x) * math.cos(t) + (Y - y) * math.sin(t), -(X - x) * math.sin(t) + (Y - y) * math.cos(t); L += .045 * np.exp(-np.abs(v) / (1.8 * q)) / (1 + (u / (20 * q)) ** 2)
     return (m * 3.2 + L * 2.2)[..., None] * np.array([1, .84, .62], np.float32) * E_("LENTILLE", 1.0)
 
 

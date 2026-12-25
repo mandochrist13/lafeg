@@ -1,5 +1,11 @@
 # n9c « La feuille de route » : 77 images (3,208 s ; dans le film de 63,167 à 66,375 s)
 
+**Mise à jour du 25/12, 10 h 30 (ce qui a changé depuis la première lecture ; le texte plus bas est déjà corrigé).**
+1. **Dehors, par la porte** : en face, de l'autre côté d'un bras de mer, trois bandes horizontales douces et floues : forêt verte en haut, trait de sable doré, mer bleue en bas, ciel clair au-dessus. Le même ordre que le drapeau, que le plan suivant (n10b, vol face à la côte) révèle. Plus de « forêt à gauche, mer à droite ».
+2. **La table est cirée mate** (rugosité 0,5 ou plus) : un reflet net empêcherait de sauter des images.
+3. **Lui** : cheveux ras grisonnants, pas un crâne lisse et brillant.
+4. Deux essais pour trouver le bon cadre de la table, pas plus. Si la composition finale n'est pas belle à votre deuxième épreuve, dites-le franchement dans votre rapport : le plan n9b (le document) est la solution de secours.
+
 Autre version du plan n9b (le document dont les pages défilent, en construction de son côté). On gardera la plus forte des deux. Ne touchez à aucun fichier `n9b*` ; vous pouvez les lire et en copier des morceaux.
 (Récrite le 25/12 à 10 h 20. L'ancienne idée, une pluie de feuilles qui dessinent un chemin sur le sol d'une salle vide, est abandonnée : des recommandations que l'on piétine, et une salle sans personne qui ressemblait à un hommage funèbre. Aucune feuille ne tombe, aucune feuille par terre.)
 

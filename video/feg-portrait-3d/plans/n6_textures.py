@@ -88,4 +88,4 @@ if "pierre" in quoi:
 # ================================================================ rue
 if "ciel" in quoi:
     I = cv2.imread(B+"/lib/hdri/palermo_sidewalk/palermo_sidewalk_4k.hdr", -1).astype(np.float32); l = I@np.float32([.0722, .7152, .2126]); chaud = S((l-1.1)/1.6)*S((I[..., 2]/np.maximum(I[..., 0], 1e-3)-.95)/.25); chaud = cv2.GaussianBlur(chaud, (0, 0), 3)[..., None]
-    I = I*(1-chaud)+I*np.float32([.66, .98, 1.28])*chaud; vert = S((I[..., 1]/np.maximum(np.maximum(I[..., 0], I[..., 2]), 1e-4)-1.02)/.25)[..., None]; g = I.mean(-1, keepdims=True); I = I*(1-.65*vert)+(g*np.float32([.80, 1.0, .98]))*.65*vert; cv2.imwrite(L6+"/rue.hdr", I); print("rue", I.shape, "façade", (chaud > .5).mean())
+    I = I*(1-chaud)+I*np.float32([.76, 1.0, 1.17])*chaud; vert = S((I[..., 1]/np.maximum(np.maximum(I[..., 0], I[..., 2]), 1e-4)-1.02)/.25)[..., None]; g = I.mean(-1, keepdims=True); I = I*(1-.92*vert)+(g*np.float32([.62, .92, 1.18]))*.92*vert; cv2.imwrite(L6+"/rue.hdr", I); print("rue", I.shape, "façade", (chaud > .5).mean())

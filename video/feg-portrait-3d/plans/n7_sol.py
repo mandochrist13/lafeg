@@ -1,4 +1,4 @@
-"""n7_sol.py : peint la carte de la plateforme de latérite (132 x 66 m, 62 points par mètre) : passages d'engins, bandes de compacteur, zones humides, flaques, pas.
+"""n7_sol.py : peint la carte de la plateforme de latérite (144 x 72 m, 57 points par mètre) : passages d'engins, bandes de compacteur, zones humides, flaques, pas.
 Sorties dans lib/n7/tex : sol_couleur.jpg (sRVB), sol_relief.png (16 bits, 0 à 1 = -8 à +8 cm), sol_masques.png (R humidité, V flaque, B végétation).
 usage : venv/bin/python plans/n7_sol.py [échelle, 1 par défaut]"""
 import sys, math, time, numpy as np, cv2
@@ -38,24 +38,24 @@ def passage(P, roues, prof=.03, sculpture="chevron", clair=.86, force=1., graine
         rel[yy, xx] = rel[yy, xx] * (1 - .85 * bord * np.clip(k, 0, 1)) + dz; lum[yy, xx] *= 1 + (clair * (.92 + .16 * g) - 1) * bord * np.clip(k, 0, 1) + .10 * bourrelet * k; neuf[yy, xx] = np.maximum(neuf[yy, xx], bourrelet * k)
 JUM = [(-1.00, .58), (1.00, .58)]; PL = [(-1.05, .30), (1.05, .30)]; CHEN = [(-1.18, .60), (1.18, .60)]; PU = [(-.78, .25), (.78, .25)]; CHA = [(-1.05, .60), (1.05, .60)]
 def decale(P, dx, dy, bruit_=.5): return [(x + dx + rng.normal(0, bruit_), y + dy + rng.normal(0, bruit_)) for x, y in P]
-R1 = [(-70, -9), (-54, -9.5), (-43, -8), (-35, -3), (-31, 5), (-32, 14), (-37, 24), (-42, 36)]                       # piste principale, à l'ouest
-R2 = [(-70, -11), (-50, -13), (-34, -10), (-23, -14), (-12, -22), (2, -27), (18, -26), (34, -24), (50, -30)]            # contourne la foule par le sud
-R3 = [(-34, 34), (-27, 22), (-14, 19), (-6, 24), (6, 25), (20, 20), (27, 12), (29, 2), (27, -8), (24, -16), (14, -24), (6, -36)]     # contourne par le nord et l'est
-VIEUX = [[(-70, 6), (-40, 8), (-12, 3), (10, 5), (34, 1)], [(-30, -36), (-18, -14), (-6, 2), (4, 16), (8, 36)], [(-70, -20), (-30, -6), (0, -9), (22, -4), (36, 6)], [(-36, 30), (-10, 9), (12, 2), (30, -12), (34, -30)], [(-6, 36), (2, 12), (-4, -8), (-12, -34)]]   # vieux passages, à demi effacés, sous la foule
+R1 = [(-76, -8), (-58, -9.5), (-49, -6), (-44, 2), (-45, 12), (-50, 22), (-56, 40)]                       # piste principale, à l'ouest
+R2 = [(-76, -12), (-56, -13), (-42, -16), (-30, -22), (-12, -26), (8, -28), (28, -26), (46, -27), (64, -32)]            # par le sud
+R3 = [(-46, 38), (-38, 26), (-26, 23), (-10, 27), (8, 28), (26, 25), (38, 17), (46, 9), (48, 0), (45, -11), (38, -20), (28, -30), (20, -40)]     # par le nord et l'est
+VIEUX = [[(-76, 5), (-44, 8), (-16, 4), (8, 5.5), (36, 2), (62, 5)], [(-36, -40), (-20, -15), (-7, 1), (4, 17), (9, 40)], [(-76, -18), (-34, -7), (-2, -8.5), (24, -5), (50, 3)], [(-44, 32), (-14, 10), (12, 2), (34, -12), (40, -34)], [(-8, 40), (3, 13), (-5, -9), (-13, -38)], [(-60, -36), (-30, -14), (-20, 8), (-28, 30), (-36, 42)], [(14, 40), (24, 14), (22, -10), (30, -38)], [(-76, 14), (-30, 16), (10, 14), (40, 10), (62, 14)]]   # vieux passages, à demi effacés, sous la foule
 for j, P in enumerate(VIEUX):
-    for q in range(2): passage(decale(P, 0, 0, 1.1), JUM, .016, "chevron", .93, .60, 300 + 7 * j + q)
+    for q in range(2): passage(decale(P, 0, 0, 1.1), JUM if q or j % 2 else PL, .015, "chevron", .92, .60, 300 + 7 * j + q)
 for j, (P, n, e) in enumerate(((R1, 8, 1.7), (R2, 6, 1.3), (R3, 5, 1.2))):
     for q in range(n): passage(decale(P, 0, 0, e), [JUM, JUM, PL, CHA][q % 4], .040, "chevron", .80 if q % 3 else 1.06, 1., 100 * j + q)
-passage([(-24, 17.6), (-14, 21), (0, 24), (16, 22.5), (24, 19.5)], [(0, 2.12)], .012, "lisse", 1.10, 1., 41); passage([(-24, 17.6), (-30, 14), (-34, 4), (-33, -8)], [(0, 2.12)], .012, "lisse", 1.10, 1., 42)
-passage([(-52, -5.5), (-50, -16), (-44, -15), (-60, -14)], PU, .022, "route", .84, 1., 43); passage([(-15.6, 20.6), (-24, 23), (-38, 30)], PU, .022, "route", .84, 1., 44); passage([(-30.6, -17.2), (-24, -20), (-16, -27), (-8, -36)], CHEN, .045, "chenille", .82, 1., 45); passage([(-30.6, -17.2), (-36, -14), (-44, -17), (-58, -26)], CHEN, .045, "chenille", .82, 1., 46)
-passage([(26.6, 15.2), (22, 12.9), (24, 4), (31, -5), (30, -13)], CHA, .045, "chevron", .82, 1., 47); passage([(26.6, 15.2), (24, 19), (18, 22), (10, 32)], CHA, .045, "chevron", .82, 1., 48); passage([(31.5, -20.4), (22, -18.5), (8, -23.5), (-20, -30)], JUM, .040, "chevron", .80, 1., 49)
+passage([(-34, 23.6), (-20, 25), (-2, 27), (16, 26), (28, 23)], [(0, 2.12)], .012, "lisse", 1.10, 1., 41); passage([(-34, 23.6), (-41, 18), (-44, 6), (-43, -6)], [(0, 2.12)], .012, "lisse", 1.10, 1., 42)
+passage([(-60.4, -5.5), (-58, -16), (-50, -17), (-68, -14)], PU, .022, "route", .84, 1., 43); passage([(-14, 25.4), (-24, 27), (-40, 34)], PU, .022, "route", .84, 1., 44); passage([(-46.2, -21.4), (-38, -24), (-28, -30), (-20, -40)], CHEN, .045, "chenille", .82, 1., 45); passage([(-46.2, -21.4), (-52, -18), (-60, -20), (-74, -30)], CHEN, .045, "chenille", .82, 1., 46)
+passage([(38.5, 22), (33, 19), (36, 10), (44, 2), (44, -8)], CHA, .045, "chevron", .82, 1., 47); passage([(38.5, 22), (35, 26), (28, 28), (18, 38)], CHA, .045, "chevron", .82, 1., 48); passage([(39, -24.2), (28, -22), (12, -27), (-16, -34)], JUM, .040, "chevron", .80, 1., 49)
 for (_, x, y, a), g in zip(K.ENGINS, range(20)):                                                                    # chaque engin est arrivé d'un côté
     c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); passage([(x + 3 * c, y + 3 * s_), (x - 4 * c, y - 4 * s_), (x - 13 * c + 1.5 * s_, y - 13 * s_ - 1.5 * c), (x - 26 * c + 7 * s_, y - 26 * s_ - 7 * c)], CHEN if "pelle" in _ else JUM if "camion" in _ else PU if "pickup" in _ else CHA, .034, "chenille" if "pelle" in _ else "chevron", .84, 1., 60 + g)
 print("passages %.0f s" % (time.time() - t0))
 
 # ------------------------------------------------ pas : la foule est venue à pied
-S = np.load(B3D + "/lib/n7/semis.npz"); P = S["P"]; n = 5200 if E >= 1 else 1500; i = rng.integers(len(P), size=n); q = P[i] + rng.normal(0, .55, (n, 2)); D0 = np.array(K.DEPART)
-q = np.r_[q, D0 + rng.normal(0, 1, (900, 2)) * [5.5, 2.8], np.c_[rng.uniform(-34, 30, 2500), rng.uniform(-24, 24, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
+S = np.load(B3D + "/lib/n7/semis.npz"); P = S["P"]; n = 7000 if E >= 1 else 1500; i = rng.integers(len(P), size=n); q = P[i] + rng.normal(0, .55, (n, 2)); D0 = np.array(K.CIBLE)
+q = np.r_[q, D0 + rng.uniform(-1, 1, (700, 2)) * [13, 7], np.c_[rng.uniform(-60, 58, 2500), rng.uniform(-30, 30, 2500)]]; ang = rng.normal(math.pi / 2, .9, len(q)); ls, ws = .30 * PM, .108 * PM; R_ = int(.22 * PM) + 2; gy, gx = np.mgrid[-R_:R_ + 1, -R_:R_ + 1].astype(f32); tamp = []
 for a in np.arange(24) / 24 * 2 * math.pi:
     for cote in (-1, 1):
         u, v = gx * math.cos(a) - gy * math.sin(a), gx * math.sin(a) + gy * math.cos(a); t = u / (ls / 2); la = ws / 2 * (.86 + .20 * np.sin((t + .15) * 2.0) - .20 * np.exp(-((t + .12) / .26) ** 2)); d = np.maximum(np.abs(v - cote * .10 * ws * t) / la, np.abs(t)); m = 1 - pas(d, .84, 1.06); crampons = .62 + .38 * pas(np.sin(u * 2 * math.pi / (.028 * PM)), -.3, .3); tamp.append((cv2.GaussianBlur((-m * crampons + .45 * np.exp(-((d - 1.16) / .13) ** 2)).astype(f32), (0, 0), .8), cv2.GaussianBlur(m.astype(f32), (0, 0), .8)))
@@ -66,8 +66,8 @@ for k, ((x, y), a) in enumerate(zip(q, ang)):
 print("pas %.0f s" % (time.time() - t0))
 
 # ------------------------------------------------ eau : zones humides et flaques (jamais sur la foule)
-c = S["contour"]; co = np.full((H // 8, W // 8), 255, np.uint8); cv2.fillPoly(co, [np.round(np.c_[(c[:, 0] - x0), (y1 - c[:, 1])] * PM / 8 * 16).astype(np.int32)], 0, shift=4); dist = cv2.resize(cv2.distanceTransform(co, cv2.DIST_L2, 5) * 8 / PM, (W, H), interpolation=cv2.INTER_LINEAR)       # distance à la foule (m)
-hum = pas(gros * .55 + moyen * .35 + fin * .22, .66, .90) * pas(dist, 1.0, 6.) * .8; fla = np.zeros((H, W), f32); w1 = (bruit(1.5, 5, 5, .62) - .5) * 1.35 + (bruit(.30, 6, 3, .6) - .5) * .45
+centre = np.exp(-((X / 15) ** 2 + (Y / 8) ** 2) ** 2)                                                            # sous les familles du dernier cadre, sol plus sec et plus uni : l'ombre doit s'y lire
+hum = pas(gros * .55 + moyen * .35 + fin * .22, .64, .88) * (.66 - .36 * centre); fla = np.zeros((H, W), f32); w1 = (bruit(1.5, 5, 5, .62) - .5) * 1.35 + (bruit(.30, 6, 3, .6) - .5) * .45
 for x, y, a, b, an in K.FLAQUES:
     c_, s_ = math.cos(math.radians(an)), math.sin(math.radians(an)); r = 2.0 * a; iy = slice(max(0, int((y1 - y - r) * PM)), min(H, int((y1 - y + r) * PM))); ix = slice(max(0, int((x - r - x0) * PM)), min(W, int((x + r - x0) * PM))); dx, dy = X[:, ix] - x, Y[iy] - y; u, v = (dx * c_ + dy * s_) / a, (-dx * s_ + dy * c_) / b; v = v + .35 * np.sin(u * 2.3 + x); d = np.sqrt(u * u + v * v) + w1[iy, ix] * .85; fla[iy, ix] = np.maximum(fla[iy, ix], np.clip(1.5 - d, 0, 1)); hum[iy, ix] = np.maximum(hum[iy, ix], .95 * (1 - pas(d, 1.0, 2.1)))
 prof = fla.copy(); fla = pas(prof, .47, .56); rel = rel * (1 - fla); hum = np.clip(hum + .45 * pas(-rel, .012, .040) * pas(gros, .42, .75), 0, 1)
@@ -81,7 +81,7 @@ def photo(aid, taille, ang, graine, lisse=0.):
     def bande(r0, r1): M = np.array([[s * math.cos(a) / PM, s * math.sin(a) / PM, graine * 131. + r0 * s * math.sin(a) / PM], [-s * math.sin(a) / PM, s * math.cos(a) / PM, graine * 57. + r0 * s * math.cos(a) / PM]]); return cv2.warpAffine(im, M, (W, r1 - r0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_WRAP)
     return bande
 phA, phA2, phB = photo("dirt_aerial_02", 20., 33, 3, .55), photo("dirt_aerial_02", 16.5, 158, 8, .5), photo("dirt_aerial_03", 25., -21, 5, 1.6); choix, ocre = bruit(11, 31, 3), bruit(9, 9); traine = bruit(5, 51, 6, .62, 2.6); gr = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, (H, W)).astype(f32), (0, 0), .9); gr /= gr[::8, ::8].std()
-sec, fonce, poudre, rouge = (np.array(c, f32) for c in ((.262, .098, .046), (.135, .047, .024), (.35, .150, .076), (.235, .072, .030))); veg = np.zeros((H, W), f32); img = np.zeros((H, W, 3), np.uint8)
+sec, fonce, poudre, rouge = (np.array(c, f32) for c in ((.300, .116, .056), (.170, .060, .030), (.400, .176, .090), (.270, .086, .036))); veg = np.zeros((H, W), f32); img = np.zeros((H, W, 3), np.uint8)
 for r0 in range(0, H, 512):                                                                                            # par bandes : la machine est partagée
     r1 = min(H, r0 + 512); z = slice(r0, r1); m = pas(choix[z], .44, .60)[..., None]; q = pas(choix[z], .10, .26)[..., None]; C = phA(r0, r1) * m + phA2(r0, r1) * (1 - m); C = np.clip(C * q + phB(r0, r1) * (1 - q), .3, 1.9) ** .72; L = C.mean(-1) * lum[z] * (.84 + .30 * gros[z]) * (.86 + .28 * traine[z]) * (.93 + .14 * fin[z])
     v = pas(L, .60, 1.50)[..., None]; col = fonce + (sec - fonce) * np.clip(v * 2, 0, 1) + (poudre - sec) * np.clip(v * 2 - 1, 0, 1); col = col + (rouge - col) * (.45 * pas(ocre[z], .45, .85))[..., None]; col = col + (np.array((.185, .066, .032), f32) - col) * (.55 * np.clip(neuf[z], 0, 1))[..., None]
@@ -96,5 +96,5 @@ import os
 for a, b in (("_c.jpg", "sol_couleur.jpg"), ("_r.png", "sol_relief.png"), ("_m.png", "sol_masques.png")): os.replace(O + a, O + b)
 cv2.imwrite(B3D + "/epreuves/n7/sol.jpg", cv2.resize(img, (2000, 1000), interpolation=cv2.INTER_AREA))
 j = lambda x, y, r=5.: (slice(int((y1 - y - r * .42) * PM), int((y1 - y + r * .42) * PM)), slice(int((x - r - x0) * PM), int((x + r - x0) * PM))); T_ = []
-for q in ((*K.DEPART, 5.), (-30, 2, 12.)): z = j(*q); g = np.gradient(rel[z], 1 / PM); omb = np.clip(1 + (g[1] * K.SUN[0] - g[0] * K.SUN[1]) * -1 / K.SUN[2], .2, 2)[..., None]; T_.append(cv2.resize((img[z] * np.sqrt(omb)).clip(0, 255), (1600, 672), interpolation=cv2.INTER_AREA))
+for q in ((*K.CIBLE, 10.), (-46, 2, 14.)): z = j(*q); g = np.gradient(rel[z], 1 / PM); omb = np.clip(1 + (g[1] * K.SUN[0] - g[0] * K.SUN[1]) * -1 / K.SUN[2], .2, 2)[..., None]; T_.append(cv2.resize((img[z] * np.sqrt(omb)).clip(0, 255), (1600, 672), interpolation=cv2.INTER_AREA))
 cv2.imwrite(B3D + "/epreuves/n7/sol_details.jpg", np.vstack(T_)); print("fini %.0f s" % (time.time() - t0), W, H)

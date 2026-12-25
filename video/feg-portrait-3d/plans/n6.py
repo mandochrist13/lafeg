@@ -56,7 +56,7 @@ def bronze(nom="bronze", c0=(.125, .080, .046), c1=(.045, .030, .020), usure=(.5
     m = material(nom, c0, .4, 1.0); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; n1, n2 = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: (1, 1, .45)}).outputs[0], 150., 7.), bruit(nt, q, 520., 3.)
     b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]; us = math_(nt, "MULTIPLY", ramp(nt, math_(nt, "MULTIPLY_ADD", n1, .9, math_(nt, "SUBTRACT", b, .55)), .30, .75), b); c = mixc(nt, ramp(nt, n1, .20, .85), c1, c0); L.new(mixc(nt, us, c, usure), p.inputs["Base Color"])
     L.new(math_(nt, "ADD", ramp(nt, n1, .3, .7, .30, .52), math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n2, .5), .22)), p.inputs["Roughness"]); L.new(node(nt, "ShaderNodeBump", {"Height": n2, "Distance": .00006, "Strength": .8}).outputs[0], p.inputs["Normal"]); return m
-BRONZE = bronze()
+BRONZE = bronze(); VIS = material("vis_laiton", (.900, .660, .240), .15, 1.)                  # têtes de vis polies par le tournevis et le chiffon
 
 # ---------------------------------------------------------------- géométrie : contours extrudés, arêtes cassées, gravure en creux
 def decale(p, d):
@@ -121,12 +121,12 @@ for k, g in enumerate(GRAV):
     for p in g["pieces"]: percees += s.grave(np.array(p["outer"]), [np.array(q) for q in p["trous"]], y1, .0010 if ban else .00075, 0, 1, .00030 if ban else .00020)
     vx, vz, rv = (l/2-.0225, .045, .0050) if ban else (l/2-.0215, .0132, .0036)
     for sx in (-1, 1):
-        for sz in (-1, 1): c = cercle(rv+.0003, 30, sx*vx, sz*vz); percees += s.grave(c, [], y1, .0013, 0, 1, .00016); s.vis(sx*vx, sz*vz, rv, y1, 0, 1, rng.uniform(0, math.pi))
+        for sz in (-1, 1): c = cercle(rv+.0003, 30, sx*vx, sz*vz); percees += s.grave(c, [], y1, .0013, 0, 1, .00025); s.vis(sx*vx, sz*vz, rv, y1, 2, 1, rng.uniform(0, math.pi), .0009 if ban else .0007)
     if ban:                                                           # filet gravé tout autour : c'est la plaque de la maison mère ; la face intérieure est percée par le logo et les vis
         a, b = rect(l-.0165, h-.0165, .0030, 5), rect(l-.0190, h-.0190, .0020, 5); percees = s.grave(a, [b[::-1]], y1, .0007, 0, 1, .00018, percees)
-    s.bloc(rect(l, h, .0022 if ban else .0015), ep/2, y1, .0013 if ban else .0008, 0, 4, True, percees)
+    s.bloc(rect(l, h, .0026 if ban else .0018), ep/2, y1, .0019 if ban else .0012, 0, 4, True, percees)
     y0, hpx = AT["rangs"][k]; f = lambda V, y0=y0, hpx=hpx, h=h: np.stack([V[:, 0]/AT["wm"]+.5, 1-(y0+np.clip((h/2-V[:, 2])*AT["metre"], .5, hpx-.5))/AT["haut"]], 1)
-    o = s.objet("plaque_%d" % k, [LAITON, NOIR], f); o.rotation_mode = "XYZ"; PL.append(o)
+    o = s.objet("plaque_%d" % k, [LAITON, NOIR, VIS], f); o.rotation_mode = "XYZ"; PL.append(o)
 def place(f):
     t = C6.sec(f)
     for k, o in enumerate(PL):

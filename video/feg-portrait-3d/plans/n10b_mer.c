@@ -118,11 +118,11 @@ static void ecume(f dt) {
     memcpy(Dx_, Tx, sizeof Tx); memcpy(Dy_, Ty, sizeof Ty);
     for (int j = 1; j < NY - 1; j++) for (int i = 0; i < NX; i++) { int k = ID(i, j), a = ID(i ? i - 1 : NX - 1, j), b = ID(i < NX - 1 ? i + 1 : 0, j); f c = h[k] > .02f && j > 44 ? -(u[b] - u[a] + v[k + NX] - v[k - NX]) / (2 * DX) : 0; conv[k] = c;
         f q = c - SEUIL; if (q > 0 && zb[k] < .75f) { q = mn(q, 4) * mn(1, h[k] / .06f); f n = q * dt * DEBIT; int m = (int)n + (al() < n - (int)n); while (m-- > 0 && np_ < NM) { px[np_] = (i + al()) * DX; py[np_] = V0 + (j + al()) * DX; pl[np_] = 0; pm[np_] = 2.2f + 5.5f * al() * al() * (1.2f + q); np_++; } } }
-    int n = 0; f s = sqrtf(dt) * .030f;
+    int n = 0; f s = sqrtf(dt) * .043f;
     for (int i = 0; i < np_; i++) {
         f x = px[i], y = py[i], hh = bil(h, x, y), uu = bil(u, x, y), vv = bil(v, x, y); pl[i] += dt * (hh < .004f ? 4.0f : 1); if (pl[i] > pm[i] || y < V0 + 2 || y > V0 + NY * DX - .5f) continue;
         f X = x - bil(Dx_, x, y), Y = y - bil(Dy_, x, y), a, b, c, d, t = (f)T, am = mn(1, hh / .02f) * mn(1, pl[i] / .5f); lireT(X + .05f * t, Y - .03f * t, 19.0f, &a, &b); lireT(X * .8f + Y * .6f - .04f * t, Y * .8f - X * .6f + 3.1f, 8.6f, &c, &d);
-        f wx = .17f * a + .10f * (c * .8f - d * .6f), wy = .17f * b + .10f * (d * .8f + c * .6f);
+        f wx = .105f * a + .105f * (c * .8f - d * .6f), wy = .105f * b + .105f * (d * .8f + c * .6f);
         x += dt * (1.12f * uu + am * wx) + am * s * gauss(); y += dt * (1.12f * vv + am * wy) + am * s * gauss(); if (x < 0) x += NX * DX; if (x >= NX * DX) x -= NX * DX;
         px[n] = x; py[n] = y; pl[n] = pl[i]; pm[n] = pm[i]; n++;
     }
@@ -132,7 +132,7 @@ static void ecume(f dt) {
 static void ecrire(FILE *fe, FILE *fh, FILE *fg, FILE *fu) {
     memset(ec, 0, sizeof ec);
     for (int i = 0; i < np_; i++) { f a = 1 - pl[i] / pm[i]; a = mn(1, a * 2.2f); f x = px[i] / EP - .5f, y = (py[i] - EV0) / EP - .5f; int p = (int)floorf(x), q = (int)floorf(y); f s = x - p, t = y - q; if (q < 0 || q >= EH - 1) continue; p = ((p % EW) + EW) % EW; int p2 = (p + 1) % EW; ec[q * EW + p] += a * (1 - s) * (1 - t); ec[q * EW + p2] += a * s * (1 - t); ec[(q + 1) * EW + p] += a * (1 - s) * t; ec[(q + 1) * EW + p2] += a * s * t; }
-    for (int k = 0; k < EW * EH; k++) o8[k] = (unsigned char)(255 * (1 - expf(-ec[k] * .42f)) + .5f);
+    for (int k = 0; k < EW * EH; k++) o8[k] = (unsigned char)(255 * (1 - expf(-ec[k] * .27f)) + .5f);
     fwrite(o8, 1, EW * EH, fe); fwrite(w, 4, N, fh); static unsigned char g8[N]; for (int k = 0; k < N; k++) g8[k] = (unsigned char)(255 * gloss[k] + .5f); fwrite(g8, 1, N, fg); fwrite(h, 4, N, fu);
 }
 int main(int ac, char **av) {

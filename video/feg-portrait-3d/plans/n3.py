@@ -20,7 +20,7 @@ qx = X-axe(Y); a = np.abs(qx); attribut(PISTE, "rive", np.maximum(lis(-qx, 3.0, 
 def matiere_piste():
     m = material("laterite", rough=.9, Specular_IOR_Level=.06); nt, N, L, p = arbre(m); o = obj(nt); q = sep(nt, o); v = ech(nt, o, 1/1.9); v2 = ech(nt, o, 1/3.7, (.3, .1, 0)); n1, n2 = bruit(nt, o, .55, 7., .4, .6), bruit(nt, o, 6., 6.)
     c = mixc(nt, ramp(nt, n1, .42, .60, doux=True), image(nt, carte("red_mud_stones", "diff"), v, False), image(nt, carte("red_laterite_soil_stones", "diff"), v2, False)); c = mixc(nt, 1., c, (1.30, .92, .72), "MULTIPLY")
-    orn, riv, bo = lire_attr(nt, "orniere"), lire_attr(nt, "rive"), lire_attr(nt, "bourre"); c = mixc(nt, math_(nt, "MULTIPLY", bo, ramp(nt, n2, .3, .7, .1, .55)), c, (.42, .165, .070)); mo = lire_attr(nt, "mouille"); c = mixc(nt, math_(nt, "MULTIPLY", orn, .45), c, (.115, .034, .012)); c = mixc(nt, math_(nt, "MULTIPLY", mo, .78), c, (.050, .0155, .0062))
+    pl = bruit(nt, ech(nt, o, (1, .55, 1)), 2.1, 7., .8, .62); c = mixc(nt, 1., c, node(nt, "ShaderNodeCombineColor", {0: ramp(nt, pl, .32, .68, .52, 1.30), 1: ramp(nt, pl, .32, .68, .46, 1.36), 2: ramp(nt, pl, .32, .68, .44, 1.42)}).outputs[0], "MULTIPLY"); orn, riv, bo = lire_attr(nt, "orniere"), lire_attr(nt, "rive"), lire_attr(nt, "bourre"); c = mixc(nt, math_(nt, "MULTIPLY", bo, ramp(nt, n2, .3, .7, .1, .55)), c, (.42, .165, .070)); mo = lire_attr(nt, "mouille"); c = mixc(nt, math_(nt, "MULTIPLY", orn, .45), c, (.115, .034, .012)); c = mixc(nt, math_(nt, "MULTIPLY", mo, .78), c, (.050, .0155, .0062))
     terre = mixc(nt, ramp(nt, n2, .35, .65), (.055, .026, .012), (.022, .030, .008)); c = mixc(nt, ramp(nt, math_(nt, "ADD", riv, math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n1, .5), .9)), .35, .75), c, terre); L.new(c, p.inputs["Base Color"])
     r = ramp(nt, image(nt, carte("red_mud_stones", "rough"), v), 0, 1, .55, 1.0); L.new(math_(nt, "SUBTRACT", math_(nt, "SUBTRACT", r, math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .05, .25))), math_(nt, "MULTIPLY", mo, .48)), p.inputs["Roughness"]); L.new(math_(nt, "ADD", .05, math_(nt, "ADD", math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .03, .22)), math_(nt, "MULTIPLY", mo, .45))), p.inputs["Specular IOR Level"])
     h = node(nt, "ShaderNodeMix", {0: ramp(nt, n1, .42, .60), 2: image(nt, carte("red_mud_stones", "disp"), v), 3: image(nt, carte("red_laterite_soil_stones", "disp"), v2)}).outputs[0]; return relief(m, h, .045, 1.)
@@ -34,7 +34,7 @@ def caillou(k):
     for v in bm.verts: c = v.co; d = .22*math.sin(2.1*c.x+k)+.18*math.sin(2.7*c.y+1.7*k)+.14*math.sin(3.9*c.z+2.9*k); v.co = Vector((c.x*(1+d)*r.uniform(.96, 1.04), c.y*(1+d)*.78, c.z*(1+d)*.60))
     me = bpy.data.meshes.new("caillou"); bm.to_mesh(me); bm.free(); me.materials.append(PIERRE); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); return bpy.data.objects.new("caillou", me)
 PIERRE = material("pierre", (.21, .085, .042), .92); nt, N, L, p = arbre(PIERRE); L.new(mixc(nt, node(nt, "ShaderNodeObjectInfo").outputs["Random"], (.15, .050, .022), (.33, .17, .10)), p.inputs["Base Color"]); relief(PIERRE, bruit(nt, obj(nt), 3., 6.), .25)
-nc = int(5200*Q); cy = rng.uniform(-3, 80, nc); cq = np.where(rng.random(nc) < .55, rng.choice([-1.55, 0, 1.55, 2.6, -2.6, 3.2], nc)+rng.normal(0, .22, nc), rng.uniform(-3.4, 4.0, nc)); cx = cq+axe(cy); tl = np.clip(rng.lognormal(-4.75, .55, nc), .004, .045); libre = (np.abs(np.abs(cq)-.92) > .34) | (tl < .011); cx, cy, tl = cx[libre], cy[libre], tl[libre]
+nc = int(11000*Q); cy = np.where(rng.random(nc) < .55, rng.uniform(-4, 14, nc), rng.uniform(14, 80, nc)); cq = np.where(rng.random(nc) < .55, rng.choice([-1.55, 0, 1.55, 2.6, -2.6, 3.2], nc)+rng.normal(0, .22, nc), rng.uniform(-3.4, 4.0, nc)); cx = cq+axe(cy); tl = np.clip(rng.lognormal(-4.55, .60, nc), .004, .050); libre = (np.abs(np.abs(cq)-.92) > .34) | (tl < .011); cx, cy, tl = cx[libre], cy[libre], tl[libre]
 scatter("cailloux", [caillou(k) for k in range(4)], np.stack([cx, cy, sol(cx, cy)+tl*.22], -1), np.c_[rng.normal(0, .3, (len(cx), 2)), rng.random(len(cx))*6.28], tl); info("cailloux", len(cx))
 
 # ================================================================ végétation
@@ -130,7 +130,7 @@ FOND = material("fond_foret", (.010, .020, .007), 1., Specular_IOR_Level=0.); nt
 yy = np.arange(-40, 236, 2.0); V = []; [V.extend([(axe(y)-58-3*math.sin(y*.31), y, -4), (axe(y)-58-3*math.sin(y*.31), y, 17+2.5*math.sin(y*.53)+1.5*math.sin(y*1.27))]) for y in yy]; mesh("fond_foret", V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(yy)-1)], FOND)      # rien ne laisse voir le ciel au ras du sol entre les troncs
 graine("lianes_g"); lian = [colonne("li%d" % i, H, r, int(9000*Q), .115/Q**.5, VERT[g]) for i, (H, r, g) in enumerate(((11., 1.0, 1), (8., 1.3, 0), (14., .8, 2)))]; q, y = champ(-13, -7.2, -20, 150, 3.1, .72); seme("lianes_g", lian, q, y, .75, 1.2, .1, .03)
 graine("fourre_g"); q, y = champ(-12, -5.6, -20, 150, 2.5, .8); seme("fourre_g", fourre, q, y, .45, 1.05, .15); q, y = champ(-7.2, -4.7, -14, 110, 1.15, .75); seme("buis_g", buis, q, y, .5, 1.25, .08)
-graine("palmes_g"); q, y = champ(-14, -6.0, -18, 160, 7.5, .7); seme("palmes_g", palm+bana, q, y, .75, 1.15, .1, .06); q, y = champ(-16, -7.5, -10, 200, 11, .8); seme("parasoliers_g", para, q, y, .8, 1.15, .1, .04)
+graine("palmes_g"); q, y = champ(-14, -6.0, -18, 160, 7.5, .7); seme("palmes_g", palm+bana, q, y, .75, 1.15, .1, .06); graine("parasoliers_g"); q, y = champ(-19, -11, -10, 200, 11, .8); seme("parasoliers_g", para, q, y, .8, 1.15, .1, .04)
 # lisière droite, clairsemée : le soleil passe sous les houppiers ; rien ne coupe la lumière sur la roue ni sur le nom, sauf quelques perches fines qui font battre la lumière
 graine("galerie_d"); q, y = champ(7.6, 30, -14, FY, 4.4, .66); x = q+axe(y); esp = rng.integers(0, 4, len(q)); g_ = rng.uniform(.82, 1.2, len(q)); HB, RB, TB = np.array([9.5, 12., 7., 9.])[esp]*g_, np.array([5.6, 5.0, 4.2, 5.])[esp]*g_, np.array([.46, .50, .20, .20])[esp]*g_
 ok = ~cache_soleil(x, y, 5.5) & ~fait_ombre(q, x, y, TB, RB, HB, 30.); q, y, esp, g_, x = q[ok], y[ok], esp[ok], g_[ok], x[ok]; scatter("galerie_d", [near[1].copy(), near[3].copy(), para[0].copy(), para[1].copy()], np.stack([x, y, sol(x, y)-.3], -1), np.c_[rng.normal(0, .035, (len(x), 2)), rng.random(len(x))*6.283], g_, esp); info("arbres à droite", len(q))
@@ -143,7 +143,7 @@ scatter("vallon", [o.copy() for o in mid], np.stack([x, y, sol(x, y)-1.2], -1), 
 graine("coteau"); q, y = champ(-190, -60, 40, 560, 9.5, .9); seme("coteau", [o.copy() for o in mid], q, y, .8, 1.2, 1., .03)
 for nom, objs, a_, b_, p_, tx, e0, e1 in (("herbes_g", haute, -6.4, -3.9, .62, .80, .45, 1.0), ("herbes_d", haute, 5.6, 9.5, .80, .75, .40, .80), ("pente_d", haute, 8.6, 34, 1.15, .92, .55, 1.05), ("rase_g", basse, -4.9, -3.05, .20, .70, .5, 1.3), ("rase_d", basse, 3.75, 9.5, .22, .80, .5, 1.35), ("rase_milieu", basse, -.34, .34, .33, .16, .25, .6)):
     graine(nom); objs = [o.copy() for o in objs]; y1 = {"herbes_g": 95, "herbes_d": 95, "pente_d": 130}.get(nom, 62); q, y = champ(a_, b_, -9, y1, p_/max(.4, Q)**.5, tx); d = lis(fbm(q, y, .5, 61, 3), .36, .56); k = rng.random(len(q)) < .25+.75*d; x = q+axe(y); k &= ~(cache_soleil(x, y, 1.2) & (nom == "herbes_d") & (rng.random(len(q)) < .3)); seme(nom, objs, q[k], y[k], e0, e1, .02, .10); info(nom, int(k.sum()))
-graine("fougeres"); q, y = champ(-5.8, -3.7, -6, 70, .85, .6); seme("fougeres_g", fou+large, q, y, .7, 1.7, .02, .12); q, y = champ(5.0, 8.0, -5, 70, 1.0, .5); seme("fougeres_d", [o.copy() for o in fou+large], q, y, .6, 1.3, .02, .12)
+graine("fougeres"); q, y = champ(-5.8, -3.7, -6, 70, .85, .6); seme("fougeres_g", fou+large, q, y, .7, 1.7, .02, .12); q, y = champ(5.0, 8.0, -5, 70, 1.0, .5); seme("fougeres_d", [o.copy() for o in fou+large[:1]], q, y, .6, 1.3, .02, .12)
 
 # ================================================================ camion
 A = CAM.construit(); info("camion"); caisse = A["caisse"]
@@ -166,9 +166,9 @@ def pose(h): return Matrix.Rotation(0, 4, "Z") @ Matrix.Translation((0, 0, h[0])
 info("suspension : débattement caisse %.1f cm, roulis %.2f degrés" % (np.ptp(CH[:, 0])*100, math.degrees(np.ptp(CH[:, 2]))))
 
 # ---- chiffon noué au montant de la haie : une onde court le long du tissu (formes clés en sinus et cosinus)
-TISSU = material("chiffon", (.30, .030, .016), .85, Specular_IOR_Level=.2); nt, N, L, p = arbre(TISSU); p.inputs["Thin Wall"].default_value = True; p.inputs["Subsurface Weight"].default_value = .55; n_ = bruit(nt, obj(nt), 14., 5.); L.new(mixc(nt, ramp(nt, n_, .35, .7), (.34, .032, .015), (.42, .10, .05)), p.inputs["Base Color"]); relief(TISSU, bruit(nt, ech(nt, obj(nt), (1, 1, 6)), 60., 3.), .001)
-nu, nv = 30, 12; U, W_ = np.meshgrid(np.linspace(0, 1, nu), np.linspace(-1, 1, nv), indexing="ij"); lg, la = .46, .125
-base = np.stack([.016*W_*np.sin(U*2)+.010*np.sin(W_*5+U*3)*U, -lg*U*(1+.10*W_), .012-.20*U**1.6-la*W_*(.16+.95*U**.55)*(1-.10*U)+.02*np.sin(U*7)*W_], -1); mt = mesh("chiffon", base.reshape(-1, 3), [(i*nv+j, i*nv+j+1, i*nv+nv+j+1, i*nv+nv+j) for i in range(nu-1) for j in range(nv-1)], TISSU); mt.data.polygons.foreach_set("use_smooth", [True]*len(mt.data.polygons)); mt.parent = caisse; mt.location = (1.118, 3.765, 2.385); mt.shape_key_add(name="Basis"); FK = []
+TISSU = material("chiffon", (.50, .045, .020), .85, Specular_IOR_Level=.2); nt, N, L, p = arbre(TISSU); p.inputs["Thin Wall"].default_value = True; p.inputs["Subsurface Weight"].default_value = .80; n_ = bruit(nt, obj(nt), 14., 5.); L.new(mixc(nt, ramp(nt, n_, .35, .7), (.50, .045, .020), (.62, .15, .07)), p.inputs["Base Color"]); relief(TISSU, bruit(nt, ech(nt, obj(nt), (1, 1, 6)), 60., 3.), .001)
+nu, nv = 30, 12; U, W_ = np.meshgrid(np.linspace(0, 1, nu), np.linspace(-1, 1, nv), indexing="ij"); lg, la = .34, .085
+base = np.stack([.016*W_*np.sin(U*2)+.010*np.sin(W_*5+U*3)*U, -lg*U*(1+.10*W_), .012-.10*U**1.6-la*W_*(.16+.95*U**.55)*(1-.10*U)+.02*np.sin(U*7)*W_], -1); mt = mesh("chiffon", base.reshape(-1, 3), [(i*nv+j, i*nv+j+1, i*nv+nv+j+1, i*nv+nv+j) for i in range(nu-1) for j in range(nv-1)], TISSU); mt.data.polygons.foreach_set("use_smooth", [True]*len(mt.data.polygons)); mt.parent = caisse; mt.location = (1.118, 3.765, 2.385); mt.shape_key_add(name="Basis"); FK = []
 for k_, (ku, kw, am, om) in enumerate(((7.5, .9, .075, 15.), (13., -1.4, .032, 27.))):
     for fn in (np.sin, np.cos):
         d_ = am*U**.8*fn(ku*U+kw*W_); q_ = base+np.stack([d_, .20*d_*U, .55*d_*np.sin(U*2+k_)], -1); b_ = mt.shape_key_add(name="onde%d%s" % (k_, fn.__name__)); b_.data.foreach_set("co", q_.astype(np.float32).ravel()); b_.slider_min = -1; FK.append((b_, om, fn))
@@ -178,7 +178,7 @@ for f_ in range(0, LAST+2):
 # ================================================================ lumière
 CIEL = os.environ.get("CIEL", "qwantani_dawn_puresky"); AZ_CIEL = {"qwantani_dawn_puresky": 124.8, "syferfontein_0d_clear_puresky": 124.8}.get(CIEL, 124.8)
 w = hdri(CIEL, rot=K.SUN_AZ-AZ_CIEL, strength=float(os.environ.get("CF", "1.1")), tint=(.86, .95, 1.12)); LUX = sun(SOLEIL, float(os.environ.get("SOLEIL", "13")), (1, .59, .315), .85)
-S.render.film_transparent = True
+S.render.film_transparent = True; S.world.mist_settings.start, S.world.mist_settings.depth, S.world.mist_settings.falloff = 0, 900, "LINEAR"   # la passe Mist, moyenne de tous les échantillons, donne à la finition une distance juste sur les contours
 
 # ================================================================ caméra : (image, position, point visé) dans le repère du camion
 CLES, FOY, OUV = K.CLES, K.FOY, K.OUV
@@ -210,5 +210,10 @@ if os.environ.get("SANS_FORET"):
     for o in S.collection.all_objects:
         if o.name in ("foret_g", "lianes_g", "foret_g2", "fourre_g", "buis_g", "palmes_g", "parasoliers_g", "galerie_d", "perches", "buis_d", "palmes_d", "vallon", "coteau", "herbes_g", "herbes_d", "rase_g", "rase_d", "rase_milieu", "fougeres_g", "fougeres_d"): o.hide_render = True
 info("prêt : vitesse %.1f → %.1f m/s, parcours %.1f m" % (K.vitesse(1), K.vitesse(LAST), avance(LAST)))
+_ph = [time.time(), ""]
+def _stats(*a):
+    t = str(a[0]) if a else ""; e = next((k for k in ("Synchronizing", "Updating", "Sample", "Denoising", "Saving", "Finished") if k in t), None)
+    if e and e != _ph[1]: print("INFO phase %-14s après %.1f s" % (e, time.time()-_ph[0]), flush=True); _ph[:] = [time.time(), e]
+if os.environ.get("N3_TEMPS"): bpy.app.handlers.render_stats.append(_stats)
 if os.environ.get("N3_SEC"): animate(58); info("essai à sec, rien n'est calculé"); sys.exit(0)
-run(os.environ.get("N3_NOM", "n3"), LAST, animate, anim, blur=.5, before=before, bounces=(5, 2, 2, 3, 6), clamp_indirect=6.)
+run(os.environ.get("N3_NOM", "n3"), LAST, animate, anim, blur=.5, before=before, bounces=(3, 2, 2, 3, 5), clamp_indirect=6., passes=("position", "mist"))

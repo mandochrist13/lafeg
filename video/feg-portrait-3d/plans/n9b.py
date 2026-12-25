@@ -155,4 +155,12 @@ def animate(f):
     p, c, ro, e = K.vue(f); aim(CAM, ici(*p), ici(*c), focus=ici(.13, lerp(.010, -.012, K.smooth((f - 14) / 12)), .001), roll=math.radians(ro), shake=.35, f=f); k = K.smooth((f - K.F_LAMPE[0]) / (K.F_LAMPE[1] - K.F_LAMPE[0])); LAMPE.data.energy = PW * (1 + .20 * k); LAMPE.data.color = (1., lerp(.80, .765, k), lerp(.56, .49, k)); LAMPE.data.keyframe_insert("color", frame=f)
 
 
-if not os.environ.get("SANS_CALCUL"): run("n9b", LAST, animate, [CAM, LAMPE], blur=.5, bounces=(5, 3, 3, 4, 8), clamp_indirect=6.0)
+def obturateur():
+    """ouverture en trapèze, comme un vrai obturateur : les traînées n'ont pas de bord net"""
+    m = S.render.motion_blur_shutter_curve; c = m.curves[0]
+    while len(c.points) > 2: c.points.remove(c.points[1])
+    c.points[0].location, c.points[1].location = (0, 0), (1, 0); c.points.new(.26, 1); c.points.new(.74, 1)
+    for p in c.points: p.handle_type = "VECTOR"
+    m.update()
+obturateur()
+if not os.environ.get("SANS_CALCUL"): run("n9b", LAST, animate, [CAM, LAMPE], blur=.64, bounces=(5, 3, 3, 4, 8), clamp_indirect=6.0)

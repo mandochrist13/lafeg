@@ -133,6 +133,8 @@ def couvert(G, d, dens, eau):
     c = np.ones((G.H, G.W), f4); pr = cv2.GaussianBlur(dens, (0, 0), 230/G.m); pr = lisse(pr, .002, .035); n = fbm(G, 260, 90, 4); c *= 1-.92*lisse(n+1.5*pr, 1.15, 1.75)*lisse(pr, .05, .5); c *= 1-.97*lisse(fbm(G, 520, 95, 4), 1.75, 2.1)*lisse(d, 60, 160); c *= 1-lisse(dens, .035, .10); c[zones(G, "natural", ("wetland", "grassland")) > 0] *= .06; return c
 g, l = voies(GF); CV = couvert(GF, DF, DENS, EF); CV[(cv2.dilate(BF, np.ones((3, 3), np.uint8)) > 0) | (g > 60) | (l > 60) | (DF < 3)] = 0
 CL = couvert(GL, DL, np.zeros_like(DL), EL); CL[DL < 8] = 0
+# dessus du paysage (sol + cimes), eau comprise : la finition y mesure les distances lointaines, où la passe Position ne vaut plus rien pixel par pixel
+hf_ = np.where((DF < 0) & (SF < 0), EAU-1.0, ZF+23*cv2.GaussianBlur(CV, (0, 0), 1.0)); hl_ = np.where(DL < 0, EAU-1.0, ZL+23*cv2.GaussianBlur(CL, (0, 0), .7)); Xl, Yl = GL.XY(); kf = np.clip(np.minimum.reduce([Xl-GF.x0-20, GF.x1-20-Xl, Yl-GF.y0-20, GF.y1-20-Yl])/60, 0, 1) >= 1; hl_ = np.where(kf, GF.lire(cv2.GaussianBlur(hf_.astype(f4), (0, 0), 1.2), Xl, Yl), hl_); np.savez(DON+"/toit.npz", f=hf_.astype(f4), l=hl_.astype(f4)); dit("dessus")
 # ---------------------------------------------------------------- sols peints (sRGB)
 def peindre(G, d, dens, cv, s, bt=None, g=None, l=None):
     n1, n2, n3 = fbm(G, 40, 101, 4), fbm(G, 220, 102, 4), fbm(G, max(2.2*G.m, 9), 103, 2); C = np.empty((G.H, G.W, 3), f4); mel = lambda k, c: C.__iadd__((np.array(c, f4)-C)*np.clip(k, 0, 1)[..., None])

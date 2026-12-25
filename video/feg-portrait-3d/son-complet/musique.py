@@ -4,6 +4,7 @@ import numpy as np, soundfile as sf, sys, os, json
 H = os.path.dirname(os.path.abspath(__file__)); SR = 48000; MES = 2.55
 F = json.load(open(H + "/montage.json"))["plans"]; deb = {}; t = 0
 for n, k in F: deb[n] = t / 24; t += k
+for a_, b_ in (("n9b", "n9c"), ("n10", "n10b")): deb.setdefault(a_, deb.get(b_))      # deux plans ont une autre version : même place dans le film
 DUR = t / 24
 T0, T1, T2, T4, T5 = deb["p3"], deb["n3"], deb["n7"], deb["n10"], deb["p5"]
 A0, D0, E0, G0 = 20.808, 71.807, 102.407, 140.784                                       # attaques mesurées dans le morceau : entrée du thème, percussions, sommet, final calme
