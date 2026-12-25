@@ -8,15 +8,20 @@ LAST = 77; FIN = (LAST-1)/24                       # 3,167 s
 R, L = .70, 2.10                                    # rayon et largeur du cylindre
 X0 = .26                                            # axe du rouleau, un peu à droite de l'objectif
 V = 1.00                                            # m/s, constant (3,6 km/h)
-YF = .395                                           # axe du cylindre à la dernière image : l'acier touche l'objectif
+YF = .47                                            # axe du cylindre à la dernière image : il passe à notre droite, bord gauche à 36 cm de l'objectif
 def seconde(f): return (f-1)/24
 def y_axe(f): return YF+V*(FIN-seconde(f))
 def angle(f): return V*(FIN-seconde(f))/R           # roule sans glisser
-# ------------------------------------------------------------------ soleil
-AZ, EL = math.radians(-36.5), math.radians(13.5)     # azimut depuis l'axe de visée (négatif : à gauche), hauteur
-SOLEIL = np.array([math.sin(AZ)*math.cos(EL), math.cos(AZ)*math.cos(EL), math.sin(EL)])
+# ------------------------------------------------------------------ nuit : lampes (position en m, couleur). La première est le projecteur du chantier, à la place du soleil de n3 (0,69 ; 0,25 du cadre à l'image 1)
+CLE = np.array([8.6, 15.4, 7.05]); C_CLE = (1., .86, .66)              # mât à quatre têtes, derrière le rouleau, à droite
+LOIN = np.array([-5.2, 47., 7.2]); C_LOIN = (1., .80, .56)            # second mât, au bout de la route finie : reflet long sur l'enrobé mouillé
+FROID = np.array([-5.6, -3.4, 4.6]); C_FROID = (.74, .87, 1.)          # projecteur froid, à gauche derrière nous : il éclaire le nom
+PHARES = [np.array([-5.86, 24.7, 1.33]), np.array([-7.65, 23.9, 1.33])]; C_PHARES = (1., .84, .62)      # phares du camion-benne
+def ciel_nuit(z):
+    """couleur du ciel de nuit selon la hauteur (sinus), commune à l'éclairage et à la finition"""
+    z = np.clip(np.asarray(z, float), 0, 1)[..., None]; return np.array([.030, .050, .098])+(np.array([.090, .118, .165])-np.array([.030, .050, .098]))*np.exp(-z/.16)
 # ------------------------------------------------------------------ voix (secondes du plan)
-VOIX = dict(puis=.32, mika=.60, services=1.52, hydrocarbures=(1.52, 2.31), btp=(2.49, 2.70), noir=2.95)
+VOIX = dict(puis=.15, mika=.32, services=1.05, hydrocarbures=(1.59, 2.31), btp=(2.37, 2.59), blanc=3.1)
 
 
 def smooth(t): t = min(1., max(0., t)); return t*t*t*(t*(6*t-15)+10)
@@ -35,17 +40,20 @@ def pchip(keys, f):
 # ------------------------------------------------------------------ caméra : posée au ras de l'enrobé ; elle regarde le nom, puis baisse les yeux vers le bitume et attend
 FOCALE = 20.; OUVERTURE = 1.2
 def camera(f):
-    """position, tangage (degrés, + vers le haut), lacet (degrés, + vers la droite) : elle glisse au ras du bitume vers la machine, s'arrête, puis lève les yeux sur l'acier"""
-    t = seconde(f); y = pchip([(-.3, -1.38), (0, -1.20), (1.15, -.47), (1.85, -.11), (2.45, 0), (3.4, 0)], t); z = pchip([(-.2, .150), (.4, .150), (1.8, .085), (2.4, .090), (3.2, .105)], t)
-    return (0., y, z), pchip([(-.2, 10.6), (.55, 12.2), (1.20, 16.0), (1.90, 5.0), (2.14, 11.), (2.46, 29.), (2.72, 44.), (2.95, 52.), (3.2, 54.)], t), pchip([(0, 1.0), (3.2, .5)], t)
+    """position, tangage (degrés, + vers le haut), lacet (degrés, + vers la droite) : posée au ras de l'enrobé, elle regarde le nom, baisse les yeux sur les grains en se rangeant sur la voie finie, puis suit l'acier qui passe à droite"""
+    t = seconde(f); x = pchip([(-.3, -.70), (.6, -.72), (1.4, -.86), (2.3, -1.13), (3.4, -1.15)], t); y = pchip([(-.3, -.98), (0, -.95), (1.2, -.78), (2.3, -.05), (2.8, 0), (3.4, 0)], t); z = pchip([(-.2, .150), (.8, .145), (1.9, .092), (2.4, .10), (3.2, .13)], t)
+    return (x, y, z), pchip([(-.2, 10.6), (.4, 11.6), (1.38, 18.), (2.02, 4.5), (2.30, 8.), (2.68, 15.), (3.2, 18.)], t), pchip([(-.1, 10.), (.6, 10.), (1.4, 12.), (2.0, 15.), (2.4, 21.), (2.75, 29.), (3.2, 32.)], t)
 def point(f):
-    """distance de mise au point : le nom, puis le bitume, puis l'acier qui entre dans la zone nette"""
+    """distance de mise au point : le nom, puis les grains, puis l'acier qui passe"""
     t = seconde(f); nom = lambda q: y_axe(1+24*q)-.26-camera(1+24*q)[0][1]
-    return nom(t) if t < 1.12 else pchip([(1.12, nom(1.12)), (1.60, .72), (2.02, .56), (2.40, .62), (2.60, .46), (2.80, .30), (3.2, .14)], t)
+    return nom(t) if t < 1.40 else pchip([(1.40, nom(1.40)), (1.80, .74), (2.10, .60), (2.40, .74), (2.62, .60), (2.80, .46), (3.2, .40)], t)
 def obturateur(f):
     """temps de pose, en part d'image : 0,40 puis plus bref quand l'acier remplit le cadre, pour que les gouttes restent lisibles"""
-    return pchip([(1.10, .34), (2.45, .12)], seconde(f))
-def diaphragme(f): return pchip([(1.05, 1.3), (1.75, 2.2), (2.6, 2.8)], seconde(f))
+    return pchip([(1.40, .34), (2.45, .14)], seconde(f))
+def diaphragme(f): return pchip([(1.35, 1.3), (1.85, 2.2), (2.6, 2.8)], seconde(f))
+def gyro(f):
+    """éclat du gyrophare : un tour par seconde, jamais éteint"""
+    return 3.+30.*max(0., math.cos(math.pi*(seconde(f)-.55)))**12
 def tremble(f):
     """vibration du compacteur, plus forte à l'approche : décalages (x, z) en mètres et rotations en radians"""
     r = np.random.default_rng(400+f); d = max(.25, y_axe(f)-camera(f)[0][1]); a = min(1., .42/d)

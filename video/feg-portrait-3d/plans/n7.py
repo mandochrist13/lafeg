@@ -31,7 +31,7 @@ def cailloux():
         b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=1.); s = rng.uniform(.55, 1.1, 3) * [1, 1, .62]
         for v in b.verts: q = v.co.copy(); v.co = Vector([q[j] * s[j] * (1 + .55 * noise.noise(q * 1.1 + Vector((9.1 * i, 0, 0))) + .18 * noise.noise(q * 2.7 + Vector((0, 5.3 * i, 0)))) for j in range(3)])
         me = bpy.data.meshes.new("caillou%d" % i); b.to_mesh(me); b.free(); me.materials.append(m); Q.append(bpy.data.objects.new("caillou%d" % i, me))
-    P = np.r_[np.c_[np.array(K.CIBLE) + rng.uniform(-1, 1, (9000, 2)) * [14, 7]], rng.uniform(-1, 1, (15000, 2)) * [66, 31]]; e = np.r_[.0042 * np.exp(rng.exponential(.50, 9000)), .013 * np.exp(rng.exponential(.36, 15000))].clip(0, .080); k = np.array([not any(((x - a) ** 2 + (y - b) ** 2) < l * l * 1.1 for a, b, l, _, _ in K.FLAQUES) for x, y in P]) & np.array([x < K.lisiere(y) - 1 for x, y in P])
+    P = np.r_[np.c_[np.array(K.CIBLE) + rng.uniform(-1, 1, (9000, 2)) * [14, 7]], rng.uniform(-1, 1, (15000, 2)) * [62, 31]]; e = np.r_[.0042 * np.exp(rng.exponential(.50, 9000)), .013 * np.exp(rng.exponential(.36, 15000))].clip(0, .080); k = np.array([not any(((x - a) ** 2 + (y - b) ** 2) < l * l * 1.1 for a, b, l, _, _ in K.FLAQUES) for x, y in P]) & np.array([x < K.lisiere(y) - 1 for x, y in P])
     scatter("cailloux", Q, np.c_[P, e * .12][k], rot=np.c_[rng.normal(0, .25, (len(P), 2)), rng.random(len(P)) * math.tau][k], scale=e[k]); return int(k.sum())
 
 
@@ -39,7 +39,7 @@ dit("sol, %d cailloux" % cailloux())
 
 # ------------------------------------------------------------------ les familles
 semis = np.load(F.N7 + "/semis.npz"); P, rz, num, final = semis["P"], semis["rz"], semis["num"], semis["gid"] >= 10000; N = len(P); mats, tissu = F.matieres_familles(); NOMS = [p["nom"] for p in FA.PERSONNES]
-GENS = [F.proche(n, mats, tissu) for n in NOMS]; dit("%d personnages" % len(GENS)); loin = np.clip((np.hypot(P[:, 0], 1.6 * P[:, 1]) - 13) / 16, 0, 1); coul = F.vetir([NOMS[i] for i in num], final, loin, np.random.default_rng(17)); ech = np.where(final, 1., np.random.default_rng(6).normal(1., .025, N).clip(.94, 1.06))
+GENS = [F.proche(p["nom"], mats, tissu, angle=p["a"]) for p in FA.PERSONNES]; dit("%d personnages" % len(GENS)); loin = np.clip((np.hypot(P[:, 0], 1.6 * P[:, 1]) - 13) / 14, 0, 1); coul = F.vetir([NOMS[i] for i in num], final, loin, np.random.default_rng(17)); ech = np.where(final, 1., np.random.default_rng(6).normal(1., .025, N).clip(.94, 1.06)) * (1 + .20 * loin)
 FOULE = F.semer("foule", GENS, np.c_[P, np.zeros(N)], rz, ech, num, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
 
 # ------------------------------------------------------------------ le chantier autour
@@ -50,14 +50,14 @@ for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6
-dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=78.))
+dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60.))
 
 
 # ------------------------------------------------------------------ lumière : un ciel couvert, un peu plus clair au zénith, une fente chaude à l'horizon du côté du soleil ; le soleil, à part
 def ciel():
     w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); bg, so = nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeOutputWorld"); nt.links.new(bg.outputs[0], so.inputs[0]); n = Nd.__new__(Nd); n.m, n.nt, n.N, n.L, n.p = w, nt, nt.nodes, nt.links, bg; d = nt.nodes.new("ShaderNodeTexCoord").outputs["Generated"]; x, y, z = n.xyz(d); c = n.mix(n.rampe(z, -.02, .9), (.60, .70, .86), (.92, 1.0, 1.12))
     nu = n.bruit(d, 3.2, 4., .6); c = n.mix(1., c, n.mix(n.rampe(nu, .32, .70), (.80, .82, .86), (1.14, 1.12, 1.10)), "MULTIPLY"); lueur = n.math("MULTIPLY", n.rampe(z, .34, .02), n.rampe(n.math("MULTIPLY", y, -1.), .35, .95)); n.L.new(n.mix(n.math("MULTIPLY", lueur, float(os.environ.get("LUEUR", .55))), c, (2.4, 1.75, 1.15)), bg.inputs["Color"]); return bg.inputs["Strength"]
-FORCE_CIEL = float(os.environ.get("CIEL", 1.)); fc = ciel(); fc.default_value = FORCE_CIEL; SOL_ = sun(Vector(K.SUN), 9., K.SOLEIL, .55); SOL_.hide_render = True; C = camera(lens=K.LENS)
+FORCE_CIEL = float(os.environ.get("CIEL", 1.)); fc = ciel(); fc.default_value = FORCE_CIEL; SOL_ = sun(Vector(K.SUN), 9., K.SOLEIL, .55); SOL_.hide_render = True; C = camera(lens=60)
 
 # ------------------------------------------------------------------ caméra et vie : tout est immobile jusqu'à l'image 129, puis chacun respire et l'enfant fait signe
 GO = 130; T0 = (GO - 2) / K.IPS
@@ -72,32 +72,43 @@ def signe(t):
     b = math.sin((t - K.T_SIGNE - .42) * math.tau / .40) * min(1., (t - K.T_SIGNE - .42) / .10); V["s5" if b > 0 else "s6"] = abs(b); V["s4"] = 1 - abs(b); return V
 
 
-def vie(f):
+def vie(f, cle=True):
     t = (f - 1) / K.IPS; e = K.doux((t - T0) / .55)
     for i, o in enumerate(GENS):
-        kb = o.data.shape_keys.key_blocks; r = np.random.default_rng(1000 + i); a = r.uniform(0, 6.28, 5); s = lambda k, per: math.sin((t - T0) * math.tau / per + a[k]) - math.sin(a[k]); V = dict(tete_g=max(0., .30 * e * s(0, 2.9)), tete_d=max(0., -.30 * e * s(0, 2.9)), tete_b=.16 * e * s(1, 2.3), poids=.30 * e * s(2, 3.4), souffle=.50 * e * s(3, 2.6))
+        kb = o.data.shape_keys.key_blocks; r = np.random.default_rng(1000 + i); a = r.uniform(0, 6.28, 5); s = lambda k, per: math.sin((t - T0) * math.tau / per + a[k]) - math.sin(a[k]); V = dict(tete_g=max(0., .30 * e * s(0, 2.9)), tete_d=max(0., -.30 * e * s(0, 2.9)), tete_b=.16 * e * s(1, 2.3), poids=.55 * e * s(2, 2.6), souffle=.50 * e * s(3, 2.6))
         if "s1" in kb: V.update(signe(t))
         for c, v in V.items():
             kb[c].value = v
-            if f >= GO - 2 or f <= 0: kb[c].keyframe_insert("value", frame=f)
+            if cle and (f >= GO - 2 or f <= 0): kb[c].keyframe_insert("value", frame=f)
 
 
 def animate(f):
-    x, y, z, cap, rou, tan = K.camera(f); C.location = (x, y, z); C.rotation_quaternion = Quaternion((0, 0, 1), cap) @ Quaternion((1, 0, 0), tan) @ Quaternion((0, 1, 0), rou); vie(f)
+    x, y, w, rot = K.camera(f); C.location = (*K.CIBLE, K.H_HELICO); C.rotation_quaternion = Quaternion((0, 0, 1), rot); C.data.lens = 36. * K.H_HELICO / w; vie(min(f, K.LAST + 1))
+
+
+def cadrer(sc, *_):
+    """le zoom et le décentrement de l'objectif, après chaque changement d'image : l'appareil ne bouge pas, reste à la verticale du dernier cadre, et l'on ne prend dans le champ que la partie voulue"""
+    f = sc.frame_current; x, y, w, rot = K.camera(f); dx, dy = x - K.CIBLE[0], y - K.CIBLE[1]; C.location = (*K.CIBLE, K.H_HELICO); C.rotation_quaternion = Quaternion((0, 0, 1), rot); C.data.lens = 36. * K.H_HELICO / w; c, s = math.cos(rot), math.sin(rot); C.data.shift_x, C.data.shift_y = (dx * c + dy * s) / w, (-dx * s + dy * c) / w
+    vie(K.instant(f), False); r = sc.render; r.use_border = f >= K.VIVES; r.use_crop_to_border = False
+    if r.use_border:                                                                      # seuls les gens qui bougent, et leurs ombres
+        h = w * r.resolution_y / r.resolution_x; a, b, e, g = K.FENETRE; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = max(0., (a - x) / w + .5), min(1., (b - x) / w + .5), max(0., (e - y) / h + .5), min(1., (g - y) / h + .5)
 
 
 # ------------------------------------------------------------------ calcul : couche du soleil d'abord (dans couches/), puis la couche du ciel par run()
-F_SOLEIL = 40; _c = [0.]
+F_SOLEIL = 52; _c = [0.]
 def _avant(*_): _c[0] = time.process_time()
 def _apres(*_): q = time.process_time() - _c[0]; print("INFO processeur %.1f s, soit %.1f s sur 4 coeurs libres ; memoire %.2f Go" % (q, q / 4, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576), flush=True)
 bpy.app.handlers.render_pre.append(_avant); bpy.app.handlers.render_post.append(_apres)
 
 
 def couche_soleil(out):
+    if S.camera.data.animation_data: S.camera.data.animation_data_clear()
+    S.camera.animation_data_clear(); bpy.app.handlers.frame_change_post.append(cadrer); S.cycles.use_animated_seed = False
+    for o in GENS: o.data.shape_keys.animation_data_clear()
     A = parse(); cd = os.path.join(out, "couches"); os.makedirs(cd, exist_ok=True); a, b = (int(q) for q in A.frames.split("-")) if A.frames else (0, 0); fr = [int(q) for q in A.still.split(",")] if A.still else list(range(a, b + 1, A.step)); spp = S.cycles.samples; S.cycles.samples = max(4, int(round(spp * .67))); fc.default_value = 0.; SOL_.hide_render = False
     for f in fr:
         p = os.path.join(cd, "%04d.exr" % f)
-        if f < F_SOLEIL or (os.path.exists(p) and not A.force and not A.still): continue
+        if (f < F_SOLEIL or (K.VUES[0] <= f < K.VIVES and K.camera(f)[2] > K.SOLEIL_DES)) or (os.path.exists(p) and not A.force and not A.still): continue
         S.frame_set(f); S.render.filepath = p[:-4] + "_part"
         with turn(): t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
         os.replace(p[:-4] + "_part.exr", p); print("IMAGE n7 %d, couche du soleil : %.1f s de calcul" % (f, t2 - t1), flush=True)

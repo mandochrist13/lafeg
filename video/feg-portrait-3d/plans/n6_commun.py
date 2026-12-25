@@ -10,7 +10,7 @@ IMPACTS = [t for _, t in PLAQUES]; N = len(PLAQUES)
 LOGO = {"TRANS'FORM": "transform", "SOLEO": "soleo", "MIKA SERVICES": "mika-services", "HOLDING ACK": "holding-ack"}
 # ---------------------------------------------------------------- mesures
 LARG, HAUT, EPAIS, PAS = .600, .0460, .010, .0463                     # plaque : largeur, hauteur, épaisseur ; pas d'empilement
-T_LARG, T_HAUT, T_EPAIS = .672, .140, .013                            # la bannière : plus large que les rails, qu'elle recouvre
+T_LARG, T_HAUT, T_EPAIS = .672, .146, .013                            # la bannière : plus large que les rails, qu'elle recouvre
 DOS = -.0045                                                          # dos des plaques dans la gorge
 FACE = DOS-EPAIS                                                      # face des plaques
 LEVRE = FACE-.0032                                                    # devant des rails
@@ -26,7 +26,7 @@ JOINT = .0022; RANGS = [(-.815, -.395), (-.395, .025), (.025, .445), (.445, .865
 COUPES = [(-2.0, -.95, .10, COIN), (-1.48, -.43, COIN), (-1.98, -.98, .09, COIN), (-1.52, -.50, COIN), (-2.0, -.95, .10, COIN)]
 PANNEAUX = [(a, b, z0, z1) for (z0, z1), c in zip(RANGS, COUPES) for a, b in zip(c, c[1:])]
 PIERRE = (-1.10, .63, -.42, .90)                                      # zone peinte (x0, x1, z0, z1)
-COULURES = [(-.305, -.028, .030, .20, .55), (.300, -.028, .030, .17, .50), (.02, -.028, .22, .10, .16)]+[(s*PATTE_X, z-.015, .012, l, f) for s, z, l, f in ((-1, .318, .17, .50), (1, .318, .13, .42), (-1, .060, .09, .42), (1, .060, .11, .48))]      # x, départ, largeur, longueur, force
+COULURES = []                                                         # rails d'inox : aucune coulure de rouille sur la pierre
 HUMIDE = (.01, .42)                                                   # la pierre fonce vers le trottoir : début, étendue
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
 def smooth(t): t = clamp(t); return t*t*t*(t*(6*t-15)+10)
@@ -77,11 +77,13 @@ def bas(k, t):
     """altitude du bas de la plaque k à l'instant t."""
     return Z[k]+chute(k, t)+sum(jeu(j, t) for j in range(k+1) if t > IMPACTS[j] and (j == k or t > IMPACTS[k]))
 def _h(i, j): x = math.sin(i*127.1+j*311.7+17.3)*43758.5453; return x-math.floor(x)      # hasard fixe 0..1
+TRAVERS = 3                                                          # GME : la plaque posée un peu de travers
 def h2(i, j): return 2*_h(i, j)-1
 def pose(k, t):
     """→ (dx, dy, z du bas, bascule autour de x, tour autour de z, roulis dans le plan) de la plaque k à l'instant t (m, radians)."""
     z = bas(k, t); g = k == 8; mm = .001; dg = math.pi/180
     dx, dy = h2(k, 1)*.35*mm, h2(k, 2)*.30*mm; tx, tz, ry = h2(k, 3)*.16*dg, h2(k, 4)*.05*dg, h2(k, 5)*.035*dg      # chacune posée avec son petit défaut
+    if k == TRAVERS: tx, ry, dx = .55*dg, .050*dg, .9*mm                # celle-là est un peu de travers
     if g: tx, tz, ry, dx, dy = .05*dg, -.02*dg, .012*dg, 0., 0.
     s = IMPACTS[k]-t
     if s > 0:                                                         # en l'air : elle ballotte dans son millimètre de jeu

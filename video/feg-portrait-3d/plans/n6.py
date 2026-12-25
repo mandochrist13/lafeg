@@ -1,4 +1,4 @@
-"""Plan n6 « Une seule bannière » : à l'entrée d'un immeuble, sur un mur de travertin au soleil d'après-midi, huit plaques de laiton gravées tombent l'une après l'autre dans deux rails de bronze et s'empilent ;
+"""Plan n6 « Une seule bannière » : à l'entrée d'un immeuble, sur un mur de travertin au soleil d'après-midi, huit plaques d'aluminium noir satiné à lettres blanches tombent l'une après l'autre dans deux rails d'inox et s'empilent ;
 une neuvième, plus large et plus haute, HOLDING ACK, s'abat au sommet et verrouille l'ensemble. (24 i/s, 153 images)
 Mesures, instants, chutes et caméra : n6_commun.py. Préparation, une fois : n6_logos.py, n6_gravures.py, n6_textures.py → lib/n6/."""
 import sys, os; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(H_, "..", "tools"), H_]
@@ -31,32 +31,25 @@ def image(nt, path, vec, data=True, ext="EXTEND"):
 def rvb(nt, c): n = node(nt, "ShaderNodeSeparateColor", {0: c}); return n.outputs[0], n.outputs[1], n.outputs[2]
 def bruit(nt, vec, ech, detail=3., **k): return node(nt, "ShaderNodeTexNoise", {"Vector": vec, "Scale": ech, "Detail": detail, **k}).outputs[0]
 
-# ---------------------------------------------------------------- laiton massif brossé : reflet étiré en travers des rayures (lobe net) et voile des micro-rayures et de l'oxyde (lobe large), qui prend le soleil et l'ombre du palmier
-AT = json.load(open(L6+"/laiton.json"))
-def laiton(nom="laiton", clair=(.900, .665, .225), sombre=(.290, .190, .070), atlas=True):
-    m = material(nom, clair, .25, 1.0); nt, N, L, p = tree(m); out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); geo = node(nt, "ShaderNodeNewGeometry"); pres = ramp(nt, node(nt, "ShaderNodeCameraData").outputs["View Distance"], 1.1, 2.6, 1., .35)
-    if atlas: P, V, D = rvb(nt, image(nt, L6+"/laiton.png", node(nt, "ShaderNodeUVMap", uv_map="UV").outputs[0]))
-    else: q = node(nt, "ShaderNodeTexCoord").outputs["Object"]; P, V, D = ramp(nt, bruit(nt, q, 90., 5.), .3, .8, .2, .8), bruit(nt, q, 300., 3.), bruit(nt, q, 900., 2.)
-    c = mixc(nt, ramp(nt, P, .05, .95, 0, 1), clair, sombre); L.new(c, p.inputs["Base Color"])
-    rug = math_(nt, "ADD", math_(nt, "MULTIPLY_ADD", math_(nt, "SUBTRACT", V, .5), E_("CONTRASTE", .50), E_("RUG", .185)), math_(nt, "MULTIPLY", P, .10)); L.new(node(nt, "ShaderNodeClamp", {0: rug, 1: .10, 2: .75}).outputs[0], p.inputs["Roughness"])
-    fc = ramp(nt, math_(nt, "ABSOLUTE", node(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["True Normal"]}).outputs[1]), .55, .8); tg = node(nt, "ShaderNodeCombineXYZ", {1: math_(nt, "SUBTRACT", 1., fc), 2: fc}).outputs[0]
-    p.inputs["Anisotropic"].default_value = E_("ANISO", .82); L.new(tg, p.inputs["Tangent"])
-    al = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; oc = node(nt, "ShaderNodeTexCoord").outputs["Object"]                                       # tôle jamais tout à fait plane : chaque plaque casse le reflet à sa façon
-    go = node(nt, "ShaderNodeTexNoise", {"Vector": node(nt, "ShaderNodeMapping", {0: oc, 3: (1., 0., .55)}).outputs[0], "W": math_(nt, "MULTIPLY", al, 91.), "Scale": 3.6, "Detail": 1.}, noise_dimensions="4D").outputs[0]
-    b0 = node(nt, "ShaderNodeBump", {"Height": go, "Distance": E_("GONDOLE", .0024), "Strength": 1.}); b = node(nt, "ShaderNodeBump", {"Height": D, "Distance": E_("RELIEF", .000014), "Strength": pres, "Normal": b0.outputs[0]}); L.new(b.outputs[0], p.inputs["Normal"])
-    v = node(nt, "ShaderNodeBsdfMetallic") if False else node(nt, "ShaderNodeBsdfAnisotropic", {"Color": mixc(nt, .15, c, (.62, .48, .26)), "Roughness": .52, "Normal": b.outputs[0]}, distribution="GGX")
-    dif = node(nt, "ShaderNodeBsdfDiffuse", {"Color": mixc(nt, .5, c, (.42, .31, .16)), "Roughness": .6, "Normal": b.outputs[0]})
-    m1 = node(nt, "ShaderNodeMixShader", {0: E_("VOILE", .15), 1: p.outputs[0], 2: v.outputs[0]}); m2 = node(nt, "ShaderNodeMixShader", {0: math_(nt, "MULTIPLY_ADD", P, .11, E_("OXYDE", .010)), 1: m1.outputs[0], 2: dif.outputs[0]}); L.new(m2.outputs[0], out.inputs["Surface"]); return m
-LAITON = laiton()
-def noir():
-    m = material("email_noir", (.005, .005, .005), .45, 0., Specular_IOR_Level=.35); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeTexCoord").outputs["Object"]; n = bruit(nt, q, 700., 4.); L.new(ramp(nt, n, .3, .7, .30, .60), p.inputs["Roughness"]); L.new(mixc(nt, ramp(nt, bruit(nt, q, 160., 5.), .5, .8), (.0045, .0042, .0040), (.018, .015, .011)), p.inputs["Base Color"]); return m
-NOIR = noir()
-def bronze(nom="bronze", c0=(.125, .080, .046), c1=(.045, .030, .020), usure=(.56, .38, .20)):
-    """bronze patiné, gras : sombre dans les creux, poli par le frottement sur les arêtes (attribut « bord »)."""
-    m = material(nom, c0, .4, 1.0); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; n1, n2 = bruit(nt, q, 130., 7.), bruit(nt, q, 520., 3.)
-    b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]; us = math_(nt, "MULTIPLY", ramp(nt, math_(nt, "MULTIPLY_ADD", n1, .9, math_(nt, "SUBTRACT", b, .55)), .30, .75), b); c = mixc(nt, ramp(nt, n1, .20, .85), c1, c0); L.new(mixc(nt, us, c, usure), p.inputs["Base Color"])
-    L.new(math_(nt, "ADD", ramp(nt, n1, .3, .7, .30, .52), math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n2, .5), .22)), p.inputs["Roughness"]); L.new(node(nt, "ShaderNodeBump", {"Height": n2, "Distance": .00006, "Strength": .8}).outputs[0], p.inputs["Normal"]); return m
-BRONZE = bronze(); VIS = material("vis_laiton", (.900, .660, .240), .15, 1.)                  # têtes de vis polies par le tournevis et le chiffon
+# ---------------------------------------------------------------- aluminium anodisé noir satiné, arêtes en métal nu, lettres d'émail blanc ; inox brossé pour les rails
+AT = json.load(open(L6+"/alu.json"))
+def alu_noir():
+    m = material("alu_noir", (.022, .023, .025), .40, E_("METAL", 1.)); nt, N, L, p = tree(m); P, V, D = rvb(nt, image(nt, L6+"/alu.png", node(nt, "ShaderNodeUVMap", uv_map="UV").outputs[0])); n = E_("NOIR", .050)
+    L.new(mixc(nt, math_(nt, "MULTIPLY", P, E_("POUDRE", .10)), (n*.84, n*1.0, n*1.24), (.50, .45, .38)), p.inputs["Base Color"]); L.new(math_(nt, "MULTIPLY", ramp(nt, P, .1, .7, 1., .4), E_("METAL", 1.)), p.inputs["Metallic"])
+    L.new(node(nt, "ShaderNodeClamp", {0: math_(nt, "MULTIPLY_ADD", math_(nt, "SUBTRACT", V, .5), .55, E_("RUG", .31)), 1: .12, 2: .8}).outputs[0], p.inputs["Roughness"])
+    fc = ramp(nt, math_(nt, "ABSOLUTE", node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[1]), .55, .8); p.inputs["Anisotropic"].default_value = E_("ANISO", .45); L.new(node(nt, "ShaderNodeCombineXYZ", {1: math_(nt, "SUBTRACT", 1., fc), 2: fc}).outputs[0], p.inputs["Tangent"])
+    go = node(nt, "ShaderNodeTexNoise", {"Vector": node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Object"], 3: (1., 0., .55)}).outputs[0], "W": math_(nt, "MULTIPLY", node(nt, "ShaderNodeObjectInfo").outputs["Random"], 91.), "Scale": 3.0, "Detail": 0.}, noise_dimensions="4D").outputs[0]
+    b0 = node(nt, "ShaderNodeBump", {"Height": go, "Distance": E_("GONDOLE", .0012), "Strength": 1.}); L.new(node(nt, "ShaderNodeBump", {"Height": D, "Distance": .000010, "Strength": .6, "Normal": b0.outputs[0]}).outputs[0], p.inputs["Normal"]); return m
+ALU = alu_noir(); NU = material("alu_nu", (.86, .86, .87), .24, 1.); OR = material("or_poli", (1., .70, .24), E_("RUG_OR", .30), 1.); NOIR = material("creux", (.006, .006, .006), .5, 0.)
+def blanc():
+    m = material("email_blanc", (.85, .84, .81), .42, 0.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeTexCoord").outputs["Object"]; L.new(mixc(nt, ramp(nt, bruit(nt, q, 90., 5.), .45, .8), (.86, .85, .82), (.74, .72, .67)), p.inputs["Base Color"]); L.new(ramp(nt, bruit(nt, q, 400., 3.), .3, .7, .34, .5), p.inputs["Roughness"]); return m
+BLANC = blanc()
+def inox(nom, axe):
+    """acier inoxydable brossé dans le sens de la longueur (axe : 0 = x, 2 = z)."""
+    m = material(nom, (.52, .57, .63), .25, 1.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; e = [1., 1., 1.]; e[axe] = .012; f = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: tuple(e)}).outputs[0], 2600., 2.); n1 = bruit(nt, q, 40., 5.); b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]
+    L.new(mixc(nt, b, (.52, .57, .63), (.80, .84, .90)), p.inputs["Base Color"]); L.new(math_(nt, "ADD", ramp(nt, f, .3, .7, .19, .25), ramp(nt, n1, .4, .8, 0., .06)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .55
+    L.new(node(nt, "ShaderNodeCombineXYZ", {2-axe: 1.}).outputs[0], p.inputs["Tangent"]); L.new(node(nt, "ShaderNodeBump", {"Height": f, "Distance": .000005, "Strength": .4}).outputs[0], p.inputs["Normal"]); return m
+INOX, INOX_H = inox("inox_v", 2), inox("inox_h", 0); VIS = material("vis_inox", (.66, .70, .76), .22, 1.)
 
 # ---------------------------------------------------------------- géométrie : contours extrudés, arêtes cassées, gravure en creux
 def decale(p, d):
@@ -83,9 +76,9 @@ class Solide:
             c0, s0, c1, s1 = math.cos(math.radians(t0)), -math.sin(math.radians(t0)), math.cos(math.radians(t1)), -math.sin(math.radians(t1)); mm = m[i] if isinstance(m, (list, tuple)) else m
             for j in range(n): k = (j+1) % n; a, b = na[j], nb[j]; s.face((r0+j, r0+k, r1+k, r1+j), [(a[0]*c0, s0, a[1]*c0), (b[0]*c0, s0, b[1]*c0), (b[0]*c1, s1, b[1]*c1), (a[0]*c1, s1, a[1]*c1)], mm, bord if bord and i else 0.)
         return R
-    def bloc(s, P, y0, y1, bis, m=0, nb=3, dos=True, trous=(), bordv=1.):
+    def bloc(s, P, y0, y1, bis, m=0, nb=3, dos=True, trous=(), bordv=1., nu=None):
         """prisme plein de contour P (direct) du dos y0 à la face y1 < y0, arêtes arrondies ; trous : contours (sens inverse) déjà posés dans la face, avec leur rang."""
-        niv = [(0., y0, 0.)]+[(bis*(1-math.cos(a)), y1+bis*(1-math.sin(a)), math.degrees(a)) for a in np.linspace(0, math.pi/2, nb+1)]; R = s.paroi(P, niv, m, bordv)
+        niv = [(0., y0, 0.)]+[(bis*(1-math.cos(a)), y1+bis*(1-math.sin(a)), math.degrees(a)) for a in np.linspace(0, math.pi/2, nb+1)]; R = s.paroi(P, niv, m if nu is None else [m]+[nu]*nb, bordv)
         s.plan([decale(P, bis)]+[t for t, _ in trous], [R[-1]]+[i for _, i in trous], -1, m)
         if dos: s.plan([P], [R[0]], 1, m)
     def grave(s, ext, trous, y1, prof, m, fond, bis=.00022, percees=()):
@@ -118,15 +111,15 @@ class Solide:
 GRAV = json.load(open(L6+"/gravures.json")); PL = []
 for k, g in enumerate(GRAV):
     ban = k == 8; l, h = (C6.T_LARG, C6.T_HAUT) if ban else (C6.LARG, C6.HAUT); ep = C6.T_EPAIS if ban else C6.EPAIS; s = Solide(); y1 = -ep/2; percees = []
-    for p in g["pieces"]: percees += s.grave(np.array(p["outer"]), [np.array(q) for q in p["trous"]], y1, .0010 if ban else .00075, 0, 1, .00030 if ban else .00020)
-    vx, vz, rv = (l/2-.0225, .045, .0050) if ban else (l/2-.0215, .0132, .0036)
+    for p in g["pieces"]:
+        P_ = np.array(p["outer"]); percees += s.grave(P_, [np.array(q) for q in p["trous"]], y1, .0010 if ban else .00075, 0, 3 if p["genre"] == "soleil" else 1, .00030 if ban else .00020)
+        if p["genre"] == "soleil": s.bloc(decale(P_, .00025), y1+.0010, y1-.0011, .0013, 5, 5, False)      # demi-soleil d'or poli, incrusté, à peine bombé
+    vx, vz, rv = (l/2-.0225, .048, .0050) if ban else (l/2-.0215, .0132, .0036)
     for sx in (-1, 1):
-        for sz in (-1, 1): c = cercle(rv+.0003, 30, sx*vx, sz*vz); percees += s.grave(c, [], y1, .0013, 0, 1, .00025); s.vis(sx*vx, sz*vz, rv, y1, 2, 1, rng.uniform(0, math.pi), .0009 if ban else .0007)
-    if ban:                                                           # filet gravé tout autour : c'est la plaque de la maison mère ; la face intérieure est percée par le logo et les vis
-        a, b = rect(l-.0165, h-.0165, .0030, 5), rect(l-.0190, h-.0190, .0020, 5); percees = s.grave(a, [b[::-1]], y1, .0007, 0, 1, .00018, percees)
-    s.bloc(rect(l, h, .0026 if ban else .0018), ep/2, y1, .0019 if ban else .0012, 0, 4, True, percees)
+        for sz in (-1, 1): c = cercle(rv+.0003, 30, sx*vx, sz*vz); percees += s.grave(c, [], y1, .0013, 0, 3, .00025); s.vis(sx*vx, sz*vz, rv, y1, 2, 3, rng.uniform(0, math.pi), .0009 if ban else .0007)
+    s.bloc(rect(l, h, .0026 if ban else .0018), ep/2, y1, .0021 if ban else .0014, 0, 4, True, percees, nu=4)      # chanfrein d'aluminium nu : la ligne claire
     y0, hpx = AT["rangs"][k]; f = lambda V, y0=y0, hpx=hpx, h=h: np.stack([V[:, 0]/AT["wm"]+.5, 1-(y0+np.clip((h/2-V[:, 2])*AT["metre"], .5, hpx-.5))/AT["haut"]], 1)
-    o = s.objet("plaque_%d" % k, [LAITON, NOIR, VIS], f); o.rotation_mode = "XYZ"; PL.append(o)
+    o = s.objet("plaque_%d" % k, [ALU, BLANC, VIS, NOIR, NU, OR], f); o.rotation_mode = "XYZ"; PL.append(o)
 def place(f):
     t = C6.sec(f)
     for k, o in enumerate(PL):
@@ -141,12 +134,12 @@ def profil(nom, pts, z0, z1, mat, bis=.0006):
     bm.to_mesh(me); bm.free(); me.materials.append(mat); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); o = link(bpy.data.objects.new(nom, me)); w = o.modifiers.new("n", "WEIGHTED_NORMAL"); w.keep_sharp = False; return o
 RI, RE, LV, DS = C6.RAIL_INT, C6.RAIL_EXT, C6.LEVRE, C6.DOS; FIXES = []
 for sx in (-1, 1):
-    U = [(RE, 0.), (RE, LV), (RI, LV), (RI, LV+.0026), (.3014, LV+.0026), (.3014, DS+.0014), (RI, DS+.0014), (RI, 0.)]; FIXES.append(profil("rail_%d" % sx, [(sx*x, y) for x, y in U], -.0005, 1.40, BRONZE))
+    U = [(RE, 0.), (RE, LV), (RI, LV), (RI, LV+.0026), (.3014, LV+.0026), (.3014, DS+.0014), (RI, DS+.0014), (RI, 0.)]; FIXES.append(profil("rail_%d" % sx, [(sx*x, y) for x, y in U], -.0005, 1.40, INOX))
     for z in C6.PATTES:
-        s = Solide(); a = rng.normal(0, .02); s.bloc(rect(.034, .030, .003, 5), 0., -.0042, .0007, 0); s.vis(0., 0., .0052, -.0042, 0, 0, rng.uniform(0, math.pi), .0016); o = s.objet("patte", [BRONZE, NOIR], loc=(sx*(C6.PATTE_X), 0, z+rng.normal(0, .0008))); o.rotation_euler[1] = a; FIXES.append(o)
+        s = Solide(); a = rng.normal(0, .02); s.bloc(rect(.034, .030, .003, 5), 0., -.0042, .0007, 0); s.vis(0., 0., .0052, -.0042, 0, 0, rng.uniform(0, math.pi), .0016); o = s.objet("patte", [INOX_H, NOIR], loc=(sx*(C6.PATTE_X), 0, z+rng.normal(0, .0008))); o.rotation_euler[1] = a; FIXES.append(o)
 bl, bh, bs = C6.BUTEE; s = Solide(); s.bloc(rect(2*bl, bh, .0025, 5), 0., -bs, .0014, 0, 4)
 for x in (-.285, -.004, .283): s.vis(x, -.0005, .0062, -bs, 0, 0, rng.uniform(0, math.pi), .0020)
-FIXES.append(s.objet("butee", [BRONZE, NOIR], loc=(0, 0, -bh/2)))
+FIXES.append(s.objet("butee", [INOX_H, NOIR], loc=(0, 0, -bh/2)))
 
 # ---------------------------------------------------------------- mur de travertin, en panneaux
 def pierre():
@@ -213,7 +206,7 @@ mp.inputs["Rotation"].default_value[0] = math.radians(-E_("BASCULE", 13.)); lp =
 bg = node(nt, "ShaderNodeBackground", {0: cl, 1: math_(nt, "ADD", math_(nt, "MULTIPLY", gl, E_("REFLET", 1.15)-E_("CIEL", .62)), E_("CIEL", .62))}); nt.links.new(bg.outputs[0], o_.inputs[0])
 def lueur():
     """éclat de soleil renvoyé par une vitre qui passe dans la rue : vu seulement en reflet."""
-    m = bpy.data.materials.new("eclat"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); u = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); d = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", u.outputs[0], .5)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .86, .62, 1), "Strength": math_(nt, "MULTIPLY", math_(nt, "POWER", ramp(nt, d, .0, .5, 1., 0.), 2.), E_("ECLAT", 11.))}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+    m = bpy.data.materials.new("eclat"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); u = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); d = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", u.outputs[0], .5)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .86, .62, 1), "Strength": math_(nt, "MULTIPLY", math_(nt, "POWER", ramp(nt, d, .0, .5, 1., 0.), 2.), E_("ECLAT", 14.))}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
 GL = mesh("eclat", [(-.42, 0, -1.6), (.42, 0, -1.6), (.42, 0, 2.6), (-.42, 0, 2.6)], [(0, 1, 2, 3)], lueur()); GL.visible_camera = GL.visible_diffuse = GL.visible_shadow = GL.visible_transmission = False
 
 # ---------------------------------------------------------------- mouvement

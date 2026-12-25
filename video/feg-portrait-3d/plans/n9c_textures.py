@@ -42,23 +42,22 @@ def mot(im, rng, x, y, n, h, v):
 
 
 def lignes(rng, W=210., H=297.):
-    """une page courante : titre, paragraphes ; de loin, du texte ; de près, des signes sans sens"""
-    im = np.zeros((int(H * E_), int(W * E_)), np.float32); ti = np.zeros_like(im); X0, X1 = 25., 185.; y = rng.uniform(28, 38); x = X0
-    for _ in range(int(rng.integers(3, 6))): x = mot(ti, rng, x, y, int(rng.integers(3, 10)), 3.9, .92) + 1.9
-    y += 5; cv2.rectangle(im, (int(X0 * E_), int(y * E_)), (int(X1 * E_), int(y * E_) + 1), .45, -1); y += 12
-    while y < 258:
-        n = int(rng.integers(3, 8))
+    """une feuille = une recommandation : un titre d'une ou deux lignes, un filet, deux ou trois paragraphes courts en gros corps ; de loin, du texte ; de près, des signes sans sens"""
+    im = np.zeros((int(H * E_), int(W * E_)), np.float32); ti = np.zeros_like(im); X0, X1 = 24., 186.; y = rng.uniform(36, 42)
+    for li in range(int(rng.integers(1, 3))):
+        x = X0; fin = X0 + (X1 - X0) * rng.uniform(.5, .95)
+        while x < fin - 12: x = mot(ti, rng, x, y, int(rng.integers(3, 9)), 7.0, 1.) + 3.6
+        y += 13.5
+    cv2.rectangle(im, (int(X0 * E_), int(y * E_)), (int(X1 * E_), int((y + .9) * E_)), .8, -1); y += 17
+    for _ in range(3):
+        n = int(rng.integers(3, 7))
         for li in range(n):
-            if y > 262: break
+            if y > 250: break
             fin = X1 if li < n - 1 else X0 + (X1 - X0) * rng.uniform(.25, .8); x = X0
-            while x < fin - 5: x = mot(im, rng, x, y, min(int(rng.integers(2, 11)), int((fin - x) / 1.45) + 1), 2.0, rng.uniform(.74, .84)) + 1.15
-            y += 5.6
-        y += 5.2
-        if rng.random() < .24 and y < 240:
-            x = X0; y += 2
-            for _ in range(int(rng.integers(2, 5))): x = mot(ti, rng, x, y, int(rng.integers(3, 9)), 2.7, .92) + 1.4
-            y += 7.5
-    return cv2.GaussianBlur(im, (0, 0), 1.0) + cv2.GaussianBlur(ti, (0, 0), 2.6)                       # adouci : on voit du texte, on ne peut rien lire
+            while x < fin - 9: x = mot(im, rng, x, y, min(int(rng.integers(2, 10)), int((fin - x) / 2.8) + 1), 3.8, .92) + 2.2
+            y += 9.6
+        y += 9.
+    return cv2.GaussianBlur(np.maximum(im, ti), (0, 0), 1.1) * 1.05
 
 
 NC, NL, CW, CH = 16, 17, 96, 48                                      # cases des numéros : 14 x 7 mm chacune

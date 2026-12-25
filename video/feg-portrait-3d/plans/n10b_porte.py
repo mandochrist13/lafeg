@@ -334,7 +334,7 @@ def construire(K, ouvert=88.0):
         if o.parent is None: o.parent = e
         for m in o.modifiers:
             if m.type == "SUBSURF" and o.name != "Tete": m.levels = m.render_levels = 0 if o.name in ("Veste", "Pantalon") else 1
-        if o.name.startswith("Lunettes_verres"): o.hide_render = True; e["verres"] = o.name
+        if o.name.startswith("Lunettes"): bpy.data.objects.remove(o)                    # on passe à côté de lui, tout contre : une branche ou un cercle de lunettes flou ferait une tache
     for n_ in ("H_Laine", "H_Laine_pantalon", "H_Laine_col"):
         m = bpy.data.materials.get(n_); q = principled(m).inputs["Base Color"]
         if q.links: h = nd(m.node_tree, "ShaderNodeHueSaturation", {"Color": q.links[0].from_socket}); h.inputs["Saturation"].default_value = .55; h.inputs["Value"].default_value = .52; m.node_tree.links.new(h.outputs[0], q)
@@ -343,7 +343,7 @@ def construire(K, ouvert=88.0):
     grain = nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeTexCoord").outputs["Object"], "Scale": 420.0, "Detail": 2.0}).outputs[0]; r = nd(t, "ShaderNodeValToRGB", {0: grain}); E_ = r.color_ramp.elements; E_[0].position, E_[0].color, E_[1].position, E_[1].color = .42, (.016, .014, .013, 1), .66, (.30, .29, .28, 1)
     mx = nd(t, "ShaderNodeMix", data_type="RGBA"); t.links.new(masque, mx.inputs[0]); src = q.inputs["Base Color"]
     if src.links: t.links.new(src.links[0].from_socket, mx.inputs[6])
-    t.links.new(r.outputs[0], mx.inputs[7]); t.links.new(mx.outputs[2], src); e.location = (0.0, -.95, Z0-.004)
+    t.links.new(r.outputs[0], mx.inputs[7]); t.links.new(mx.outputs[2], src); e.location = (K.LUI_X, K.LUI_Y, Z0-.004)
     # ---- lumière : le jour entre par la porte (le ciel), un reste de jour froid vient des hautes fenêtres du fond
     def sans(o, **k):
         for a, v in k.items(): setattr(o, "visible_" + a, v)

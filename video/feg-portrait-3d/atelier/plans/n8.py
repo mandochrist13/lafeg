@@ -3,7 +3,7 @@ Les pièces viennent des vraies cartes (plans/n8_prep.py → lib/n8_donnees). Ch
 import sys, os
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"), os.path.dirname(os.path.abspath(__file__))]
 from b3d import *
-import bmesh, numpy as np, n8_commun as C
+import bmesh, mathutils, numpy as np, n8_commun as C
 K, DON = C.K, LIB+"/n8_donnees"
 A = parse(); FR = [int(x) for x in A.still.split(",")] if A.still else list(range(int(A.frames.split("-")[0]), int(A.frames.split("-")[1])+1)) if A.frames else [1]; VU = sorted(os.environ["N8_VUES"]) if os.environ.get("N8_VUES") else sorted({C.vue(f) for f in FR})
 S = reset(); rng = np.random.default_rng(80)
@@ -46,7 +46,7 @@ def fil(nom, aid, size=.42, teinte=(1, 1, 1), rug=(.40, .20), uv=False, vernis=.
     if tranche:
         nz = ma(nt, "ABSOLUTE", nd(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["True Normal"]}).outputs[2]); cote = rampe(nt, nz, .60, .25); z = nd(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["Position"]}).outputs[2]; xy = nd(nt, "ShaderNodeVectorMath", {0: geo.outputs["Position"], 1: (260, 260, 1400)}, operation="MULTIPLY").outputs[0]
         if tranche == "brule": b = mel(nt, rampe(nt, bruit(nt, xy, 1.0, 3.0), .32, .72), (.020, .010, .006), (.16, .075, .034))
-        elif tranche == "plis": b = mel(nt, rampe(nt, ma(nt, "PINGPONG", ma(nt, "MULTIPLY", z, 1/.00046), 1.0), .40, .60), (.20, .105, .05), (.46, .29, .16))
+        elif tranche == "plis": b = mel(nt, rampe(nt, ma(nt, "PINGPONG", ma(nt, "MULTIPLY", z, 1/.00046), 1.0), .40, .60), (.26, .165, .090), (.66, .51, .34))
         else: b = mel(nt, rampe(nt, ma(nt, "FRACT", ma(nt, "MULTIPLY", z, 1/.00042)), .0, .22), mel(nt, 1.0, c, (.42, .34, .27), "MULTIPLY"), c)
         c = mel(nt, cote, c, b); ru = ma(nt, "ADD", ru, ma(nt, "MULTIPLY", cote, .18))
     nt.links.new(c, p.inputs["Base Color"]); nt.links.new(ru, p.inputs["Roughness"]); nt.links.new(no, p.inputs["Normal"])
@@ -70,16 +70,17 @@ def resine(nom, amp=.00010, ech=60.0, rug=.035, col=(.0035, .0090, .0130)):
     m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = ma(nt, "ADD", bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 2: (0, 0, .5), 3: (1, .42, 1)}).outputs[0], ech, 2.0, .45, .4), ma(nt, "MULTIPLY", bruit(nt, q, ech*3.7, 1.5, .5), .16)); p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rug; p.inputs["IOR"].default_value = 1.50; nt.links.new(relief(nt, b, amp), p.inputs["Normal"]); return m
 M = {}
 def matieres():
-    ply = lambda n, t: fil(n, "plywood", .34, t, (.46, .16), tranche="plis", pore=.25, grain=1.3, sature=.88); rue = lambda n: fil(n, "ash_veneer", .50, (.64, .60, .56), (.48, .16), tranche="plis", pore=.7)
-    M.update(socle=rue("socle"), marche=rue("marche"), quai=rue("quai"), sol0=ply("sol0", (.86, .95, 1.10)), sol1=ply("sol1", (.97, 1.06, 1.22)), sol2=ply("sol2", (1.08, 1.17, 1.32)),
-             nu=fil("nu", "ash_veneer", .60, (.60, .54, .49), (.46, .16), tranche="plis", pore=.7, feuille=.21),
-             erable=fil("erable", "white_maple_veneer", .45, (1.0, .97, .92), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .84, .72), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), vert=fil("vert", "ash_veneer", .40, (.25, .35, .20), (.50, .2), tranche="lame", pore=.6),
-             resine=resine("resine", .00006, 90.0), laiton=laiton("laiton"), laiton2=brosse("laiton2"), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, .97, .92), (.36, .18), uv=True, vernis=.10, tranche="lame", grain=.8, pore=.26),
-             b0=fil("b0", "white_maple_veneer", .42, (.80, .71, .60), uv=True, pore=.25), b2=fil("b2", "okoume_veneer", .42, (.74, .74, .72), uv=True, pore=.6, sature=.9), b4=fil("b4", "cherry_veneer", .42, (.60, .57, .56), uv=True, pore=.35, sature=.9), b1=bout("b1", (.40, .29, .19), (.24, .155, .09)), b3=bout("b3", (.31, .19, .12), (.17, .095, .056)), b5=bout("b5", (.28, .165, .095), (.15, .078, .042)))
-def perle(nom, clair, sombre, rug=.45):
-    """bille tournée : cernes autour de l'axe."""
-    m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; r = nd(nt, "ShaderNodeObjectInfo").outputs["Random"]; o = nd(nt, "ShaderNodeVectorMath", {0: q, 1: nd(nt, "ShaderNodeCombineXYZ", {0: ma(nt, "MULTIPLY", r, 9.0), 1: ma(nt, "MULTIPLY", r, 3.0), 2: ma(nt, "MULTIPLY", r, 17.0)}).outputs[0]}, operation="ADD").outputs[0]
-    w = nd(nt, "ShaderNodeTexWave", {"Vector": o, "Scale": 1.1, "Distortion": 3.0, "Detail": 2.0, "Detail Scale": .7}, wave_type="RINGS", rings_direction="X", wave_profile="SAW").outputs[1]; c = mel(nt, ma(nt, "MULTIPLY", w, .8), clair, sombre); c = nd(nt, "ShaderNodeHueSaturation", {"Hue": ma(nt, "ADD", .485, ma(nt, "MULTIPLY", r, .03)), "Value": ma(nt, "ADD", .72, ma(nt, "MULTIPLY", r, .52)), "Color": c}).outputs[0]; nt.links.new(c, p.inputs["Base Color"]); p.inputs["Roughness"].default_value = rug; return m
+    sol = lambda n, t: fil(n, "ash_veneer", .44, t, (.46, .16), tranche="plis", pore=.75, grain=1.3, feuille=.19); rue = lambda n: fil(n, "ash_veneer", .50, (.78, .82, .88), (.48, .16), tranche="plis", pore=.7)
+    M.update(socle=rue("socle"), marche=rue("marche"), quai=rue("quai"), sol0=sol("sol0", (1.06, 1.30, 1.40)), sol1=sol("sol1", (1.14, 1.39, 1.50)), sol2=sol("sol2", (1.21, 1.48, 1.59)),
+             nu=fil("nu", "ash_veneer", .60, (.92, 1.11, 1.20), (.46, .16), tranche="plis", pore=.7, feuille=.21), blanc=fil("blanc", "white_maple_veneer", .45, (1.08, 1.14, 1.28), (.50, .18), tranche="lame", grain=.8, pore=.15),
+             erable=fil("erable", "white_maple_veneer", .45, (1.0, 1.0, 1.02), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .86, .76), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), vert=fil("vert", "ash_veneer", .40, (.40, .60, .44), (.55, .2), tranche="lame", pore=.6),
+             resine=resine("resine", .00006, 90.0), resine2=resine("resine2", .00016, 170.0, .04, (.006, .022, .030)), laiton=laiton("laiton"), laiton2=brosse("laiton2"), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, 1.0, 1.0), (.36, .18), uv=True, vernis=.10, tranche="lame", grain=.8, pore=.26),
+             b0=fil("b0", "white_maple_veneer", .42, (.86, .84, .82), uv=True, pore=.35), b2=fil("b2", "ash_veneer", .42, (1.22, 1.40, 1.46), uv=True, pore=.7), b4=fil("b4", "white_maple_veneer", .42, (.70, .60, .50), uv=True, pore=.5), b1=bout("b1", (.58, .47, .33), (.40, .30, .19)), b3=bout("b3", (.50, .39, .27), (.33, .235, .145)), b5=bout("b5", (.44, .31, .20), (.29, .185, .11)))
+def lichen(nom, a, b):
+    """lichen séché et teint : mat, ton inégal d'une touffe à l'autre et dans la touffe."""
+    m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; r = nd(nt, "ShaderNodeObjectInfo").outputs["Random"]; t = nd(nt, "ShaderNodeSeparateXYZ", {0: nd(nt, "ShaderNodeAttribute", attribute_name="ton").outputs["Vector"]})
+    c = mel(nt, rampe(nt, bruit(nt, q, 2.6, 3.0, .6), .34, .66), a, b); c = nd(nt, "ShaderNodeHueSaturation", {"Hue": ma(nt, "ADD", .475, ma(nt, "MULTIPLY", r, .05)), "Saturation": ma(nt, "ADD", .75, ma(nt, "MULTIPLY", r, .4)), "Value": ma(nt, "MULTIPLY", t.outputs[0], ma(nt, "ADD", .74, ma(nt, "MULTIPLY", r, .5))), "Color": c}).outputs[0]
+    nt.links.new(c, p.inputs["Base Color"]); p.inputs["Roughness"].default_value = .95; p.inputs["Specular IOR Level"].default_value = .15; return m
 # ================================================================ pièces
 def plaque(d, o):
     cu = bpy.data.curves.new("pl", "CURVE"); cu.dimensions = "2D"; cu.fill_mode = "BOTH"; h = (d["z1"]-d["z0"])*K; b = min(d["b"]*K, h*.42); cu.extrude = h/2-b; cu.bevel_depth = b; cu.bevel_resolution = 1; cu.offset = -b
@@ -133,23 +134,32 @@ def joint(nom, obs):
         m = o.data.materials[0]; mats += [] if m in mats else [m]; k = mats.index(m); a = len(bm.faces); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
         for f in bm.faces[a:]: f.material_index = k
     bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; return bpy.data.objects.new(nom, me)
-POSES = {"b": [((-58, -58), (-226, -96), 7), ((-70, -78), (-262, -132), 14)]}                   # crayon et réglet : aucune bille dessous
-def loin(T, nom):
-    k = np.ones(len(T), bool)
-    for a, b, R in POSES.get(nom, ()): a, b = np.array(a, float), np.array(b, float); t = np.clip(((T[:, :2]-a)@(b-a))/((b-a)@(b-a)), 0, 1); k &= np.hypot(*(T[:, :2]-a-t[:, None]*(b-a)).T) > R+T[:, 3]
-    return T[k]
-def arbres(z, o, nom):
-    """billes de bois tourné, piquées sur une tige de laiton."""
-    T = loin(z["arbres"], nom)
+def touffe(k, mat, n=520):
+    """houppier de lichen : des lobes inégaux couverts de brins et de miettes ; rayon 1, posé sur sa tige."""
+    r = np.random.default_rng(100+k); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0); B = np.array([v.co for v in bm.verts]); Fa = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free()
+    nl = int(r.integers(5, 9)); lo = r.normal(0, 1, (nl, 3)); lo /= np.linalg.norm(lo, axis=1)[:, None]; lo = lo*r.uniform(.25, .62, (nl, 1))*[1, 1, .80]; rl = r.uniform(.28, .52, nl); i = r.choice(nl, n, p=rl**2/(rl**2).sum()); d = r.normal(0, 1, (n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; P = lo[i]+d*rl[i][:, None]*r.uniform(.62, 1.08, (n, 1))
+    V, L, T = [], [], []
+    for j in range(n):
+        a = d[j]; u = np.cross(a, [.3, .5, .8]); u /= np.linalg.norm(u); w = np.cross(a, u); s_ = .062*math.exp(r.normal(0, .38)); q = B*(1+r.normal(0, .30, (len(B), 1))); V.append(P[j]+s_*(q[:, :1]*u+q[:, 1:2]*w*r.uniform(.6, 1.2)+q[:, 2:]*a*r.uniform(1.0, 2.3))); L.append(Fa+j*len(B)); T.append(np.tile([(.62+.45*min(1, max(0, (P[j, 2]+.7)/1.3)))*r.uniform(.8, 1.2), 1, 1], (len(Fa), 1)))
+    V = np.concatenate(V); V[:, 2] += 1.12; L = np.concatenate(L); return maille("touffe", V, L.ravel(), np.arange(0, L.size, 3), None, [mat], None, None, np.concatenate(T))
+def ramure(k):
+    """arbre à nu : fil de laiton torsadé dont les brins s'ouvrent."""
+    r = np.random.default_rng(300+k); T = [("t", (0, 0, -.5), (0, 0, .75), .075, 7)]
+    for a in np.arange(9)*2.4+r.random():
+        e = r.uniform(.35, 1.05); p0 = Vector((0, 0, r.uniform(.45, .80))); p1 = p0+Vector((math.cos(a)*math.sin(e), math.sin(a)*math.sin(e), math.cos(e)))*r.uniform(.45, .65); T.append(("t", tuple(p0), tuple(p1), .038, 5))
+        for g in (-.45, .5): b = a+g; e2 = e+r.uniform(-.3, .3); T.append(("t", tuple(p1), tuple(p1+Vector((math.cos(b)*math.sin(e2), math.sin(b)*math.sin(e2), math.cos(e2)))*r.uniform(.4, .75)), .024, 5))
+    return bmo("ramure", M["laiton"], *T, lisse=True)
+def arbres(z, o, nom, garde=1.0):
+    """houppiers de lichen piqués sur une tige de laiton, tailles et verts variés, quelques-uns à nu ; garde : part des emplacements plantés."""
+    T = z["arbres"]
     if not len(T): return
-    q = C.PLAQUES[nom]; c, s_ = math.cos(math.radians(q["cap"])), math.sin(math.radians(q["cap"])); dx, dy = T[:, 0]*K-q["c"][0], T[:, 1]*K-q["c"][1]; T = T[(np.abs(dx*c-dy*s_) > q["L"]/2+.004) | (np.abs(dx*s_+dy*c+.004) > q["l"]/2+.008)]
-    for t in (0, 1):
-        q = T[T[:, 4] == t]
-        if not len(q): continue
-        cs = [((.20, .27, .10), (.10, .15, .05)), ((.27, .31, .13), (.15, .18, .06)), ((.62, .47, .29), (.42, .28, .15))] if t == 0 else [((.36, .235, .135), (.20, .115, .06)), ((.24, .20, .10), (.13, .11, .05)), ((.46, .32, .19), (.28, .17, .09))]; obs = []
-        for i, (a, b) in enumerate(cs):
-            m = perle("perle%s%d%d" % (nom, t, i), a, b); obs.append(joint("arbre", [bmo("p", m, ("s", (0, 0, 1.18), 1.0, .90+.07*i), lisse=True), bmo("t", M["laiton"], ("t", (0, 0, -.5), (0, 0, .4), .10, 8), lisse=True)]))
-        n = len(q); r = np.random.default_rng(n); P = np.c_[q[:, 0]*K+o[0], q[:, 1]*K+o[1], q[:, 2]*K]; scatter("arb%s%d" % (nom, t), obs, P, np.c_[r.normal(0, .05, (n, 2)), r.random(n)*6.28], q[:, 3]*K*r.uniform(.9, 1.1, n), r.choice(3, n, p=(.52, .36, .12) if t == 0 else (.5, .22, .28)))
+    r = np.random.default_rng(21); T = T[r.random(len(T)) < (garde(T) if callable(garde) else garde)]; q = C.PLAQUES[nom]; c, s_ = math.cos(math.radians(q["cap"])), math.sin(math.radians(q["cap"])); dx, dy = T[:, 0]*K-q["c"][0], T[:, 1]*K-q["c"][1]; lo, av = np.abs(dx*c-dy*s_), dx*s_+dy*c; T = T[(lo > q["L"]/2+.006) | (av > .016) | (av < -.16)]
+    V = [((.190, .270, .100), (.105, .160, .055)), ((.310, .350, .130), (.180, .220, .070)), ((.440, .470, .290), (.290, .330, .180)), ((.330, .270, .095), (.190, .165, .055))]; obs = []
+    for i, (a, b) in enumerate(V):
+        m = lichen("lichen%d" % i, a, b); tige = bmo("t", M["laiton"], ("t", (0, 0, -.5), (0, 0, .75), .07, 7), lisse=True)
+        for k in range(2):
+            h = touffe(i*2+k, m); ti = tige.copy(); ti.data = tige.data.copy(); me = h.data; n0, l0, p0 = len(me.vertices), len(me.loops), len(me.polygons); bm = bmesh.new(); bm.from_mesh(me); a0 = len(bm.faces); bm.from_mesh(ti.data); bm.faces.ensure_lookup_table(); [setattr(f_, "material_index", 1) for f_ in bm.faces[a0:]]; bm.to_mesh(me); bm.free(); me.materials.append(M["laiton"]); obs.append(h)
+    obs += [ramure(k) for k in range(2)]; n = len(T); pk = r.choice(10, n, p=(.16, .16, .15, .15, .10, .10, .05, .05, .04, .04)); sc = T[:, 3]*K*np.exp(r.normal(.06, .26, n)); scatter("arb"+nom, obs, np.c_[T[:, 0]*K+o[0], T[:, 1]*K+o[1], T[:, 2]*K], np.c_[r.normal(0, .08, (n, 2)), r.random(n)*6.28], np.c_[sc*r.uniform(.85, 1.15, n), sc*r.uniform(.85, 1.15, n), sc*r.uniform(.85, 1.2, n)], pk); print("INFO arbres", nom, n)
 def autos(z, o, nom):
     q = z["autos"]
     if not len(q): return
@@ -203,7 +213,7 @@ def cartouche(v):
 # ================================================================ lumière : la fenêtre au crépuscule, puis la lampe
 def lampe(v, loc, cible, E, ray=.026, ouv=95, doux=.75, coul=(1.0, .81, .59)):
     l = bpy.data.lights.new("lampe_"+v, "SPOT"); l.color = coul; l.shadow_soft_size = ray; l.spot_size = math.radians(ouv); l.spot_blend = doux; l.energy = E; o = link(bpy.data.objects.new("lampe_"+v, l)); x, y = C.SITE[v]; loc = Vector((loc[0]+x, loc[1]+y, loc[2])); o.location = loc; o.rotation_euler = (Vector((cible[0]+x, cible[1]+y, cible[2]))-loc).to_track_quat("-Z", "Y").to_euler(); return o
-def fenetre(v, loc, cible, w, h, E, coul=(.26, .46, 1.0), reflet=True):
+def fenetre(v, loc, cible, w, h, E, coul=(.28, .54, 1.0), reflet=True):
     x, y = C.SITE[v]; o = area((loc[0]+x, loc[1]+y, loc[2]), (cible[0]+x, cible[1]+y, cible[2]), w, E, coul, "fenetre_"+v, size_y=h); o.visible_glossy = reflet; return o
 def carte(nom, loc, cible, w, h, L, coul=(1, 1, 1), droite=(1, 0, 0)):
     """panneau qui n'existe que dans les reflets des métaux et des vernis ; L : luminance ; droite : sens de la largeur."""
@@ -215,7 +225,7 @@ def eclat(v, f, L, L2, dev, coul=(1.0, .90, .76), w=.11):
     carte("eclat_"+v, P+o+d*.85+dr*dev, P+o, w, .7, L, coul, dr); carte("fond_"+v, P+o+d*.95+dr*dev*.5, P+o, .8, .9, L2, coul, dr)
 def plafond(v, E0, E1, L=.10):
     """rebonds du plafond clair de l'atelier : bleu de la fenêtre, chaud de la lampe ; dans les reflets, un plafond sombre (L)."""
-    x, y = C.SITE[v]; O = [area((x, y, 1.9), (x, y, 0), 2.4, E0, (.30, .48, 1.0), "plafond_"+v)]
+    x, y = C.SITE[v]; O = [area((x, y, 1.9), (x, y, 0), 2.4, E0, (.32, .56, 1.0), "plafond_"+v)]
     if E1: O.append(area((x-.3, y-.2, 1.88), (x, y, 0), 1.6, E1, (1.0, .80, .60), "rebond_"+v))
     for o in O: o.visible_glossy = False
     if L: carte("plafond_reflet_"+v, (x, y, 2.0), (x, y, 0), 2.6, 2.6, L, (.52, .70, 1.0))
@@ -225,38 +235,39 @@ def charge(v): return json.load(open(DON+"/%s.json" % v)), np.load(DON+"/%s.npz"
 matieres(); FOND = monde()
 # ================================================================ A
 def vue_a():
-    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a"); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
-    cartouche("a"); fenetre("a", (1.27, .80, .80), (0, 0, 0), 1.5, 1.1, 13.0); plafond("a", 4.0, 3.0); lampe("a", (-.15, .20, .40), (.006, -.012, 0), 15.0, ouv=46, doux=1.0); eclat("a", 15, .80, .20, -.05)
-PORTEE = 20.0                                                              # demi-longueur de la dernière travée (m réels)
+    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a", lambda T: np.where(T[:, 4] == 0, .52, .34)); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
+    cartouche("a"); fenetre("a", (1.27, .80, .80), (0, 0, 0), 1.5, 1.1, 8.0); plafond("a", 2.2, 1.0); lampe("a", (-.15, .20, .40), (.006, -.002, 0), 18.0, ouv=40, doux=1.0); eclat("a", 15, .80, .20, -.05)
+PILES = (17.5, 35.5, 57.5, 90.0, 122.5)                                     # dix rangées, de part et d'autre du milieu ; culées à 158 m
+PORTEE = PILES[0]                                                          # demi-longueur de la travée du milieu (m réels)
 PROFIL = lambda w, e, c=.10: [(-w+c, -e), (w-c, -e), (w, -e+c), (w, -c), (w-c, 0), (-w+c, 0), (-w, -c), (-w, -e+c)]
 def garde(w): return [[(a-.16, -.25), (a+.16, -.25), (a+.16, .85), (a+.11, .90), (a-.11, .90), (a-.16, .85)] for a in (-(w-.02), w-.02)]
+TERRE = PROFIL(.34, .75, .06)
 def ouvrage(P, r, o):
-    w, e = r["w"]/2, r["e"]; balaye("tablier", P, PROFIL(w, e), M["rail"], o); [balaye("parapet", P, g, M["laiton"], o) for g in garde(w)]
+    w, e = r["w"]/2, r["e"]; balaye("tablier", P, PROFIL(w, e), M["rail"], o); [balaye("parapet", P, g, M["laiton"], o) for g in garde(w)]; Q = P.copy(); Q[:, 2] += .74; balaye("terre-plein", Q, TERRE, M["rail"], o)
+def passerelle(u, A, o):
+    """passerelle piétonne au-dessus de la rampe et des contre-allées ; une tour d'ascenseur et un escalier à chaque bout."""
+    ex, ey = A["ex"], A["ey"]; c = ex*u; H = float(np.interp(u, A["u"], A["z"]))+6.6; P = np.array([(*(c+ey*v), H) for v in np.linspace(-29, 29, 13)]); balaye("passerelle", P, PROFIL(1.7, .8), M["rail"], o); [balaye("garde-corps", P, g, M["laiton"], o) for g in garde(1.7)]; a = math.atan2(ex[1], ex[0])
+    for sg in (-1, 1):
+        t = bmo("tour", M["rail"], ("b", (0, sg*31.4, (H+4.4)/2), (4.4, 4.4, H+4.4), .14)); poseuv(t, 1.0); v = bmo("vitrage", M["laiton"], ("b", (0, sg*31.4, H+4.5), (4.9, 4.9, .35), .05), *[("t", (x, sg*13.2, 0), (x, sg*13.2, H-.7), .28, 8) for x in (-1.0, 1.0)]); n = 16; e = bmo("escalier", M["rail"], *[("b", (3.4+i*.95, sg*29.6, (H-.3)*(1-(i+.5)/n)), (1.0, 2.4, .42), 0) for i in range(n)]); poseuv(e, 1.0)
+        for ob in (t, v, e): ob.data.transform(Matrix.Diagonal((K, K, K, 1))); ob.location = (c[0]*K+o[0], c[1]*K+o[1], .6*K); ob.rotation_euler[2] = a; link(ob)
 def vue_b():
-    o = C.SITE["b"]; d, z = charge("b"); z = {k: z[k] for k in z.files}; ax = np.load(DON+"/b_axe.npz"); axe = np.c_[ax["axe"], ax["z"]]; s0 = np.r_[0, np.cumsum(np.hypot(*np.diff(axe[:, :2], axis=0).T))]; u0 = s0[int(np.argmin(np.hypot(*axe[:, :2].T)))]; [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "b")
-    P1 = np.array(d["rubans"][1]["p"]); c0 = P1[int(np.argmin(np.hypot(*(P1[:, :2]-axe[int(np.argmin(np.hypot(*axe[:, :2].T))), :2]).T)))]; q = z["autos"]; z["autos"] = q[~((q[:, 2] > 5) & (np.hypot(q[:, 0]-c0[0], q[:, 1]-c0[1]) < PORTEE+4))]; q = z["mats"]; z["mats"] = q[np.hypot(q[:, 0], q[:, 1]) > 12]; autos(z, o, "b"); lampadaires(z, o, "b"); q = z["marques"]; c_ = q.mean(1); z["marques"] = q[~((c_[:, 2] > 5) & (np.hypot(c_[:, 0]-c0[0], c_[:, 1]-c0[1]) < PORTEE+1.6))]; marques(z, o); sciure(o, (20, -40), 170, 1100, .6)
-    balaye("terre-plein", axe, PROFIL(.24, .7, .05), M["laiton"], o, bouts=False)
-    for k, r in enumerate(d["rubans"]):
-        P, w, e = np.array(r["p"]), r["w"]/2, r["e"]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-        if k == 1:                                                          # la travée du milieu manque : c'est elle qu'on vient poser
-            sc = s[int(np.argmin(np.hypot(P[:, 0]-c0[0], P[:, 1]-c0[1])))]; a, b = sc-PORTEE, sc+PORTEE; at = lambda x: np.array([np.interp(x, s, P[:, i]) for i in range(3)]); ouvrage(np.vstack([P[s < a-.01], at(a)]), r, o); ouvrage(np.vstack([at(b), P[s > b+.01]]), r, o); piece(at(sc), at(b)-at(a), r, o); t0 = a
-        else: ouvrage(P, r, o); t0 = s[int(np.argmin(np.hypot(P[:, 0]-c0[0], P[:, 1]-c0[1])))]-PORTEE if k == 0 else 10.5
-        bas = P[:, 2]-e < (3.0 if r["pil"] == 1 else 2.2)                   # culées pleines là où l'ouvrage est bas
-        for seg in np.split(np.arange(len(P)), np.where(np.diff(bas.astype(int)) != 0)[0]+1):
-            if bas[seg[0]] and len(seg) > 2: V = P[seg].copy(); V[:, 2] += .02-e; mur(V, w-.55, o)
-        pas = PORTEE if r["pil"] == 1 else 21.0; t = t0 % pas
-        while t < s[-1]:
-            i = min(int(np.searchsorted(s, t)), len(P)-2); p = np.array([np.interp(t, s, P[:, m]) for m in range(3)]); h = p[2]-e
-            if not bas[i] and abs(p[0]+4) > 7.5: pile(p, P[i+1]-P[i], h, w, r["pil"], o)
-            t += pas
-    crayon(o, (-58, -58), (-226, -96), .6); reglet(o, (-70, -78), (-262, -132), .7); cartouche("b"); brucelles()
-    fenetre("b", (-.42, 1.55, .72), (0, 0, 0), 1.5, 1.1, 18.0); plafond("b", 5.0, 2.0); lampe("b", (-.37, -.20, .33), (-.085, -.055, 0), 24.0, ouv=56, doux=1.0); eclat("b", 50, .60, .17, -.09)
+    o = C.SITE["b"]; d, z = charge("b"); z = {k: z[k] for k in z.files}; A = np.load(DON+"/b_axe.npz"); u, axe, ex = A["u"], np.c_[A["axe"], A["z"]], A["ex"]; [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "b"); palmiers(np.load(DON+"/b_palmiers.npy"), o)
+    au = lambda q: (q[..., 0]*ex[0]+q[..., 1]*ex[1]); haut = lambda q: q[..., 2] > 4; q = z["autos"]; z["autos"] = q[~(haut(q) & (np.abs(au(q)) < PORTEE+3))]; q = z["mats"]; z["mats"] = q[~(haut(q) & (np.abs(au(q)) < PORTEE+1))]; autos(z, o, "b"); lampadaires(z, o, "b"); q = z["marques"]; c_ = q.mean(1); z["marques"] = q[~(haut(c_) & (np.abs(au(c_)) < PORTEE+1.8))]; marques(z, o); sciure(o, (20, -40), 170, 1100, .6)
+    r = d["rubans"][0]; P = np.array(r["p"]); s = au(P[:, :2]); w, e = r["w"]/2, r["e"]; at = lambda x: np.array([np.interp(x, s, P[:, i]) for i in range(3)])
+    ouvrage(np.vstack([P[s < -PORTEE-.01], at(-PORTEE)]), r, o); ouvrage(np.vstack([at(PORTEE), P[s > PORTEE+.01]]), r, o); piece(at(0), at(PORTEE)-at(-PORTEE), r, o)      # la travée du milieu manque : c'est elle qu'on vient poser
+    for sg in (-1, 1): V = P[(s*sg >= 157) & (s*sg < 304)].copy(); V[:, 2] += .02-e; k = V[:, 2] > .75; mur(V[k], w-.35, o); [balaye("bandeau", np.c_[P[(s*sg >= 157) & (s*sg < 290)][:, :2]+A["ey"]*q_*(w-.30), P[(s*sg >= 157) & (s*sg < 290)][:, 2]-e], [(-.12, -.45), (.12, -.45), (.12, 0), (-.12, 0)], M["blanc"], o) for q_ in (-1, 1)]
+    for x in PILES:
+        for sg in (-1, 1): p = at(sg*x); pile(p, ex, p[2]-e, w, 1, o)
+    [passerelle(x, A, o) for x in (-214, 214)]
+    crayon(o, (45, 108), (150, 206), 2.2); reglet(o, (74, 96), (196, 204), 2.3); cartouche("b"); brucelles()
+    fenetre("b", (-.42, 1.55, .72), (0, 0, 0), 1.5, 1.1, 10.0); plafond("b", 2.8, .6); lampe("b", (-.37, -.20, .33), (-.060, -.030, 0), 32.0, ouv=50, doux=1.0); eclat("b", 50, .60, .17, -.09)
 GESTE = {}
 def piece(p, d, r, o):
     """la dernière travée : tablier d'érable, garde-corps de laiton ; repère : milieu de la chaussée, x le long de l'ouvrage."""
     a = math.atan2(d[1], d[0]); L = PORTEE-.22; X = np.array([(x, 0, 0) for x in np.linspace(-L, L, 9)]); w, e = r["w"]/2, r["e"]; t = balaye("travee", X, PROFIL(w, e), M["rail"], (0, 0))
     for g in garde(w): q = balaye("parapet_travee", X, g, M["laiton"], (0, 0)); q.parent = t
-    q = quads("marques_travee", np.array([[(x, -.085, .012), (x+3, -.085, .012), (x+3, .085, .012), (x, .085, .012)] for x in (-17.5, -9.5, -1.5, 6.5, 14.5)])*K, M["brulure"]); link(q); q.parent = t
+    Q = X.copy(); Q[:, 2] += .74; q = balaye("terre-plein_travee", Q, TERRE, M["rail"], (0, 0)); q.parent = t
+    q = quads("marques_travee", np.array([[(x, v-.085, .012), (x+3, v-.085, .012), (x+3, v+.085, .012), (x, v+.085, .012)] for v in (-5.1, 5.1) for x in (-14.5, -6.5, 1.5, 9.5)])*K, M["brulure"]); link(q); q.parent = t
     t.rotation_mode = "QUATERNION"; GESTE.update(piece=t, base=Matrix.Translation((p[0]*K+o[0], p[1]*K+o[1], p[2]*K)) @ Matrix.Rotation(a, 4, "Z"), w=w)
 def axes():
     """repère de la pince dans celui de la travée : écartement, largeur, axe (de la pointe au talon)."""
@@ -285,7 +296,8 @@ def mur(V, w, o):
     for i in range(n-1): F += [(i, i+1, n+i+1, n+i), (2*n+i+1, 2*n+i, 3*n+i, 3*n+i+1)]; U += [(s[i], G[i, 2]), (s[i+1], G[i+1, 2]), (s[i+1], .3), (s[i], .3), (s[i+1], D[i+1, 2]), (s[i], D[i, 2]), (s[i], .3), (s[i+1], .3)]
     F += [(0, n, 3*n, 2*n), (n-1, 2*n+n-1, 3*n+n-1, n+n-1)]; U += [(0, 0), (0, 1), (1, 1), (1, 0)]*2; L = np.array(F).ravel(); ob = link(maille("culee", X*K, L, np.arange(0, len(L), 4), None, [M["rail"]], None, U, np.tile([.93, 1, .5], (len(F), 1)))); ob.location = (*o, 0)
 def pile(p, d, h, w, typ, o):
-    a = math.atan2(d[1], d[0]); pc = [("b", (0, 0, h-.45), (1.5, w*1.55, .9), .10)]; f = [("t", (0, y, .1), (0, y, h-.4), .52, 14) for y in ((-w*.50, w*.50) if typ == 1 else (0,))]; c = bmo("chevetre", M["rail"], *pc); poseuv(c, 1.0); t = bmo("futs", M["laiton"], *f, lisse=False)
+    """une rangée : chevêtre d'érable sur quatre fûts tournés."""
+    a = math.atan2(d[1], d[0]); c = bmo("chevetre", M["rail"], ("b", (0, 0, h-.62), (1.7, w*1.80, 1.24), .12), ("b", (0, 0, .75), (2.2, w*1.62, .5), .08)); poseuv(c, 1.0); t = bmo("futs", M["rail"], *[("t", (0, y*w, .4), (0, y*w, h-1.1), .62, 18) for y in (-.72, -.24, .24, .72)]); poseuv(t, 1.0, (.90, 1, .5))
     for ob in (c, t): ob.data.transform(Matrix.Diagonal((K, K, K, 1))); ob.location = (p[0]*K+o[0], p[1]*K+o[1], 0); ob.rotation_euler[2] = a; link(ob)
 # ================================================================ C
 def resine_mer(o):
@@ -342,22 +354,54 @@ def pirogue(p, cap, lg, o):
     F += [tuple(range(m))[::-1], tuple((n-1)*m+j for j in range(m))]; ob = mesh("pirogue", [tuple(c*K for c in v) for v in V], F, fil("noyer", "black_walnut_veneer_01", .12, (.62, .46, .36), (.35, .2)), True); b = bmo("bancs", M["rail"], *[("b", (x, 0, .62), (.34, 1.02, .10), .02) for x in (-2.6, -.4, 2.2)], ("t", (3.4, 0, .1), (3.4, 0, 2.5), .05, 6)); poseuv(b, 1.0); b.data.transform(Matrix.Diagonal((K, K, K, 1))); fe = bmo("fanal", material("fanal", (1, .7, .4), .3, 0.0, Emission_Color=(1.0, .60, .27, 1), Emission_Strength=26.0), ("s", (3.4, 0, 2.62), .17, 1.0), lisse=True); fe.data.transform(Matrix.Diagonal((K, K, K, 1)))
     for q in (ob, b, fe): q.location = (p[0]*K+o[0], p[1]*K+o[1], 0); q.rotation_euler[2] = math.radians(cap); 
     link(b); link(fe)
+def pierres(n, graine, mat, sub=4):
+    """blocs de granit cassés : quelques plans de coupe francs sur une forme inégale."""
+    r = np.random.default_rng(graine); O = []
+    for i in range(n):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=.5); N = r.normal(0, 1, (11, 3)); N /= np.linalg.norm(N, axis=1)[:, None]; d = r.uniform(.27, .44, 11); e = r.uniform(.8, 1.35, 3)
+        for v in bm.verts:
+            p = np.array(v.co)
+            for a, b in zip(N, d): p = p-a*max(0, p@a-b)
+            q = Vector(p*e); v.co = q+mathutils.noise.noise_vector(q*5+Vector((i*7, 0, 0)))*.030+mathutils.noise.noise_vector(q*17+Vector((0, i*5, 0)))*.010
+        me = bpy.data.meshes.new("granit"); bm.to_mesh(me); bm.free(); me.materials.append(mat); O.append(bpy.data.objects.new("granit", me))
+    return O
+def patine(mat, t):
+    """la même matière, teinte par t."""
+    m = mat.copy(); nt = m.node_tree; p = principled(m); l = p.inputs["Base Color"].links[0]; c = mel(nt, 1.0, l.from_socket, t, "MULTIPLY"); nt.links.new(c, p.inputs["Base Color"]); return m
+def rivage(o):
+    """petite maquette de détail au 1/200, posée devant la ville : enrochements de granit, escalier, promenade, gazon, cocotiers de laiton, bancs, jeu, voitures. Repère : mètres réels, x le long du rivage (bout droit = 25), y vers la terre."""
+    q = C.DETAIL; E = 5*K; ca = math.radians(q["cap"]); W = Matrix.Translation((q["c"][0]+o[0], q["c"][1]+o[1], 0)) @ Matrix.Rotation(-ca, 4, "Z") @ Matrix.Translation((-25*E, 0, 0)); S_ = W @ Matrix.Diagonal((E, E, E, 1)); r = np.random.default_rng(31); xs = np.linspace(-25, 25, 41); riv = lambda x: 5.9+.45*np.sin(x*.21+1.0)+.25*np.sin(x*.55)
+    def pl(P, z0, z1, m, b=.03):                                            # plaque découpée : contour en mètres réels, cotes en mètres réels
+        ob = plaque(dict(a=[[(x*5, y*5) for x, y in P]], z0=z0*5, z1=z1*5, b=b*5, m=m, fil=0.0), (0, 0)); ob.matrix_world = W @ Matrix.Translation((0, 0, (z0+z1)/2*E)); return ob
+    def ps(ob, bois=False): (poseuv(ob, .2) if bois else None); ob.matrix_world = S_; link(ob); return ob
+    ruban = lambda a, b: [(x, riv(x)+a) for x in xs]+[(x, riv(x)+b) for x in xs[::-1]]
+    pl([(-25, 0), (25, 0), (25, 20), (-25, 20)], 0, 1.9, "sol0", .06); pl([(-24.9, .1), (24.9, .1), *[(x, riv(x)+.6) for x in xs[::-1]]], 1.9, 2.25, "resine2", .05); pl([(x, riv(x)) for x in xs]+[(25, 20), (-25, 20)], 1.9, 4.45, "sol1", .05)
+    pl(ruban(.15, .42), 4.45, 4.86, "blanc", .04); pl(ruban(.42, 3.45), 4.45, 4.62, "blanc", .02); pl(ruban(3.45, 3.56), 4.45, 4.72, "laiton", .01); pl(ruban(3.6, 8.4), 4.45, 4.66, "vert", .03); pl([(x, riv(x)+8.6) for x in xs]+[(24.9, 19.9), (-24.9, 19.9)], 4.45, 4.58, "erable2", .02)
+    J = [[(x-.03, riv(x)+.45, 4.632), (x+.03, riv(x)+.45, 4.632), (x+.03, riv(x)+3.42, 4.632), (x-.03, riv(x)+3.42, 4.632)] for x in np.arange(-24, 25, 1.5)]+[[(x-.05, 15.1, 4.592), (x+.05, 15.1, 4.592), (x+.05, 19.6, 4.592), (x-.05, 19.6, 4.592)] for x in np.arange(-22, 25, 2.7)]; ps(quads("joints", np.array(J), M["brulure"]))
+    xe = 12.2; ye = float(riv(xe)); ps(bmo("escalier", M["rail"], *[("b", (xe, ye+.25-.42*i, (4.62-.34*i+1.9)/2), (3.4, .43, 4.62-.34*i-1.9), .015) for i in range(7)], *[("b", (xe+a*1.85, ye-1.2, 3.1), (.28, 3.2, 2.4), .03) for a in (-1, 1)]), True); pl([(xe-3.4, ye-4.4), (xe+3.6, ye-4.2), (xe+3.0, ye-1.4), (xe-2.8, ye-1.2)], 2.2, 2.36, "erable2", .05)
+    pm = pbr("granit", "rock_surface", 1.3, "Object", 1.3, tint=(1.6, 1.64, 1.68), blend=.3); g = pierres(9, 5, pm); P, Z = [], []
+    for ligne, (dy, z, t) in enumerate(((-3.7, 2.35, 1.35), (-2.75, 2.75, 1.7), (-1.85, 3.25, 1.8), (-1.0, 3.8, 1.75), (-.25, 4.25, 1.35))):
+        for x in np.arange(-24.3, 24.6, t*.92):
+            x += r.normal(0, .16)+ligne*.4; y = float(riv(x))+dy+r.normal(0, .16)
+            if abs(x-xe) < 2.3+.45*(dy < -2) or abs(x) > 24.6: continue
+            P.append(S_ @ Vector((x, y, z+r.normal(0, .10)))); Z.append(t*r.uniform(.82, 1.22)*E)
+    scatter("enrochements", g, np.array(P), r.random((len(P), 3))*6.28, np.array(Z))
+    PA = [(x+r.normal(0, .5), float(riv(x))+y+r.normal(0, .2), 4.6, h, r.uniform(3, 11), r.uniform(150, 330)) for x, y, h in ((-19, 4.4, 10), (-11, 7.6, 11.5), (-5.5, 4.3, 9.4), (.8, 7.4, 11.8), (5.4, 4.4, 9.8), (10.6, 7.2, 11.0), (16.6, 4.5, 9.0), (19.6, 7.6, 10.4))]
+    n0 = len(bpy.context.scene.collection.objects); palmiers(PA, (0, 0)); [setattr(ob, "matrix_world", W @ Matrix.Scale(5.0, 4)) for ob in list(bpy.context.scene.collection.objects)[n0:]]
+    for x in (-16, -8, 2.8, 8.2, 18.2): y = float(riv(x))+3.05; ps(bmo("banc", M["rail"], ("b", (x, y, 5.06), (1.9, .46, .09), .015), ("b", (x, y+.24, 5.36), (1.9, .07, .42), .015)), True); ps(bmo("pieds", M["laiton"], *[("b", (x+a, y, 4.82), (.08, .40, .42), .01) for a in (-.7, .7)]))
+    x, y = 14.6, float(riv(14.6))+6.0; ps(bmo("jeu", M["laiton"], *[("t", (x+a, y+b, 4.6), (x+a, y, 7.0), .055, 8) for a in (-1.5, 1.5) for b in (-.8, .8)], ("t", (x-1.6, y, 7.0), (x+1.6, y, 7.0), .055, 8), *[("t", (x+a, y, 7.0), (x+a, y-.1, 5.25), .022, 5) for a in (-.95, -.45, .45, .95)])); ps(bmo("sieges", M["b4"], *[("b", (x+a, y-.1, 5.22), (.6, .26, .06), .01) for a in (-.7, .7)]), True)
+    for i, x in enumerate(np.arange(-20.65, 24, 2.7)):
+        if r.random() < .62: a = bmo("voiture", M["b4"] if i % 3 else M["laiton"], ("b", (0, 0, .58), (4.2, 1.74, .72), .16), ("b", (-.15, 0, 1.17), (2.35, 1.52, .56), .15, .74), *[("t", (u_, -.90, .33), (u_, .90, .33), .33, 14) for u_ in (-1.3, 1.35)]); poseuv(a, .2); a.matrix_world = S_ @ Matrix.Translation((x, 17.4+r.normal(0, .15), 4.58)) @ Matrix.Rotation(math.pi/2+r.normal(0, .03), 4, "Z"); link(a)
 def vue_c():
-    a_ = math.radians(C.P4_CAP); o = C.SITE["c"]; d, z = charge("c"); P = json.load(open(DON+"/c_plus.json")); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "c"); autos(z, o, "c"); lampadaires(z, o, "c"); [ossature(c, o) for c in P["chantiers"]]; [grue(g, o) for g in np.load(LIB+"/p4_donnees/semis.npz")["grues"]]; palmiers(np.load(DON+"/c_palmiers.npy"), o); pirogue(*C.PIROGUE, o)
+    a_ = math.radians(C.P4_CAP); o = C.SITE["c"]; d, z = charge("c"); P = json.load(open(DON+"/c_plus.json")); M0 = dict(M); M.update({k: patine(M[k], (.70, .58, .46)) for k in ("sol0", "sol1", "sol2", "quai", "marche", "b0", "b1", "b2", "b3", "b4", "b5", "erable")}); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "c", lambda T: np.where(np.hypot(T[:, 0]+790, T[:, 1]-470) < 700, .45, .8)); autos(z, o, "c"); lampadaires(z, o, "c"); [ossature(c, o) for c in P["chantiers"]]; [grue(g, o) for g in np.load(LIB+"/p4_donnees/semis.npz")["grues"]]; palmiers(np.load(DON+"/c_palmiers.npy"), o); pirogue(*C.PIROGUE, o)
     mesh("mer", [tuple(Vector(C.P4_P0[:2]+(0,))+Vector((math.sin(a_), math.cos(a_), 0))*x+Vector((math.cos(a_), -math.sin(a_), 0))*y) for x, y in ((-1.5, -4), (-1.5, 4), (2.735, 4), (2.735, -4))], [(0, 1, 2, 3)], resine_mer(o)).location = (*o, 0)
-    R = np.load(DON+"/c_rochers.npy"); r = np.random.default_rng(9); g = []; pm = pbr("pierre", "rock_surface", .02, "Object", .6, tint=(.62, .58, .54))
-    for i in range(6):
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.5)
-        for v in bm.verts: k = v.co.normalized(); v.co *= 1+.22*math.sin(7*k.x+i*2.1)*math.cos(5*k.y+i)+.16*math.sin(9*k.z+3*i); v.co.z *= .72
-        me = bpy.data.meshes.new("pierre"); bm.to_mesh(me); bm.free(); me.materials.append(pm); g.append(bpy.data.objects.new("pierre", me))
-    n = len(R); scatter("rochers", g, np.c_[R[:, 0]*K+o[0], R[:, 1]*K+o[1], R[:, 2]*K], r.random((n, 3))*6.28, R[:, 3]*K*r.uniform(.8, 1.3, n))
-    cartouche("c"); fenetre_c(o); fenetre("c", (.55, -.45, .75), (-.25, .25, 0), 1.5, .9, 14.0, (.34, .52, 1.0), False); fenetre("c", (-1.25, 1.0, .55), (-.45, .35, 0), 1.2, .9, 3.0, (.42, .58, 1.0), False); plafond("c", 14.0, 0, 0); eclat("c", 80, .42, .16, -.03, (1.0, .95, .88)); LUEUR.append((lampe("c", (-.06, .50, .33), (-.31, .39, 0), 7.5), 7.5))
+    M.update(M0); rivage(o); cartouche("c"); fenetre_c(o); fenetre("c", (.55, -.45, .75), (-.25, .25, 0), 1.5, .9, 14.0, (.34, .52, 1.0), False); fenetre("c", (-1.25, 1.0, .55), (-.45, .35, 0), 1.2, .9, 3.0, (.42, .58, 1.0), False); plafond("c", 14.0, 0, 0); eclat("c", 80, .42, .16, -.03, (1.0, .95, .88)); LUEUR.append((lampe("c", (-.06, .50, .33), (-.31, .39, 0), 9.5), 9.5)); LUEUR.append((lampe("c", (-.62, 1.02, .36), (-.520, .490, .02), 5.0, ouv=34, doux=1.0), 5.0))
 LUEUR = []                                                                 # la lampe restée loin à gauche : elle s'éteint d'elle-même pendant la descente
 def fenetre_c(o):
     """au bout de la table : baguette de noyer, puis les montants de la fenêtre (très flous), devant le ciel du plan 4."""
     a = math.radians(C.P4_CAP); av, dr = Vector((math.sin(a), math.cos(a), 0)), Vector((math.cos(a), -math.sin(a), 0)); p0 = Vector((C.P4_P0[0]+o[0], C.P4_P0[1]+o[1], 0)); rz = math.atan2(dr.y, dr.x); m = material("montant", (.020, .021, .024), .5)
     for d, l, L, h, z in ((2.74, .03, 7.0, .0108, .0054), (2.95, .06, 7.0, .05, -.035)): b = box("baguette", (L, l, h), tuple(p0+av*d+Vector((0, 0, z))), M["socle"], .002); b.rotation_euler[2] = rz
-    for x in (-1.17, 1.21): b = box("montant", (.050, .045, 3.0), tuple(p0+av*3.0+dr*x+Vector((0, 0, 1.45))), m, .003); b.rotation_euler[2] = rz
+    for x in (1.21,): b = box("montant", (.050, .045, 3.0), tuple(p0+av*3.0+dr*x+Vector((0, 0, 1.45))), m, .003); b.rotation_euler[2] = rz
 for v in VU: globals()["vue_"+v]()
 # ================================================================ caméra et image
 cam = camera(85, 8.0, clip=(.004, 60))                                      # le ciel de la fenêtre est calculé par Cycles : les silhouettes floues restent propres
@@ -367,4 +411,4 @@ def animate(f):
     geste(f)
     for l, E in LUEUR: l.data.energy = E*C.lueur(f); l.data.keyframe_insert("energy", frame=f)
     FOND.inputs[1].default_value = 1.0 if v == "c" else .25; FOND.inputs[1].keyframe_insert("default_value", frame=f)
-run("n8", C.LAST, animate, [cam]+([GESTE["piece"]]+[ob for _, ob in GESTE["bras"]] if GESTE else []), blur=.5 if len(VU) == 1 else 0.0, bounces=(5, 3, 3, 1, 4), clamp_indirect=4.0)
+run("n8", C.LAST, animate, [cam]+([GESTE["piece"]]+[ob for _, ob in GESTE["bras"]] if GESTE else []), blur=.5 if len(VU) == 1 or os.environ.get("N8_FLOU") else 0.0, bounces=(5, 3, 3, 1, 4), clamp_indirect=4.0)

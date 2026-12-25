@@ -8,11 +8,12 @@ import numpy as np
 RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); DON = os.path.join(RACINE, "lib", "n10b")
 LAST, FPS, FOC, CAPTEUR = 153, 24.0, 24.0, 36.0
 B = 12.6                                                            # demi-largeur de la plage
-Y0, Z0, V0 = -118.0, 52.0, 7.5                                      # départ : recul côté mer, hauteur, vitesse
-LUI = 2.4                                                           # il est à 2,4 m devant la caméra à la première image
-X_PORTE, Y_FACE, Z_SEUIL = -.66, Y0+LUI+.95+2.70, Z0-1.95           # axe de la porte, face extérieure de la muraille, seuil (repère du monde)
-OUV = .60                                                           # ouverture de la passe « porte » : lui très flou, la porte un peu
-F_PORTE = 16                                                        # dernière image où la porte peut se voir
+Y0, Z0, V0 = -145.0, 46.0, 5.6                                      # départ : recul côté mer, hauteur, vitesse
+D0, OEIL = 4.9, 2.10                                                # à l'image 1 : distance de l'appareil au bord extérieur du seuil, hauteur au-dessus des dalles (le bord du seuil reste sous la mer : les trois bandes se voient dès la porte)
+LUI_X, LUI_Y = -.17, .30                                            # lui, dans le repère de p2.py : un peu à gauche de l'axe, dans l'épaisseur de la muraille
+X_PORTE, Y_FACE, Z_SEUIL = -.72, Y0+D0, Z0-OEIL                     # axe de la porte, face extérieure de la muraille, seuil (repère du monde)
+OUV = .46                                                           # ouverture de la passe « porte » : lui très flou, la porte un peu
+F_PORTE = 17                                                        # dernière image où la porte peut se voir
 EL, AZ = math.radians(47.0), math.radians(160.0)                    # soleil : de côté, en haut à gauche de l'image finale
 SUN = np.array([math.cos(EL)*math.cos(AZ), math.cos(EL)*math.sin(AZ), math.sin(EL)])
 CIEL_ROT = 165.8                                                    # le soleil du ciel photographié tombe à l'azimut AZ
@@ -43,7 +44,7 @@ def seconde(f): return (f-1)/FPS
 def bouge(t, k, w): return math.sin(t*w+k)+.5*math.sin(t*w*2.17+2.3*k)+.25*math.sin(t*w*4.31+5.1*k)
 def etat(f):
     """position, assiette, écart de cap, roulis (radians) à l'image f (réelle). L'assiette fait monter le milieu de la plage dans l'image, sans retour, jusqu'au centre."""
-    t = seconde(f); y = Y0+course(t, V0, (.25, 1.75), (2.5, 4.52), -Y0); z = Z0+course(t, 0.0, (.45, 2.10), (2.7, 4.60), 120.0-Z0, .5); s = .56*(1-doux((t-.30)/4.15))
+    t = seconde(f); y = Y0+course(t, V0, (.12, 1.75), (2.35, 4.52), -Y0); z = Z0+course(t, 0.0, (.42, 2.10), (2.7, 4.60), 120.0-Z0, .5); s = .44*(1-doux((t-.30)/4.15))
     ass = -(math.atan2(z, -y)-math.atan(s*TV)); k = 1-doux((t-3.0)/1.45)
     p = np.array([0.0, y, z])+np.array([bouge(t, .7, 1.9)*1.3, bouge(t, 3.9, 1.6), bouge(t, 5.2, 1.3)])*.05*(.25*min(1, t/.4)+.75*doux((t-.5)/.9))*(.25+.75*k)
     return p, min(ass+math.radians(.10)*k*bouge(t, 2.7, 2.6), math.radians(-5)), math.radians(.13)*(k+.10)*bouge(t, 1.0, 2.3), math.radians(.42)*k*bouge(t, 6.3, 1.7)

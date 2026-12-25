@@ -27,11 +27,11 @@ def peinture_usee(nom, couleur, aid="rusty_metal_04", taille=1.0, usure=.5, sale
     pale = mixc(nt, ramp(nt, bruit(nt, o, 1.1, 5.), .35, .7), couleur, tuple(min(1, c*1.5+.03) for c in couleur)); L.new(mixc(nt, ecl, pale, mixc(nt, .5, r, (.12, .045, .02))), p.inputs["Base Color"])
     L.new(node(nt, "ShaderNodeMix", {0: ecl, 2: math_(nt, "ADD", ramp(nt, bruit(nt, o, 7., 6.), .3, .7, -.08, .14), brillant), 3: .85}).outputs[0], p.inputs["Roughness"]); relief(m, math_(nt, "SUBTRACT", 1., ecl), .0006); relief(m, image(nt, carte(aid, "disp"), v, boite=.25), rel*.4)
     return salir(m, sale, dessus, bas, tourne=tourne, graine=graine)
-def caoutchouc():
-    m = material("gomme", (.022, .020, .019), .78, Specular_IOR_Level=.38); nt, N, L, p = arbre(m); o = obj(nt); q = sep(nt, o); r = math_(nt, "SQRT", math_(nt, "ADD", math_(nt, "MULTIPLY", q[1], q[1]), math_(nt, "MULTIPLY", q[2], q[2]))); creux = lire_attr(nt, "creux")
+def caoutchouc(nom="gomme", poudre=1.):
+    m = material(nom, (.022, .020, .019), .78, Specular_IOR_Level=.38 if poudre == 1 else 0.); nt, N, L, p = arbre(m); o = obj(nt); q = sep(nt, o); r = math_(nt, "SQRT", math_(nt, "ADD", math_(nt, "MULTIPLY", q[1], q[1]), math_(nt, "MULTIPLY", q[2], q[2]))); creux = lire_attr(nt, "creux")
     n1, n2, n3 = bruit(nt, o, 5.5, 8., .5, .64), bruit(nt, o, 38., 5.), bruit(nt, o, 160., 3.)
     # poussière : dans les creux, en cerne près de la jante, à l'épaule ; frottée sur les reliefs
-    f = math_(nt, "ADD", math_(nt, "MULTIPLY", creux, .85), math_(nt, "MULTIPLY", ramp(nt, n1, .42, .72, doux=True), .50)); f = math_(nt, "ADD", f, math_(nt, "MULTIPLY", ramp(nt, r, .47, .515), ramp(nt, n1, .3, .6, .10, .55))); f = math_(nt, "ADD", f, math_(nt, "MULTIPLY", ramp(nt, r, .315, .275), .40)); f = math_(nt, "MULTIPLY", f, ramp(nt, n2, .25, .62, .55, 1.05)); f = math_(nt, "MINIMUM", f, .93)
+    f = math_(nt, "ADD", math_(nt, "MULTIPLY", creux, .85), math_(nt, "MULTIPLY", ramp(nt, n1, .42, .72, doux=True), .27)); f = math_(nt, "ADD", f, math_(nt, "MULTIPLY", ramp(nt, r, .44, .515), ramp(nt, n1, .3, .6, .16, .60))); f = math_(nt, "ADD", f, math_(nt, "MULTIPLY", ramp(nt, r, .345, .275), .48)); f = math_(nt, "MULTIPLY", f, ramp(nt, n2, .25, .62, .55, 1.05)); f = math_(nt, "MULTIPLY", math_(nt, "MINIMUM", f, .93), poudre)
     c = mixc(nt, ramp(nt, n2, .3, .7), LAT, tuple(v*1.5 for v in LAT)); gomme = mixc(nt, ramp(nt, n1, .4, .7), (.017, .016, .016), (.042, .038, .035)); L.new(mixc(nt, f, gomme, c), p.inputs["Base Color"]); L.new(ramp(nt, f, 0, .8, .60, .95), p.inputs["Roughness"])
     return relief(relief(m, n3, .0008, .8), n2, .0016, .8)
 def terre_seche(nom="boue"):
@@ -51,9 +51,16 @@ def futs():
     nm = node(nt, "ShaderNodeNormalMap", {"Color": image(nt, D+"/barrel_03_nor_gl_2k.exr", uv), "Strength": 1.}); L.new(nm.outputs[0], p.inputs["Normal"]); relief(m, n2, .0010, .5)
     return salir(m, .30, .62, (0., .5, .45), taille=4.)
 def bouteille(nom):
-    m = material("bouteille_"+nom, rough=.45); nt, N, L, p = arbre(m); uv = node(nt, "ShaderNodeTexCoord").outputs["UV"]; D = os.path.join(LIB, "model", "propane_tank", "textures"); L.new(image(nt, N3+"/bouteille_%s.png" % nom, uv, False), p.inputs["Base Color"])
-    L.new(ramp(nt, image(nt, D+"/propane_tank_rough_2k.exr", uv), 0, 1, .18, .95), p.inputs["Roughness"]); L.new(image(nt, D+"/propane_tank_metal_2k.exr", uv), p.inputs["Metallic"]); L.new(node(nt, "ShaderNodeNormalMap", {"Color": image(nt, D+"/propane_tank_nor_gl_2k.exr", uv)}).outputs[0], p.inputs["Normal"])
-    return salir(m, .40, .55, (0., .35, .55), taille=5.)
+    """bouteille de gaz fatiguée : peinture passée et farinée par plaques, rouille au pied, à l'épaule et dans les chocs, coulures, poussière ; chaque bouteille a son décalage et sa teinte."""
+    m = material("bouteille_"+nom, rough=.55, Specular_IOR_Level=.35); nt, N, L, p = arbre(m); uv = node(nt, "ShaderNodeTexCoord").outputs["UV"]; D = os.path.join(LIB, "model", "propane_tank", "textures"); o = obj(nt); z = sep(nt, o)[2]
+    rnd = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; dec = math_(nt, "MULTIPLY", rnd, 23.); ov = node(nt, "ShaderNodeVectorMath", {0: o, 1: node(nt, "ShaderNodeCombineXYZ", {0: dec, 1: dec, 2: dec}).outputs[0]}, operation="ADD").outputs[0]; n1, n2, n3 = bruit(nt, ov, 5., 8., .5, .66), bruit(nt, ov, 26., 7., .3, .68), bruit(nt, ov, 2.6, 5.)
+    c = image(nt, N3+"/bouteille_%s.png" % nom, uv, False); k = ramp(nt, math_(nt, "MULTIPLY_ADD", n3, .55, math_(nt, "MULTIPLY", rnd, .45)), .25, .75, .55, 1.02); c = mixc(nt, 1., c, node(nt, "ShaderNodeCombineColor", {0: k, 1: k, 2: k}).outputs[0], "MULTIPLY")
+    c = mixc(nt, ramp(nt, n1, .36, .70, .22, .62), c, {"bleu": (.085, .115, .140), "vert": (.090, .115, .080), "orange": (.300, .125, .040)}[nom])                          # peinture farinée, moins vive
+    zone = math_(nt, "ADD", ramp(nt, z, .13, .02, 0, .17), ramp(nt, z, .37, .47, 0, .10)); t = math_(nt, "ADD", math_(nt, "ADD", math_(nt, "MULTIPLY", n1, .55), math_(nt, "MULTIPLY", n2, .45)), zone); rou = ramp(nt, t, .575, .63)
+    r = image(nt, carte("rusty_metal_05", "diff"), ech(nt, ov, 2.2), False, boite=.25); c = mixc(nt, math_(nt, "MULTIPLY", ramp(nt, t, .53, .58), .55), c, (.055, .030, .018)); c = mixc(nt, rou, c, r)
+    ang = node(nt, "ShaderNodeMath", {0: sep(nt, o)[0], 1: sep(nt, o)[1]}, operation="ARCTAN2").outputs[0]; vc = node(nt, "ShaderNodeCombineXYZ", {0: math_(nt, "ADD", math_(nt, "MULTIPLY", ang, 4.), dec), 1: math_(nt, "MULTIPLY", z, .9), 2: 0.}).outputs[0]; cou = math_(nt, "MULTIPLY", ramp(nt, bruit(nt, vc, 1.3, 3., .5), .57, .70, doux=True), ramp(nt, z, .08, .42, .15, 1.)); c = mixc(nt, math_(nt, "MULTIPLY", cou, .60), c, (.045, .022, .012)); lien(nt, c, p.inputs["Base Color"])
+    rg = ramp(nt, image(nt, D+"/propane_tank_rough_2k.exr", uv), 0, 1, .40, .98); lien(nt, node(nt, "ShaderNodeMix", {0: rou, 2: rg, 3: .9}).outputs[0], p.inputs["Roughness"]); L.new(math_(nt, "MULTIPLY", image(nt, D+"/propane_tank_metal_2k.exr", uv), .6), p.inputs["Metallic"]); L.new(node(nt, "ShaderNodeNormalMap", {"Color": image(nt, D+"/propane_tank_nor_gl_2k.exr", uv)}).outputs[0], p.inputs["Normal"]); relief(m, n2, .0010, .6)
+    return salir(m, .42, .60, (0., .30, .60), taille=5.)
 
 # ================================================================ roue 10.00-20
 def pneu(mat, col):
@@ -108,13 +115,13 @@ def jante(mats, col, avant=False):
 def construit():
     S = bpy.context.scene; A = {}
     RID, BRUT, PLAN = bois_ridelle(), bois_brut(), bois_brut("bois_travers", "x", (.50, .42, .36)); FER = tole_rouillee("fer_rouille", sale=.45, bas=(1.05, 1.30, .35)); CHASSIS = tole_rouillee("chassis", teinte=(.30, .27, .26), sale=.62, dessus=.8, metal=.1, graine=3.)
-    BLEU = peinture_usee("fer_bleu", (.030, .075, .110), usure=.42, sale=.42, graine=1.3); AILE = peinture_usee("aile", (.050, .095, .120), usure=.62, sale=.55, dessus=.8, bas=(.55, 1.12, .55), graine=5.1); CAB = peinture_usee("cabine", (.095, .150, .145), usure=.30, sale=.34, dessus=.45, bas=(1.0, 1.7, .5), brillant=.34, graine=8.7)
+    BLEU = peinture_usee("fer_bleu", (.030, .075, .110), usure=.42, sale=.42, graine=1.3); AILE = peinture_usee("aile", (.050, .095, .120), usure=.62, sale=.55, dessus=.8, bas=(.55, 1.12, .55), graine=5.1); CAB = peinture_usee("cabine", (.050, .092, .094), usure=.42, sale=.46, dessus=.45, bas=(1.0, 1.7, .5), brillant=.34, graine=8.7)
     JAUNE = peinture_usee("jante", (.46, .36, .20), usure=.56, sale=.62, dessus=0, tourne=True, brillant=.5, taille=.55, graine=2.1); MOYEU = tole_rouillee("moyeu", teinte=(.75, .7, .65), sale=.55, tourne=True, taille=.45, graine=4.4); GOMME = caoutchouc(); BOUE = terre_seche(); NOIR = material("noir", (.006, .005, .005), 1.)
     TOILE_ = material("sangle", (.30, .20, .055), .9); salir(TOILE_, .55, .4, taille=9.); ACIER = tole_rouillee("chaine", "rusty_metal_02", .3, (.45, .40, .36), sale=.35, metal=.7)
     caisse = link(bpy.data.objects.new("caisse", None)); A["caisse"] = caisse; piece = []
     def P(o, parent=caisse): o.parent = parent; piece.append(o); return o
     # ---- roues : une collection pneu + jante, posée six fois
-    cr = bpy.data.collections.new("roue"); pn = pneu(GOMME, cr); jante((JAUNE, MOYEU, BOUE, NOIR), cr); A["roues"] = []; cv = bpy.data.collections.new("roue_av"); cv.objects.link(pn); jante((JAUNE, MOYEU, BOUE, NOIR), cv, True)
+    cr = bpy.data.collections.new("roue"); pn = pneu(GOMME, cr); jante((JAUNE, MOYEU, BOUE, NOIR), cr); A["roues"] = []; cv = bpy.data.collections.new("roue_av"); ETAT = rng.bit_generator.state; pneu(caoutchouc("gomme_av", .42), cv); rng.bit_generator.state = ETAT; jante((JAUNE, MOYEU, BOUE, NOIR), cv, True)
     for nom, cote, y, xs in (("ar_d", 1, 0, (K.X_EXT, K.X_INT)), ("ar_g", -1, 0, (K.X_EXT, K.X_INT)), ("av_d", 1, K.EMPAT, (.985,)), ("av_g", -1, K.EMPAT, (.985,))):
         e = link(bpy.data.objects.new("essieu_"+nom, None)); A["roues"].append((e, cote, y))
         for i, x in enumerate(xs):
@@ -199,12 +206,12 @@ def construit():
         for z_ in (1.20, 1.98): U.tube([(s_*1.083, 5.12, z_-.05), (s_*1.083, 5.12, z_+.05)], .013, 10, mat=2)
         U.boite((.30, .34, .030), (s_*.98, 4.03, .565), mat=2); U.boite((.02, .03, .30), (s_*.90, 3.90, .70), mat=2); U.boite((.02, .03, .30), (s_*.90, 4.16, .70), mat=2)
     U.boite((2.36, .10, .20), (0, 5.72, .66), mat=2); U.boite((1.9, .16, .30), (0, 5.52, .92), mat=1); P(U.objet("carrosserie", [CAB, NOIR, FER], .003, 2))
-    VERRE = material("vitre", (.75, .82, .80), .06, Transmission_Weight=1., Thin_Wall=True, IOR=1.5); nt, N, L, p = arbre(VERRE); sale = ramp(nt, bruit(nt, obj(nt), 3., 7.),  .35, .75, .08, .36); dif = node(nt, "ShaderNodeBsdfDiffuse", {0: (.30, .19, .12, 1)}); mx = node(nt, "ShaderNodeMixShader", {0: sale, 1: p.outputs[0], 2: dif.outputs[0]}); L.new(mx.outputs[0], next(n for n in N if n.type == "OUTPUT_MATERIAL").inputs[0])
+    VERRE = material("vitre", (.75, .82, .80), .06, Transmission_Weight=1., Thin_Wall=True, IOR=1.5); nt, N, L, p = arbre(VERRE); bv_ = bruit(nt, obj(nt), 3., 7.); sale = math_(nt, "ADD", ramp(nt, bv_, .38, .78, .03, .17), math_(nt, "MULTIPLY", ramp(nt, sep(nt, obj(nt))[2], 2.02, 1.86), ramp(nt, bruit(nt, obj(nt), 11., 5.), .3, .7, .08, .42))); dif = node(nt, "ShaderNodeBsdfDiffuse", {0: (.30, .19, .12, 1)}); mx = node(nt, "ShaderNodeMixShader", {0: sale, 1: p.outputs[0], 2: dif.outputs[0]}); L.new(mx.outputs[0], next(n for n in N if n.type == "OUTPUT_MATERIAL").inputs[0])
     U = Lot(); U.boite((.66, .004, .40), (.47, 3.915, 2.22)); U.boite((1.80, .004, .60), (0, 5.40, 2.12), rotm(.10)); U.boite((.004, .84, .54), (1.035, 4.62, 2.13)); P(U.objet("vitres", VERRE)); U = Lot()
     y0 = 3.893; c = [(.47+a, y0, 2.22+b) for a, b in ((-.27, -.18), (.27, -.18), (.31, -.14), (.31, .14), (.27, .18), (-.27, .18), (-.31, .14), (-.31, -.14), (-.27, -.18))]; U.tube(c, .012, 8); P(U.objet("joint", GOMME if False else material("joint", (.012, .012, .012), .6)))
     U = Lot(); U.boite((1.9, .14, .75), (0, 4.28, 1.72), rotm(-.12)); P(U.objet("banquette", material("skai", (.05, .022, .014), .6), .05, 4))
     # ---- rétroviseur droit, gouttière, feux de gabarit, tuyau d'admission
-    U = Lot(); U.tube([(1.05, 5.22, 1.62), (1.20, 5.24, 1.66), (1.365, 5.22, 1.78), (1.385, 5.20, 1.95), (1.385, 5.20, 2.36), (1.33, 5.21, 2.44), (1.03, 5.16, 2.46)], .0105, 12); U.boite((.05, .03, .06), (1.385, 5.195, 2.15)); P(U.objet("bras", FER)); U = Lot(); U.boite((.190, .042, .345), (1.405, 5.165, 2.145), rotm(.02, 0, .11)); P(U.objet("retro", CAB, .018, 4)); U = Lot(); U.boite((.166, .002, .318), (1.4074, 5.1425, 2.1455), rotm(.02, 0, .11)); g = P(U.objet("glace", material("glace", (.80, .84, .84), .03, 1.)))
+    U = Lot(); U.tube([(1.05, 5.22, 1.62), (1.20, 5.24, 1.66), (1.365, 5.22, 1.78), (1.385, 5.20, 1.95), (1.385, 5.20, 2.36), (1.33, 5.21, 2.44), (1.03, 5.16, 2.46)], .0105, 12); U.boite((.05, .03, .06), (1.385, 5.195, 2.15)); P(U.objet("bras", FER)); U = Lot(); U.boite((.190, .042, .345), (1.405, 5.165, 2.145), rotm(-.055, 0, .11)); P(U.objet("retro", CAB, .018, 4)); U = Lot(); U.boite((.166, .002, .318), (1.4074, 5.1425, 2.1463), rotm(-.055, 0, .11)); g = P(U.objet("glace", material("glace", (.80, .84, .84), .035, 1.)))
     A["glace"] = g; U = Lot(); 
     for x in (-.62, .62): U.boite((.075, .05, .035), (x, 5.02, 2.655)); 
     P(U.objet("gabarits", material("orange", (.55, .16, .01), .3), .012, 3)); U = Lot(); U.tube([(1.012, 3.98, 2.44), (1.022, 4.6, 2.475), (1.012, 5.15, 2.44)], .012, 8); P(U.objet("gouttiere", CAB))
@@ -243,10 +250,22 @@ def construit():
         P_ = np.asarray(ch, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]; u = np.linspace(0, s[-1], int(s[-1]/.03)); Q_ = np.stack([np.interp(u, s, P_[:, k]) for k in range(3)], 1); Q_ = np.stack([np.convolve(np.pad(Q_[:, k], 2, "edge"), np.ones(5)/5, "valid") for k in range(3)], 1); T = np.gradient(Q_, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; la = np.array([0, 1., 0]); N_ = np.cross(T, la); N_ /= np.linalg.norm(N_, axis=1)[:, None]; la = np.cross(N_, T); V = np.stack([Q_-la*l/2-N_*e/2, Q_+la*l/2-N_*e/2, Q_+la*l/2+N_*e/2, Q_-la*l/2+N_*e/2], 1).reshape(-1, 3); n = len(Q_); U.ajoute(V, [(4*i+j, 4*i+(j+1) % 4, 4*i+4+(j+1) % 4, 4*i+4+j) for i in range(n-1) for j in range(4)])
     for y, d in ((-1.245, .05), (.355, -.04)):
         zt = 2.098; ch = [(1.262, y, 1.105), (1.262, y, 1.30), (1.250, y+.2*d, 1.80), (1.236, y+.3*d, 1.880), (1.155, y+.5*d, zt-.012), (1.10, y+.5*d, zt)]+[(x, y+d*(1-x), zt-.018*(1 if k % 2 else 0)) for k, x in enumerate(np.linspace(.86, -.94, 7))]+[(-1.155, y+d*2, zt-.012), (-1.236, y+d*2, 1.88), (-1.262, y+d*2, 1.105)]; ruban(ch)
-    for z in (2.20,): ch = [(1.168, 2.20, 1.72), (1.172, 2.235, 1.95), (1.180, 2.27, z-.03)]+[(1.186, yy, z+.012*math.sin(yy*5)) for yy in (2.45, 2.75, 3.05, 3.35)]+[(1.176, 3.66, z), (1.13, 3.75, z+.01)]; corde = np.array(ch)
-    P(U.objet("sangles", TOILE_, angle=50)); U = Lot()                      # corde à trois torons autour des bouteilles
-    d_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(corde, axis=0), axis=1))]; u = np.linspace(0, d_[-1], 420); C_ = np.stack([np.interp(u, d_, corde[:, k]) for k in range(3)], 1); C_ = np.stack([np.convolve(np.pad(C_[:, k], 9, "edge"), np.ones(19)/19, "valid") for k in range(3)], 1); T_ = np.gradient(C_, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; a_ = np.cross(T_, [.3, .1, .9]); a_ /= np.linalg.norm(a_, axis=1)[:, None]; b_ = np.cross(T_, a_)
-    for k in range(3): ph_ = u/.030*math.tau+k*math.tau/3; U.tube(C_+.0040*(np.cos(ph_)[:, None]*a_+np.sin(ph_)[:, None]*b_), .0043, 6)
+    P(U.objet("sangles", TOILE_, angle=50)); U = Lot()
+    # corde à trois torons : deux tours serrés autour du groupe de bouteilles ; elle s'appuie sur chaque flanc, rentre entre deux bouteilles, tourne au coin ; nœud et bouts libres
+    Vb = np.empty(len(MES[0].vertices)*3); MES[0].vertices.foreach_get("co", Vb); Vb = Vb.reshape(-1, 3); hb = Vb[:, 2].max(); mil_ = (Vb[:, 2] > .30*hb) & (Vb[:, 2] < .60*hb); RB = .93*float(np.hypot(Vb[mil_, 0], Vb[mil_, 1]).max()); print("INFO bouteille : rayon %.3f m, haut %.3f m" % (RB, hb*H/.554), flush=True)
+    def tour(z0, creux, dz, xfin):
+        r_, YB, xb = RB+.0075, (2.44, 2.79, 3.14, 3.49), 1.005; ch = [(x, YB[0]-r_+(creux*.6 if k % 2 else 0), z0-.012+(-.010 if k % 2 else 0)) for k, x in enumerate(np.arange(-.03, .99, .1725))]
+        ch += [(xb+r_*math.sin(a), YB[0]-r_*math.cos(a), z0-.012+.012*a/1.571) for a in np.radians((12, 30, 48, 66, 84))]
+        for k, yb in enumerate(YB):
+            zb = z0+dz*(k+.3)+(.006 if k % 2 else -.004); ch += [(xb+r_-.0045, yb-.045, zb-.002), (xb+r_, yb, zb), (xb+r_-.0045, yb+.045, zb-.002)]
+            if k < 3: ch += [(xb+r_-creux, yb+.175, zb+dz*.5-.013)]
+        return np.array(ch+[(xfin, 3.66, z0+dz*4), (xfin-.05, 3.75, z0+dz*4+.01)])
+    def corde_(corde, pas_=.0045):
+        d_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(corde, axis=0), axis=1))]; u = np.linspace(0, d_[-1], max(8, int(d_[-1]/pas_))); C_ = np.stack([np.interp(u, d_, corde[:, k]) for k in range(3)], 1); C_ = np.stack([np.convolve(np.pad(C_[:, k], 5, "edge"), np.ones(11)/11, "valid") for k in range(3)], 1); T_ = np.gradient(C_, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; a_ = np.cross(T_, [.3, .1, .9]); a_ /= np.linalg.norm(a_, axis=1)[:, None]; b_ = np.cross(T_, a_)
+        for k in range(3): ph_ = u/.030*math.tau+k*math.tau/3; U.tube(C_+.0040*(np.cos(ph_)[:, None]*a_+np.sin(ph_)[:, None]*b_), .0043, 6)
+    corde_(tour(2.195, .030, .006, 1.176)); corde_(tour(2.055, .036, -.004, 1.168))
+    XN, YN, ZN = 1.005+RB-.018, 2.612, 2.186; tn = np.linspace(0, 3.2*math.tau, 110); U.tube(np.stack([XN+.0150*np.cos(tn), YN-.021+.042*tn/tn[-1], ZN+.0150*np.sin(tn)], 1), .0066, 7)
+    corde_(np.array([(XN+.012, YN+.012, ZN), (XN+.032, YN+.018, ZN-.030), (XN+.030, YN+.030, ZN-.085), (XN+.024, YN+.026, ZN-.150), (XN+.030, YN+.034, ZN-.205)])); corde_(np.array([(XN+.010, YN-.014, ZN), (XN+.030, YN-.024, ZN-.022), (XN+.034, YN-.036, ZN-.070), (XN+.026, YN-.030, ZN-.112)]))
     CORDE = material("corde", (.21, .145, .080), .95, Specular_IOR_Level=.15); salir(CORDE, .5, .3, taille=9.); P(U.objet("corde", CORDE, angle=70)); U = Lot()
     for y in (-1.245, .355): U.boite((.030, .075, .115), (1.272, y, 1.40), rotm(0, .02, 0)); U.tube([(1.29, y-.035, 1.45), (1.30, y, 1.47), (1.29, y+.035, 1.45)], .006, 8)
     P(U.objet("cliquets", ACIER, .004, 2)); A["pieces"] = piece; return A

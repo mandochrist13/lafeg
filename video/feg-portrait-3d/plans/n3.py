@@ -22,10 +22,10 @@ def matiere_piste():
     c = mixc(nt, ramp(nt, n1, .42, .60, doux=True), image(nt, carte("red_mud_stones", "diff"), v, False), image(nt, carte("red_laterite_soil_stones", "diff"), v2, False)); c = mixc(nt, 1., c, (1.30, .92, .72), "MULTIPLY")
     pl = bruit(nt, ech(nt, o, (1, .55, 1)), 2.1, 7., .8, .62); c = mixc(nt, 1., c, node(nt, "ShaderNodeCombineColor", {0: ramp(nt, pl, .32, .68, .52, 1.30), 1: ramp(nt, pl, .32, .68, .46, 1.36), 2: ramp(nt, pl, .32, .68, .44, 1.42)}).outputs[0], "MULTIPLY"); orn, riv, bo = lire_attr(nt, "orniere"), lire_attr(nt, "rive"), lire_attr(nt, "bourre"); c = mixc(nt, math_(nt, "MULTIPLY", bo, ramp(nt, n2, .3, .7, .1, .55)), c, (.42, .165, .070)); mo = lire_attr(nt, "mouille"); c = mixc(nt, math_(nt, "MULTIPLY", orn, .45), c, (.115, .034, .012)); c = mixc(nt, math_(nt, "MULTIPLY", mo, .78), c, (.050, .0155, .0062))
     terre = mixc(nt, ramp(nt, n2, .35, .65), (.055, .026, .012), (.022, .030, .008)); c = mixc(nt, ramp(nt, math_(nt, "ADD", riv, math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", n1, .5), .9)), .35, .75), c, terre); L.new(c, p.inputs["Base Color"])
-    r = ramp(nt, image(nt, carte("red_mud_stones", "rough"), v), 0, 1, .55, 1.0); L.new(math_(nt, "SUBTRACT", math_(nt, "SUBTRACT", r, math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .05, .25))), math_(nt, "MULTIPLY", mo, .48)), p.inputs["Roughness"]); L.new(math_(nt, "ADD", .05, math_(nt, "ADD", math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .03, .22)), math_(nt, "MULTIPLY", mo, .45))), p.inputs["Specular IOR Level"])
+    r = ramp(nt, image(nt, carte("red_mud_stones", "rough"), v), 0, 1, .55, 1.0); L.new(math_(nt, "SUBTRACT", math_(nt, "SUBTRACT", r, math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .05, .25))), math_(nt, "MULTIPLY", mo, .12)), p.inputs["Roughness"]); L.new(math_(nt, "ADD", .05, math_(nt, "ADD", math_(nt, "MULTIPLY", orn, ramp(nt, n1, .35, .6, .03, .22)), math_(nt, "MULTIPLY", mo, .02))), p.inputs["Specular IOR Level"])
     h = node(nt, "ShaderNodeMix", {0: ramp(nt, n1, .42, .60), 2: image(nt, carte("red_mud_stones", "disp"), v), 3: image(nt, carte("red_laterite_soil_stones", "disp"), v2)}).outputs[0]; return relief(m, h, .045, 1.)
 PISTE.data.materials.append(matiere_piste())
-EAU = material("flaque", (.060, .022, .009), .03, IOR=1.33, Specular_IOR_Level=.5); nt, N, L, p = arbre(EAU); relief(EAU, bruit(nt, ech(nt, obj(nt), 1.), 9., 3.), .0012, .5)
+EAU = material("flaque", (.300, .118, .052), .05, IOR=1.33, Specular_IOR_Level=.5); nt, N, L, p = arbre(EAU); relief(EAU, bruit(nt, ech(nt, obj(nt), 1.), 9., 3.), .0012, .5)
 yy = np.arange(-20, 160, 1.0); V = []; [V.extend([(axe(y)-3.35, y, K.EAU_Z), (axe(y)+3.3, y, K.EAU_Z)]) for y in yy]; mesh("eau", V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(yy)-1)], EAU)
 # cailloux roulés
 def caillou(k):
@@ -110,7 +110,7 @@ def seme(nom, objs, q, y, ech0, ech1, enfonce=.05, incl=.05, pick=None):
 # --- trouée du soleil : ni tronc ni houppier devant lui sur les dernières images ; ombres de troncs choisies sur la roue et sur le nom
 AZ = math.tan(math.radians(K.SUN_AZ)); fin = [(1.95, float(avance(f))+2.0) for f in range(104, 139, 2)]
 def cache_soleil(x, y, marge): return np.min([np.where(y-cy > 1, np.abs(np.arctan2(x-cx, y-cy)-math.radians(K.SUN_AZ)), 9) for cx, cy in fin], 0) < math.radians(marge)
-FEN = [(-2.0, float(avance(36))+.6), (float(avance(50))-1.2, float(avance(86))+3.9), (float(avance(113))+2.0, float(avance(138))+5.4)]                    # abscisses du flanc droit qui doivent rester au soleil : la roue, puis le nom
+FEN = [(float(avance(1))-1.2, float(avance(36))+.6), (float(avance(50))-1.2, float(avance(86))+3.9), (float(avance(113))+2.0, float(avance(138))+5.4)]                    # abscisses du flanc droit qui doivent rester au soleil : la roue, puis le nom
 def fait_ombre(q, x, y, r, R=0., zb=99., zt=99.):
     """vrai si l'arbre (tronc de rayon r, houppier de rayon R entre zb et zt au-dessus du sol) met à l'ombre une zone à garder claire ; l'ombre rasante s'étire de 1/sin(17 degrés)."""
     o = y-(x-1.23)/AZ; h0 = .25+(q-1.23)/math.sin(math.radians(K.SUN_AZ))*math.tan(math.radians(K.SUN_EL)); z = sol(x, y); large = np.where((z+zb < h0+2.05) & (z+zt > h0), np.maximum(R, r), r)/math.sin(math.radians(K.SUN_AZ))+.25
@@ -157,8 +157,8 @@ def ressort(u, f0, am):
     w = 2*math.pi*f0; z = u[0]; v = 0; out = np.empty_like(u)
     for i in range(len(u)): a_ = w*w*(u[i]-z)+2*am*w*((u[i]-u[i-1])/dt*.35 if i else 0)-2*am*w*v; v += a_*dt; z += v*dt; out[i] = z
     return out
-ar, av = ressort((HR["ar_d"]+HR["ar_g"])/2, 1.75, .26), ressort((HR["av_d"]+HR["av_g"])/2, 1.55, .26); rou = ressort((HR["ar_d"]-HR["ar_g"])/1.81*.7+(HR["av_d"]-HR["av_g"])/1.97*.3, 1.25, .22); acc = np.gradient(K.vitesse(fr), dt); tang = ressort(-acc*.0045, 1.4, .3)   # l'arrière s'assoit quand le camion tire
-ph_ = lambda s: np.sin(2*math.pi*np.cumsum(9.5+K.vitesse(fr)*.55)*dt+s); vib = .00075*(ph_(0)+.6*np.sin(2*math.pi*23.7*t+1)+.5*np.sin(2*math.pi*31.3*t+2))
+ar, av = ressort((HR["ar_d"]+HR["ar_g"])/2, 1.75, .26), ressort((HR["av_d"]+HR["av_g"])/2, 1.55, .26); rou = ressort((HR["ar_d"]-HR["ar_g"])/1.81*.7+(HR["av_d"]-HR["av_g"])/1.97*.3, 1.25, .22); acc = np.gradient(K.vitesse(fr), dt); tang = ressort(acc*.0062, 1.4, .3); ar = ar+ressort(-acc*.012, 1.6, .3)   # l'arrière s'assoit quand le camion tire
+ph_ = lambda s: np.sin(2*math.pi*np.cumsum(9.5+K.vitesse(fr)*.55)*dt+s); vib = .00075*(.35+.65*np.clip(K.vitesse(fr)/1.5, 0, 1))*(ph_(0)+.6*np.sin(2*math.pi*23.7*t+1)+.5*np.sin(2*math.pi*31.3*t+2))
 CH = np.stack([ar+vib-.012, np.arctan2(av-ar, K.EMPAT)+tang+vib*.10, np.arctan(rou)+.0004*np.sin(2*math.pi*6.3*t)], 1)      # hauteur, tangage (+ = nez haut), roulis
 CL = np.stack([ressort(CH[:, k], 3.2, .6)*.72+np.convolve(np.pad(CH[:, k], 60, "edge"), np.ones(121)/121, "valid")*.28 for k in range(3)], 1)   # la perche de la caméra amortit une partie des chocs
 et = lambda T_, f: np.array([np.interp(f, fr, T_[:, k]) for k in range(T_.shape[1])]); secousse = np.abs(np.gradient(np.gradient(CH[:, 0], dt), dt)); secousse = np.convolve(secousse, np.ones(24)/24, "same")

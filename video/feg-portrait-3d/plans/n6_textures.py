@@ -1,10 +1,11 @@
-"""n6_textures.py : textures peintes du plan n6, calculées une fois : venv/bin/python plans/n6_textures.py [laiton] [pierre] [ciel]
+"""n6_textures.py : textures peintes du plan n6, calculées une fois : venv/bin/python plans/n6_textures.py [alu] [pierre] [ciel]
+  alu → lib/n6/alu.png : aluminium noir satiné, les neuf plaques rangées l'une sous l'autre (R : poussière, V : rugosité, B : relief) ; alu.json : rang de chaque plaque ; « laiton » : ancienne matière, abandonnée
   laiton → lib/n6/laiton.png : les neuf plaques rangées l'une sous l'autre (R : patine, V : rugosité, B : relief) ; laiton.json : rang de chaque plaque
   pierre → lib/n6/pierre_col.jpg et pierre_don.png (R : relief, V : rugosité) : travertin (ambientCG Travertine009) recoupé en panneaux, pores, humidité, coulures
   ciel   → lib/n6/rue.hdr : rue ensoleillée (Poly Haven palermo_sidewalk), réchauffée"""
 import cv2, numpy as np, json, os, sys, math
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import n6_commun as C6
-B = os.path.join(H, ".."); L6 = B+"/lib/n6"; quoi = sys.argv[1:] or ["laiton", "pierre", "ciel"]; G = json.load(open(L6+"/gravures.json"))
+B = os.path.join(H, ".."); L6 = B+"/lib/n6"; quoi = sys.argv[1:] or ["alu", "pierre", "ciel"]; G = json.load(open(L6+"/gravures.json"))
 def flou(a, sx, sy):
     """gaussienne étirée ; les grands rayons passent par une image réduite."""
     kx, ky = max(1, int(sx/4)), max(1, int(sy/4)); h, w = a.shape[:2]
@@ -16,6 +17,26 @@ def bruit(h, w, sx, sy, g):
 def fbm(h, w, sx, sy, g, n=4, k=.55): a = sum(k**i*bruit(h, w, max(sx/2**i, .5), max(sy/2**i, .5), g*31+i) for i in range(n)); return a/a.std()
 S = lambda t: np.clip(t, 0, 1)**2*(3-2*np.clip(t, 0, 1))
 def ecrit(p, a): cv2.imwrite(p, (np.clip(a, 0, 1)*255+.5).astype(np.uint8)[..., ::-1] if a.ndim == 3 else (np.clip(a, 0, 1)*255+.5).astype(np.uint8)); print(p, a.shape, os.path.getsize(p)//1000, "ko", flush=True)
+# ================================================================ aluminium anodisé noir : presque parfait ; brossage très fin, un peu de poussière en haut des arêtes, autour des vis et des lettres, deux traces de doigts en tout
+if "alu" in quoi:
+    R_ = 5600; WM = .675; W = int(round(WM*R_)); doigts = cv2.imread(B+"/lib/ambientcg/Fingerprints002/Fingerprints002_2K-JPG_Color.jpg", 0).astype(np.float32)/255; rangs, info, y = [], [], 0; TRACES = {8: [(.262, .010, .40), (.246, -.012, .36)], 2: [(.232, .002, .38)]}      # plaque : (x, z en m, échelle)
+    for k, g in enumerate(G):
+        l, ht = (C6.T_LARG, C6.T_HAUT) if k == 8 else (C6.LARG, C6.HAUT); h = int(round(ht*R_)); X, Z = np.meshgrid((np.arange(W)+.5)/R_-WM/2, ht/2-(np.arange(h)+.5)/R_); r = np.random.default_rng(400+k); g_ = 5000+97*k; m = np.zeros((h, W), np.uint8)
+        for p in g["pieces"]: cv2.fillPoly(m, [np.round((np.array(q)*[R_, -R_]+[W/2, h/2])*16-8).astype(np.int32) for q in [p["outer"]]+p["trous"]], 255, cv2.LINE_AA, 4)
+        dl = cv2.distanceTransform((m < 128).astype(np.uint8), cv2.DIST_L2, 5)/R_*1000; haut = (ht/2-Z)*1000; nuage, fin = fbm(h, W, 270, 190, g_, 4), fbm(h, W, 12, 10, g_+1, 4); vis = np.full((h, W), 99., np.float32)
+        for sx in (-1, 1):
+            for vz in ((-.048, .048) if k == 8 else (-.0132, .0132)): vis = np.minimum(vis, np.hypot(X-sx*(C6.T_LARG/2-.0225 if k == 8 else C6.LARG/2-.0215), Z-vz)*1000)
+        P = .05+.018*nuage+.012*fin+.16*np.exp(-haut/1.6)*(1+.4*fin)+.05*np.exp(-haut/9)+.10*np.exp(-np.maximum(vis-3.8, 0)/1.1)*(1+.4*fin)+.05*np.exp(-dl/.5)*(1+.4*fin)
+        grains = np.zeros((h, W), np.float32)
+        for _ in range(int(420*l*ht/(.6*.046))): cv2.circle(grains, (int(r.integers(0, W)*16), int(r.integers(0, h)*16)), int(16*(.5+r.exponential(.55))), float(r.uniform(.3, 1)**2), -1, cv2.LINE_AA, 4)
+        for _ in range(3): a = r.uniform(0, 6.3); q = np.cumsum(np.c_[np.cos(a+np.cumsum(r.normal(0, .25, 14))), np.sin(a+np.cumsum(r.normal(0, .25, 14)))]*r.uniform(2, 5), 0)+[r.uniform(0, W), r.uniform(0, h)]; cv2.polylines(grains, [np.round(q*16).astype(np.int32)], False, .35, 1, cv2.LINE_AA, 4)      # fibres
+        P += .40*cv2.GaussianBlur(grains, (0, 0), .6); br = .75*bruit(h, W, 420, .60, g_+7)+.45*bruit(h, W, 180, 1.0, g_+8); br /= br.std(); T = np.zeros((h, W), np.float32)
+        for tx, tz, e in TRACES.get(k, []):
+            q = 760; a, b = int(r.integers(0, 2048-q)), int(r.integers(0, 2048-q)); t = cv2.resize(doigts[a:a+q, b:b+q], None, fx=e, fy=e, interpolation=cv2.INTER_AREA); n = t.shape[0]; yy, xx = np.mgrid[:n, :n]/n*2-1; t = t*S((1-np.hypot(xx, yy))/.45); cx, cy = int((tx+WM/2)*R_), int((ht/2-tz)*R_); y0, x0 = cy-n//2, cx-n//2; ya, yb, xa, xb = max(0, y0), min(h, y0+n), max(0, x0), min(W, x0+n); T[ya:yb, xa:xb] = np.maximum(T[ya:yb, xa:xb], t[ya-y0:yb-y0, xa-x0:xb-x0])
+        ray = np.zeros((h, W), np.float32)
+        for _ in range(int(34*l*ht/(.6*.046))): a = r.normal(0, .3); lg = r.exponential(.007)*R_+8; cx, cy = r.uniform(0, W), r.uniform(0, h); d = np.array([math.cos(a), math.sin(a)])*lg/2; cv2.line(ray, (int((cx-d[0])*16), int((cy-d[1])*16)), (int((cx+d[0])*16), int((cy+d[1])*16)), float(r.uniform(.15, 1)**1.6), 1, cv2.LINE_AA, 4)
+        V = .5+.050*br+.030*nuage+.015*fin-.30*T+.10*ray; D = .5+.10*br-.35*ray; im = cv2.copyMakeBorder(np.stack([P+.10*T, V, D], -1).clip(0, 1), 6, 6, 0, 0, cv2.BORDER_REPLICATE); rangs.append(im); info.append([y+6, h]); y += h+12
+    A = np.vstack(rangs); ecrit(L6+"/alu.png", A); json.dump(dict(rangs=info, haut=A.shape[0], large=W, metre=R_, wm=WM), open(L6+"/alu.json", "w"))
 # ================================================================ laiton
 if "laiton" in quoi:
     R_ = 5600; WM = .675; W = int(round(WM*R_)); doigts = cv2.imread(B+"/lib/ambientcg/Fingerprints002/Fingerprints002_2K-JPG_Color.jpg", 0).astype(np.float32)/255; rangs, info, y = [], [], 0

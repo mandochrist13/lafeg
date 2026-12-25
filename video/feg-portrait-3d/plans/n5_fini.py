@@ -155,12 +155,13 @@ def aigrettes(r, cam, f):
         m = np.zeros(((y1-y0)*N, (x1-x0)*N), f4); [cv2.fillConvexPoly(m, np.round(np.stack([(qx-x0+.5)*N, (qy-y0+.5)*N], -1)).astype(np.int32), k_) for qx, qy, k_ in zip(px, py, (.62, 1.0, .92, 1.0, .92))]; m = cv2.resize(m, (x1-x0, y1-y0), interpolation=cv2.INTER_AREA)[..., None]; r[y0:y1, x0:x1] = r[y0:y1, x0:x1]*(1-np.minimum(m*1.05, 1))+m*v3(1.02, .93, .78)
     return r
 # ---------------------------------------------------------------- assemblage
-def flou(r, P, f, W): return RP.motion_blur(r, P, K.cam(f-1), K.cam(f+1), .5, 11, 80*W/1600)
+def flou(r, P, f, W, n=11): return RP.motion_blur(r, P, K.cam(f-1), K.cam(f+1), .5, n, 80*W/1600)        # n = positions moyennées : 45 pour les cimes toutes proches (80 pixels de filé), sinon on voit des hachures
+# (médiane 3x3 sur la part d'eau : sans elle, un pixel sur deux au bord des arbres est pris pour de l'eau et brille)
 def surface(P, a, C, rays, o, W):
     """distance et part d'eau de chaque pixel. Près : la passe Position. Loin, en vue rasante, elle ne vaut plus rien pixel par pixel (elle vient en plus d'images recalées) : on suit le rayon jusqu'au
     dessus du paysage (sol et cimes, n5_prep.py), l'eau étant ce qui reste sous 21 m et qui brille"""
     H = P.shape[0]; dz = np.minimum(rays[..., 2], -1e-4); tp = np.minimum((K.EAU-o[2])/dz, LOIN).astype(f4); D = np.where(a > .04, np.linalg.norm(P-o, axis=-1), LOIN).astype(f4); lim = 2.43*W*K.FOC/36; k = pas_(tp, .78*lim, 1.15*lim)
-    e = ((a > .5) & (np.abs(P[..., 2]-K.EAU) < .15)).astype(f4); e = cv2.GaussianBlur(e, (0, 0), .45*W/1600+.05); D = np.where((a > .04) & (rays[..., 2] < -.004), np.clip(D, 0, tp), D); m = (k > 0) & (rays[..., 2] < -.004)
+    e = ((a > .5) & (np.abs(P[..., 2]-K.EAU) < .15)).astype(f4); e = cv2.GaussianBlur(cv2.medianBlur(e, 3), (0, 0), .75*W/1600+.05); D = np.where((a > .04) & (rays[..., 2] < -.004), np.clip(D, 0, tp), D); m = (k > 0) & (rays[..., 2] < -.004)
     if m.any():
         ys = np.nonzero(m.any(1))[0]; y0, y1 = ys.min(), ys.max()+1; R, q = rays[y0:y1], tp[y0:y1]; Z = don("toit.npz"); hau = 185*(1-np.linspace(0, 1, 30))**1.6; pre = np.full(q.shape, -1e3, f4); tk = np.zeros_like(q); T = q.copy(); fini_ = np.zeros(q.shape, bool)
         for h in hau:
@@ -175,7 +176,7 @@ def fini(E, cam, f, d):
     # paysage : ombres de nuages, soleil sur l'eau, air et brumes
     if not vide:
         nu = nuages(P[..., 0], P[..., 1], f)*(1-eau)+eau; C = C*(nu[..., None]*(1-(1-nu[..., None])*v3(.10, .04, -.08))); C = C*(1+.95*(1-eau))[..., None]; C = fleuve(C, eau, rays, o, f); C = bateaux(C, cam, rays, o, f, eau)
-    L, T = V.lire(D); r = C*T+a[..., None]*L
+    L, T = V.lire(cv2.GaussianBlur(cv2.medianBlur(D.astype(f4), 5), (0, 0), .6*W/1600+.05) if not vide else D); r = C*T+a[..., None]*L     # distance lissée : la brume ne pointille plus les cimes
     if (a < .999).any():
         L, T = V.lire(np.full((H, W), LOIN, f4)); an = np.degrees(np.arccos(mu)); disc = (60.0*(1-pas_(an, .22, .34))+3.0*np.exp(-an/.7)+.8*np.exp(-an/2.4))[..., None]*v3(1, .86, .64); r = r+(1-a[..., None])*(garde_ciel(cam, H, W)*T+disc*T**.55+L)
     r = aigrettes(flou(r, np.where((a > .04)[..., None], P, far), f, W), cam, f)
@@ -183,7 +184,7 @@ def fini(E, cam, f, d):
     p = dossier_cimes(d)+"/%04d.exr" % f
     if f <= K.F_CRETE and os.path.exists(p):
         X = read_exr(p); ac = np.clip(X["alpha"], 0, 1)[..., None]
-        if ac.max() > .01: Pc, _ = RP.fill_pos(X, cam); L, T = V.lire(np.linalg.norm(Pc-o, axis=-1).astype(f4)); Y_ = X["rgb"]*1.35; Y_ = Y_/(1+.45*(Y_@LUM))[..., None]; q = flou(np.concatenate([Y_*T+ac*L, ac], -1).astype(f4), Pc, f, W); r = q[..., :3]+(1-q[..., 3:])*r
+        if ac.max() > .01: Pc, _ = RP.fill_pos(X, cam); L, T = V.lire(np.linalg.norm(Pc-o, axis=-1).astype(f4)); Y_ = X["rgb"]*1.35; Y_ = Y_/(1+.45*(Y_@LUM))[..., None]; q = flou(np.concatenate([Y_*T+ac*L, ac], -1).astype(f4), Pc, f, W, 45); r = q[..., :3]+(1-q[..., 3:])*r
     r = bloom(r, .10, (3, 10, 32, 110)); r = aberration(vignette(r, .20), .4*W/1600); return etal(r, f, eau)
 def garde_ciel(cam, H, W): return RP.sky(cam, H, W, K.DON+"/ciel.hdr", K.CIEL_ROT)
 def etal(r, f, eau=None):

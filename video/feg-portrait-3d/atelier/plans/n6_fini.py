@@ -32,7 +32,7 @@ def poussiere(rgb, cam, f, force):
         for j in range(n):
             u = (j+.5)/n; cx, cy = x0+(x1-x0)*u, y0+(y1-y0)*u; ix, iy = int(cx), int(cy); X0, X1, Y0, Y1 = max(0, ix-R), min(w, ix+R+1), max(0, iy-R), min(h, iy+R+1)
             if X0 < X1 and Y0 < Y1: gx = np.exp(-(np.arange(X0, X1)-cx)**2/(2*sg*sg)); gy = np.exp(-(np.arange(Y0, Y1)-cy)**2/(2*sg*sg)); out[Y0:Y1, X0:X1] += (a/n*gy[:, None]*gx[None]).astype(np.float32)
-    voile = cv2.GaussianBlur(out, (0, 0), 16*k); return rgb+force*(out+5.5*voile)[..., None]*np.float32([1., .86, .66])               # grains, et le nuage fin qui les accompagne
+    voile = cv2.GaussianBlur(out, (0, 0), 16*k); return rgb+force*(E_("GRAINS", .28)*out+4.*voile)[..., None]*np.float32([1., .86, .66])               # grains, et le nuage fin qui les accompagne
 def fini(E, cam, f, d):
     r = poussiere(E["rgb"], cam, f, E_("POUSSIERE", .15)); r = bloom(r, .055); r = aberration(vignette(r, .27), .5)
     return to_display(r, exposure=E_("EXPO", -.95))

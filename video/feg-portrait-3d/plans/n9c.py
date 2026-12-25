@@ -33,15 +33,15 @@ def image(t, f, uv, data=True, interp="Linear", ext="EXTEND"):
 TR_ = (E_("TR", .26), (.86, .74, .56))                                 # part de lumière transmise par le papier (100 g/m²), et sa couleur
 BLANC = ((.770, .745, .680), (.835, .815, .760))
 def papier(nom, page=False):
-    m = material(nom, (.80, .77, .70), .62, Specular_IOR_Level=.30, Diffuse_Roughness=.4); t = m.node_tree; p = principled(m); uv = nd(t, "ShaderNodeUVMap", uv_map="UVMap").outputs[0]
+    m = material(nom, (.80, .77, .70), .62 if page else .85, Specular_IOR_Level=.30 if page else .07, Diffuse_Roughness=.4); t = m.node_tree; p = principled(m); uv = nd(t, "ShaderNodeUVMap", uv_map="UVMap").outputs[0]
     if page:                                                           # vue de tout près : épair, grain, encre
         g = nd(t, "ShaderNodeSeparateColor", {0: image(t, "papier.png", nd(t, "ShaderNodeVectorMath", {0: nd(t, "ShaderNodeUVMap", uv_map="papier").outputs[0], 1: (1 / .12,) * 3}, operation="MULTIPLY").outputs[0], ext="REPEAT")}).outputs; im = image(t, "page.png", uv, False, "Cubic"); c = mixc(t, 1., mixc(t, rampe(t, g[0], .2, .8), *BLANC), im, "MULTIPLY")
-        b = nd(t, "ShaderNodeBump", {"Height": g[1], "Distance": E_("GRAINP", 4.5e-5), "Strength": 1.}).outputs[0]; t.links.new(b, p.inputs["Normal"]); tr = mixc(t, 1., TR_[1], im, "MULTIPLY")
-        noir = calc(t, "SUBTRACT", 1., nd(t, "ShaderNodeRGBToBW", {0: im}).outputs[0]); t.links.new(calc(t, "MULTIPLY_ADD", noir, -.20, .66), p.inputs["Roughness"])                       # l'encre luit un peu plus que le papier
+        b = nd(t, "ShaderNodeBump", {"Height": g[1], "Distance": E_("GRAINP", 9e-5), "Strength": 1.}).outputs[0]; t.links.new(b, p.inputs["Normal"]); tr = mixc(t, 1., TR_[1], im, "MULTIPLY")
+        noir = calc(t, "SUBTRACT", 1., nd(t, "ShaderNodeRGBToBW", {0: im}).outputs[0]); t.links.new(calc(t, "MULTIPLY_ADD", noir, .20, .70), p.inputs["Roughness"]); t.links.new(calc(t, "MULTIPLY_ADD", noir, -.29, .30), p.inputs["Specular IOR Level"])                       # encre mate : à contre-jour elle reste noire
     else:                                                              # lignes grises et numéro ; ton propre à chaque feuille
-        a = nd(t, "ShaderNodeAttribute", attribute_name="alea").outputs["Fac"]; e = calc(t, "MULTIPLY", image(t, "lignes.png", uv), .80); q = nd(t, "ShaderNodeUVMap", uv_map="numero").outputs[0]; s = nd(t, "ShaderNodeSeparateXYZ", {0: nd(t, "ShaderNodeUVMap", uv_map="feuille").outputs[0]}).outputs
+        a = nd(t, "ShaderNodeAttribute", attribute_name="alea").outputs["Fac"]; e = calc(t, "MULTIPLY", image(t, "lignes.png", uv), 1.); q = nd(t, "ShaderNodeUVMap", uv_map="numero").outputs[0]; s = nd(t, "ShaderNodeSeparateXYZ", {0: nd(t, "ShaderNodeUVMap", uv_map="feuille").outputs[0]}).outputs
         d = nd(t, "ShaderNodeMath", {0: nd(t, "ShaderNodeMath", {0: calc(t, "SUBTRACT", s[0], .5), 1: 0.}, operation="ABSOLUTE").outputs[0], 1: K_NUM[0] / 2 / K.LA}, operation="LESS_THAN").outputs[0]; d2 = nd(t, "ShaderNodeMath", {0: nd(t, "ShaderNodeMath", {0: calc(t, "SUBTRACT", s[1], K_NUM[2]), 1: 0.}, operation="ABSOLUTE").outputs[0], 1: K_NUM[1] / 2 / K.LO}, operation="LESS_THAN").outputs[0]
-        num = calc(t, "MULTIPLY", image(t, "numeros.png", q), calc(t, "MULTIPLY", d, d2)); e = calc(t, "MAXIMUM", e, num); c = mixc(t, e, mixc(t, a, *BLANC), (.045, .042, .040)); tr = mixc(t, e, tuple(TR_[1]), (.05, .04, .03)); b = None
+        num = calc(t, "MULTIPLY", image(t, "numeros.png", q), calc(t, "MULTIPLY", d, d2)); e = calc(t, "MAXIMUM", e, num); c = mixc(t, e, mixc(t, a, *[tuple(.68 * x for x in q_) for q_ in BLANC]), (.030, .028, .027)); tr = mixc(t, e, tuple(TR_[1]), (.05, .04, .03)); b = None
     t.links.new(c, p.inputs["Base Color"]); tl = nd(t, "ShaderNodeBsdfTranslucent", {0: tr}); mx = nd(t, "ShaderNodeMixShader", {0: TR_[0], 1: p.outputs[0], 2: tl.outputs[0]}); t.links.new(mx.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     if b: t.links.new(b, tl.inputs["Normal"])
     return m
@@ -50,19 +50,20 @@ def papier(nom, page=False):
 K_NUM = (.014, .007, .062)                                             # case du numéro : largeur, hauteur (m), place dans la page (fraction depuis le bas)
 
 
-def okoume(nom, teinte, rug=(.30, .24), vernis=.35):
+def okoume(nom, teinte, rug=(.50, .24), vernis=0.):
     """placage d'okoumé (même photo que le bureau p3 et le mur p5), brun-rouge, ciré, usé : fil le long de la table, chaque plateau a le sien"""
     m = pbr(nom, "okoume_veneer", 1.05, "Object", .8, rug, teinte, blend=.2, rot=math.pi / 2); t = m.node_tree; p = principled(m); mp = next(n for n in t.nodes if n.type == "MAPPING"); tc = mp.inputs["Vector"].links[0].from_socket
     r = nd(t, "ShaderNodeObjectInfo").outputs["Random"]; dec = nd(t, "ShaderNodeCombineXYZ", {0: calc(t, "MULTIPLY", r, 13.7), 1: calc(t, "MULTIPLY", r, 31.3), 2: 0.}).outputs[0]; v = nd(t, "ShaderNodeVectorMath", {0: tc, 1: dec}, operation="ADD").outputs[0]; t.links.new(v, mp.inputs["Vector"])
     pos = nd(t, "ShaderNodeNewGeometry").outputs["Position"]; col = p.inputs["Base Color"].links[0].from_socket; ru = p.inputs["Roughness"].links[0].from_socket
     vei = nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeVectorMath", {0: v, 1: (22., 1.3, 22.)}, operation="MULTIPLY").outputs[0], "Scale": 1., "Detail": 5., "Roughness": .6}).outputs[0]; col = mixc(t, 1., col, nd(t, "ShaderNodeCombineColor", {0: rampe(t, vei, .3, .7, .62, 1.18), 1: rampe(t, vei, .3, .7, .55, 1.20), 2: rampe(t, vei, .3, .7, .50, 1.20)}).outputs[0], "MULTIPLY")
-    us = nd(t, "ShaderNodeTexNoise", {"Vector": pos, "Scale": 3.1, "Detail": 6., "Roughness": .65}).outputs[0]; col = mixc(t, rampe(t, us, .50, .72, 0., .45), col, (.21, .105, .058)); t.links.new(col, p.inputs["Base Color"])
+    us = nd(t, "ShaderNodeTexNoise", {"Vector": pos, "Scale": 3.1, "Detail": 6., "Roughness": .65}).outputs[0]; col = mixc(t, rampe(t, us, .50, .72, 0., .45), col, (.085, .040, .022)); loin = rampe(t, nd(t, "ShaderNodeSeparateXYZ", {0: pos}).outputs[1], -15.5, -4.4)      # vers la porte, le jour rase le bois : couche de cire plus sombre, pour garder l'acajou d'un bout à l'autre
+    col = mixc(t, 1., col, nd(t, "ShaderNodeCombineColor", {0: calc(t, "MULTIPLY_ADD", loin, -E_("LOINR", .60), 1.), 1: calc(t, "MULTIPLY_ADD", loin, -E_("LOINV", .66), 1.), 2: calc(t, "MULTIPLY_ADD", loin, -E_("LOINB", .66), 1.)}).outputs[0], "MULTIPLY"); t.links.new(col, p.inputs["Base Color"])
     t.links.new(nd(t, "ShaderNodeMath", {0: ru, 1: rampe(t, us, .30, .70, -.05, .17)}, operation="ADD", use_clamp=True).outputs[0], p.inputs["Roughness"]); ray = nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeVectorMath", {0: pos, 1: (60., 7., 1.)}, operation="MULTIPLY").outputs[0], "Scale": 1., "Detail": 3.}).outputs[0]
-    p.inputs["Coat Weight"].default_value = vernis; p.inputs["Coat IOR"].default_value = 1.45; t.links.new(calc(t, "ADD", rampe(t, us, .3, .7, .16, .34), rampe(t, ray, .55, .75, 0., .14)), p.inputs["Coat Roughness"]); return m
+    p.inputs["Specular IOR Level"].default_value = E_("SPECT", .010); p.inputs["Coat Weight"].default_value = vernis; p.inputs["Coat IOR"].default_value = 1.45; t.links.new(calc(t, "ADD", rampe(t, us, .3, .7, .34, .5), rampe(t, ray, .55, .75, 0., .14)), p.inputs["Coat Roughness"]); return m
 
 
 # ================================================================ la table : six plateaux de 2,5 m, joints fins, ceinture et pieds carrés
-OKOUME = okoume("okoume_table", (.36, .245, .20)); OKOUME2 = okoume("okoume_pieds", (.27, .18, .145), vernis=.15); rt = np.random.default_rng(6); lp = (K.TY1 - K.TY0) / 6
+OKOUME = okoume("okoume_table", (.17, .105, .075)); OKOUME2 = okoume("okoume_pieds", (.17, .11, .085), vernis=.05); rt = np.random.default_rng(6); lp = (K.TY1 - K.TY0) / 6
 for i in range(6):
     o = box("plateau", (2 * K.TL + rt.normal(0, .0012), lp - .0016, K.TEP), (rt.normal(0, .0009), K.TY0 + (i + .5) * lp, K.ZT - K.TEP / 2 - abs(rt.normal(0, .00025))), OKOUME, .0045, 4)
     for s in (-1, 1): box("ceinture", (.028, lp - .02, .085), (s * (K.TL - .10), K.TY0 + (i + .5) * lp, K.ZT - K.TEP - .0425), OKOUME2, .003, 2)
@@ -136,11 +137,16 @@ def homme():
     for nom, ph in (("Vent_a", 0.), ("Vent_b", math.pi / 2)):
         k = v.shape_key_add(name=nom, from_mix=False); w = np.sin(3.2 * an + 7. * c[:, 2] + ph) * b; d = c.copy(); d[:, 0] += nx * w * .030; d[:, 1] += ny * w * .030 - b * .012; k.data.foreach_set("co", d.ravel())
         for f_ in range(0, LAST + 3): s = K.SEC(f_); g = .16 + 1.0 * math.exp(-((s - 1.62) / .42) ** 2) * (s < 1.62) + (s >= 1.62) * (.16 * 0 + 1.0 * math.exp(-(s - 1.62) / .75)); k.value = max(-1, min(1, g * math.sin(7.4 * s + ph))); k.slider_min = -1; k.keyframe_insert("value", frame=f_)
-    for n_, sat, val in (("H_Laine", .55, .50), ("H_Laine_pantalon", .55, .50), ("H_Laine_col", .55, .55)):
+    for n_, sat, val in (("H_Laine", .9, .85), ("H_Laine_pantalon", .9, .85), ("H_Laine_col", .9, .9)):
         m = bpy.data.materials.get(n_)
         if m:
             q = principled(m).inputs["Base Color"]
             if q.links: h = nd(m.node_tree, "ShaderNodeHueSaturation", {"Color": q.links[0].from_socket}); h.inputs["Saturation"].default_value = sat; h.inputs["Value"].default_value = val; m.node_tree.links.new(h.outputs[0], q)
+    m = bpy.data.materials.get("H_Peau")                                 # cheveux ras grisonnants : au-dessus d'une ligne qui monte de la nuque à la tempe
+    if m:
+        t = m.node_tree; q = principled(m).inputs["Base Color"]; a = bpy.data.objects["Tete"].data; c = np.empty(len(a.vertices) * 3, np.float32); a.vertices.foreach_get("co", c); c = c.reshape(-1, 3); z0 = 1.625 + .75 * np.maximum(c[:, 1] - .02, 0); at = a.attributes.new("cheveux", "FLOAT", "POINT"); at.data.foreach_set("value", np.clip((c[:, 2] - z0) / .014, 0, 1).astype(np.float32))
+        k = calc(t, "MULTIPLY", nd(t, "ShaderNodeAttribute", attribute_name="cheveux").outputs["Fac"], rampe(t, nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeTexCoord").outputs["Object"], "Scale": 260., "Detail": 3.}).outputs[0], .35, .65, .72, .98)); r = principled(m).inputs["Roughness"]; r0 = r.links[0].from_socket if r.links else r.default_value
+        t.links.new(mixc(t, k, q.links[0].from_socket if q.links else tuple(q.default_value)[:3], (.125, .118, .112)), q); t.links.new(nd(t, "ShaderNodeMapRange", {0: k, 3: r0, 4: .85}).outputs[0], r)
     return e, O
 
 
@@ -149,14 +155,16 @@ for dx, dy in ((-.17, 0), (-.17, .15), (-.17, -.02), (.145, 0), (.145, .12), (.1
 print("INFO sol sous les pieds :", [round(z, 4) for z in zs]); HOM_Z = max(zs) - .0015
 
 # ================================================================ lumière : le soleil du matin et le ciel par la porte ; dans la salle, un peu de jour chaud par les hautes fenêtres
-SOLEIL = sun(K.SOLEIL, E_("SOLEIL", 11.), (1, .83, .63), math.degrees(K.DISQUE))
+SOLEIL = sun(K.SOLEIL, E_("SOLEIL", 1.65), (1, .83, .63), math.degrees(K.DISQUE))
 def sans(o, **k):
     for a, v in k.items(): setattr(o, "visible_" + a, v)
     return o
-CIEL = sans(area((0, Y1 + .12, 3.75), (0, -10, 2.0), 4.4, E_("CIEL", 420.), (.90, .95, 1.0), "ciel_porte", size_y=7.3), camera=False, glossy=False); FR, KF = (1.0, .90, .78), E_("FENETRES", 1.)
+CIEL = sans(area((0, Y1 + .12, 3.75), (0, -10, 2.0), 4.4, E_("CIEL", 150.), (.90, .95, 1.0), "ciel_porte", size_y=7.3), camera=False, glossy=False); FR, KF = (1.0, .90, .78), E_("FENETRES", 1.15)
 sans(area((-2.6, -25.5, 9.6), (.6, -9, .5), 5.0, 330 * KF, FR, "jour_arriere", size_y=2.4), camera=False)
 for y, e in ((-1.9, 210), (-6.35, 330), (-11.55, 360), (-16.75, 360)): sans(area((MUR_X - .06, y, 6.6), (-1.5, y - 1.2, .8), .55, e * KF, FR, "fenetre", spread=80, size_y=2.2), camera=False, glossy=False)
 for x, y, c, e, k in ((-MUR_X + .06, -2.1, (-1.5, -1.5, 2.4), 150, .5), (-MUR_X + .06, -7.1, (-3.0, -8.4, 0), 170, .35), (-MUR_X + .06, -12.3, (-3.2, -13.4, 1.), 170, .35)): sans(area((x, y, 5.9), c, k, e * KF, FR, "meurtriere", spread=75, size_y=1.8), camera=False, glossy=False)
+LUI = collection("lui", [o for o in HOM_O if o.type == "MESH"])                   # deux lumières pour lui seul : le liseré du matin sur les épaules et les cheveux, un peu de jour de la salle dans le dos du costume
+for nom, l, v, tz, e, c in (("liseré", (-.9, 1.9, 4.6), (0, -.1, 1.5), 1.2, E_("LISERE", 700.), (1, .88, .70)), ("dos", (-3.2, -5.2, 3.0), (0, -.1, 1.2), 1.6, E_("DOS", 260.), (1, .93, .84))): sans(area(l, v, tz, e, c, nom), camera=False, glossy=False).light_linking.receiver_collection = LUI
 w = bpy.data.worlds.new("dehors"); S.world = w; t = w.node_tree; bg = next(n_ for n_ in t.nodes if n_.type == "BACKGROUND")
 z = nd(t, "ShaderNodeSeparateXYZ", {0: nd(t, "ShaderNodeTexCoord").outputs["Generated"]}).outputs[2]; r = nd(t, "ShaderNodeValToRGB", {0: nd(t, "ShaderNodeMapRange", {0: z, 1: -.1, 2: .5}).outputs[0]}); E = r.color_ramp.elements
 E[0].position, E[0].color = .10, (.06, .09, .06, 1); E[1].position, E[1].color = 1.0, (.34, .46, .66, 1); q = E.new(.165); q.color = (.16, .22, .20, 1); q = E.new(.18); q.color = (1.0, .93, .82, 1); q = E.new(.45); q.color = (.70, .78, .88, 1)

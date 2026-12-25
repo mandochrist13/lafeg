@@ -2,7 +2,7 @@
 venv/bin/python plans/n7_ombres.py groupes   → epreuves/n7/ombres_groupes.jpg (une case par famille)
 venv/bin/python plans/n7_ombres.py cadre     → epreuves/n7/ombres_cadre.jpg (composition finale de n7_commun.py)"""
 import sys, os, math, numpy as np, cv2; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
-import n7_familles as FA
+import n7_familles as FA, n7_tetes as TE
 N7 = H + "/../lib/n7"; EL = math.radians(30); COT = math.cos(EL) / math.sin(EL); _c = {}
 COUL = {0: (40, 60, 95), 1: (150, 120, 90), 2: (120, 80, 60), 3: (30, 120, 230), 4: (40, 40, 40), 5: (60, 200, 240), 6: (20, 20, 20), 7: (220, 220, 220), 8: (60, 80, 110), 9: (170, 70, 150), 10: (90, 140, 70), 11: (120, 70, 40)}
 
@@ -22,8 +22,8 @@ def place(p, gx=0., gy=0., ga=0., miroir=False, cle=None):
     """sommets de la personne p dans le monde ; groupe posé en (gx, gy), tourné de ga degrés"""
     d = charge(p["nom"])
     if d is None: return None
-    v = d["v"].astype(np.float64)
-    if cle: v = v + d["d"][list(d["cles"]).index(cle)]
+    v, dd = TE.reprendre(d, p["a"]); v = v.astype(np.float64)
+    if cle: v = v + dd[list(d["cles"]).index(cle)]
     v = v - [0, 0, v[:, 2].min()]; a = math.radians(p["a"]); x = v[:, 0] * math.cos(a) - v[:, 1] * math.sin(a) + p["x"]; y = v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a) + p["y"]; g = math.radians(ga); return np.c_[x * math.cos(g) - y * math.sin(g) + gx, x * math.sin(g) + y * math.cos(g) + gy, v[:, 2]]
 
 
@@ -37,7 +37,7 @@ def dessus(im, V, T, M, px, h=19.5):
     for i in np.argsort(z): cv2.fillConvexPoly(im, q[T[i]], tuple(float(c * l[i]) for c in COUL[int(M[i])]), cv2.LINE_8, 4)
 
 
-def groupe(nom, w=520, h=440, ech=108.):
+def groupe(nom, w=520, h=500, ech=108.):
     om = np.full((h, w), 255, np.uint8); px = lambda P: np.c_[w / 2 + P[:, 0] * ech, h - 60 - P[:, 1] * ech]; L = []
     for p in FA.GROUPES[nom]:
         V = place(p)
@@ -62,5 +62,5 @@ if __name__ == "__main__":
                 if V is None: continue
                 T, M = tri(charge(p["nom"])); ombre(om, V, T, px); L.append((V - [*K.CIBLE, 0], T, M))
         im = np.full((Hh, W, 3), (70, 105, 165), np.uint8); f = cv2.GaussianBlur(om, (0, 0), 1.2)[..., None] / 255.; im = (im * (.36 + .64 * f)).astype(np.uint8); p2 = lambda P: np.c_[W / 2 + P[:, 0] * e, Hh / 2 - P[:, 1] * e]
-        for V, T, M in L: dessus(im, V, T, M, p2)
+        for V, T, M in L: dessus(im, V, T, M, p2, K.H_HELICO)
         cv2.imwrite(H + "/../epreuves/n7/ombres_cadre.jpg", im, [1, 90])

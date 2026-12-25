@@ -27,7 +27,7 @@ def formes(polys):
         if mere is None: ext.append([p if area2(p) > 0 else p[::-1], []])
         else: mere[1].append(p if area2(p) < 0 else p[::-1])
     return ext
-def ligne(txt, font, cap, air, mot=.62, prof=.22):
+def ligne(txt, font, cap, air, mot=.52, prof=.22):
     """capitales espacées à l'œil : même surface d'air entre deux lettres voisines. → pièces centrées en (0, 0), largeur."""
     k = cap/CAPH[font.name]; h = (np.arange(60)+.5)/60*cap; X, G, x = [], [], 0.; prec = dernier = None
     for ch in txt:
@@ -52,10 +52,13 @@ def logo(nom, haut, cx, cz):
         o = to(p["outer"]); out.append([o if area2(o) > 0 else o[::-1], [(q if area2(q) < 0 else q[::-1]) for q in map(to, p["holes"])]])
     return out, (x1-x0)*k
 MED = bpy.data.fonts.load(FP % "Medium"); CAPH = {MED.name: 1.}; CAPH[MED.name] = (lambda p: p[:, 1].max()-p[:, 1].min())(np.concatenate(contours("H", MED, .05)))
-CAP, AIR = .0236, .46; OUT = []
+CAP, AIR = .0218, .36; OUT = []                                      # capitales de 21,8 mm
+MARGE, COL, LOGO_H, ENTETE_H = -.2660, -.1700, .0338, .1020           # bord gauche des logos, bord gauche de tous les noms, hauteur des petits logos et du grand (m)
 for k, (nom, _) in enumerate(C6.PLAQUES):
-    if k == 8: P, w = logo(C6.LOGO[nom], .1130, 0., 0.); print("%-20s logo %.1f x 11.3 cm" % (nom, 100*w)); OUT.append(dict(nom=nom, pieces=[dict(outer=o.round(7).tolist(), trous=[q.round(7).tolist() for q in t], genre="logo") for o, t in P])); continue
-    P, w = ligne(nom, MED, CAP, AIR); D = [dict(outer=o.round(7).tolist(), trous=[q.round(7).tolist() for q in t], genre="lettre") for o, t in P]; info = ""
-    if nom in C6.LOGO: Q, lw = logo(C6.LOGO[nom], .0335, -.2255, 0.); D += [dict(outer=o.round(7).tolist(), trous=[q.round(7).tolist() for q in t], genre="logo") for o, t in Q]; info = ", logo %.1f cm" % (100*lw)
-    print("%-20s %.1f cm%s, %d pièces" % (nom, 100*w, info, len(D))); OUT.append(dict(nom=nom, pieces=D))
+    if k == 8:                                                        # l'entête : logo complet, centré ; ses trois demi-soleils (à fond plat dans le vrai logo) seront du métal doré incrusté
+        P, w = logo(C6.LOGO[nom], ENTETE_H, 0., 0.); print("%-20s logo %.1f x %.1f cm" % (nom, 100*w, 100*ENTETE_H)); soleil = lambda o: o[:, 1].max() < -ENTETE_H/2+.20*ENTETE_H
+        OUT.append(dict(nom=nom, pieces=[dict(outer=o.round(7).tolist(), trous=[q.round(7).tolist() for q in t], genre="soleil" if soleil(o) else "logo") for o, t in P])); print(sum(soleil(o) for o, t in P), "demi-soleils"); continue
+    P, w = ligne(nom, MED, CAP, AIR); D = [dict(outer=(o+[COL+w/2, 0]).round(7).tolist(), trous=[(q+[COL+w/2, 0]).round(7).tolist() for q in t], genre="lettre") for o, t in P]; info = ""
+    if nom in C6.LOGO: _, lw = logo(C6.LOGO[nom], LOGO_H, 0., 0.); Q, lw = logo(C6.LOGO[nom], LOGO_H, MARGE+lw/2, 0.); D += [dict(outer=o.round(7).tolist(), trous=[q.round(7).tolist() for q in t], genre="logo") for o, t in Q]; info = ", logo %.1f cm" % (100*lw)
+    print("%-20s %.1f cm, finit à x = %.3f%s, %d pièces" % (nom, 100*w, COL+w, info, len(D))); OUT.append(dict(nom=nom, pieces=D))
 json.dump(OUT, open(L6+"/gravures.json", "w"))

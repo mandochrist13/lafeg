@@ -38,7 +38,8 @@ def terrain():
 if PAYS: terrain()
 # ---------------------------------------------------------------- forêt
 ECH = .62                                                               # les modèles sont dessinés grands ; posés à cette échelle : couronnes de 5 à 8 m, comme sur la côte
-def champ(x, y, m=12.0): return np.abs(x) < .80*(np.asarray(y, float)-K.Y0)+m   # ce que la caméra peut voir au cours du vol
+Y_CHAMP = -118.0                                                        # recul qui a servi à semer la forêt validée : n'y touchez pas, elle changerait
+def champ(x, y, m=12.0): return np.abs(x) < .80*(np.asarray(y, float)-Y_CHAMP)+m   # ce que la caméra peut voir au cours du vol
 def famille():
     """modèles vus de près : (objets, rayon, hauteur, poids en forêt)"""
     k = .30 if LEGER else 1.0; T = []
@@ -104,7 +105,7 @@ def foret():
     # ---- au loin : carrés de soixante couronnes, trois couronnes de distance
     PL = [A.plaque("pl%d" % i, 100+i) for i in range(7)]; nl_ = 0
     for k_, (a_, b_, e_) in enumerate(((545, 1500, .66), (1500, 3300, 1.0), (3300, 9500, 1.75))):
-        st = 68.0*e_; m = .80*(b_-K.Y0)+st; gx, gy = np.meshgrid(np.arange(-m, m, st), np.arange(a_+st*.45, b_+st*.45, st)); gx, gy = gx.ravel()+rng.normal(0, st*.08, gx.size), gy.ravel()+rng.normal(0, st*.08, gx.size); k = champ(gx, gy, st*.7); gx, gy = gx[k], gy[k]; n = len(gx); nl_ += n; poser("loin", PL, np.c_[gx, gy, sol_z(gx, gy+K.B)-2.0*e_, np.full(n, e_), e_*rng.uniform(.8, 1.15, n), rng.integers(0, 4, n)*math.pi/2+rng.normal(0, .05, n), rng.integers(0, 7, n)])
+        st = 68.0*e_; m = .80*(b_-Y_CHAMP)+st; gx, gy = np.meshgrid(np.arange(-m, m, st), np.arange(a_+st*.45, b_+st*.45, st)); gx, gy = gx.ravel()+rng.normal(0, st*.08, gx.size), gy.ravel()+rng.normal(0, st*.08, gx.size); k = champ(gx, gy, st*.7); gx, gy = gx[k], gy[k]; n = len(gx); nl_ += n; poser("loin", PL, np.c_[gx, gy, sol_z(gx, gy+K.B)-2.0*e_, np.full(n, e_), e_*rng.uniform(.8, 1.15, n), rng.integers(0, 4, n)*math.pi/2+rng.normal(0, .05, n), rng.integers(0, 7, n)])
     print("INFO arbres : %d de près, %d à mi-distance, %d carrés au loin" % (np_, nm, nl_), flush=True)
 if PAYS: foret()
 # ---------------------------------------------------------------- pirogue tirée au sec, trois personnes
@@ -157,8 +158,8 @@ GENS = {}
 CHEMIN = np.array([(-112, 7.4), (-80, 8.6), (-46, 11.8), (-10, 9.2), (20, 8.4), (43, 9.6)], float)      # la trace de pas dessinée sur le sable (n10b_prep.py)
 def gens():
     """une femme marche vers la pirogue, une bassine sur la tête ; deux pêcheurs près de la coque"""
-    GENS["marcheuse"] = personne("marcheuse", (.62, .60, .55), (.10, .055, .20), "bassine"); GENS["pecheur1"] = personne("pecheur1", (.50, .47, .40), (.030, .045, .075), "chapeau"); GENS["pecheur2"] = personne("pecheur2", (.24, .060, .040), (.10, .095, .075), None, penche=52.0)
-    for n_, (x, y, a) in {"pecheur1": (45.0, -3.9, 40.0), "pecheur2": (47.8, -.9, -118.0)}.items():
+    GENS["marcheuse"] = personne("marcheuse", (.55, .075, .035), (.42, .055, .030), "bassine"); GENS["pecheur1"] = personne("pecheur1", (.80, .80, .78), (.020, .035, .085), "chapeau"); GENS["pecheur2"] = personne("pecheur2", (.035, .13, .34), (.06, .055, .05), None, penche=52.0)
+    for n_, (x, y, a) in {"pecheur1": (43.1, -3.4, 25.0), "pecheur2": (49.6, -1.9, 160.0)}.items():
         e, L_ = GENS[n_]; e.location = (x, y, float(K.profil(y+K.B))-.02); e.rotation_euler = (0, 0, math.radians(a))
         for j, b, s in L_: j.rotation_euler = (0, math.radians(7*s), 0); b.rotation_euler = (0, math.radians(-62 if n_ == "pecheur2" else -10-18*s), 0)
 def marcher(f):

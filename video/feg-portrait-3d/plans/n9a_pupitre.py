@@ -23,7 +23,7 @@ def okoume(nom="okoume_pupitre", taille=.95, teinte=(.80, .66, .50), rot=0.0, co
     """le même bois que le bureau (p3) et le mur du nom (p5) : placage photographié, vernis satiné, contrefil moiré"""
     from b3d import pbr
     m = pbr(nom, "okoume_veneer", taille, coords, .5, (.18, .30), teinte, blend=.25 if coords == "Object" else 0, rot=rot); t = m.node_tree; p = principled(m); g = nd(t, "ShaderNodeTexCoord").outputs["Object"]
-    p.inputs["Coat Weight"].default_value = .9; p.inputs["Coat IOR"].default_value = 1.5; n = nd(t, "ShaderNodeTexNoise", {"Vector": g, "Scale": 9.0, "Detail": 4.0}).outputs[0]
+    p.inputs["Coat Weight"].default_value = .55; p.inputs["Coat IOR"].default_value = 1.5; n = nd(t, "ShaderNodeTexNoise", {"Vector": g, "Scale": 9.0, "Detail": 4.0}).outputs[0]
     t.links.new(nd(t, "ShaderNodeMapRange", {0: n, 1: .3, 2: .7, 3: .12, 4: .24}).outputs[0], p.inputs["Coat Roughness"]); return m
 
 
@@ -43,7 +43,7 @@ def plateau(x, y, z=0.0):
 
 def pupitre(O):
     """O : outils de n9a.py (maille, fusion, pave, tube, tour)"""
-    maille, fusion, pave, tube, tour = O["maille"], O["fusion"], O["pave"], O["tube"], O["tour"]; objs, lampes = [], []; BOIS, BOIS2, LAITON, NOIR = okoume(teinte=(.56, .42, .30)), okoume("okoume_caisse", 1.1, (.46, .34, .25)), laiton(), material("noir_pupitre", (.02, .02, .021), .34)
+    maille, fusion, pave, tube, tour = O["maille"], O["fusion"], O["pave"], O["tube"], O["tour"]; objs, lampes = [], []; BOIS, BOIS2, LAITON, NOIR = okoume(teinte=(.27, .205, .125)), okoume("okoume_caisse", 1.1, (.22, .165, .105)), laiton(), material("noir_pupitre", (.02, .02, .021), .34)
     MP = Matrix.Translation((X0, Y_PRES, Z_PRES)) @ Matrix.Rotation(PENTE, 4, "X")
     def pose(nom, L, mat, lisse=False, plan=True):
         v, f, u = fusion(L); o = maille(nom, v, f, mat, u, lisse); objs.append(o)

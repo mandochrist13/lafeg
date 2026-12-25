@@ -170,7 +170,9 @@ def site_a():
     lat = [p for p in polys(cercle(C, 46).difference(unary_union([PRF, RU]).buffer(.6)).difference(unary_union([LineString(bA), LineString(bB)]).convex_hull if False else Point(0, 0).buffer(.01))) if p.area > 40]
     ZV = unary_union([VERT, *ilots, *med, *lat]).difference(unary_union([PRF, TER, PK, RU]).buffer(.9)); ZV = conge(ZV, .8)
     plat = unary_union([PRF.intersection(cercle(C, 150)), cercle(C, 50), TER.buffer(8), PK.buffer(6)]); NIV = niveaux(s, 4.6, plat, 8, 13); sol = Sol(NIV)
-    EM = empreintes(s, 300, unary_union([PRF.buffer(.4), TER, PK]), .5); BT = [Polygon(b["P"]) for b in EM]; ZV = ZV.difference(unary_union(BT).buffer(1.2))
+    import n8_commun as CO
+    q_ = CO.PLAQUES["a"]; ca = math.radians(q_["cap"]); w_ = lambda x, y: (q_["c"][0]*1000+x*math.cos(ca)+y*math.sin(ca), q_["c"][1]*1000-x*math.sin(ca)+y*math.cos(ca)); DEVANT = Polygon([w_(-36, 12), (w_(36, 12)), w_(26, -200), w_(-26, -200)])      # rien entre l'œil et la plaque
+    EM = empreintes(s, 300, unary_union([PRF.buffer(.4), TER, PK, DEVANT]), .5); BT = [Polygon(b["P"]) for b in EM]; ZV = ZV.difference(unary_union(BT).buffer(1.2))
     terrain(s, NIV, unary_union([RU, PRF.buffer(.16)]), SOC, TROU)
     s.plaque(PRF, 0, PEAU+.12, "erable", .10); s.plaque(TER, 0, PEAU+.12, "erable2", .12, 1.5708); s.plaque(PK, 0, PEAU+.12, "erable2", .12, .2); s.plaque(ZV, PEAU, PEAU+.55, "vert", .16)
     # filets de laiton : bordures du projet
@@ -209,50 +211,63 @@ def site_a():
     s.ecrit()
 # ================================================================ B : échangeur du Camp de Gaulle (projet)
 def site_b():
-    s = Site("b", .4391, 9.4236, 460, LIB+"/n8_osm/cdg.json"); r = np.random.default_rng(5); W = {e["id"]: s.geo(e) for e in s.E if "highway" in e["tags"]}; cl = {e["id"]: e["tags"]["highway"] for e in s.E if "highway" in e["tags"]}; dit([(i, np.round(W[i][[0, -1]]).tolist()) for i in (251138026, 251315150, 1240930516, 251138023)])
-    # axe du boulevard : moyenne des deux chaussées loin du chantier, tendu au milieu (la carte montre une déviation autour du futur ouvrage)
-    axe = lisse([(-560, 214), (-420, 137), (-300, 90), (-180, 52), (-60, 17), (60, -14), (180, -42), (300, -70), (430, -94), (560, -100)], 24); axe, u = regulier(axe, 2.0); u = u-u[int(np.argmin(np.hypot(*axe.T)))]
-    HT = 8.6; z_ax = lambda a: .72+(HT-.72)*float(np.clip((262-abs(a))/150, 0, 1)**2*(3-2*np.clip((262-abs(a))/150, 0, 1)))
-    d = np.gradient(axe, axis=0); d /= np.hypot(*d.T)[:, None]; n = np.stack([-d[:, 1], d[:, 0]], -1); zz = np.array([z_ax(a) for a in u]); tab = lambda dec, i0=0, i1=None: np.c_[axe+n*dec, zz][i0:i1]
-    NS = lisse([(-36, -563), (-22, -300), (-17, -217), (-8, -146), (-3, -60), (0, 10), (-1, 70), (-3, 117), (-18, 190), (-42, 290), (-65, 370), (-85, 460)], 14); NW = lisse([(-12, 128), (-40, 126), (-71, 108), (-100, 138), (-120, 175), (-190, 240), (-280, 285), (-345, 398)], 10); NW2 = lisse([(-3, 117), (-30, 150), (-62, 192), (-125, 236), (-200, 268), (-270, 318), (-330, 400)], 10)
-    def bretelle(P, i, dec, sg):
-        """du tablier (indice i, bord extérieur) jusqu'au carrefour, en descendant."""
-        P = np.asarray(P, float); k = int(np.argmin(np.abs(u-i))); a = np.array([axe[k+j]+n[k+j]*dec for j in range(-24*sg, 1, 6*sg)] if sg > 0 else [axe[k+j]+n[k+j]*dec for j in range(24, -1, -6)]); Q, v = regulier(lisse(np.vstack([a, P]), 10), 2.0); z0 = z_ax(i); t = np.clip((v-40)/(v[-1]-62), 0, 1); return np.c_[Q, z0+(.72-z0)*(t*t*(3-2*t))]
-    BR = [bretelle([(-98, 6), (-60, -46), (-34, -98), (-21, -134), (-18.4, -150)], -152, -10.6, 1), bretelle([(112, -52), (62, -70), (28, -104), (10, -134), (6.4, -150)], 160, -10.6, -1), bretelle([(-96, 62), (-60, 78), (-34, 92), (-20, 106), (-16.4, 121)], -150, 10.6, 1), bretelle([(108, 0), (64, 26), (30, 66), (12, 100), (8.4, 121)], 156, 10.6, -1)]
-    for g, dec in ((1, 5.6), (-1, -5.6)): s.rub.append(dict(p=np.round(tab(dec), 3).tolist(), w=9.6, e=1.25, m="erable", pil=1, par=1))
-    for b in BR: q = b[:int(np.argmax(b[:, 2] < PEAU+.12+.05))]; s.rub.append(dict(p=np.round(q, 3).tolist(), w=6.6, e=1.05, m="erable", pil=2, par=1))
-    sol_p = [LineString(NS).buffer(5.0, cap_style="flat"), LineString(NW2).buffer(4.2, cap_style="flat"), *[LineString(b[int(len(b)*.86):, :2]).buffer(3.3) for b in BR]]; PRF = ferme(unary_union(sol_p), 5)
-    CJ = [np.array([-6.0, -150.0]), np.array([-4.0, 121.0])]
-    PRF = ferme(unary_union([PRF, *[cercle(c, 17) for c in CJ]]), 4).difference(unary_union([cercle(c, 8.6) for c in CJ]))           # deux petits giratoires au pied des bretelles
-    SOC = boite2(-440, -440, 440, 440); PRF = PRF.intersection(SOC); MIL = next(Polygon(s.geo(e)) for e in s.E if e["tags"].get("landuse") == "military").buffer(0); EAU = [Polygon(s.geo(e)).buffer(0) for e in s.E if e["tags"].get("natural") == "water"]
-    ombre = unary_union([LineString(axe).buffer(13, cap_style="flat"), *[LineString(b[:, :2]).buffer(5) for b in BR]])
-    RU = unary_union([LineString(P).buffer(LARG[cl[i]]/2) for i, P in W.items() if cl[i] in ("residential", "service", "unclassified", "tertiary", "secondary", "secondary_link") and not LineString(P).intersects(MIL.buffer(-8)) and LineString(P).distance(Point(0, 0)) > 150]); RU = ferme(RU, 2.0).difference(ombre.buffer(3))
-    plat = unary_union([ombre.buffer(16), PRF.buffer(14), cercle((0, 0), 190), MIL.intersection(cercle((0, 0), 330))]); NIV = [g.difference(MIL.buffer(3)) for g in niveaux(s, 7.2, plat, 7, 15)]; NIV = [conge(g, 2) for g in NIV if not g.is_empty]; sol = Sol(NIV)
-    MILS = conge(MIL.difference(unary_union([ombre.buffer(6), PRF.buffer(5)])), 3).intersection(SOC.buffer(-2)); lac = [p for p in polys(unary_union(EAU).intersection(SOC.buffer(-3))) if p.area > 200]
+    """le vrai projet : pont droit de 330 m sur dix rangées de piles, rampes entre deux murs, au-dessus d'un seul rond-point de 108 m ; quatre contre-allées, quatre branches courbes, deux bretelles d'évitement, deux passerelles."""
+    s = Site("b", .4391, 9.4236, 460, LIB+"/n8_osm/cdg.json"); r = np.random.default_rng(5); W = {e["id"]: s.geo(e) for e in s.E if "highway" in e["tags"]}; cl = {e["id"]: e["tags"]["highway"] for e in s.E if "highway" in e["tags"]}
+    th = math.radians(-14.6); ex, ey = np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)]); M_ = lambda Q: np.asarray(Q, float)[:, :1]*ex+np.asarray(Q, float)[:, 1:2]*ey      # repère du pont (le long, en travers) → carte
+    HT, ZS = 8.6, PEAU+.12; z_ax = lambda a: ZS+(HT-ZS)*float(np.clip((300-abs(a))/205, 0, 1)**2*(3-2*np.clip((300-abs(a))/205, 0, 1)))
+    u = np.arange(-460, 461, 2.0); axe = M_(np.c_[u, np.zeros(len(u))]); zz = np.array([z_ax(a) for a in u]); tab = lambda dec: np.c_[axe+ey*dec, zz]
+    k = np.abs(u) <= 306; s.rub.append(dict(p=np.round(np.c_[axe, zz][k], 3).tolist(), w=19.4, e=1.25))
+    # chaussées au sol
+    CA = [M_(lisse([(a*46, b*30), (a*62, b*22.5), (a*88, b*18.6), (a*125, b*17.6), (a*255, b*17.6), (a*300, b*15.5), (a*345, b*7.5), (a*380, b*5)], 12)) for a in (1, -1) for b in (1, -1)]
+    BC = [M_(lisse(q, 12)) for q in ([(22, 38), (34, 66), (54, 110), (66, 170), (60, 270), (36, 480)], [(-26, 36), (-50, 66), (-92, 100), (-160, 134), (-270, 165), (-480, 190)], [(20, -39), (26, -68), (18, -115), (0, -190), (-14, -300), (-20, -480)], [(-28, -35), (-56, -60), (-104, -86), (-180, -112), (-290, -138), (-480, -160)])]
+    EV = [M_(lisse(q, 12)) for q in ([(56, 122), (62, 88), (84, 55), (120, 32), (165, 20)], [(-84, -76), (-58, -77), (-26, -80), (4, -94), (14, -125)])]
+    RI, RO = 38.0, 54.0; bande = lambda P, w: LineString(P).buffer(w/2, cap_style="flat"); rond = cercle((0, 0), RO, 256)
+    BD = unary_union([bande(M_([(a*296, 0), (a*470, 0)]), 19.4) for a in (1, -1)])
+    PRF = ferme(unary_union([rond, BD, *[bande(P, 7.8) for P in CA], *[bande(P, 8.6) for P in BC], *[bande(P, 5.0) for P in EV]]), 5.0).difference(cercle((0, 0), RI, 256)); SOC = boite2(-440, -440, 440, 440); PRF = PRF.intersection(SOC)
+    pont = bande(M_([(-306, 0), (306, 0)]), 20.4); MIL = next(Polygon(s.geo(e)) for e in s.E if e["tags"].get("landuse") == "military").buffer(0); EAU = [Polygon(s.geo(e)).buffer(0) for e in s.E if e["tags"].get("natural") == "water"]; projet = unary_union([PRF, pont, cercle((0, 0), 100)])
+    RU = unary_union([LineString(P).buffer(LARG[cl[i]]/2) for i, P in W.items() if cl[i] in ("residential", "service", "unclassified", "tertiary") and not LineString(P).intersects(MIL.buffer(-8)) and LineString(P).distance(Point(0, 0)) > 150]); RU = ferme(RU, 2.0).difference(projet.buffer(9)); RU = unary_union([p for p in polys(RU) if p.area > 500])
+    NIV = []; sol = Sol(NIV)                                               # la plaine de l'aéroport : une seule plaque, sans courbes de niveau
+    lac = [p for p in polys(unary_union(EAU).difference(projet.buffer(8)).intersection(SOC.buffer(-3))) if p.area > 200]
+    MILS = conge(MIL.difference(projet.buffer(6)), 3).intersection(SOC.buffer(-2))
     terrain(s, NIV, unary_union([RU, PRF.buffer(.16), *lac]), SOC, None); s.plaque(MILS, PEAU, PEAU+1.6, "nu", .25)                    # terrain militaire : une plaque de bois nue, sans bâtiment
     for p in lac: s.plaque(p.buffer(-.1), 0, PEAU-.25, "resine", .02)
-    s.plaque(PRF, 0, PEAU+.12, "erable", .10); fil = unary_union([LineString(h).buffer(.17) for p in polys(PRF) for h in [p.exterior, *p.interiors]]).intersection(SOC.buffer(-.5)).difference(unary_union([LineString(b[:, :2]).buffer(3.5, cap_style="flat") for b in BR]+[LineString(b[-14:, :2]).buffer(3.2, cap_style="flat") for b in BR])); s.plaque(fil, PEAU-.1, PEAU+.34, "laiton", .05)
-    # espaces verts dans les boucles des bretelles
-    boucle = unary_union([*[Polygon(np.vstack([b[:, :2], [(0, 0)]])).buffer(0) for b in BR]]).difference(unary_union([ombre.buffer(2.0), PRF.buffer(1.2)])); ZV = conge(boucle, 1.5); s.plaque(ZV, PEAU, PEAU+.55, "vert", .16); s.plaque(unary_union([cercle(c, 7.6) for c in CJ]), 0, PEAU+.55, "vert", .16)
-    EM = empreintes(s, 430, unary_union([MIL.buffer(6), PRF.buffer(3), ombre.buffer(4)]), .5); BT = [Polygon(b["P"]) for b in EM]
+    s.plaque(PRF, 0, ZS, "erable", .10); fil = unary_union([LineString(h).buffer(.17) for p in polys(PRF) for h in [p.exterior, *p.interiors]]).intersection(SOC.buffer(-.5)).difference(cercle((0, 0), RI+.5)); s.plaque(fil, PEAU-.1, PEAU+.34, "laiton", .05)
+    # îlot : bordure blanche, allées claires en croix, massifs
+    s.plaque(cercle((0, 0), RI, 256).difference(cercle((0, 0), RI-1.7, 256)), 0, PEAU+.85, "blanc", .18)
+    al = unary_union([bande(M_([(40*math.cos(a), 40*math.sin(a)), (-40*math.cos(a), -40*math.sin(a))]), 3.0) for a in (math.radians(58), math.radians(122))]+[bande(M_([(-40, 0), (40, 0)]), 11.0)]).intersection(cercle((0, 0), RI-1.75, 256))
+    s.plaque(al, 0, PEAU+.30, "blanc", .06); ILE = conge(cercle((0, 0), RI-1.8, 256).difference(al.buffer(.12)), .3); s.plaque(ILE, 0, PEAU+.62, "vert", .16)
+    # triangles de gazon entre les voies, bandes entre rampes et contre-allées
+    ZV = cercle((0, 0), 104).difference(unary_union([PRF.buffer(1.0), cercle((0, 0), RI+1), pont.buffer(1.0)])); ZV = unary_union([ZV, bande(M_([(-262, 0), (262, 0)]), 26.4).difference(unary_union([PRF.buffer(1.0), cercle((0, 0), RO), pont.buffer(.9)]))]); ZV = unary_union([p for p in polys(conge(ZV, 1.0)) if p.area > 50]).difference(MILS.buffer(1)); s.plaque(ZV, PEAU, PEAU+.55, "vert", .16)
+    EM = empreintes(s, 430, unary_union([MIL.buffer(6), projet.buffer(4)]), .5); BT = [Polygon(b["P"]) for b in EM]
     for b in EM: z0_ = min(sol.z(*p) for p in [*b["P"], b["P"].mean(0)]); zt = sol.z(*b["P"].mean(0)); bloc(s, b["P"], z0_-.12, zt+etages(b)*3.3+rng.uniform(.6, 1.3))
-    for p in semis(ZV.buffer(-1.6), 7.0, 1500, (), 6):
-        if r.random() < .75: s.arb.append((*p, PEAU+.5, r.uniform(1.8, 3.2), 0))
-    for c in CJ:
-        for p in semis(cercle(c, 6), 4.2, 60, (), 9): s.arb.append((*p, PEAU+.5, r.uniform(1.6, 2.6), 0))
-    bois = unary_union([Polygon(s.geo(e)).buffer(0) for e in s.E if e["tags"].get("natural") == "wood"]).difference(unary_union([ombre.buffer(7), PRF.buffer(6), LineString(NW).buffer(8)])).intersection(SOC.buffer(-5))
-    for p in semis(bois, 6.3, 6500, (), 13): s.arb.append((*p, sol.z(*p)-.05, r.uniform(2.4, 4.6), 1))
-    libre = SOC.buffer(-6).difference(unary_union([*[g.buffer(2.6) for g in BT], PRF.buffer(6), RU.buffer(2), ombre.buffer(9), MIL.buffer(5), ZV.buffer(4), bois.buffer(3), *[p.buffer(4) for p in lac]]))
-    for p in semis(libre, 12, 4200, (), 11):
-        if r.random() < .36: s.arb.append((*p, sol.z(*p)-.05, r.uniform(1.6, 3.6), 1))
-    for dec, sg in ((7.6, -1), (3.6, -1), (-3.6, 1), (-7.6, 1)):
-        P = tab(dec); P = P if sg > 0 else P[::-1]; s.aut += voies(P, 0, 24, r, lambda p: p[2], .40)
-    for b in BR: s.aut += voies(b, 0, 26, r, lambda p: p[2], .40)
-    for dc in (1.9, -1.9): s.aut += voies(NS if dc < 0 else NS[::-1], -abs(dc), 24, r, PEAU+.12, .42)
-    ii = np.arange(6, len(axe)-6, 14)
-    for i in ii: s.mat.append((*axe[i], zz[i]-.1, 9.0, math.atan2(n[i][1], n[i][0]), 2))
-    for dec in (5.6, -5.6): s.mrq += tirets(tab(dec), None)
-    s.mrq += tirets(NS, PEAU+.12, 1.8, 2.4, sauf=lambda p: min(np.hypot(*(p[:2]-c)) for c in CJ) < 19); s.ecrit(); np.savez(DON+"/b_axe.npz", axe=axe, z=zz)
+    # plantations : peu d'arbres, tailles très variées ; palmiers de laiton
+    PA = []
+    for p in semis(ILE.buffer(-2.2).difference(pont.buffer(2.5)), 9.5, 900, (), 6): PA.append((*p, PEAU+.6, r.uniform(7.5, 11), r.uniform(2, 9), r.uniform(0, 360))) if r.random() < .42 else s.arb.append((*p, PEAU+.6, r.uniform(1.2, 2.3), 0))
+    for p in semis(ZV.buffer(-2.4).difference(pont.buffer(3)), 14, 1500, (), 7):
+        if r.random() < .30: PA.append((*p, PEAU+.5, r.uniform(8, 12), r.uniform(2, 9), r.uniform(0, 360)))
+        elif r.random() < .85: s.arb.append((*p, PEAU+.5, r.uniform(1.3, 3.6), 0))
+    bois = unary_union([Polygon(s.geo(e)).buffer(0) for e in s.E if e["tags"].get("natural") == "wood"]).difference(projet.buffer(8)).intersection(SOC.buffer(-5))
+    for p in semis(bois, 9.5, 6500, (), 13): s.arb.append((*p, sol.z(*p)-.05, r.uniform(2.2, 5.4), 1))
+    libre = SOC.buffer(-6).difference(unary_union([*[g.buffer(2.6) for g in BT], RU.buffer(2), projet.buffer(9), MIL.buffer(5), bois.buffer(3), *[p.buffer(4) for p in lac]]))
+    for p in semis(libre, 20, 2400, (), 11):
+        if r.random() < .36: s.arb.append((*p, sol.z(*p)-.05, r.uniform(1.5, 4.2), 1))
+    # voitures
+    for dec, sg in ((7.3, -1), (2.9, -1), (-2.9, 1), (-7.3, 1)): P = tab(dec); s.aut += voies(P if sg > 0 else P[::-1], 0, 27, r, lambda p: p[2], .42)
+    t = np.linspace(0, math.tau, 160); [s.aut.extend(voies(np.c_[R_*np.cos(t), R_*np.sin(t)], 0, 30, r, ZS, .40)) for R_ in (42.2, 49.8)]
+    for L in [P[14:] for P in CA]+[P[14:] for P in BC]+EV: s.aut += voies(L, 1.9 if len(L) > 60 else 0, 30, r, ZS, .45, -1)+(voies(L, -1.9, 32, r, ZS, .45) if len(L) > 60 else [])
+    # mâts : terre-plein du pont, contre-allées
+    for a in range(-280, 281, 40): s.mat.append((*M_([(a+10, 0)])[0], z_ax(a+10)-.1, 9.0, math.atan2(ey[1], ey[0]), 2))
+    for P in CA:
+        Q, v = regulier(P, 38.0)
+        for i in range(2, len(Q)-3): d = Q[i+1]-Q[i-1]; d /= np.hypot(*d); w = np.array([-d[1], d[0]]); w = w if (w@ey)*(Q[i]@ey) > 0 else -w; p = Q[i]+w*5.2; s.mat.append((*p, PEAU, 8.0, math.atan2(-w[1], -w[0]), 1))
+    # marquage : axes, giratoire, passages piétons
+    for dec in (5.1, -5.1): s.mrq += tirets(tab(dec), None)
+    s.mrq += tirets(np.c_[46*np.cos(t), 46*np.sin(t)], ZS, 2.4, 3.0)
+    for P in CA+BC: s.mrq += tirets(P[26:], ZS, 1.8, 2.6)
+    for P, w in [(P, 7.8) for P in CA]+[(P, 8.6) for P in BC]:
+        Q, v = regulier(P, .5); i = int(np.argmin(np.abs(np.hypot(*Q.T)-64))); d = Q[i+1]-Q[i-1]; d /= np.hypot(*d); n_ = np.array([-d[1], d[0]])
+        for y in np.arange(-w/2+.8, w/2-.4, 1.15): c = Q[i]+n_*y; s.mrq.append([(*(c+d*a*1.7+n_*b*.29), ZS+.012) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    s.ecrit(); np.save(DON+"/b_palmiers.npy", np.array(PA, np.float32)); np.savez(DON+"/b_axe.npz", axe=axe, z=zz, u=u, ex=ex, ey=ey); dit("palmiers", len(PA), "terrain militaire", [np.round(p.bounds).tolist() for p in polys(MILS)])
 # ================================================================ C : front de mer, la même ville que le plan 4
 def site_c():
     import p4_prep as p4, p4_commun as K

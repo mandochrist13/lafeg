@@ -12,15 +12,17 @@ X_EXT, X_INT = 1.065, .745                                             # plans m
 PLATEAU, LARG = 1.25, 1.225                                            # dessus du plancher, demi-largeur
 RID = (1.25, 1.858)                                                    # bas et haut de la ridelle
 SECT = ((-1.45, .50), (.58, 3.70))                                     # deux panneaux de ridelle : MIKA | TRANSPORTS
-# ---------------------------------------------------------------- avance : le camion part doucement, prend de l'élan, change de vitesse vers 1,5 s
-V0, V1 = 2.05, 7.2
+# ---------------------------------------------------------------- avance : départ arrêté (la roue prend la place du cercle immobile qui finit n2), premier tour sur « débute », accélération sous 1,5 m/s²
+DEPART, PASSAGE, YFIN = 4.0, 41., 26.16                                 # image du démarrage, passage de vitesse, position à la dernière image (la vue finale en dépend)
+def _acc(f):
+    """accélération (m/s²) : l'embrayage prend en douceur, le camion tire, l'élan retombe un instant au changement de vitesse."""
+    f = np.asarray(f, float); m = np.clip((f-DEPART)/6, 0, 1); return 1.47*m*m*(3-2*m)*(1-.80*np.exp(-((f-PASSAGE)/3.2)**2))
+_T = np.arange(-400, LAST+60, .25); _V = np.concatenate([[0], np.cumsum((_acc(_T[1:])+_acc(_T[:-1]))*.5*.25/FPS)])
 def vitesse(f):
-    """m/s à l'image f (f peut être fractionnaire ou négative : le camion roulait déjà)."""
-    t = np.clip((np.asarray(f, float)-1)/(LAST-1), 0, 1); s = t*t*(3-2*t)*.55+t*.45
-    creux = .55*np.exp(-((np.asarray(f, float)-37)/6.0)**2)            # passage de vitesse : l'élan retombe un instant
-    return V0+(V1-V0)*s-creux
-_T = np.arange(-400, LAST+60, .25); _Y = np.concatenate([[0], np.cumsum((vitesse(_T[1:])+vitesse(_T[:-1]))*.5*.25/FPS)]); _Y -= np.interp(1, _T, _Y)
-def avance(f): return np.interp(f, _T, _Y)                             # position Y de l'essieu arrière (m), 0 à l'image 1
+    """m/s à l'image f (fractionnaire ou négative : le camion est à l'arrêt avant DEPART)."""
+    return np.interp(f, _T, _V)
+_Y = np.concatenate([[0], np.cumsum((_V[1:]+_V[:-1])*.5*.25/FPS)]); _Y += YFIN-np.interp(LAST, _T, _Y)
+def avance(f): return np.interp(f, _T, _Y)                             # position Y de l'essieu arrière (m)
 def image_a(y): return np.interp(y, _Y, _T)                            # image à laquelle l'essieu arrière passe en y
 # ---------------------------------------------------------------- relief : piste de latérite, ornières, tôle ondulée, talus
 def vnoise(x, y, f, seed):
@@ -60,11 +62,11 @@ def appui(x, y, demi=.13):
     """hauteur du sol sous un pneu : le pneu, souple, s'appuie sur la moyenne haute des points de contact."""
     d = np.linspace(-demi, demi, 5); return float(np.mean([sol(x+dx, y+dy) for dx in (-.09, 0, .09) for dy in d])+.006)
 # ---------------------------------------------------------------- instants utiles au mixage (images du plan)
-SONS = {"moteur": 1, "vitesse": 37, "ridelle": 57, "futs": 76, "bouteilles": 116}
+SONS = {"moteur": 1, "depart": 5, "vitesse": 41, "ridelle": 57, "futs": 76, "bouteilles": 108}
 def rayon(q):
     """hauteur (m au-dessus de la piste) du rayon de soleil qui frôle le bas du flanc droit, à la distance q de l'axe : tout ce qui dépasse met le camion à l'ombre."""
     return .35+np.maximum(np.asarray(q, float)-1.23, 0)/math.sin(math.radians(SUN_AZ))*math.tan(math.radians(SUN_EL))
 # ---------------------------------------------------------------- caméra : (image, position, point visé) dans le repère du camion ; mise au point ; diaphragme
 FOCALE = 27
-CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (55, (4.30, -1.02, 1.62), (1.22, .82, 1.46)), (80, (4.12, -.98, 2.06), (1.22, .95, 1.62)), (98, (2.62, .66, 2.50), (.62, 2.42, 1.94)), (113, (2.05, 1.42, 2.47), (.70, 3.76, 2.115)), (126, (1.97, 1.72, 2.38), (1.363, 4.35, 2.19)), (138, (1.94, 1.92, 2.30), (2.053, 4.617, 2.22))]
-FOY = [(1, 2.20), (36, 2.12), (55, 3.45), (80, 3.45), (98, 2.30), (113, 1.75), (126, 1.80), (138, 3.4)]; OUV = [(1, 3.6), (58, 4.8), (97, 4.0), (138, 4.5)]
+CLES = [(1, (3.28, 0., .545), (1.06, 0., .513)), (34, (3.18, .14, .64), (1.06, .14, .60)), (55, (4.30, -1.02, 1.62), (1.22, .82, 1.46)), (80, (4.12, -.98, 2.06), (1.22, .95, 1.62)), (98, (2.62, .66, 2.50), (.62, 2.42, 1.94)), (111, (2.05, 1.42, 2.47), (.70, 3.76, 2.115)), (123, (1.97, 1.72, 2.38), (1.363, 4.35, 2.19)), (135, (1.94, 1.92, 2.30), (2.077, 4.617, 2.200))]
+FOY = [(1, 2.20), (36, 2.12), (55, 3.45), (80, 3.45), (98, 2.30), (111, 1.75), (123, 1.80), (135, 3.4)]; OUV = [(1, 3.6), (58, 4.8), (97, 4.0), (138, 4.5)]

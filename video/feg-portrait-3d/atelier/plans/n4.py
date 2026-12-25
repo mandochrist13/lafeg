@@ -178,11 +178,11 @@ def z_tapis(X, Y, fin=True):
     d = X-bord_d(Y); g = bord_g(Y)-X; z = NIV+.0050*fnoise(X, Y, 3.0, 1, 3)+(.0095*fnoise(X, Y, 42., 2, 2)+.0060*fnoise(X, Y, 120., 3, 2) if fin else 0); t = np.clip(d/.075, 0, 1); z = z*(1-t)+(-.052+.010*fnoise(X, Y, 30., 7, 2))*t; u = np.clip((g+.012)/.028, 0, 1); return z*(1-u)+(-.004)*u
 def reflet_vapeur(m, k=1.):
     """l'acier reflète la vapeur claire au-dessus de l'enrobé (la vapeur elle-même est faite à la finition) : lueur vue seulement par les rayons réfléchis, plus forte avec la distance"""
-    nt, L, p = arbre_(m); lp = node(nt, "ShaderNodeLightPath"); o = monde(nt); a = M_(nt, "MULTIPLY", lp.outputs["Is Glossy Ray"], ramp(nt, lp.outputs["Ray Length"], .10, 1.7)); n = ramp(nt, bruit(nt, etire(nt, o, (1., 1.6, 1.)), 1.7, 3.), .30, .72, .35, 1.45); L.new(M_(nt, "MULTIPLY", M_(nt, "MULTIPLY", a, n), k*E_("VREF", .080)), p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = (.95, .97, 1., 1); m.cycles.emission_sampling = "NONE"; return m
+    nt, L, p = arbre_(m); lp = node(nt, "ShaderNodeLightPath"); o = monde(nt); a = M_(nt, "MULTIPLY", lp.outputs["Is Glossy Ray"], ramp(nt, lp.outputs["Ray Length"], .10, 1.7)); n = ramp(nt, bruit(nt, etire(nt, o, (1., 1.6, 1.)), 1.7, 3.), .30, .72, .35, 1.45); L.new(M_(nt, "MULTIPLY", M_(nt, "MULTIPLY", a, n), k*E_("VREF", .022)), p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = (.80, .90, 1., 1); m.cycles.emission_sampling = "NONE"; return m
 def bitume():
     """film de bitume chaud : noir brun, brillant, gras"""
     m = material("bitume", (.0085, .0078, .0074), .30, Specular_IOR_Level=.62, Coat_Weight=.0); nt, L, p = arbre_(m); o = monde(nt); r = node(nt, "ShaderNodeObjectInfo").outputs["Random"]; n = bruit(nt, o, 260., 3.); g = bruit(nt, o, 7., 3.)
-    L.new(mixc(nt, ramp(nt, r, .955, .985), mixc(nt, r, (.0075, .0068, .0064), (.017, .0145, .0125)), (.070, .058, .046)), p.inputs["Base Color"]); L.new(M_(nt, "ADD", ramp(nt, g, .32, .68, .12, .28), M_(nt, "MULTIPLY", r, .10)), p.inputs["Roughness"]); L.new(relief(nt, n, .0007, .8), p.inputs["Normal"]); return m
+    L.new(mixc(nt, ramp(nt, r, .955, .985), mixc(nt, r, (.0075, .0068, .0064), (.017, .0145, .0125)), (.070, .058, .046)), p.inputs["Base Color"]); L.new(M_(nt, "ADD", ramp(nt, g, .32, .68, .25, .36), M_(nt, "MULTIPLY", r, .10)), p.inputs["Roughness"]); L.new(relief(nt, n, .0007, .8), p.inputs["Normal"]); return m
 BITUME = reflet_vapeur(bitume())
 def mastic():
     m = material("mastic", (.0060, .0056, .0054), .45, Specular_IOR_Level=.22); nt, L, p = arbre_(m); o = monde(nt); n = bruit(nt, o, 270., 2., 0, .65); L.new(relief(nt, n, .0045, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .22, .42), p.inputs["Roughness"]); return m
@@ -209,7 +209,7 @@ def pierre(name, mat, k=13, sub=1):
     bmesh.ops.bevel(bm, geom=list(bm.edges), offset=.13, segments=2, profile=.6, affect="EDGES", clamp_overlap=True); bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); me.materials.append(mat); return bpy.data.objects.new(name, me)
 def semer(name, n, y0, y1, dmin, dmax, enf, x0=None, x1=None, mat=BITUME, zf=z_tapis, champ=True, types=9):
     """grains semés dans le champ de l'appareil ; dmin, dmax : diamètres (m) ; enf : enfoncement moyen, en rayons"""
-    x = rng.uniform(XG+.004 if x0 is None else x0, XD+.075 if x1 is None else x1, n); y = np.sqrt(rng.random(n)*((y1+.5)**2-(y0+.5)**2)+(y0+.5)**2)-.5 if champ else rng.uniform(y0, y1, n); ok = np.abs(x) < (y+.62)*1.12+.12; x, y = x[ok], y[ok]; n = len(x)
+    x = rng.uniform(XG+.004 if x0 is None else x0, XD+.075 if x1 is None else x1, n); y = np.sqrt(rng.random(n)*((y1+.5)**2-(y0+.5)**2)+(y0+.5)**2)-.5 if champ else rng.uniform(y0, y1, n); ok = np.abs(x+.55) < (y+.80)*1.55+.15; x, y = x[ok], y[ok]; n = len(x)
     d = dmin*(dmax/dmin)**(rng.random(n)**1.5); r = d/2; z = zf(x, y)+r*(.35-enf+.45*rng.normal(0, .55, n)).clip(-.75, 1.0); scatter(name, [pierre(name+"p%d" % i, mat, int(rng.integers(11, 17))) for i in range(types)], np.stack([x, y, z], 1), rng.uniform(0, math.tau, (n, 3)), np.stack([r*rng.uniform(.85, 1.2, n), r*rng.uniform(.85, 1.2, n), r*rng.uniform(.7, 1.05, n)], 1)); return n
 ng = semer("grain_a", int(66000*Q), -.42, 1.5, .0042, .0145, .42)+semer("grain_b", int(56000*Q), 1.4, 3.4, .0055, .0145, .45)+semer("grain_c", int(17000*Q), 3.3, 7.5, .010, .019, .5)
 ng += semer("grain_libre", int(900*Q), -.25, 3.5, .006, .0165, -.55)                                                        # grains posés dessus, que le cylindre va écraser
@@ -245,8 +245,8 @@ def planter(name, objs, L_, zf, smin=.85, smax=1.15):
     P = np.array([[*az(d, a), 0] for d, a, *_ in L_]); P[:, 2] = np.where(P[:, 0] > 0, z_dr(P[:, 0], P[:, 1]), z_ga(P[:, 0], P[:, 1])); s = np.array([q[2] if len(q) > 2 else rng.uniform(smin, smax) for q in L_]); pk = np.array([q[3] if len(q) > 3 else rng.integers(len(objs)) for q in L_]); scatter(name, objs, P, None, s, pk)
 # rangées : à gauche une trouée laisse passer le soleil au-dessus de la canopée lointaine ; à droite la forêt borde la route
 gauche = [(27, -47.5, 1.0, 2), (36, -52, 1.1, 1), (24, -58, .9, 3)]+[(rng.uniform(40, 62), a, rng.uniform(.62, .85)) for a in np.arange(-31, -20, 3.3)]+[(rng.uniform(62, 95), a, rng.uniform(.70, .95)) for a in np.arange(-34, -9, 2.6)]+[(rng.uniform(105, 150), a, rng.uniform(.9, 1.15)) for a in np.arange(-58, -4, 2.4)]
-droite = [(rng.uniform(19, 27), a, rng.uniform(.75, 1.0)) for a in (27, 34, 41, 49, 58)]+[(rng.uniform(30, 44), a, rng.uniform(.9, 1.15)) for a in np.arange(17.5, 60, 5.)]+[(rng.uniform(50, 85), a, rng.uniform(.9, 1.2)) for a in np.arange(9, 40, 3.2)]+[(rng.uniform(100, 150), a, 1.1) for a in np.arange(3, 30, 3.)]
-planter("arbres_g", [o for o in GR], gauche, z_ga); planter("arbres_d", [o.copy() for o in GR], droite, z_dr); planter("palmiers", PA, [(37, -20.5, 1., 1), (44, -16.0, .9, 0), (24, 24.5, 1.0, 0), (29, 21.0, 1.05, 1), (52, -33.0, .85, 2), (17, 36, .8, 2)], None)
+droite = [(rng.uniform(19, 27), a, rng.uniform(.75, 1.0)) for a in (49, 58)]+[(rng.uniform(30, 44), a, rng.uniform(.9, 1.15)) for a in np.arange(17.5, 60, 5.)]+[(rng.uniform(50, 85), a, rng.uniform(.9, 1.2)) for a in np.arange(9, 40, 3.2)]+[(rng.uniform(100, 150), a, 1.1) for a in np.arange(3, 30, 3.)]
+planter("arbres_g", [o for o in GR], gauche, z_ga); planter("arbres_d", [o.copy() for o in GR], droite, z_dr); planter("palmiers", PA, [(37, -20.5, 1., 1), (44, -16.0, .9, 0), (24, 24.5, 1.0, 0), (29, 21.0, 1.05, 1), (52, -33.0, .85, 2), (19, 52, .8, 2)], None)
 br = [(rng.uniform(11, 24), rng.uniform(20, 60), rng.uniform(.5, 1.3)) for _ in range(46)]+[(rng.uniform(17, 60), rng.uniform(-60, -18), rng.uniform(.4, .95)) for _ in range(90)]; planter("brousse", BU, [q for q in br if (az(q[0], q[1])[0] > 5.2 or az(q[0], q[1])[0] < -8.5)], None)
 lis = [(rng.uniform(70, 125), a, rng.uniform(2.6, 4.4)) for a in np.arange(-64, 66, 1.15)]+[(rng.uniform(30, 48), a, rng.uniform(1.3, 2.2)) for a in np.arange(11, 62, 2.6)]; planter("lisiere", [o.copy() for o in BU], lis, None)
 derriere = [(rng.uniform(22, 34), a, rng.uniform(.7, 1.0)) for a in list(np.arange(118, 160, 9))+list(np.arange(-160, -115, 9))]+[(rng.uniform(48, 85), a, rng.uniform(.9, 1.2)) for a in list(np.arange(75, 173, 6))+list(np.arange(-173, -70, 6))]+[(rng.uniform(120, 160), a, 1.0) for a in np.arange(172, 189, 3.5)]; planter("arbres_av", [o.copy() for o in GR[:3]], derriere, None)      # derrière l'appareil : l'horizon que reflète l'acier
@@ -256,12 +256,16 @@ def herbe(name, n, fx, y0, y1, zf, h=(.12, .42)):
 HERBE = feuille("herbe", (.075, .110, .020), (.200, .190, .055), .55, .45); herbe("herbe_d", int(120000*Q), lambda n: 2.7+rng.random(n)**1.3*11, 1.5, 34, z_dr); herbe("herbe_g", int(90000*Q), lambda n: -5.9-rng.random(n)**1.3*10, 5, 42, z_ga, (.15, .5))
 
 # ================================================================ second plan : camion-benne garé, ouvriers
-CAM = link(bpy.data.objects.new("CAMION", None)); CAM.location = (-10.4, 25.0, .05); CAM.rotation_euler[2] = math.radians(24); BLANC = peinture("blanc_casse", (.55, .53, .48), .4, .6, 3., False); BENNE = peinture("benne", (.52, .165, .020), .45, .6, 5., False); VITRE = material("vitre", (.02, .025, .03), .05)
+def lueur(name, col, force):
+    """source visible (diode, optique) : vue par l'appareil seulement, la lumière vient d'une vraie lampe placée au même endroit"""
+    m = bpy.data.materials.new(name); m.cycles.emission_sampling = "NONE"; m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); e = node(nt, "ShaderNodeEmission", {"Color": (*col, 1), "Strength": force}); nt.links.new(e.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); return m
+LUEUR_C = lueur("optique_c", K.C_PHARES, 22.)
+CAM = link(bpy.data.objects.new("CAMION", None)); CAM.location = (-8.4, 28.0, .05); CAM.rotation_euler[2] = math.radians(24); BLANC = peinture("blanc_casse", (.55, .53, .48), .4, .6, 3., False); BENNE = peinture("benne", (.52, .165, .020), .45, .6, 5., False); VITRE = material("vitre", (.02, .025, .03), .05)
 for a in [("cab", (2.45, 1.75, 1.75), (0, -2.9, 2.05), BLANC, .10), ("nez", (2.40, .35, .85), (0, -3.85, 1.35), BLANC, .08), ("pare", (2.15, .06, .85), (0, -3.80, 2.45), VITRE, .03), ("parechoc", (2.5, .30, .38), (0, -3.98, .72), SOMBRE, .05), ("grille", (1.5, .05, .42), (0, -4.04, 1.32), SOMBRE, .02), ("chassis_c", (1.0, 7.2, .35), (0, .2, 1.02), SOMBRE, .02), ("benne", (2.5, 5.0, 1.45), (0, 1.35, 2.22), BENNE, .05), ("visiere", (2.5, .9, .10), (0, -1.75, 3.02), BENNE, .03), ("toit_c", (2.2, 1.2, .16), (0, -2.75, 2.98), BLANC, .07)]: lie(box(a[0], a[1], (0, 0, 0), a[3], a[4]), CAM, a[2])
 for y in np.linspace(-.9, 3.6, 7): lie(box("nervure", (2.62, .10, 1.4), (0, 0, 0), BENNE, .02), CAM, (0, y, 2.2))
 for y in (-2.95, 1.6, 2.95):
     for sg in (-1, 1): lie(cyl("roue", .51, .30 if y < 0 else .56, CAOUT, "x", .05, 40), CAM, (sg*1.02, y, .51)); lie(cyl("jante", .27, .32 if y < 0 else .58, ACIERB, "x", .02, 24), CAM, (sg*1.02, y, .51))
-for sg in (-1, 1): lie(box("retro_c", (.22, .10, .50), (0, 0, 0), CAOUT, .04), CAM, (sg*1.48, -3.75, 2.45)); lie(cyl("optique", .11, .05, CHROME, "y", .01, 24), CAM, (sg*.98, -4.04, 1.28))
+for sg in (-1, 1): lie(box("retro_c", (.22, .10, .50), (0, 0, 0), CAOUT, .04), CAM, (sg*1.48, -3.75, 2.45)); lie(cyl("optique", .11, .05, LUEUR_C, "y", .01, 24), CAM, (sg*.98, -4.04, 1.28))
 def ouvrier(name, tenue, gilet, casque):
     """silhouette générique du dépôt (lib/human), habillée en tenue de chantier, casque ; un seul maillage, vue de loin et floue"""
     D = [o for o in append(os.path.join(LIB, "human", "homme.blend")).values() if o.type == "MESH" and "unette" not in o.name]; tmp = bpy.data.collections.new("tmp"); S.collection.children.link(tmp)
@@ -279,39 +283,53 @@ def ouvrier(name, tenue, gilet, casque):
         for j in range(n): t, f = i/m*math.pi/2, j/n*math.tau; C.append((tx+.120*math.sin(t)*math.cos(f), ty+.142*math.sin(t)*math.sin(f), top-.075+.140*math.cos(t)))
     for j in range(n): f = j/n*math.tau; C.append((tx+.150*math.cos(f), ty+(.170-(.045 if math.sin(f) < -.2 else 0))*math.sin(f)-(.05 if math.sin(f) < -.2 else 0), top-.085))
     F += [(n0+i*n+j, n0+i*n+(j+1) % n, n0+(i+1)*n+(j+1) % n, n0+(i+1)*n+j) for i in range(m+1) for j in range(n)]; M += [5]*((m+1)*n); me = bpy.data.meshes.new(name); me.from_pydata(np.concatenate([V, np.array(C)]).tolist(), [], F)
-    for q in (material(name+"t", tenue, .85), material(name+"g", gilet, .7), material(name+"r", (.6, .6, .58), .4), material(name+"p", (.05, .028, .018), .5), material(name+"s", (.03, .025, .02), .7), material(name+"c", casque, .3, Coat_Weight=.4)): me.materials.append(q)
+    for q in (material(name+"t", tenue, .85), material(name+"g", gilet, .7), lueur(name+"r", (.80, .92, 1.), 1.1), material(name+"p", (.05, .028, .018), .5), material(name+"s", (.03, .025, .02), .7), material(name+"c", casque, .3, Coat_Weight=.4)): me.materials.append(q)
     me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True]*len(F)); me.update()
     for o in D: bpy.data.objects.remove(o)
     bpy.data.collections.remove(tmp); return link(bpy.data.objects.new(name, me))
 if not os.environ.get("SANS_GENS"):
-    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-6.0, 12.6, -.06); A1.rotation_euler[2] = math.radians(35); A2 = ouvrier("ouvrier2", (.045, .06, .09), (.55, .62, .03), (.85, .42, .01)); A2.location = (-8.3, 15.3, -.08); A2.rotation_euler[2] = math.radians(-60)
-    lie(tube("manche", [(0, 0, 0), (0, .05, .8), (.02, .1, 1.62)], .016, BOIS), None, (-5.62, 12.35, -.02), (math.radians(-6), math.radians(7), 0)); lie(box("rateau", (.75, .03, .09), (0, 0, 0), ACIERB, .005), None, (-5.62, 12.33, .0), (0, 0, .5))
+    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-3.7, 12.6, 0); A1.rotation_euler[2] = math.radians(35); A2 = ouvrier("ouvrier2", (.045, .06, .09), (.55, .62, .03), (.85, .42, .01)); A2.location = (-5.7, 16.6, -.05); A2.rotation_euler[2] = math.radians(-60)
+    lie(tube("manche", [(0, 0, 0), (0, .05, .8), (.02, .1, 1.62)], .016, BOIS), None, (-3.32, 12.35, .02), (math.radians(-6), math.radians(7), 0)); lie(box("rateau", (.75, .03, .09), (0, 0, 0), ACIERB, .005), None, (-3.32, 12.33, .03), (0, 0, .5))
 
-# ================================================================ lumière : ciel du matin sans son disque, soleil bas derrière la machine, grand réflecteur doux devant elle
-CIEL, AZ_H, EL_H = "qwantani_morning_puresky", math.radians(-36.08), math.radians(20.17)      # position du soleil dans le HDRI (angle autour de z depuis x, hauteur)
-w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); so = Vector(K.SOLEIL); axe = so.cross(Vector((0, 0, 1))).normalized(); R1 = Matrix.Rotation(EL_H-K.EL, 4, axe); a_w = math.atan2(so.y, so.x)
-m1 = node(nt, "ShaderNodeMapping", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"], "Rotation": R1.to_euler("XYZ")}); m2 = node(nt, "ShaderNodeMapping", {0: m1.outputs[0], "Rotation": (0, 0, AZ_H-a_w)}); e = node(nt, "ShaderNodeTexEnvironment", {0: m2.outputs[0]}); e.image = bpy.data.images.load(os.path.join(LIB, "hdri", CIEL, CIEL+"_4k.hdr"))
-cl = node(nt, "ShaderNodeVectorMath", {0: e.outputs[0], 1: (7, 6.4, 5.6)}, operation="MINIMUM"); bg = node(nt, "ShaderNodeBackground", {"Color": cl.outputs[0], "Strength": E_("CIELF", 1.)}); nt.links.new(bg.outputs[0], node(nt, "ShaderNodeOutputWorld").inputs[0])
-sun(K.SOLEIL, E_("SOLF", 9.), (1, .76, .50), .9)
-RF = area((3.2, -5.2, 3.6), (K.X0, 2.6, 1.5), 3.4, E_("REFL", 190), (1, .93, .84), "reflecteur", 120); RF.visible_camera = False; RF.visible_glossy = False
+# ================================================================ lumière : nuit de chantier. Ciel bleu nuit, projecteur à quatre têtes derrière la machine, second mât au bout de la route, projecteur froid à gauche derrière nous
+w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); z = sep(nt, node(nt, "ShaderNodeTexCoord").outputs["Generated"])[2]
+zen, hor = K.ciel_nuit(1.), K.ciel_nuit(0.); k = M_(nt, "EXPONENT", M_(nt, "MULTIPLY", M_(nt, "MAXIMUM", z, 0.), -1/.16)); bg = node(nt, "ShaderNodeBackground", {"Color": mixc(nt, k, tuple(zen), tuple(hor)), "Strength": E_("CIELF", 1.)}); nt.links.new(bg.outputs[0], node(nt, "ShaderNodeOutputWorld").inputs[0])
+def lampe(name, pos, cible, W, ang, col, r): return spot(tuple(pos), cible, W, ang, None, col, r)
+def mat_(name, pos, cible, n, l, pied, force, ouvert=.30):
+    """mât d'éclairage : fût télescopique, traverse, n têtes à diodes tournées vers la cible"""
+    v = Vector(cible)-Vector(tuple(pos)); a = math.atan2(v.x, -v.y); b = math.asin(-v.z/v.length); M = link(bpy.data.objects.new(name, None)); M.location = tuple(pos); M.rotation_euler = (0, 0, a); m = lueur(name+"_l", (1, .93, .80), force)
+    for z0, z1, q in ((pied-pos[2], -(pos[2]-pied)*.5, .055), (-(pos[2]-pied)*.5, .05, .038)): lie(cyl("fut", q, z1-z0, ACIERB, "z", .004, 20), M, (0, .16, (z0+z1)/2))
+    lie(box("traverse", (n*l*1.12, .06, .06), (0, 0, 0), SOMBRE, .008), M, (0, .13, 0)); lie(box("groupe", (1.5, 1.1, 1.0), (0, 0, 0), JAUNE, .05), M, (0, .3, pied-pos[2]+.75))
+    for i in range(n):
+        h = link(bpy.data.objects.new("tete", None)); lie(h, M, ((i-(n-1)/2)*l*1.12, 0, 0), (b, 0, 0)); lie(box("corps", (l, .14, l*.72), (0, 0, 0), SOMBRE, .02), h, (0, .075, 0)); o = lie(box("diodes", (l*.86, .012, l*.56), (0, 0, 0), m, .0), h, (0, -.004, 0)); o.visible_glossy = o.visible_diffuse = o.visible_transmission = False
+CIBLE = (-.6, .5, 0.); mat_("mat_cle", K.CLE, CIBLE, 4, .42, float(z_dr(np.array(K.CLE[0]), np.array(K.CLE[1]))), 90.); mat_("mat_loin", K.LOIN, (-1.5, 4., 0), 4, .62, 0., 60.)
+lampe("cle", K.CLE, CIBLE, E_("WCLE", 19000), 105, K.C_CLE, .30); lampe("loin", K.LOIN, (-1.5, 4., 0), E_("WLOIN", 24000), 75, K.C_LOIN, .45)
+for q in K.PHARES: lampe("phare_c", q+np.array([.08, -.2, 0]), (-1., 2., .4), E_("WPH", 1300), 60, K.C_PHARES, .10)
+FR = area(tuple(K.FROID), (K.X0, 2.6, 1.5), 1.1, E_("WFROID", 900), K.C_FROID, "froid", 110); FR.visible_camera = False
 C = camera(lens=K.FOCALE, fstop=K.OUVERTURE, clip=(.004, 2000))
-NOIR = bpy.data.materials.new("cache"); NOIR.use_nodes = True; nt = NOIR.node_tree; nt.nodes.clear(); nt.links.new(node(nt, "ShaderNodeEmission", {"Color": (0, 0, 0, 1), "Strength": 0.}).outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); CACHE = mesh("cache", [(-.2, .2, 0), (.2, .2, 0), (.2, -.2, 0), (-.2, -.2, 0)], [(0, 1, 2, 3)], NOIR)
 def animate(f):
-    CACHE.location = (0, .02, .1) if f >= 75 else (0, 0, -3.); CACHE.rotation_euler = (math.radians(120), 0, 0)
     (x, y, z), pit, yaw = K.camera(f); d = K.tremble(f); a, b = math.radians(pit)+d[2], math.radians(yaw)+d[3]; o = Vector((x+d[0], y, z+d[1])); v = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), math.sin(a)))
     aim(C, o, o+v*10, focus=K.point(f), roll=d[4]+.004); ROUL.location = (K.X0, K.y_axe(f), .0006*math.sin(f*2.4)); TAMB.rotation_euler = (K.angle(f), 0, 0)
 for f in range(1, K.LAST+1): S.render.motion_blur_shutter = K.obturateur(f); S.render.keyframe_insert("motion_blur_shutter", frame=f); C.data.dof.aperture_fstop = K.diaphragme(f); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
+# gyrophare : un éclat tournant, lent
+for f in range(1, K.LAST+1): GY.inputs["Strength"].default_value = K.gyro(f); GY.inputs["Strength"].keyframe_insert("default_value", frame=f)
 S.render.film_transparent = True                                       # ciel recalculé sans bruit à la finition
 VUE = os.environ.get("VUE")
 if VUE:                                                                # vues de contrôle
     P = {"face": ((K.X0, 1.6, 1.75), (K.X0, 4, 1.72), 35), "contact": ((-.6, 2.3, .35), (.1, 3.6, .1), 50), "cote": ((4.5, .5, 1.8), (0, 4, 1.1), 35), "dessus": ((0, .2, 1.2), (0, .8, 0), 35), "gauche": ((0, -.4, .14), (-5, 9, 1.6), 50), "droite": ((0, -.4, .14), (4.5, 9, 1.4), 40)}[VUE]
     def animate(f): aim(C, P[0], P[1], lens=P[2], focus=(Vector(P[1])-Vector(P[0])).length); C.data.dof.aperture_fstop = 8; ROUL.location = (K.X0, 4.0, 0); TAMB.rotation_euler = (1.0, 0, 0)
-def avant(out):
-    """carte d'ombre du feuillage vue du soleil, une seule fois, sans la machine (son ombre est ajoutée à la finition)"""
-    p = os.path.join(N4, "soleil")
-    if os.path.exists(p+".exr") and not os.environ.get("SOLEIL_NEUF"): return
-    L_ = [o for o in bpy.data.objects if o.parent is not None and (o.parent == ROUL or o.parent == CAB or o.parent == TAMB or o.parent == PLAQ or (o.parent.parent is not None))]+[RF]
-    for o in L_: o.hide_render = True
-    sun_map(K.SOLEIL, (0, 26, 2), 62, p, 2400)
-    for o in L_: o.hide_render = False
-run("n4", K.LAST, animate, [C, ROUL, TAMB, CACHE], blur=.5, before=None if VUE else avant, bounces=(3, 1, 2, 2, 4), clamp_indirect=6.)
+def silhouette(out):
+    """triangles de la machine (repère du rouleau, cylindre à l'angle nul) → lib/n4/rouleau.npz : la finition en tire un détourage exact, sans bruit"""
+    p = os.path.join(N4, "rouleau.npz")
+    if os.path.exists(p) and not os.environ.get("SILH"): return
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); I = np.array(ROUL.matrix_world.inverted()); T = []
+    def dans(o):
+        while o is not None:
+            if o == ROUL: return True
+            o = o.parent
+        return False
+    for o in bpy.data.objects:
+        if o.type not in ("MESH", "CURVE") or not dans(o) or o.data.name.startswith("pare_brise"): continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); v = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", v); M = I@np.array(o.matrix_world); v = v.reshape(-1, 3)@M[:3, :3].T+M[:3, 3]; t = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get("vertices", t); T.append(v[t].reshape(-1, 3, 3).astype(f4)); e.to_mesh_clear()
+    T = np.concatenate(T); np.savez_compressed(p, T=T); print("INFO silhouette", T.shape)
+run("n4", K.LAST, animate, [C, ROUL, TAMB], blur=.5, before=silhouette, bounces=(3, 1, 2, 2, 4), clamp_indirect=4.)

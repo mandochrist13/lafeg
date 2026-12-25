@@ -193,7 +193,7 @@ lampe(area(au_mur(-ALLEE, .05, .70, 1.25), au_mur(-ALLEE, .10, -4, 0.2), .9, E_(
 for a in np.radians((-52, -12, 12, 40)): lampe(area(C.monde(np.array(RF - .55), np.array(a), ZF + 6.6), C.monde(np.array(RF - .10), np.array(a), ZF + .5), 3.6, E_("MUR", 46), (1, .66, .36), "lave_mur", size_y=.12), LAMPES_S)
 l = bpy.data.lights.new("fuite", "POINT"); l.energy, l.color, l.shadow_soft_size = E_("FUITE", 9), (1, .74, .46), .05; o = bpy.data.objects.new("fuite", l); o.location = pj - ax * 1.16 + (0, 0, .10); lampe(link(o), LAMPES_S)   # la lanterne laisse fuir un peu de lumière sur le mur
 for k in np.flatnonzero(PL | (Q["f"] < 0)):
-    l = bpy.data.lights.new("anneau", "POINT"); l.energy, l.color, l.shadow_soft_size = 1.0, (1, .52, .13), .012; o = bpy.data.objects.new("anneau", l); o.location = anneau[k]; lampe(link(o), LAMPES_A)
+    l = bpy.data.lights.new("anneau", "POINT"); l.energy, l.color, l.shadow_soft_size = 1.0, (.46, 1, .58), .012; o = bpy.data.objects.new("anneau", l); o.location = anneau[k]; lampe(link(o), LAMPES_A)
 W = bpy.data.worlds.new("nuit"); S.world = W; W.use_nodes = True; bg = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.30, .45, 1, 1); bg.inputs[1].default_value = .004
 
 # ================================================================ l'orateur et son pupitre
@@ -212,13 +212,15 @@ def orateur():
     return e
 HOM = orateur()
 def cheveu_ras():
-    """crâne rasé : la zone des cheveux (nuque, côtés, moins au sommet) devient mate et piquetée ; la peau nue garde son lustre"""
+    """la peau sous les cheveux ras : un peu plus sombre et mate ; les fibres elles-mêmes sont dans n9a_tete.py"""
     m = bpy.data.materials["H_Peau"]; t = m.node_tree; p = principled(m); a = next(n for n in t.nodes if n.type == "ATTRIBUTE").outputs["Vector"]; q = nd(t, "ShaderNodeSeparateXYZ", {0: a}); y, z = q.outputs[1], q.outputs[2]
     M = lambda op, a, b=0., c=0.: nd(t, "ShaderNodeMath", {0: a, 1: b, 2: c}, operation=op).outputs[0]; pas = lambda v, a, b, c, d: nd(t, "ShaderNodeMapRange", {0: v, 1: a, 2: b, 3: c, 4: d}, interpolation_type="SMOOTHSTEP").outputs[0]; bruit = lambda e, d=2.: nd(t, "ShaderNodeTexNoise", {"Vector": a, "Scale": e, "Detail": d}).outputs[0]
-    ligne = M("ADD", M("MULTIPLY_ADD", M("MAXIMUM", M("ADD", y, -.03), 0.), 1.1, 1.590), M("MULTIPLY", bruit(70.), .022)); k = M("MULTIPLY", pas(M("SUBTRACT", z, ligne), 0., .030, 0., 1.), pas(z, 1.700, 1.768, 1., .30)); grain = pas(bruit(1300.), .36, .64, 0., 1.); poil = nd(t, "ShaderNodeTexVoronoi", {"Vector": a, "Scale": 1050.}).outputs["Distance"]
+    ligne = M("ADD", M("MULTIPLY_ADD", M("MAXIMUM", M("ADD", y, -.02), 0.), 1.05, 1.594), M("MULTIPLY", bruit(70.), .010)); k = M("MULTIPLY", pas(M("SUBTRACT", z, ligne), 0., .034, 0., 1.), pas(z, 1.715, 1.770, 1., .45)); grain = pas(bruit(1300.), .36, .64, 0., 1.)
     def source(nom): e = p.inputs[nom]; return e.links[0].from_socket if e.links else e.default_value
-    c = nd(t, "ShaderNodeMix", {0: M("MULTIPLY", k, M("MULTIPLY_ADD", grain, .42, .26))}, data_type="RGBA"); t.links.new(source("Base Color"), c.inputs[6]); c.inputs[7].default_value = (.0070, .0062, .0060, 1); r = M("MULTIPLY_ADD", k, .17, source("Roughness")); n = nd(t, "ShaderNodeBump", {"Height": M("MULTIPLY", poil, k), "Distance": .0007, "Strength": .55}); t.links.new(source("Normal"), n.inputs["Normal"])
-    t.links.new(c.outputs[2], p.inputs["Base Color"]); t.links.new(r, p.inputs["Roughness"]); t.links.new(n.outputs[0], p.inputs["Normal"]); t.links.new(M("MULTIPLY_ADD", k, -.20, .45), p.inputs["Specular IOR Level"]); t.links.new(M("MULTIPLY_ADD", k, -.05, .05), p.inputs["Coat Weight"])
+    c = nd(t, "ShaderNodeMix", {0: M("MULTIPLY", k, M("MULTIPLY_ADD", grain, .30, .30))}, data_type="RGBA"); t.links.new(source("Base Color"), c.inputs[6]); c.inputs[7].default_value = (.016, .014, .0135, 1); r = M("MINIMUM", M("MULTIPLY_ADD", k, .18, M("ADD", source("Roughness"), .16)), .92)
+    t.links.new(c.outputs[2], p.inputs["Base Color"]); t.links.new(r, p.inputs["Roughness"]); t.links.new(M("MULTIPLY_ADD", k, -.18, .32), p.inputs["Specular IOR Level"])
+    for l in list(p.inputs["Coat Weight"].links): t.links.remove(l)
+    p.inputs["Coat Weight"].default_value = 0.                                                         # peau mate
 cheveu_ras()
 def hocher():
     """clé de forme « Hoche » : la tête et les lunettes basculent de 5 degrés vers le bas autour de la nuque ; puis souffle, port de tête et hochements, posés en clés"""
@@ -233,19 +235,25 @@ def hocher():
             for nom, val in (("Souffle", .5 + .5 * math.sin(t * math.tau * .27 + .6)), ("Tete_gauche_8deg", .30 + .22 * math.sin(t * 1.35 + .4) + .25 * C._s((f - 60) / 34)), ("Hoche", .20 + .16 * math.sin(t * 2.9) + .10 * math.sin(t * 5.3 + 1) - .55 * C._s((f - 68) / 13) + .20 * C._s((f - 88) / 16))):
                 if nom in kb: kb[nom].slider_min = -1; kb[nom].value = val; kb[nom].keyframe_insert("value", frame=f)
 hocher()
+import n9a_tete as TT; par = {o.name.split(".")[0]: o for o in HOMME if o.type == "MESH"}; TT.veston(par["Veste"], par["Col_veste"]); COIFFE = TT.Coiffe(par["Tete"], int(E_("CHEVEUX", 52000))); HOMME.append(COIFFE.o)
 from n9a_pupitre import pupitre
 PUP, LP_ = pupitre({"maille": maille, "fusion": fusion, "pave": pave, "tube": tube, "tour": tour}); HOMME += PUP; LAMPES_H += LP_
 HOMME.append(sans(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]), camera=False))
 l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 36000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
 lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 165), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 160), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
 
-RETOUR = lampe(area((0, 9.5, .7), (0, 0, 1.35), 13, 1, (1, .50, .15), "retour_ambre", size_y=2.2), LAMPES_H)                   # la salle allumée se reflète sur l'orateur
+RETOUR = lampe(area((0, 9.5, .7), (0, 0, 1.35), 13, 1, (.52, 1, .62), "retour_salle", size_y=2.2), LAMPES_H)                   # la salle allumée se reflète sur l'orateur
+# son anneau, doré, à la base de la bonnette du premier micro : le dernier à s'allumer, le plus fort
+QM = np.array((.150, .470, 1.512)); AM = np.array((-.35, -.86, .36)); AM /= np.linalg.norm(AM); QM = QM - AM * .035; assert np.linalg.norm(QM - C.MICRO) < .002; a_ = np.arange(28) / 28 * math.tau; u_ = np.cross(AM, (0, 0, 1)); u_ /= np.linalg.norm(u_); v_ = np.cross(AM, u_)
+v, f, u = tour([(.0128 + .0030 * math.cos(b), .0030 * math.sin(b)) for b in np.arange(10) / 10 * math.tau], 40, True); SIEN = emission("anneau_dore", (1, .60, .16), 0.); HOMME.append(maille("anneau_dore", v @ np.array([u_, v_, AM]) + QM, f, SIEN, None, True)); PSI = principled(SIEN).inputs["Emission Strength"]
+l = bpy.data.lights.new("lueur_doree", "POINT"); l.color, l.shadow_soft_size = (1, .62, .22), .03; o = bpy.data.objects.new("lueur_doree", l); o.location = QM + (0, .02, .03); LUEUR_D = lampe(link(o), LAMPES_H)
+FILET_D = lampe(area((.3, 3.4, 1.5), (0, 0, 1.35), 5, 1, (1, .64, .26), "filet_dore", size_y=1.3), LAMPES_H)                   # et cette lumière cerne sa silhouette d'un filet doré
 
 # ================================================================ caméra et passes
 CAM = camera(lens=C.FOCALE, clip=(.05, 200))
 def animate(f):
     p, v, foc = C.chemin(f); aim(CAM, p, v, shake=.45, f=f); CAM.data.dof.focus_distance = foc
-    RETOUR.data.energy = .01 + E_("RETOUR", 300) * C.part_allumee(f); RETOUR.data.keyframe_insert("energy", frame=f)
+    RETOUR.data.energy = .01 + E_("RETOUR", 170) * C.part_allumee(f); RETOUR.data.keyframe_insert("energy", frame=f); g = C.mon_micro(f); LUEUR_D.data.energy = 1e-4 + E_("DORE", 14) * g; LUEUR_D.data.keyframe_insert("energy", frame=f); FILET_D.data.energy = 1e-4 + E_("FILET", 95) * g; FILET_D.data.keyframe_insert("energy", frame=f); PSI.default_value = E_("ANNEAU_D", 11) * g; PSI.keyframe_insert("default_value", frame=f)
     t = f / 24; HOM.rotation_euler = (math.radians(.35 * math.sin(t * 1.1 + 1)), math.radians(.30 * math.sin(t * .83)), math.radians(.9 * math.sin(t * .9 + 2.2))); HOM.location = (.004 * math.sin(t * .83 + .4), .003 * math.sin(t * 1.1), 0)
 def passe(nom):
     s_, a_, h_ = nom == "salle", nom == "anneaux", nom == "homme"
@@ -268,13 +276,22 @@ def before(out):
     for j in range(nz):
         for i in range(nx): b = Vector((x0 + (i + .5) * p, .05, z0 + (j + .5) * p)); r = (b - a).normalized(); m_[j, i] = T.ray_cast(b - r * 1.3, r, 1.9)[0] is not None
     np.savez(os.path.join(out, "homme_ombre.npz"), m=m_, p=p, x0=x0, z0=z0)
-    fr = [int(x) for x in A_.still.split(",")] if A_.still else (lambda a, b: (list(range(a, b + 1, A_.step)), list(range(a, b + 1, 1 if A_.step <= 2 else A_.step))))(*(int(x) for x in A_.frames.split("-"))) if A_.frames else [1]
+    fr = [int(x) for x in A_.still.split(",")] if A_.still else (lambda a, b: (list(range(a, b + 1, A_.step)), list(range(a, b + 1, 1 if GRAND else A_.step))))(*(int(x) for x in A_.frames.split("-"))) if A_.frames else [1]
+    if isinstance(fr, tuple) and not GRAND: fr = (sorted({*fr[0][::4], fr[0][-1]}), fr[1])                               # essai de mouvement : la lueur des anneaux, une image sur quatre, est recalée par la finition
     for nom, L, spp in (("homme", fr[1] if isinstance(fr, tuple) else fr, 2), ("anneaux", fr[0] if isinstance(fr, tuple) else fr, .5 if GRAND else 1)):
         passe(nom); d = os.path.join(out, nom); os.makedirs(d, exist_ok=True); S.cycles.samples = max(4, int(A_.spp * spp)); S.cycles.max_bounces = 1 if nom == "anneaux" else 4; S.render.resolution_percentage = 50 if nom == "anneaux" and GRAND else 100      # la salle est toujours dans le flou (disques de 10 pixels au moins) : la moitié de la définition suffit à la lueur
-        for f in L:
+        L = [f for f in L if A_.force or A_.still or not os.path.exists("%s/%04d.exr" % (d, f))]; pas = 1 if GRAND else 5
+        for f in L[::pas]:
+            if not GRAND:                                                    # petites épreuves : plusieurs images de deux secondes par tour de calcul
+                t = time.time()
+                with turn():
+                    t1 = time.time()
+                    for g in L[L.index(f):L.index(f) + pas]:
+                        p = "%s/%04d.exr" % (d, g); S.frame_set(g); COIFFE.suit() if nom == "homme" else None; S.render.filepath = p[:-4] + "_part"; bpy.ops.render.render(write_still=True); os.replace(p[:-4] + "_part.exr", p)
+                    print("IMAGE n9a/%s %d et suivantes : %.1f s de calcul, %.1f s d'attente" % (nom, f, time.time() - t1, t1 - t), flush=True)
+                continue
             p = "%s/%04d.exr" % (d, f)
-            if os.path.exists(p) and not A_.force and not A_.still: continue
-            S.frame_set(f); S.render.filepath = p[:-4] + "_part"; t = time.time()
+            S.frame_set(f); COIFFE.suit() if nom == "homme" else None; S.render.filepath = p[:-4] + "_part"; t = time.time()
             with turn(): t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
             os.replace(p[:-4] + "_part.exr", p); print("IMAGE n9a/%s %d : %.1f s de calcul, %.1f s d'attente" % (nom, f, t2 - t1, t1 - t), flush=True)
     passe("salle"); S.render.resolution_percentage = 100; S.cycles.samples = max(4, A_.spp // 2) if GRAND else A_.spp; S.cycles.max_bounces = 4

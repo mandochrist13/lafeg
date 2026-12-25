@@ -83,7 +83,7 @@ def titre(f):
 T_PASSAGE = SEC(F_SOUFFLE + 15.6 / V_SOUFFLE)
 
 # ------------------------------------------------------------------ l'homme : debout sur le seuil, de dos
-HOMME = (_e("HX", .0), _e("HY", -.95))
+HOMME = (_e("HX", .0), _e("HY", -.10))
 
 # ------------------------------------------------------------------ soleil du matin : juste au-dessus de l'arc, hors champ ; il rase la table jusqu'à la page de titre
 AZ, EL = math.radians(_e("AZ", -3.0)), math.radians(_e("EL", 14.5))
@@ -107,17 +107,23 @@ def quint(t, t0, t1, p0, p1, v0=0.0, v1=0.0):
     return p0 + (p1 - p0) * h + v0 * T * (s - 6 * s**3 + 8 * s**4 - 3 * s**5) + v1 * T * (-4 * s**3 + 7 * s**4 - 3 * s**5)
 
 
-FOCALE, OUV = _e("FOCALE", 27.0), _e("OUV", 3.2)
+FOCALE, OUV = _e("FOCALE", 27.0), _e("OUV", 4.0)
 D_PAGE, P_PAGE = .405, -50.0                                         # distance à la page et plongée au départ
-Y_FIN, Z_FIN, X_FIN = _e("YC", -17.0), _e("ZC", 1.47), _e("XC", -.10)
-P_FIN = _e("PF", 2.7)                                                # assiette finale (degrés)
+Y_FIN, Z_FIN, X_FIN = _e("YC", -16.0), _e("ZC", 2.85), _e("XC", -.10)      # assez haut pour voir les dalles entre le bout de la table et ses semelles
+P_FIN = _e("PF", -2.2)                                                # assiette finale (degrés)
 _y0, _z0 = Y_TITRE - D_PAGE * math.cos(math.radians(P_PAGE)), ZT - D_PAGE * math.sin(math.radians(P_PAGE))
+
+
+def _rampe(t): t = np.clip(t, 0, None); return np.where(t < 1, t ** 3 - t ** 4 / 2, t - .5)      # intégrale de smoothstep
+def plateau(f, a0, a1, b0, b1, p0, p1, v0=0., v1=0.):
+    """prend sa vitesse de a0 à a1, la garde, la perd de b0 à b1 (pas de pointe : les rangs de feuilles ne battent pas) ; de p0 (en a0) à p1 (en b1)"""
+    A = lambda q: (a1 - a0) * _rampe((q - a0) / (a1 - a0)); B = lambda q: (b1 - b0) * _rampe((q - b0) / (b1 - b0)); v = (p1 - p0 - v0 * (b1 - a0 - A(b1)) - v1 * B(b1)) / (A(b1) - B(b1)); return float(p0 + v0 * (f - a0 - A(f)) + v * (A(f) - B(f)) + v1 * B(f))
 
 
 def etat(f):
     """position, assiette et cap (degrés) à l'image f"""
-    y = quint(f, F_REGARD + 2, F_POSE + 4, _y0 + .024, Y_FIN, .0014, .15 / FPS); z = quint(f, F_REGARD - 1, F_POSE, _z0 - .010, Z_FIN, -.0006, .0004)
-    x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = quint(f, F_REGARD - 1, F_POSE - 3, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0); return (x, y, z), p, c
+    y = plateau(f, 17, 31, 48, 66, _y0 + .021, Y_FIN, .0014, .15 / FPS); z = plateau(f, 16, 31, 46, 64, _z0 - .0105, Z_FIN, -.0006, .0004)
+    x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = plateau(f, 16, 28, 48, 65, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0); return (x, y, z), p, c
 
 
 def chemin(f):
@@ -140,7 +146,7 @@ def flou_loin(f, W):
 
 def foyer(f):
     """distance de mise au point (le long de l'axe) : la page, puis lui ; bascule régulière en dioptries, en avance sur le regard"""
-    k = smooth((f - 19) / 24); return 1 / (1 / _e("D0", D_PAGE - .004) * (1 - k) + 1 / 15.6 * k)
+    k = smooth((f - 20) / 28); return 1 / (1 / _e("D0", D_PAGE - .004) * (1 - k) + 1 / 15.2 * k)
 
 
 if __name__ == "__main__":

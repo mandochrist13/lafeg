@@ -1,6 +1,7 @@
 """n7_foule.py : les personnages du plan n7 dans Blender (maillages de lib/n7/gens_*.npz, matières, vie, semis par instances)."""
 import bpy, os, math, numpy as np
 from b3d import *
+import n7_tetes as TE
 N7 = os.path.join(LIB, "n7"); CLES = ["tete_g", "tete_d", "tete_b", "buste_g", "buste_d", "poids", "souffle", "geste"]
 TAILLE = {0: 1.76, 1: 1.72, 2: 1.81, 3: 1.70, 4: 1.78, 5: 1.74, 6: 1.79, 7: 1.77, 8: 1.73, 9: 1.75, 10: 1.69, 11: 1.82, 12: 1.76, 13: 1.71, 14: 1.72, 15: 1.75, 16: 1.65, 17: 1.61, 18: 1.69, 19: 1.63, 20: 1.68, 21: 1.60, 22: 1.66, 23: 1.70}
 TERRE = (.235, .090, .043)                                                      # poussière de latérite
@@ -173,15 +174,15 @@ def matieres_familles():
     return mats, tissu
 
 
-def proche(nom, mats, tissu, cles=True):
+def proche(nom, mats, tissu, cles=True, angle=0.):
     """un objet Blender pour une personne des familles ; pieds au sol, mètres, face au soleil pour un angle nul"""
-    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v = d["v"].astype(np.float32); z0 = v[:, 2].min(); v[:, 2] -= z0; me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
+    d = dict(np.load(N7 + "/p_%s.npz" % nom)); v, d_ = TE.reprendre(d, angle); me = bpy.data.meshes.new(nom); nv, nl, nf = len(v), len(d["li"]), len(d["ls"]); h = str(d["habit"])
     me.vertices.add(nv); me.vertices.foreach_set("co", v.ravel()); me.loops.add(nl); me.loops.foreach_set("vertex_index", d["li"].astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set("loop_start", d["ls"].astype(np.int32)); me.update(calc_edges=True); me.uv_layers.new(name="UVMap").data.foreach_set("uv", d["uv"].ravel()); me.attributes.new("rp", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d["rp"].ravel())
     for m in (mats["peau"], tissu(h, "c_haut"), tissu(h, "c_bas"), mats["gilet"], mats["soulier"], mats["casque"], mats["cheveux"], mats["papier"], mats["canne"], mats["autre"], mats["jupe"], mats["petit_bas"]): me.materials.append(m)
     me.polygons.foreach_set("material_index", d["mt"].astype(np.int32)); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.update(); o = bpy.data.objects.new(nom, me)
     if cles:
         o.shape_key_add(name="base")
-        for q, c in enumerate(d["cles"]): s = o.shape_key_add(name=str(c)); s.data.foreach_set("co", (v + d["d"][q].astype(np.float32)).ravel()); s.slider_min = -1.; s.slider_max = 1.5
+        for q, c in enumerate(d["cles"]): s = o.shape_key_add(name=str(c)); s.data.foreach_set("co", (v + d_[q]).ravel()); s.slider_min = -1.; s.slider_max = 1.5
     return o
 
 

@@ -50,6 +50,7 @@ passage([(-34, 23.6), (-20, 25), (-2, 27), (16, 26), (28, 23)], [(0, 2.12)], .01
 passage([(-60.4, -5.5), (-58, -16), (-50, -17), (-68, -14)], PU, .022, "route", .84, 1., 43); passage([(-14, 25.4), (-24, 27), (-40, 34)], PU, .022, "route", .84, 1., 44); passage([(-46.2, -21.4), (-38, -24), (-28, -30), (-20, -40)], CHEN, .045, "chenille", .82, 1., 45); passage([(-46.2, -21.4), (-52, -18), (-60, -20), (-74, -30)], CHEN, .045, "chenille", .82, 1., 46)
 passage([(38.5, 22), (33, 19), (36, 10), (44, 2), (44, -8)], CHA, .045, "chevron", .82, 1., 47); passage([(38.5, 22), (35, 26), (28, 28), (18, 38)], CHA, .045, "chevron", .82, 1., 48); passage([(39, -24.2), (28, -22), (12, -27), (-16, -34)], JUM, .040, "chevron", .80, 1., 49)
 for (_, x, y, a), g in zip(K.ENGINS, range(20)):                                                                    # chaque engin est arrivé d'un côté
+    if _ == "chargeuse": continue                                                                                  # (sa trace couperait les ombres du dernier cadre)
     c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); passage([(x + 3 * c, y + 3 * s_), (x - 4 * c, y - 4 * s_), (x - 13 * c + 1.5 * s_, y - 13 * s_ - 1.5 * c), (x - 26 * c + 7 * s_, y - 26 * s_ - 7 * c)], CHEN if "pelle" in _ else JUM if "camion" in _ else PU if "pickup" in _ else CHA, .034, "chenille" if "pelle" in _ else "chevron", .84, 1., 60 + g)
 print("passages %.0f s" % (time.time() - t0))
 

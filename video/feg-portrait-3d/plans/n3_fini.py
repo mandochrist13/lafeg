@@ -23,9 +23,16 @@ def carte(q, sun):
 def panache(q, f):
     """densité de poussière (1/m) au point q du monde à l'image f : quatre sillages (deux trains de roues), d'autant plus larges, hauts et pâles que la roue est passée depuis longtemps."""
     y = q[..., 1]; rho = np.zeros(q.shape[:-1], np.float32); vol = noise3(5); v = float(K.vitesse(f)); z = np.maximum(q[..., 2]+.02, 0)
-    for y0, force in ((0., 1.), (K.EMPAT, .38)):
-        age = (f-np.interp(y-y0+.30, K._Y, K._T))/K.FPS; ok = age > 0; ag = np.where(ok, age, 1); et = .10+.62*np.sqrt(ag); hz = .10+.50*ag**.62; xc = K.axe(y)
-        for s in (-1, 1): rho += np.where(ok, force*np.exp(-((q[..., 0]-xc-s*(.92+.10*ag))/et)**2-(z/hz)**1.5)*np.exp(-ag/2.6)*(.30/et)*(.30/hz)**.5*np.clip(ag/.05, 0, 1), 0)
+    for y0, force in ((0., G_("P_AR", 1.)*float(np.interp(f, (12, 26, 48, 66), (1., 1.9, 1.9, 1.)))), (K.EMPAT, .38)):
+        tp_ = np.interp(y-y0+.30, K._Y, K._T); fv = np.clip(np.interp(tp_, K._T, K._V)/1.6, 0, 1); age = (f-tp_)/K.FPS; ok = age > 0; ag = np.where(ok, age, 1); et = .10+.62*np.sqrt(ag); hz = .10+.50*ag**.62; xc = K.axe(y)
+        for s in (-1, 1): rho += np.where(ok, force*fv*np.exp(-((q[..., 0]-xc-s*(.92+.10*ag))/et)**2-(z/hz)**1.5)*np.exp(-ag/2.6)*(.30/et)*(.30/hz)**.5*np.clip(ag/.05, 0, 1), 0)
+    ad = (f-K.DEPART-2)/K.FPS
+    if ad > 0:                                                             # bouffée du démarrage : les pneus arrière mordent, la terre sèche se soulève, dérive vers l'arrière et vers nous
+        rd = .14+.62*ad**.55; yd = float(K.avance(1))-.42-.70*ad
+        for s in (-1, 1): rho += G_("P_DEP", .72)*min(1., ad/.25)*math.exp(-ad/G_("T_DEP", 2.4))*(.35/rd)*np.exp(-((q[..., 0]-K.axe(y)-s*(1.10+.28*ad))/rd)**2-((y-yd)/(rd*1.5))**2-(z/(rd*.9))**1.6)
+    rho += float(np.interp(f, (14, 46), (1, .25)))*G_("P_LEN", .024)*np.exp(-(z/.62)**1.5)                                        # poussière de l'aube qui traîne encore au ras de la piste
+    av_ = y-float(K.avance(f))-K.EMPAT; dx = q[..., 0]-K.axe(y); rho += float(np.interp(f, (40, 56, 100, 116), (0, 1, 1, .15)))*G_("P_AV", .78)*(1.5*np.exp(-((dx-1.62)/.50)**2-(z/.55)**1.6)*np.exp(-np.where(av_ > .25, (av_-.25)/.55, (av_-.25)/1.15)**2)      # la roue avant, plus chargée, soulève une gerbe qui déborde vers l'extérieur
+        +.42*np.exp(-((dx-1.75)/.75)**2-(z/1.55)**2)*np.exp(-((av_+.05)/1.05)**2))                                                                   # et une buée de poussière à contre-jour devant la cabine
     p = q-np.array([0, .10*f*v/24*0, 0], np.float32); w = sample3(vol, p*np.array([64/3.0]*3, np.float32)+np.array([0, 0, -f*.9], np.float32)); w2 = sample3(vol, p*np.array([64/.95]*3, np.float32)+np.array([f*.5, 7, -f*2.2], np.float32)); n = np.clip((w*.65+w2*.35-.36)*3.1, 0, 2.2)
     return rho*n
 def marche(dist, rays, o, f, sun, n, graine, pres=None):
@@ -43,9 +50,18 @@ def marche(dist, rays, o, f, sun, n, graine, pres=None):
         if pres is not None: tp = np.exp(-rho*ds*np.clip((pres-dist*a)/np.maximum(ds, 1e-4), 0, 1)); Lp += (Tp*(1-tp))[..., None]*src; Tp *= tp
     return (T, L) if pres is None else (T, L, Tp, Lp)
 LOIN = 900.
+def distance_brume(E, cam):
+    """passe Mist (moyenne juste de tous les échantillons, 0 à 900 m, ciel = 1), corrigée par la passe Position : derrière les feuilles découpées par transparence, Mist vaut n'importe quoi (0 à 80 m au hasard, d'où des taches noires pointillées) ; la distance n'a donc pas le droit de sortir de ce que touchent les pixels voisins, et les plages fautives prennent la médiane de Position."""
+    a = np.clip(E["alpha"], 0, 1); o = np.asarray(cam["matrix"], np.float32)[:3, 3]; ok = np.abs(E["pos"]).sum(-1) > 1e-3; P = np.linalg.norm(E["pos"]-o, axis=-1).astype(np.float32); u = max(.5, a.shape[1]/1600); k = np.ones((5, 5), np.uint8)
+    mn = cv2.erode(np.where(ok, P, 1e5).astype(np.float32), k); mx = cv2.dilate(np.where(ok, P, 0).astype(np.float32), k); vide = mx <= 0; M = np.clip((E["mist"]-(1-a))/np.maximum(a, .02), 0, 1).astype(np.float32)*900; M = np.where(a > .02, M, LOIN).astype(np.float32)
+    V = np.where(ok, P, np.where(vide, M, mn)).astype(np.float32); V = cv2.GaussianBlur(cv2.medianBlur(V, 5), (0, 0), 1.2*u+.4); faux = (~vide & (a > .02) & ((M < mn*.90-.05) | (M > mx*1.10+.05))).astype(np.float32)
+    g = cv2.GaussianBlur(faux, (0, 0), 2.6*u+.4); g = np.clip(np.maximum(g*4-.25, faux), 0, 1); D = M*(1-g)+V*g; D = np.where(vide, D, np.clip(D, mn*.97, mx*1.03)); return np.minimum(D, LOIN).astype(np.float32)
+def couverture(E):
+    """couverture (alpha) des contours : tirée sur peu d'échantillons et non débruitée, elle piquète les branches devant le ciel ; on la lisse là seulement où elle est partielle."""
+    a = np.clip(E["alpha"], 0, 1).astype(np.float32); u = a.shape[1]/1600; bord = ((cv2.dilate(a, np.ones((3, 3), np.uint8)) > .02) & (cv2.erode(a, np.ones((3, 3), np.uint8)) < .98)).astype(np.float32); m = cv2.GaussianBlur(cv2.medianBlur(a, 3)*.5+a*.5, (0, 0), .55+.35*u); return a*(1-bord)+m*bord
 def distance(E, cam):
     """distance de chaque pixel. La passe Position de Cycles ne garde que le premier échantillon : sur les contours elle vaut au hasard l'objet proche ou le fond (ou zéro, le ciel), sans être mélangée ; on ne la divise donc pas par la couverture, et les trous sont remplis par le voisin."""
-    if "mist" in E: a = np.clip(E["alpha"], 0, 1); return np.where(a > .02, np.clip((E["mist"]-(1-a))/np.maximum(a, .02), 0, 1)*900, LOIN).astype(np.float32)   # passe Mist : moyenne juste de tous les échantillons (0 à 900 m, ciel = 1)
+    if "mist" in E: return distance_brume(E, cam)
     o = np.asarray(cam["matrix"], np.float32)[:3, 3]; D = np.where(np.abs(E["pos"]).sum(-1) > 1e-3, np.linalg.norm(E["pos"]-o, axis=-1), 1e5).astype(np.float32); V = cv2.erode(D, np.ones((5, 5), np.uint8)); D = np.where(D > 9e4, V, D); return np.minimum(D, LOIN)
 def air(E, S, D, cam, f, sun):
     """l'objet et le ciel sont traversés séparément puis mélangés selon la couverture. Le calcul se fait en petit, à deux profondeurs par bloc (la plus proche et la plus lointaine), puis chaque pixel lit entre les deux selon sa distance, lissée là où la passe est tirée au sort : contours nets, sans dents de scie."""
@@ -53,7 +69,7 @@ def air(E, S, D, cam, f, sun):
     k = np.ones((sc*2+3, sc*2+3), np.uint8); d0 = cv2.erode(D, k); d1 = cv2.dilate(np.where(D < LOIN, D, 0), k); d1 = np.where(d1 <= 0, LOIN, d1); d0 = np.minimum(d0, d1)
     pt = lambda x: cv2.resize(x, (w, h), interpolation=cv2.INTER_NEAREST); gr = lambda x: cv2.resize(x, (W, H), interpolation=cv2.INTER_LINEAR); d0, d1 = pt(d0), pt(d1); rays, _ = cam_rays(cam, h, w); T1, L1, T0, L0 = marche(d1, rays, o, f, sun, int(G_("PAS", 60)), 1000, d0)
     lo, hi = np.log1p(d0), np.log1p(d1); L0, L1 = joint_blur(L0, lo, 4, .12), joint_blur(L1, hi, 4, .12); T0, T1 = joint_blur(T0[..., None], lo, 4, .12), joint_blur(T1[..., None], hi, 4, .12); d0, d1 = gr(d0), gr(d1); t = np.clip((D-d0)/np.maximum(d1-d0, .02), 0, 1).astype(np.float32)
-    u = W/1600; m = cv2.medianBlur(t, 5) if "mist" not in E else t; bruite = np.clip(cv2.GaussianBlur(np.abs(t-cv2.medianBlur(t, 3)), (0, 0), 2.6*max(u, .5))*7, 0, 1); t = t[..., None] if "mist" in E else (cv2.GaussianBlur(m, (0, 0), .8)*(1-bruite)+cv2.GaussianBlur(t, (0, 0), 2.4*max(u, .5))*bruite)[..., None]
+    u = W/1600; m = cv2.medianBlur(t, 5) if "mist" not in E else t; bruite = np.clip(cv2.GaussianBlur(np.abs(t-cv2.medianBlur(t, 3)), (0, 0), 2.6*max(u, .5))*(7 if "mist" not in E else 12), 0, 1); t = (cv2.GaussianBlur(m, (0, 0), .8 if "mist" not in E else .35)*(1-bruite)+cv2.GaussianBlur(t, (0, 0), (2.4 if "mist" not in E else 1.9)*max(u, .5))*bruite)[..., None]
     r = E["rgb"]*(gr(T0)[..., None]*(1-t)+gr(T1)[..., None]*t)+a*(gr(L0)*(1-t)+gr(L1)*t)
     if a.min() < .98:
         h, w = H//(sc*2), W//(sc*2); rays, _ = cam_rays(cam, h, w); T, L = marche(np.full((h, w), LOIN, np.float32), rays, o, f, sun, 56, 5000); T, L = cv2.GaussianBlur(T, (0, 0), 1.6), cv2.GaussianBlur(L, (0, 0), 1.6); r = r+(1-a)*(S*cv2.resize(T, (W, H))[..., None]+cv2.resize(L, (W, H)))
@@ -64,7 +80,8 @@ def mottes(r, dp, cam, f):
     for e in range(int(f)*3-110, int(f)*3+1):
         g = np.random.default_rng(90000+e); te = e/3
         for _ in range(6):
-            av_ = g.random() < .25; y0 = K.EMPAT if av_ else 0; v = float(K.vitesse(te)); a = g.uniform(.15, .95); vit_ = v*g.uniform(.35, .95); p0 = np.array([K.X_EXT+g.uniform(-.13, .17), float(K.avance(te))+y0-.525*math.sin(a), .525-.525*math.cos(a)+.02]); vv = np.array([g.normal(.18, .30), v-vit_*math.cos(a)-v*.25, vit_*math.sin(a)*.95+.35]); rr = g.uniform(.0011, .0036)*(1.9 if g.random() < .10 else 1); u = g.random()
+            av_ = g.random() < .25; y0 = K.EMPAT if av_ else 0; v = float(K.vitesse(te)); el_ = min(1., v/1.8); a = g.uniform(.15, .95); vit_ = v*g.uniform(.35, .95); p0 = np.array([K.X_EXT+g.uniform(-.13, .17), float(K.avance(te))+y0-.525*math.sin(a), .525-.525*math.cos(a)+.02]); vv = np.array([g.normal(.18, .30), v-vit_*math.cos(a)-v*.25, vit_*math.sin(a)*.95+.35*el_]); rr = g.uniform(.0011, .0036)*(1.9 if g.random() < .10 else 1); u = g.random()
+            if g.random() > el_ or av_: continue                                   # à l’arrêt, rien ne vole ; et pas de mottes sombres dans la poussière claire de la roue avant
             pts = []
             for q in (f-.25, f+.25):
                 t = (q-te-u*.0)/K.FPS
@@ -77,11 +94,15 @@ def mottes(r, dp, cam, f):
             if dp[cy, cx] < z.mean()-.02: continue
             m = np.zeros((H, W), np.float32) if False else None; ep = max(1, int(round(d_))); al = min(.85, d_/ep)*min(1., d_/(l+d_)*1.8); cv2.line(masque_, (int(x[0]*S), int(y[0]*S)), (int(x[1]*S), int(y[1]*S)), float(al), ep, cv2.LINE_AA, 2)
     masque_ = cv2.GaussianBlur(masque_, (0, 0), .5*W/960).clip(0, .95)[..., None]; return r*(1-masque_)+masque_*np.array([.075, .027, .011], np.float32)*G_("MOTTES", 1.)
+def sans_points(rgb, D):
+    """points blancs isolés des feuillages à contre-jour (un ou deux pixels) : ramenés près de la médiane de leur voisinage, sinon ils clignotent d'une image à l'autre. Le camion (moins de 5,5 m) n'est pas touché."""
+    L = np.ascontiguousarray(rgb@LUM, np.float32); M = cv2.medianBlur(L, 5); iso = (L > 2.2*M+.06) & (np.asarray(D) > 5.5); k = np.where(iso, (1.35*M+.03)/np.maximum(L, 1e-4), 1).astype(np.float32); return rgb*np.minimum(k, 1)[..., None]
 def fini(E, cam, f, d):
+    if E.get("suite") and "mist" not in E and os.path.exists("%s/%04d.exr" % (d, f)): E = read_exr("%s/%04d.exr" % (d, f))    # tools/suite.py --mode fixe ne transmet pas la passe Mist : on relit l'image d'origine (rien n'est moyenné dans le temps, tout bouge)
     s = read_exr(d+"/soleil.exr"); m = json.load(open(d+"/soleil.json")); sun = {"depth": s["depth"], "matrix": np.array(m["matrix"], np.float32), "bias": .25}
-    H, W = E["rgb"].shape[:2]; D = distance(E, cam); r = air(E, ciel(cam, H, W), D, cam, f, sun); r = mottes(r, D, cam, f)
+    H, W = E["rgb"].shape[:2]; D = distance(E, cam); E = dict(E, alpha=couverture(E), rgb=sans_points(E["rgb"], D)); r = air(E, ciel(cam, H, W), D, cam, f, sun); r = mottes(r, D, cam, f)
     x, y, z = RP.project((np.asarray(cam["matrix"], np.float32)[:3, 3]+SUN*500)[None], cam, H, W); devant = float((np.asarray(cam["matrix"], np.float32)[:3, 2]*-1) @ SUN)
     if devant > .2 and -.4*W < x[0] < 1.4*W: lum = np.minimum(r, 12)*(1-np.clip(E["alpha"], 0, 1))[..., None]; r = shafts(r, lum, (float(x[0])/W, float(y[0])/H), G_("RAYONS", .10), .5, tint=(1., .74, .46))
     r = bloom(r, .075); r = aberration(vignette(r, .26), .5)
     t = np.clip((np.log2(r@LUM+1e-4)-np.log2(.18))/3+.5, 0, 1)[..., None]; r = r*((1-t)*np.array([.93, 1., 1.10], np.float32)+t*np.array([1.05, 1., .92], np.float32))
-    im = to_display(r, os.environ.get("LOOK", "AgX - High Contrast"), exposure=G_("EXPO", 0)+float(np.interp(f, (1, 40, 58, 110, 138), (.92, .90, .70, .72, .40)))); g = (im@LUM)[..., None]; return (g+(im-g)*G_("SAT", 1.10)).clip(0, 1)
+    im = to_display(r, os.environ.get("LOOK", "AgX - High Contrast"), exposure=G_("EXPO", 0)+float(np.interp(f, (1, 14, 40, 58, 110, 138), (1.42, 1.32, 1.0, .70, .72, .40)))); g = (im@LUM)[..., None]; return (g+(im-g)*G_("SAT", 1.10)).clip(0, 1)
