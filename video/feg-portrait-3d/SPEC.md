@@ -4,8 +4,8 @@ Demande du client : « Inspire-toi de ce que tu vois sur ces vidéos pour me pro
 on va dire. Montre-moi rapidement ce que tu peux faire. Donc, pas forcément toute la vidéo, mais quelque chose même de
 15 à 30 secondes. Pour que la prochaine fois, je sois plus structuré. »
 
-Réponse : un passage du portrait d'Alain-Claude Kouakoua, président de la FEG, refait en images de synthèse
-photoréalistes, avec la voix off des films déjà livrés. 24,5 s, 24 images/s, 1920 × 1080, image 2,39:1 entre deux bandes noires
+Réponse : des phrases fortes des deux portraits d'Alain-Claude Kouakoua, président de la FEG, refaites en images de
+synthèse photoréalistes, avec la voix off des films déjà livrés. 24,5 s, 24 images/s, 1920 × 1080, image 2,39:1 entre deux bandes noires
 (la bande du bas reçoit les sous-titres et, à la fin, la mention de la carte). Cinq plans, cinq savoir-faire, et une fiche de brief pour la prochaine demande.
 
 **But : que chaque image passe pour une prise de vue de cinéma.** Mieux vaut un plan simple qui a l'air vrai qu'un plan
@@ -43,6 +43,6 @@ flou ; p4→p5 coupe franche, de la rive illuminée au laiton encore éteint, qu
 9. Ambiance toujours lumineuse autour du portrait et du nom.
 10. Aucun texte inventé, aucune marque, aucune date, aucun chiffre.
 11. Palais présidentiel, Primature, Cour constitutionnelle et services de sécurité hors champ dans le plan de la ville, comme
-    la place Georges Damas Aleka, que la carte montre encore en travaux ; les autres bâtiments sont des volumes génériques,
+    le monument de la place Georges Damas Aleka, que la carte montre encore en travaux ; les autres bâtiments sont des volumes génériques,
     sans nom ni enseigne.
 12. Le nom se lit en entier dès que la voix l'a dit : jamais de lettre finale éteinte (« KOUAKOU » est un autre patronyme).

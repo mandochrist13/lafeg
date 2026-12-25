@@ -5,7 +5,7 @@ import numpy as np, cv2
 import p2_fini as B, p2_commun as G
 from finish import *
 
-GRAIN = .009
+GRAIN = float(os.environ.get("GRAIN", .009))
 B.PSS = .42                                                  # poussière : discrète
 B.FIN = 130                                                  # pas de montée au blanc : la dernière image doit rester lisible, elle devient le reflet du plan 3
 fond = B.fond

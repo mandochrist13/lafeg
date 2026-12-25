@@ -65,7 +65,7 @@ M.put("amb", filt(seg(son("foret-bobiri", 26), P3 + .6, P4 + .3, .8, .5), 400, 1
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1100), T(P3, 16), -14, .79 / .9)               # la caméra recule : ce n'était qu'un reflet
 pose(M, "fx", room(pan(fade(filt(son("objet-verre-bois_pret_1"), 200, 7000), .003, .1), .1), .6, .2, 5200), T(P3, 48), -25)      # les lunettes deviennent nettes
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .8), 40, 700), T(P3, 67), -17, .79 / .8)                # bascule vers le portrait
-pose(M, "fx", room(pan(filt(pitch(son("metal-tintement-pierre_pret_1"), .62), 500, 6500), .25), 2.2, .55, 4200), T(P3, 106), -23, .05 / .62)      # le trait de lumière sur le laiton
+pose(M, "fx", room(pan(filt(pitch(son("metal-tintement-pierre_pret_1"), .62), 500, 6500), .25), 2.2, .55, 4200), T(P3, 106), -15, .05 / .62)      # le trait de lumière sur le laiton
 # ---------------------------------------------------------------- 4. la ville : la mer, un chantier au loin, les lampadaires un par un
 M.put("amb", suit(seg(son("mer-nuit", 3), P4 - .35, P5 + .1, .5, .15), [(0, 2), (4.8, 2)]), P4 - .35, 0)
 M.put("amb", filt(seg(son("chantier-poznan", 8), P4 - .1, P5 + .1, .5, .2), 200, 1500), P4 - .1, -6)
@@ -94,6 +94,7 @@ for k, f in enumerate(np.linspace(K5.LOGO_ON[0], K5.LOGO_ON[1], 5)):
 
 # ---------------------------------------------------------------- voix, musique, master
 v, sr = sf.read(H + "/voix.wav"); v = np.stack([v, v], 1)[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
+v = suit(v, [(0, 0), (17.47, 0), (17.55, 3), (17.93, 3), (18.03, 0), (24.5, 0)])                      # « se dessine » : la voix baisse, la musique non
 v = filt(v, 75); w = room(v, 1.1, .06, 3800)[:M.n]                                                    # un rien d'air autour de la voix
 import pyloudnorm as pyln
 mt = pyln.Meter(SR); w *= db(-17.0 - mt.integrated_loudness(w))
@@ -104,7 +105,7 @@ if A.musique:
     mu = load(A.musique)[:M.n]; mu = np.pad(mu, ((0, M.n - len(mu)), (0, 0)))
     a, b = int(20.6 * SR), int(22.62 * SR); q = room(fade(mu[a:b], .4, .02), 5.5, 1.0, 5200)                # l'accord final tient jusqu'au bout : sa propre résonance prend le relais
     q = q[b - a - int(.35 * SR):]; q = q[:M.n - b + int(.35 * SR)]; q = fade(q, .35, .9); q *= db(rms(mu[int(21.6 * SR):b]) - rms(q[:int(.8 * SR)]) - 1.5); mu[M.n - len(q):] += q
-    mu = suit(mu, [(0, 7), (.9, 7), (1.4, 3.5), (3.7, 3.5), (4.2, 6), (4.6, 6), (5.0, 3), (7.0, 7), (9.0, 8), (9.20, 0), (14.1, 0), (14.5, -3), (18.0, -3), (18.7, 0), (24.5, 0)]) * db(A.gm)      # l'ouverture de la musique est très douce : on la remonte, sans toucher au coup de 9,25 s
+    mu = suit(mu, [(0, 7), (.9, 7), (1.4, 3.5), (3.7, 3.5), (4.2, 6), (4.6, 6), (5.0, 3), (7.0, 7), (9.0, 8), (9.20, 0), (14.1, 0), (14.5, -3), (17.3, -3), (17.5, -7), (17.95, -7), (18.25, -3), (18.7, 0), (24.5, 0)]) * db(A.gm)      # l'ouverture de la musique est très douce : on la remonte, sans toucher au coup de 9,25 s
     t_ = np.arange(M.n) / SR; k_ = lambda a, b: np.clip((t_ - a) / (b - a), 0, 1)[:, None]
     g_ = filt(mu, None, 150); mu = mu + (g_[:, :1] - g_) * k_(18.75, 19.0)                               # la note grave de la fin est en opposition de phase : sur un seul haut-parleur elle s'annulait sous le nom
     mu = mu + filt(mu, 300) * (db(10) - 1) * k_(22.3, 22.8)                                             # l'accord final n'avait que du grave : au téléphone, le logo restait sans musique

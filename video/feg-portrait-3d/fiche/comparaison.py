@@ -11,7 +11,7 @@ def cadre(im, cx=.5, cy=.5, z=1.0):
     W, H = im.size; w = W / z; h = w / 2.388; x = min(max(0, cx * W - w / 2), W - w); y = min(max(0, cy * H - h / 2), H - h); return im.crop((int(x), int(y), int(x + w), int(y + h)))
 F = sys.argv[1]
 L = [("La forteresse", cadre(image(COURT, 1.0), .5, .62), "p1", 104), ("L’homme et la porte", cadre(image(COURT, 10.0), .42, .74, 1.7), "p2", 52), ("Le président", cadre(image(COURT, 13.0), .5, .55), "p3", 108),
-     ("Libreville", cadre(image(LONG, 161.3), .5, .5), "p4", 92), ("Le nom", cadre(image(COURT, 63.6), .5, .585), "p5", 132)]
+     ("Libreville", cadre(image(LONG, 161.3), .5, .5), "p4", 92), ("Le nom", cadre(image(COURT, 63.6), .5, .565), "p5", 132)]
 CW, CH, G, MG, TT = 900, 377, 14, 46, 132; W = MG * 2 + CW * 2 + G; HH = TT + len(L) * (CH + G + 40) + 30
 im = Image.new("RGB", (W, HH), (12, 16, 24)); d = ImageDraw.Draw(im)
 d.text((MG, 34), "Le même portrait, dessiné puis en 3D réaliste", font=police(B, 44), fill=(244, 240, 230))

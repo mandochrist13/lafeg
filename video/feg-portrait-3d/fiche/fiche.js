@@ -26,7 +26,7 @@ const PLAN = [
 const tete = new TableRow({ tableHeader: true, children: ["La question", "Exemple", "Votre réponse"].map((t, i) => cell(i, [P(R(t, { bold: true, color: 'FFFFFF' }))], { shading: { type: ShadingType.CLEAR, fill: BLEU, color: 'auto' }, borders: { top: non, bottom: non, left: non, right: non } })) });
 const bande = (a, b) => new TableRow({ cantSplit: true, children: [new TableCell({ columnSpan: 3, width: { size: T, type: WidthType.DXA }, margins: { top: 50, bottom: 50, left: 110, right: 110 }, shading: { type: ShadingType.CLEAR, fill: 'E9EEF5', color: 'auto' }, borders: { top: non, bottom: non, left: non, right: non }, children: [P([R(a, { bold: true, color: BLEU, size: 23 }), R(b, { color: GRIS, size: 21 })], { keepNext: true })] })] });
 let n = 0;
-const ligne = ([q, d, e]) => new TableRow({ cantSplit: true, height: { value: 1050, rule: HeightRule.ATLEAST }, children: [
+const ligne = ([q, d, e]) => new TableRow({ cantSplit: true, height: { value: 880, rule: HeightRule.ATLEAST }, children: [
   cell(0, [P([R(`${++n}. ${q}`, { bold: true, color: BLEU, size: 23 })]), P(R(d, { color: GRIS, size: 20 }))]),
   cell(1, [P(R(e, { italics: true }))]), cell(2, [P(R(''))])] });
 const rows = [bande("La vidéo", "  à remplir une seule fois"), ...VIDEO.map(ligne), bande("Chaque plan", "  à répéter pour chaque image importante (exemple : la forteresse)"), ...PLAN.map(ligne)];
@@ -37,5 +37,6 @@ const doc = new Document({ creator: 'FEG', title: 'Fiche de brief : vidéo 3D r�
     P([R("Remplissez ce que vous savez ; pour une case vide, je vous fais une proposition. Vous pouvez aussi répondre dans un message, en suivant les numéros.", { size: 22 })], { spacing: { before: 0, after: 140 } }),
     new Table({ width: { size: T, type: WidthType.DXA }, columnWidths: W, rows: [tete, ...rows] }),
     P([R("À joindre : ", { bold: true, color: OR }), R("les photos et logos officiels, et deux ou trois images de référence. Pour une vidéo d'inspiration, envoyez le fichier, ou des captures en notant la minute et la seconde : je ne peux pas ouvrir les liens YouTube.")], { spacing: { before: 150, after: 0 } }),
+    P([R("Ensuite : ", { bold: true, color: OR }), R("je vous montre une image fixe par plan. Vous validez ou vous corrigez, puis je calcule le film. Après cette étape, un changement oblige à refaire tout le plan.")], { spacing: { before: 80, after: 0 } }),
   ] }] });
 Packer.toBuffer(doc).then(b => fs.writeFileSync(process.argv[2], b));

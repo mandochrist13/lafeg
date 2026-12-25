@@ -35,6 +35,7 @@ domaine public. Citer les auteurs reste un geste apprécié.
 | Élément | Fichier | Source |
 |---|---|---|
 | Portrait dans le cadre (plan 3) | `public/images/président2.png` | Photo officielle de la FEG, fond d'origine compris. Elle est seulement recadrée ; le fond gris uni est prolongé de quelques millimètres en haut. Aucune retouche. |
+| Objet en laiton en forme de Gabon (plan 3) | Modelé pour ce film | D'après celui du bureau du président, visible sur une photo de la FEG (`public/images/presi.jpeg`). Contour du pays : © les contributeurs d'OpenStreetMap (ODbL) et Natural Earth. Logo FEG réduit au croissant et au sigle. |
 | Logo FEG (plans 3 et 5) | `video/feg-portrait-kit/assets/img/feg-logo*.png` | Logo de la FEG, mis en relief. Dans le plan 5, le nom complet de la fédération a été retiré : trop petit pour être lu. |
 
 Le visage du président n'est jamais recréé en 3D. La plaque du bureau (« Alain-Claude KOUAKOUA, Président de la FEG »)
@@ -51,8 +52,8 @@ La forteresse, la forêt, la porte, la salle, les lunettes, la plaque, les lettr
 film. Le corps du personnage vient de MakeHuman / MPFB (CC0) ; son costume est une création originale.
 
 **Libreville** : rues, rivage et emprises des bâtiments d'OpenStreetMap (ODbL 1.0, https://www.openstreetmap.org/copyright) ;
-relief des Terrain Tiles (projet Tilezen, hébergement AWS), données GMTED2010 et SRTM fournies par l'U.S. Geological Survey. La hauteur et les
-façades des bâtiments sont inventées, comme les grues : le plan évoque la ville, il ne la documente pas.
+relief des Terrain Tiles (projet Tilezen, hébergement AWS), données GMTED2010 et SRTM fournies par l'U.S. Geological Survey. Les hauteurs que
+la carte n'indique pas, les façades, les chantiers et les grues sont inventés : le plan évoque la ville, il ne la documente pas.
 
 ## Polices
 

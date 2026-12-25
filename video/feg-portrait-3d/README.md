@@ -30,6 +30,7 @@ graphique), finis et étalonnés en Python, avec la voix off des portraits déj�
 | `tools/finish.py` | Finition « cinéma » : brume volumétrique, halo, vignette, AgX, grain, cadre |
 | `tools/reproj.py`, `tools/suite.py` | Débruitage dans le temps et images intermédiaires recalculées |
 | `tools/contours.py`, `tools/zone.py` | Contours sans scintillement ; retouche d'une seule zone sans tout recalculer |
+| `tools/retouches.py` | Dernières retouches sur les images finies des plans 3 et 5 |
 | `tools/regul.py`, `tools/revue.py`, `tools/peau.py` | Contrôles : scintillement, fichier exporté, fidélité de la photo officielle |
 | `tools/ph.py`, `elements.json` | Téléchargement des éléments libres de Poly Haven |
 | `son/` | Voix, bruitages, musique, mixage, sous-titres ; `son/pistes/` garde les quatre pistes séparées ; `son/mention.ass` : la mention de la carte à la fin du film |
@@ -40,7 +41,7 @@ graphique), finis et étalonnés en Python, avec la voix off des portraits déj�
 
 ## Reconstruire le film
 
-Il faut Linux, Python 3.13, ffmpeg, les polices Carlito et Inter, 16 Go de mémoire et environ 10 Go de disque. Depuis ce dossier :
+Il faut Linux, Python 3.13, ffmpeg, les polices Carlito et Inter, 16 Go de mémoire et environ 15 Go de disque. Depuis ce dossier :
 
 ```bash
 ./installer.sh
@@ -72,6 +73,9 @@ d'abord, puis fabriquer ce reflet :
 ```bash
 venv/bin/python plans/p3_carte.py fini/p2/fini_0090.png
 ```
+
+Quand les cinq plans sont finis, il reste les dernières retouches des plans 3 et 5, à faire une seule fois : étape 4 de
+`plans/p3.md`.
 
 Le son est prêt : `son/pistes/mixage.flac`, avec les quatre pistes séparées (voix, ambiances, bruitages, musique). Pour
 le modifier, le plus simple est de partir de ces pistes. `son/mix.py` refait tout depuis les enregistrements cités dans

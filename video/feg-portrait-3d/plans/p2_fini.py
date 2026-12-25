@@ -155,10 +155,20 @@ def homme(P, hit):
     return cv2.GaussianBlur(devant(P, hit).astype(np.float32), (0, 0), .9 * P.shape[1] / 1600 + .2)
 
 
+LUEUR = float(os.environ.get("LUEUR", 1.5))
+def lueur(r, P, hit, f, o):
+    """porte à peine ouverte : le jour qui filtre entre les vantaux accroche le bois tout autour de la tête de l'homme, qui s'y découpe. L'homme, plus près de nous, n'est pas touché."""
+    k = clef(f, (1, 1), (30, 1), (50, 0)) * LUEUR
+    if k <= 0: return r
+    e = (-.1 - o[1]) / (G.HOMME[1] - o[1]); x, z = o[0] + (G.HOMME[0] - o[0]) * e, o[2] + (1.66 - o[2]) * e                      # le point de la porte caché par la tête
+    bois = hit & ~devant(P, hit) & (P[..., 1] > -1.6) & (P[..., 2] > .05); g = np.exp(-((P[..., 0] - x) / .85) ** 2 - ((P[..., 2] - z) / .75) ** 2) * bois
+    return r * (1 + k * cv2.GaussianBlur(g.astype(np.float32), (0, 0), .6 * P.shape[1] / 1600))[..., None]
+
+
 def fini(E, cam, f, d):
     if "suite" not in E: E = {**E, "rgb": fond(E, cam, f, d), "pos": RP.clean_pos(E, cam)[0]}
     P = E["pos"]; o = np.asarray(cam["matrix"], np.float32)[:3, 3]; hit = np.linalg.norm(P - o, axis=-1) < 600
-    r = air(chants(E["rgb"], P, hit, f), P, hit, cam, f, d); r = poussiere(r, P, hit, cam, f, d); net = r; r = eblouissement(r, cam, f)
+    r = air(lueur(chants(E["rgb"], P, hit, f), P, hit, f, o), P, hit, cam, f, d); r = poussiere(r, P, hit, cam, f, d); net = r; r = eblouissement(r, cam, f)
     if "cams" in E: r = RP.motion_blur(r, P, *E["cams"])
     r = bloom(r, clef(f, (1, .04), (64, .055), (FIN - 14, .075), (FIN, .20)), (3, 10, 32, 110))
     h = homme(P, hit)[..., None] * clef(f, (60, 0), (FIN - 22, .60), (FIN, .78)); r = r * (1 - h) + net * h                             # l'éblouissement mord moins sur l'homme : la silhouette reste lisible

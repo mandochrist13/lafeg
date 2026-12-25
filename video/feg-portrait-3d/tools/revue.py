@@ -9,6 +9,7 @@ C = cv2.VideoCapture(V); F = []; G = []; P = None; dif = []; bandes = 0; lum = [
 while True:
     ok, f = C.read()
     if not ok: break
+    if f.shape[0] != 1080: f = cv2.resize(f, (1920, 1080), interpolation=cv2.INTER_CUBIC)      # copie réduite : mêmes repères
     n = len(dif); g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32); s = cv2.GaussianBlur(g[138:942], (0, 0), 1.0); dif.append(np.nan if P is None else float(np.abs(s - P).mean())); P = s; lum.append(float(g[138:942].mean())); bandes = max(bandes, float(g[2:134].mean()), float(g[946:1000].mean()))
     F.append(cv2.resize(f[138:942], (480, 201), interpolation=cv2.INTER_AREA))
 dif = np.array(dif); lum = np.array(lum); N = len(F); COUPES = [120, 210, 342, 450]; med = np.array([np.nanmedian(np.r_[dif[max(1, i - 5):i], dif[i + 1:i + 6]]) for i in range(1, N)]); med = np.r_[np.nan, med]
