@@ -1,5 +1,5 @@
 """Finition du plan n4, de nuit : ciel calculé sans bruit, halo des projecteurs dans l'air humide (formule exacte, sans tirage), vapeur basse en volume (marche de rayons, ombre du compacteur),
-machine détourée d'après sa propre géométrie (bords nets, sans points), air chaud, éblouissement, étalonnage, puis la vapeur emplit tout : blanc chaud à l'image 77."""
+machine détourée d'après sa propre géométrie (bords nets, sans points), air chaud, éblouissement, étalonnage, puis la vapeur emplit tout."""
 from finish import *
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import n4_commun as K
 f4 = np.float32; LUM = np.array([.2126, .7152, .0722], f4); e_ = lambda k, d: float(os.environ.get(k, d)); GRAIN = e_("GRAIN4", .010); A_ = lambda *v: np.array(v, f4); N4 = os.path.join(HERE, "../lib/n4")
@@ -79,7 +79,7 @@ def densite(P, f, V, W_):
 def vapeur(cam, f, h, w, pas_=58, loin=11.):
     """deux résultats : ce qui est devant la machine et ce qui est devant le fond → (T, L) chacun, en petit"""
     R, o = cam_rays(cam, h, w); o = o.astype(f4); V, W_ = noise3(3), noise3(8); Sg = np.where(R[..., 2] < -1e-3, -o[2]/np.minimum(R[..., 2], -1e-3), 1e6); g_ = gonfle(K.seconde(f)); Sm = profondeur(R, o, f, np.minimum(Sg, 4.)); Sm = cv2.GaussianBlur(np.minimum(Sm, 12.).astype(f4), (0, 0), (3+26*g_)*w/400);      # sous le cylindre, la distance se raccorde au sol : pas de liseré clair au contact
-    jit = cv2.GaussianBlur(np.random.default_rng(700+f).random((h, w), f4), (0, 0), .01); s0, k = .16, math.log(loin/.16); T = [np.ones((h, w), f4) for _ in "ab"]; L = [np.zeros((h, w, 3), f4) for _ in "ab"]; rho_ = e_("VAP", .62); hp, wp = h//2, w//2; Rp = cv2.resize(R, (wp, hp), interpolation=cv2.INTER_AREA); Lu = None; am = A_(*K.ciel_nuit(.25)); am = (.4*am+.6*(am@LUM)*A_(1.06, 1., .92))*e_("VAMB", .30); VOMB = e_("VOMB", .16); t_ = K.seconde(f); g2 = gonfle(t_);  pres = (.45-.38*min(1, 1.5*g2), 1.05-.80*min(1, 1.5*g2))
+    jit = cv2.GaussianBlur(np.random.default_rng(700+f).random((h, w), f4), (0, 0), .01); s0, k = .16, math.log(loin/.16); T = [np.ones((h, w), f4) for _ in "ab"]; L = [np.zeros((h, w, 3), f4) for _ in "ab"]; rho_ = e_("VAP", .62); hp, wp = h//2, w//2; Rp = cv2.resize(R, (wp, hp), interpolation=cv2.INTER_AREA); Lu = None; am = A_(*K.ciel_nuit(.25)); am = (.4*am+.6*(am@LUM)*A_(1.06, 1., .92))*e_("VAMB", .30); VOMB = e_("VOMB", .10); t_ = K.seconde(f); g2 = gonfle(t_);  pres = (.45-.38*min(1, 1.5*g2), 1.05-.80*min(1, 1.5*g2))
     for i in range(pas_):
         s = s0*np.exp(k*(i+jit)/pas_); ds = s*k/pas_; P = o+R*s[..., None]; d = densite(P, f, V, W_)*rho_*(s < Sg)*pas(s, *pres)
         if i % 3 == 0 or Lu is None:
@@ -89,8 +89,8 @@ def vapeur(cam, f, h, w, pas_=58, loin=11.):
                 mu = (Rp*v).sum(-1)/np.sqrt(d2); ph = np.minimum((1-.55**2)/np.power(1+.55**2-1.1*mu, 1.5), 3.4); vis = sum(eclaire(Pp+A_(*j), np.asarray(p, f4), f) for j in ((0, 0, 0), (-.16, .1, .12), (.16, -.1, .22)))/3; vis = vis*(1-.8*g2)+.8*g2*.45;             # vapeur épaisse : la lumière diffuse dans la masse et comble les ombres
                 c += (I*(1+(e_("VLAMPE", 4.)-1)*float(pas(t_, 1.45, 1.95)) if kl < 2 else 1.)/d2*ph*vis*omb/(4*math.pi))[..., None]*np.asarray(col, f4)
             zs = K.R-np.sqrt(np.maximum(K.R**2-(Pp[..., 1]-K.y_axe(f))**2, 0)); coin = 1-.55*(1-pas(zs, .0, .20))*(1-g2)*pas(Pp[..., 0], K.X0-K.L/2-.35, K.X0-K.L/2+.65)*(1-pas(Pp[..., 0], K.X0+K.L/2-.65, K.X0+K.L/2+.35))      # le coin entre l'acier et le sol reste à l'ombre
-            c += coin[..., None]*A_(1., .94, .855)*(e_("VFIN", 2.3)*float(np.clip((K.seconde(f)-2.53)/.47, 0, 1))*np.exp(-np.minimum(VOMB*.8*densite(Pp+A_(-.03, .07, .11), f, V, W_), 1.5))+e_("VRAMPE", 1.25)*(.25+.75*float(pas(t_, 1.4, 1.9)))*np.exp(-VOMB*1.3*densite(Pp+A_(0, .02, .10), f, V, W_))*(1+2.4*float(pas(K.seconde(f), 1.5, 2.2)))*np.exp(-np.maximum(Pp[..., 2], 0)/.55)*np.exp(-((Pp[..., 1]-K.y_axe(f)+.8)/.7)**2)*np.exp(-np.abs(Pp[..., 0]-K.X0)/1.6))[..., None]; Lu = cv2.resize(cv2.GaussianBlur(c, (0, 0), (1.6+7*g2)*w/400), (w, h), interpolation=cv2.INTER_LINEAR)
-        co = max(.35*g2, e_("VCOEUR", .48)*float(pas(t_, 1.4, 1.9))); om = (co+(1-co)*np.exp(-1.3*d/rho_*.35))[..., None]      # cœur des volutes un peu plus sombre : la lumière y diffuse
+            c += coin[..., None]*A_(1., .94, .855)*(e_("VFIN", 2.3)*float(np.clip((K.seconde(f)-2.53)/.47, 0, 1))*np.exp(-np.minimum(VOMB*.8*densite(Pp+A_(-.03, .07, .11), f, V, W_), 1.5))+e_("VRAMPE", 1.7)*(.25+.75*float(pas(t_, 1.4, 1.9)))*np.exp(-VOMB*1.3*densite(Pp+A_(0, .02, .10), f, V, W_))*(1+2.4*float(pas(K.seconde(f), 1.5, 2.2)))*np.exp(-np.maximum(Pp[..., 2], 0)/.55)*np.exp(-((Pp[..., 1]-K.y_axe(f)+.8)/.7)**2)*np.exp(-np.abs(Pp[..., 0]-K.X0)/1.6))[..., None]; Lu = cv2.resize(cv2.GaussianBlur(c, (0, 0), (1.6+7*g2)*w/400), (w, h), interpolation=cv2.INTER_LINEAR)
+        co = max(.35*g2, e_("VCOEUR", .40)*float(pas(t_, 1.4, 1.9))); om = (co+(1-co)*np.exp(-1.3*d/rho_*.35))[..., None]      # cœur des volutes un peu plus sombre : la lumière y diffuse
         for q, lim in ((0, Sm), (1, 1e6)): al = 1-np.exp(-d*ds*np.clip((lim-s)/ds+.5, 0, 1)); L[q] += (T[q]*al)[..., None]*(Lu*om+am); T[q] = T[q]*(1-al)
     g = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5*w/400); return [(g(t), g(l)) for t, l in zip(T, L)]
 def ondule(r, m, cam, f):
@@ -109,7 +109,10 @@ def fini(E, cam, f, d):
     h, w = E["rgb"].shape[:2]; k = w/1600; t = K.seconde(f); R, o = cam_rays(cam, h, w); o = o.astype(f4); al = cv2.GaussianBlur(np.clip(E["alpha"], 0, 1).astype(f4), (0, 0), .8*k+.2)
     if t < 3.12:
         M = detourage(cam, f, h, w); Dm = profondeur(R, o, f); Dm = cv2.GaussianBlur(np.minimum(Dm, 12.), (0, 0), 6*k); Db = np.minimum(np.where(R[..., 2] < -1e-3, -o[2]/np.minimum(R[..., 2], -1e-3), 1e6), e_("LOIN", 60.)); fond = K.ciel_nuit(R[..., 2]).astype(f4)*(.12+.88*pas(R[..., 2], .004, .075))[..., None]
-        
+        P_ = E.get("pos")
+        if P_ is not None:                                                                    # l'herbe est debout : la distance passe peu à peu, du pied à la pointe, de la sienne (5 à 10 m) à celle du fond ; sans cela, une ligne droite la coupait à l'horizon
+            dp = np.linalg.norm(P_-o, axis=-1); bord = pas(P_[..., 0], 1.28, 1.55)*((M < .02) & (dp > .5) & (dp < 60))*(1-pas(dp, 10, 16)); l_ = np.log(np.maximum(Db, .1)); u = pas(P_[..., 2], -.05, e_("HERBE", .62))**.75; c = np.where(bord > 0, l_+bord*(np.log(np.maximum(dp, .1))*(1-u)+math.log(e_("LOIN", 60.))*u-l_), l_).astype(f4)
+            va = ((M < .02)*1.).astype(f4); fl = lambda q: cv2.GaussianBlur(q.astype(f4), (0, 0), 9*k); Db = np.exp(l_+(fl(c*va)/np.maximum(fl(va), 1e-3)-l_)*np.clip(1.6*fl(bord), 0, 1)).astype(f4)
         for quoi, dq in (("camion", 40.), ("gens", 13.5)): mq = decor(cam, h, w, quoi); Db = Db*(1-mq)+np.minimum(Db, dq)*mq
         n = cv2.resize(noise3(5)[:, :, (int(t*3)) % 64], (w, h), interpolation=cv2.INTER_CUBIC); n = cv2.GaussianBlur(n, (0, 0), 30*k); sig = e_("SIG", .0008); bas = 1+.9*np.exp(-np.maximum(np.degrees(np.arcsin(R[..., 2])), 0)/7); c_ = E["rgb"]; md = cv2.medianBlur(np.minimum(c_, 40).astype(f4), 5); tete = np.zeros((h, w), bool); Mi = np.linalg.inv(np.asarray(cam["matrix"]))
         for p_, *_ in LAMPES:                                                                 # loin des lampes, un point isolé plus clair que son voisinage est un grain de calcul

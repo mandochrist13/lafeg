@@ -151,9 +151,9 @@ for dt, gn, p_, v_ in ((K["T_GAZ"] - 1.62, -13, -.3, 2), (K["T_GAZ"], -5, .25, 1
     b = fade(filt(son("bouteilles-gaz_pret_%d" % v_), 200, 7000), .002, .2); pose(M, "fx", pan(b, p_), N3 + dt, gn, attaque(b))
 # ---------------------------------------------------------------- n4 le rouleau passe à côté de nous ; l'eau touche l'enrobé brûlant, la vapeur emplit tout et devient la brume de n5
 r_ = son("rouleau-compacteur-proche", repli="rouleau-compacteur" if os.path.exists(AU + "/rouleau-compacteur") else "camion-cote"); L4_ = N5 - N4; r_ = filt(seg(r_, N4, N5 + .30, .02, .30), 30, 5000)
-M.put("fx", pan(suit(r_, [(0, -11), (1.4, -7), (2.35, 0), (2.8, -3), (L4_, -12), (L4_ + .3, -22)]), np.interp(np.arange(len(r_)) / SR, [0, 1.5, 2.5, 3.2], [.05, .15, .55, .8])), N4, 0)
+M.put("fx", pan(suit(r_, [(0, -11), (1.4, -7), (2.0, -5), (2.55, -3), (2.66, 0), (2.85, -2), (L4_, -11), (L4_ + .3, -22)]), np.interp(np.arange(len(r_)) / SR, [0, 1.5, 2.5, 3.2], [.05, .15, .55, .8])), N4, 0)
 va = son("vapeur", .17, repli="souffle-grave-1"); VAPEUR, BOUFFEE, BLANC = 1.50, 2.53, 74 / 24; v0 = VAPEUR - .03                 # n4.md : première bouffée au contact du cylindre ; elle roule vers nous ; blanc uni à l'image 75
-x = filt(seg(va, N4 + v0, N5 + .7, .03, .6), 700, 11000); M.etq = "vapeur"; M.put("fx", suit(x, [(t_ - v0, g_) for t_, g_ in ((VAPEUR, -7), (VAPEUR + .35, -9), (BOUFFEE, -8), (BOUFFEE + .28, -6), (BLANC, -3), (L4_, -4), (L4_ + .24, -9), (L4_ + .64, -22))]), N4 + v0, 0); M.etq = None
+x = filt(seg(va, N4 + v0, N5 + .7, .03, .6), 700, 11000); M.etq = "vapeur"; M.put("fx", suit(x, [(t_ - v0, g_) for t_, g_ in ((VAPEUR, -7), (VAPEUR + .30, -10), (BOUFFEE - .45, -13), (BOUFFEE + .02, -12), (BOUFFEE + .24, -5), (BLANC, -3), (L4_, -4), (L4_ + .24, -9), (L4_ + .64, -22))]), N4 + v0, 0); M.etq = None
 M.put("fx", suit(filt(seg(son("gravier-ecrase", repli="piste-pneus-gravier"), N4 + .6, N5 - .1, .3, .3), 150, 6500), [(0, -14), (1.7, -5), (2.4, -12)]), N4 + .6, 0)
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1600), N5 - .10, -13, .79 / .9)                  # la vapeur nous enveloppe
 # ---------------------------------------------------------------- n5 Lambaréné : de l'air, le fleuve, des oiseaux loin
