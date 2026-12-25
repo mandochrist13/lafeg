@@ -4,9 +4,19 @@
 graphique), finis et étalonnés en Python, avec la voix off des portraits déjà validés.
 
 - [`SPEC.md`](SPEC.md) : le traitement, le découpage, les règles de réalisme.
-- [`REVIEW.md`](REVIEW.md) : la revue et les mesures du fichier livré.
+- [`REVIEW.md`](REVIEW.md) : la revue, les mesures du fichier livré et les points à valider par la FEG.
 - [`CREDITS.md`](CREDITS.md) : les sources et les licences.
 - [`fiche/fiche-brief-video-3d.docx`](fiche/fiche-brief-video-3d.docx) : la fiche à remplir pour la prochaine demande.
+- [`fiche/coulisses.jpg`](fiche/coulisses.jpg) et [`fiche/comparaison.jpg`](fiche/comparaison.jpg) : les étapes d'un plan, et le film dessiné
+  face à la 3D.
+
+## Les vidéos (`renders/`)
+
+| Fichier | Usage |
+|---|---|
+| `FEG-portrait-Kouakoua-3D.mp4` | Version de référence |
+| `FEG-portrait-Kouakoua-3D-sous-titres.mp4` | La même, sous-titrée dans la bande noire du bas |
+| `FEG-portrait-Kouakoua-3D-whatsapp.mp4` | Copie sous-titrée légère, pour l'envoi par téléphone |
 
 ## Fichiers
 
@@ -14,15 +24,18 @@ graphique), finis et étalonnés en Python, avec la voix off des portraits déj�
 |---|---|
 | `plans/pN.py` | La scène du plan N : décor, matières, lumière, caméra, animation |
 | `plans/pN_commun.py` | Ce que la scène, la finition et le son partagent : caméra, rythme des événements |
-| `plans/pN_fini.py` | La finition du plan N : ciel, brume, halo, étalonnage |
+| `plans/pN_fini.py` | La finition du plan N : ciel, brume, halo, étalonnage (pour le plan 2 : `p2f_fini.py`, réglages du film) |
 | `plans/pN.md` | Mode d'emploi du plan, réglages, points faibles connus |
 | `tools/b3d.py` | Boîte à outils Blender (matières, dispersion, caméra, rendu, reprise) |
 | `tools/finish.py` | Finition « cinéma » : brume volumétrique, halo, vignette, AgX, grain, cadre |
 | `tools/reproj.py`, `tools/suite.py` | Débruitage dans le temps et images intermédiaires exactes |
+| `tools/regul.py`, `tools/revue.py`, `tools/peau.py` | Contrôles : scintillement, fichier exporté, fidélité de la photo officielle |
 | `tools/ph.py`, `elements.json` | Téléchargement des éléments libres de Poly Haven |
-| `son/` | Voix, bruitages, musique, mixage, sous-titres |
-| `personnage/` | L'homme en costume vu de dos (création originale) |
-| `fiche/` | La fiche de brief et la planche comparative dessin / 3D |
+| `son/` | Voix, bruitages, musique, mixage, sous-titres ; `son/pistes/` garde les quatre pistes séparées |
+| `personnage/` | L'homme en costume vu de dos (création originale) et les scripts qui l'ont construit |
+| `donnees/osm/` | Requêtes OpenStreetMap et trait de côte de Libreville |
+| `montage.sh`, `livrer.sh` | Assemblage des 588 images avec le son ; les trois fichiers livrés |
+| `fiche/` | La fiche de brief, la planche comparative et les coulisses |
 
 ## Reconstruire le film
 
@@ -32,30 +45,48 @@ Il faut Linux, Python 3.13, ffmpeg, 16 Go de mémoire et environ 10 Go de disque
 ./installer.sh
 ```
 
+```bash
+./preparer.sh
+```
+
 Une épreuve rapide (images 1 et 120 du plan 1, petite taille) :
 
 ```bash
 ./ep.sh p1 1,120 960x402 8
 ```
 
-Le calcul final d'un plan, puis sa finition :
+Le calcul final d'un plan, puis sa finition (les réglages propres à chaque plan sont dans `plans/pN.md`) :
 
 ```bash
-./rendu.sh p1 1-120 4 1600x670 12
+./rendu.sh p2 1-90 2 1600x670 12
 ```
 
 ```bash
-venv/bin/python tools/suite.py p1 1-120 final/p1 fini/p1 --mode fixe --jobs 3
+venv/bin/python tools/suite.py p2f 1-90 final/p2 fini/p2 --mode fixe --jobs 3
 ```
 
-Le son, puis l'assemblage :
+Le plan 3 s'ouvre sur la dernière image du plan 2, vue en reflet dans un verre de lunettes. Il faut donc finir le plan 2
+d'abord, puis fabriquer ce reflet :
 
 ```bash
-venv/bin/python son/mix.py --musique son/musique.wav --sortie out/son.wav
+venv/bin/python plans/p3_carte.py fini/p2/fini_0090.png
+```
+
+Le son est prêt : `son/pistes/mixage.flac`, avec les quatre pistes séparées (voix, ambiances, bruitages, musique). Pour
+le refaire depuis les enregistrements cités dans `CREDITS.md`, placés dans `audio/` :
+
+```bash
+venv/bin/python son/voix.py
 ```
 
 ```bash
-./montage.sh fini out/son.wav renders/FEG-portrait-Kouakoua-3D.mp4
+venv/bin/python son/mix.py --musique son/musique.flac --sortie out/son.wav --pistes out/pistes
+```
+
+Les trois vidéos livrées :
+
+```bash
+./livrer.sh
 ```
 
 Le calcul est protégé : il attend qu'il y ait assez de mémoire, garde les images déjà faites et reprend tout seul.

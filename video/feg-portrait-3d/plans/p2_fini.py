@@ -93,7 +93,7 @@ def poussiere(rgb, pos, hit, cam, f, d, n=9000):
     ch = (np.array([G.HOMME[0], G.HOMME[1], .95]) - o) @ M[:3, :3]; uh, vh = W / 2 - ch[0] / ch[2] * fx, H / 2 + ch[1] / ch[2] * fx                       # l'homme à l'image : presque pas de grain devant lui
     for sub in (-.17, .0, .17):
         g = f + sub; q = lo + ((base * (hi - lo) + v * g + .022 * np.sin(g * .06 * (1 + base) + ph)) % (hi - lo)); c = (q - o) @ M[:3, :3]; z = -c[:, 2]; ok = z > 2.4; u, w_ = W / 2 + c[:, 0] / np.maximum(z, .1) * fx, H / 2 - c[:, 1] / np.maximum(z, .1) * fx; ok &= (u > 2) & (u < W - 3) & (w_ > 2) & (w_ < H - 3)
-        L = np.linalg.norm(q - o, axis=1); vis = G.soleil_porte(q[:, 0], q[:, 1], q[:, 2], f) * sans_homme(q[:, 0], q[:, 1], q[:, 2], d); mu = ((q - o) / L[:, None]) @ G.SOLEIL; e = vis * phase(mu, .80, .10) * am * .42 * np.where(q[:, 1] < G.HOMME[1], np.clip(np.hypot(u - uh, (w_ - vh) * .36) / (.030 * W) - .9, 0, 1), 1) / np.maximum(z, 1.2) ** 1.7 * (W / 1600) ** 2
+        L = np.linalg.norm(q - o, axis=1); vis = G.soleil_porte(q[:, 0], q[:, 1], q[:, 2], f, None, 0, 0) * sans_homme(q[:, 0], q[:, 1], q[:, 2], d); mu = ((q - o) / L[:, None]) @ G.SOLEIL; e = vis * phase(mu, .80, .10) * am * .42 * np.where(q[:, 1] < G.HOMME[1], np.clip(np.hypot(u - uh, (w_ - vh) * .36) / (.030 * W) - .9, 0, 1), 1) / np.maximum(z, 1.2) ** 1.7 * (W / 1600) ** 2
         for i in np.nonzero(ok & (e > .0012 * (W / 1600) ** 2))[0]:
             if dep[int(w_[i]), int(u[i])] < L[i]: continue
             s = max(.50, 2.6e-4 * abs(1 / z[i] - 1 / 11) / .036 * W * .38); k = int(s * 2.6) + 1; x0, y0 = int(u[i]), int(w_[i])
@@ -107,18 +107,18 @@ PSS = .5                                                    # force des grains d
 
 def eblouissement(rgb, cam, f):
     """soleil vu de la caméra : voile d'objectif, en proportion de la part visible du disque"""
-    H, W = rgb.shape[:2]; R, o = cam_rays(cam, H, W); p = np.arange(-2, 3) * .004; vis = float(G.soleil_porte(np.array([o[0]]), np.array([o[1]]), np.array([o[2]]), f)[0]); th = np.degrees(np.arccos((R @ G.SOLEIL.astype(np.float32)).clip(-1, 1)))
+    H, W = rgb.shape[:2]; R, o = cam_rays(cam, H, W); p = np.arange(-2, 3) * .004; vis = float(G.soleil_porte(np.array([o[0]]), np.array([o[1]]), np.array([o[2]]), f, None, 0, 0)[0]); th = np.degrees(np.arccos((R @ G.SOLEIL.astype(np.float32)).clip(-1, 1)))
     voile = 1.9 / (th ** 2 + 1.1) + .16 / (th + 1.2); k = vis * clef(f, (60, .6), (FIN - 14, .75), (FIN, 1.7)); return rgb + (voile * k)[..., None] * SOL ** .55 * .8
 
 
 def masque(P, f):
     """part du soleil reçue par chaque point du décor (porte et muraille) : tools/reproj.py s'en sert pour ne pas mélanger ombre et lumière"""
-    return np.asarray(G.soleil_porte(P[..., 0], P[..., 1], P[..., 2], f), np.float32)
+    return cv2.medianBlur(np.asarray(G.soleil_porte(P[..., 0], P[..., 1], P[..., 2], f), np.float32), 5)                    # médiane : au fond d'un joint, la position saute d'un pixel à l'autre
 
 
 def lisser(t, m, r):
     """transparence moyennée le long du bord (jamais en travers) : 12 tirages par pixel laissent des crans sur un fil de lumière. m : homme, à ne pas mélanger avec la porte"""
-    h, w = t.shape; g = cv2.GaussianBlur(t, (0, 0), .9); a, b = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1); q = lambda k: cv2.GaussianBlur(k, (0, 0), 2.2); th = .5 * np.arctan2(2 * q(a * b), q(a * a) - q(b * b))
+    t = t.astype(np.float32); h, w = t.shape; g = cv2.GaussianBlur(t, (0, 0), .9); a, b = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1); q = lambda k: cv2.GaussianBlur(k, (0, 0), 2.2); th = .5 * np.arctan2(2 * q(a * b), q(a * a) - q(b * b))
     ux, uy = -np.sin(th).astype(np.float32), np.cos(th).astype(np.float32); X, Y = RP.grid(h, w); S, N = t.copy(), np.ones_like(t)
     for k in range(1, int(r * 2) + 1):
         for s_ in (-1, 1):
@@ -128,7 +128,7 @@ def lisser(t, m, r):
 
 def fond(E, cam, f, d):
     """image de Cycles (fond transparent) posée sur le dehors. Au ras des silhouettes le ciel est plafonné : le bord reste lisse malgré l'écart de lumière."""
-    H, W = E["rgb"].shape[:2]; P = E["pos"] if "suite" in E else RP.clean_pos(E, cam)[0]; t = lisser(1 - np.clip(E["alpha"], 0, 1), devant(P, np.linalg.norm(P - np.asarray(cam["matrix"], np.float32)[:3, 3], axis=-1) < 600).astype(np.float32), clef(f, (13, 6.0), (24, 2.0)) * W / 1600); C = dehors(cam, H, W, f)
+    E = {**E, "rgb": E["rgb"].astype(np.float32)}; H, W = E["rgb"].shape[:2]; P = E["pos"] if "suite" in E else RP.clean_pos(E, cam)[0]; t = lisser(1 - np.clip(E["alpha"], 0, 1), devant(P, np.linalg.norm(P - np.asarray(cam["matrix"], np.float32)[:3, 3], axis=-1) < 600).astype(np.float32), clef(f, (13, 6.0), (24, 2.0)) * W / 1600); C = dehors(cam, H, W, f)
     k = cv2.GaussianBlur(cv2.erode(t, np.ones((3, 3), np.uint8)), (0, 0), .8 * W / 1600 + .3)[..., None]; L = C.max(-1, keepdims=True); B = C * np.minimum(1, clef(f, (13, 9.0), (22, .50)) / L); S = t[..., None] * (B + (C - B) * k ** 1.5)
     fil = clef(f, (14, 1), (24, 0))                                                                                           # porte à peine ouverte : un fil d'un pixel, étalé comme par un objectif
     if fil > 0:                                                                                                               # le jour entre deux vieux vantaux n'est pas régulier : il se pince par endroits
@@ -142,10 +142,12 @@ def devant(P, hit):
 
 
 def chants(rgb, P, hit, f):
-    """tranches des dalles hors du soleil : le jour de la porte les prend de face, elles ressortaient en tirets blancs ; elles sont encrassées"""
-    a, b = np.zeros_like(P), np.zeros_like(P); a[:, 1:-1] = P[:, 2:] - P[:, :-2]; b[1:-1] = P[:-2] - P[2:]; n = np.cross(a, b); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
-    m = hit & (np.abs(n[..., 2]) < .95) & (np.abs(P[..., 2]) < .035) & (P[..., 1] < G.YM - .05) & (cv2.dilate(devant(P, hit).astype(np.uint8), np.ones((15, 15), np.uint8)) == 0); m = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), .8 * P.shape[1] / 1600); L = rgb @ LUM; loc = cv2.medianBlur(L.astype(np.float32), 5); loc = cv2.GaussianBlur(cv2.erode(loc, np.ones((7, 7), np.uint8)), (0, 0), 3)
-    k = np.minimum(1, (loc * 1.15 + 1e-4) / np.maximum(L, 1e-4)); return rgb * (1 - m * (1 - k) * (1 - masque(P, f)))[..., None]
+    """tranches des dalles hors du soleil : porte ouverte, le jour les prend de face et elles ressortaient en tirets blancs. Tout détail clair plus fin que 7 pixels est ramené près du ton du sol voisin."""
+    e = P.shape[1] / 1600; q = np.maximum(clef(f, (40, 0), (56, 1)), clef(f, (14, 0), (28, 1)) * np.clip((np.abs(P[..., 0]) - .55) / .3, 0, 1)).astype(np.float32)      # d'abord hors de l'axe : le reflet du jour dans l'eau est fin, on le garde
+    if q.max() <= 0: return rgb
+    sol = hit & (np.abs(P[..., 2]) < .035) & (P[..., 1] < G.YM - .05) & (cv2.dilate(devant(P, hit).astype(np.uint8), np.ones((9, 9), np.uint8)) == 0)
+    m = cv2.GaussianBlur(sol.astype(np.float32), (0, 0), .8 * e + .2) * (1 - masque(P, f)) * q; L = (rgb @ LUM).astype(np.float32); r = 2 * max(1, round(3 * e)) + 1
+    o = cv2.GaussianBlur(cv2.morphologyEx(L, cv2.MORPH_OPEN, np.ones((r, r), np.uint8)), (0, 0), 1.5 * e + .3); k = np.minimum(1, (1.12 * o + 1e-4) / np.maximum(L, 1e-4)); return rgb * (1 - m * (1 - k))[..., None]
 
 
 def homme(P, hit):

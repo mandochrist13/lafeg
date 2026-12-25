@@ -2,7 +2,7 @@
 REFLET=0 (secours) : le plan commence à l'image 13 dans une lumière presque blanche qui redescend en 10 images."""
 import os
 from finish import *
-GRAIN = .013
+GRAIN = .009
 REFLET = int(os.environ.get("REFLET", "1"))
 
 

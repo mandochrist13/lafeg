@@ -11,9 +11,7 @@ B.FIN = 130                                                  # pas de montée au
 fond = B.fond
 
 
-def masque(P, f):
-    """part du soleil reçue par chaque point du décor à l'image f (porte et muraille) : tools/reproj.py s'en sert pour ne pas mélanger ombre et lumière"""
-    return np.asarray(G.soleil_porte(P[..., 0], P[..., 1], P[..., 2], f), np.float32)
+masque = B.masque                                            # part du soleil reçue par chaque point : tools/reproj.py s'en sert pour ne pas mélanger ombre et lumière
 
 
 def costume(rgb, P, cam):

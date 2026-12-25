@@ -1,4 +1,4 @@
-"""Plan 4, contrôle du cadre : pour chaque image (filé compris), écart entre le bord du cadre et les bâtiments à ne pas montrer.
+"""Plan 4, contrôle du cadre : pour chaque image, écart entre le bord du cadre et les bâtiments à ne pas montrer.
 Empreintes OpenStreetMap relevées de 0 à 45 m. Usage : venv/bin/python plans/p4_cadre.py [image.png : plan avec les champs]"""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

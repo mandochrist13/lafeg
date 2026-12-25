@@ -7,8 +7,8 @@ final/
 fini/
 epreuves/
 out/
-renders/
 work/
 __pycache__/
 *.blend1
 render.lock
+son/police

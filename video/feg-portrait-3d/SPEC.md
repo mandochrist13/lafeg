@@ -28,7 +28,7 @@ seul suffit à éclairer la pièce.
 | p5 | 1–138 | 18,75–24,50 | « Alain-Claude Kouakoua. Un nom qui suffit à lui-même. » | Son nom en laiton, lettre par lettre, puis le logo de la FEG |
 
 Raccords : p1→p2 coupe franche sur un choc grave ; p2→p3 raccord invisible (la même image, devenue reflet) ; p3→p4 par le
-flou ; p4→p5 la lumière sort par la droite et rentre par la gauche.
+flou ; p4→p5 coupe franche, de la rive illuminée au laiton encore éteint, qu'un reflet chaud balaie par la gauche.
 
 ## Règles
 
@@ -42,5 +42,6 @@ flou ; p4→p5 la lumière sort par la droite et rentre par la gauche.
 8. **Aucun visage recréé en 3D** : la photo officielle du président, imprimée dans un cadre, et un homme vu de dos.
 9. Jamais d'ambiance de deuil autour du portrait ou du nom : le président est en exercice.
 10. Aucun texte inventé, aucune marque, aucune date, aucun chiffre.
-11. Pas de Palais présidentiel, de ministère ni de bâtiment sensible dans le plan de la ville.
+11. Palais présidentiel, Primature, Cour constitutionnelle et services de sécurité hors champ dans le plan de la ville ; les
+    autres bâtiments sont des volumes génériques, sans nom ni enseigne.
 12. Le nom se lit en entier dès que la voix l'a dit : jamais de lettre finale éteinte (« KOUAKOU » est un autre patronyme).

@@ -94,22 +94,7 @@ fam = {0: [arbre("a%d" % i, R, H, int(3400*Q), .46/Q**.5, VERT[g], p, l, v) for 
        4: [arbre("e%d" % i, R, H, int(1500*Q), 1.05/Q**.5, VERT[g], p, l, v) for i, (R, H, g, p, l, v) in enumerate([(12, 14, 0, .55, (12, 17), .0), (13, 16, 2, .5, (12, 18), .0), (11, 13, 1, .6, (11, 15), .0)])],
        5: [arbre("f%d" % i, R, H, int(2000*Q), .40/Q**.5, VERT[g], p, l, v) for i, (R, H, g, p, l, v) in enumerate([(5.8, 8.6, 0, .32, (9, 13), .06), (6.4, 9.4, 3, .28, (10, 14), .10)])]}
 fam[6] = [arbre("g%d" % i, R, H, int(1800*Q), .40/Q**.5, VERT[g], p, l, v) for i, (R, H, g, p, l, v) in enumerate([(4.8, 8.4, 0, .42, (8, 12), .05), (4.2, 7.6, 1, .5, (7, 11), .08)])]
-def cocotier(name, H, inc, vers, seed):
-    """cocotier unique : stipe courbe, palmes retombantes à folioles, vieilles palmes pendantes, noix."""
-    r = np.random.default_rng(seed); v = np.array([math.cos(math.radians(vers)), math.sin(math.radians(vers)), 0.0]); dx = H*math.tan(math.radians(inc)); t = np.linspace(0, 1, 9); S_ = v*(dx*t**1.7)[:, None]+np.cross(v, [0, 0, 1])*(.25*np.sin(t*2.6+r.random()*3))[:, None]+np.array([0, 0, 1.0])*(H*t-.8*(1-t))[:, None]; ra = np.interp(t, [0, .06, .2, 1], [.30, .21, .17, .12]); B = [barre(S_[i], S_[i+1], ra[i], ra[i+1], 6) for i in range(8)]; T0 = S_[-1]; F = []
-    n = int(r.integers(23, 31)); a0 = r.random()*6.28
-    for k in range(n):
-        q = k/(n-1); a = a0+k*2.39996+r.normal(0, .16); el = math.radians(82-118*q**.85+r.normal(0, 7)); bend = math.radians(r.uniform(48, 88))*(1 if q < .85 else .6); Lg = r.uniform(4.1, 5.6)*(.72+.28*min(1, q*3+.25))*(.55+.45*H/15.0); m = 15; tt = np.linspace(0, 1, m); e_ = el-bend*tt**1.35; h = np.array([math.cos(a), math.sin(a), 0.0]); P_ = T0+np.array([0, 0, .1])+np.r_[np.zeros((1, 3)), np.cumsum((h*np.cos(e_)[:, None]+np.array([0, 0, 1.0])*np.sin(e_)[:, None])[:-1]*Lg/(m-1), 0)]; side = np.cross(h, [0, 0, 1.0]); tor = r.normal(0, .25)
-        for i in range(m-1): B.append(barre(P_[i], P_[i+1], .035*(1-tt[i]*.75), .035*(1-tt[i+1]*.75), 3))
-        for u in np.linspace(.10, .99, 46):
-            j = min(int(u*(m-1)), m-2); f_ = u*(m-1)-j; p0 = P_[j]*(1-f_)+P_[j+1]*f_; ax = unit(P_[j+1]-P_[j]); ll = .92*math.sin(math.pi*min(1, .14+.80*u))**.7*Lg/4.8
-            for sg in (-1, 1):
-                if r.random() < (.06 if q < .8 else .30): continue
-                d_ = unit(side*sg*math.cos(tor)+ax*(.42+.5*u)+np.array([0, 0, -(.45+.55*r.random())+sg*tor*.6])+r.normal(0, .07, 3)); p1 = p0+d_*ll*r.uniform(.82, 1.08)-np.array([0, 0, .10*ll]); w = ax*.030; F.append([p0-w, p0+w, p1+w*.35, p1-w*.35])
-    N_ = [boite(*(T0+np.array([math.cos(b), math.sin(b), 0])*.30-np.array([0, 0, .45+.2*r.random()])), .24, .24, .28, b) for b in r.uniform(0, 6.28, int(r.integers(5, 11)))]
-    return melange(name, np.array(F), VERT[int(r.integers(0, 3))], np.concatenate(B+N_))
 SE = np.load(D+"/semis.npz"); T = SE["arbres"]
-for i, (x, y, h, inc, vers) in enumerate(K.PALMIERS): o = link(cocotier("cocotier%d" % i, h, inc, vers, 400+7*i)); o.location = (x, y, float(sol_z(np.array([x]), np.array([y]))[0]))
 for k, objs in fam.items():
     t = T[T[:, 3] == k]; n = len(t); s = t[:, 4]*rng.uniform(.9, 1.1, n); scatter("arbres%d" % k, objs, t[:, :3], None, np.c_[s*rng.uniform(.88, 1.12, n), s*rng.uniform(.88, 1.12, n), s*rng.uniform(.88, 1.14, n)])
 # ---------------------------------------------------------------- rochers du rivage, digues
@@ -119,7 +104,7 @@ def rocher(name):
     for _ in range(7): d = unit(rng.normal(size=3)); h = rng.uniform(.26, .42); e = v@d; v -= np.maximum(e-h, 0)[:, None]*d
     o.data.vertices.foreach_set("co", (v*np.array([1.25, .95, .75])).astype(f4).ravel()); S.collection.objects.unlink(o); o.data.materials.append(ROC); return o
 R_ = SE["rochers"]; n = len(R_); scatter("rochers", [rocher("r%d" % i) for i in range(5)], R_[:, :3], rng.uniform(0, 6.28, (n, 3))*np.array([.12, .12, 1]), R_[:, 3])
-# ---------------------------------------------------------------- voitures garées, encombrants de toit, poteaux, grues, mâts, bateaux
+# ---------------------------------------------------------------- voitures garées, encombrants de toit, poteaux, grues, mâts
 CAR = material("carrosserie", (.5, .5, .5), .32, Coat_Weight=.5); N, L = noeuds(CAR); oi, cr = N.new("ShaderNodeObjectInfo"), N.new("ShaderNodeValToRGB"); e = cr.color_ramp; e.interpolation = "CONSTANT"; e.elements[0].color = (.60, .60, .60, 1); e.elements[1].position = .26; e.elements[1].color = (.70, .70, .68, 1)
 for p_, c_ in ((.44, (.27, .28, .30)), (.58, (.045, .045, .05)), (.72, (.30, .045, .04)), (.79, (.05, .09, .20)), (.86, (.42, .38, .30)), (.93, (.10, .13, .11))): e.elements.new(p_).color = (*c_, 1)
 L.new(oi.outputs["Random"], cr.inputs[0]); L.new(cr.outputs[0], principled(CAR).inputs["Base Color"]); VIT = material("vitres", (.012, .014, .016), .08); PNEU = material("pneus", (.012, .012, .012), .9)

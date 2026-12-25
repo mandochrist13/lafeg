@@ -143,8 +143,10 @@ def decoupe(L):
     O = []; bas = [(math.atan2(c[0][0]-C0[0], c[0][1]-C0[1]), np.hypot(*(np.array(c[0])-C0[:2])), 3.0) for c in CHANTIERS]+[(math.atan2(p[0]-C0[0], p[1]-C0[1]), np.hypot(p[0]-C0[0], p[1]-C0[1]), 1.0) for p in PALMIERS]
     for b in L:
         c = b["P"].mean(0); ctr = zone_centre(c); D = np.hypot(*(c-C0[:2])); az = math.atan2(c[0]-C0[0], c[1]-C0[1]); b["nv"] = b["nv"] or niveaux(b, ctr)
-        for a_, d_, e_ in bas:
-            if abs(math.degrees(az-a_)) < e_ and D > d_-10 and D < d_+900: b["nv"] = min(b["nv"], 3)
+        v_ = b["P"]-C0[:2]; az_ = np.degrees(np.arctan2(v_[:, 0], v_[:, 1]))
+        for k_, (a_, d_, e_) in enumerate(bas):
+            pal = k_ >= len(CHANTIERS); touche = (az_.min() < math.degrees(a_)+.8 and az_.max() > math.degrees(a_)-.8) if pal else abs(math.degrees(az-a_)) < e_
+            if touche and D > d_-10 and D < d_+900: b["nv"] = min(b["nv"], 2 if pal else 3)
         (cx, cy), (w, h), an = cv2.minAreaRect(b["P"].astype(np.float32)); plein = b["a"]/max(1, w*h)
         if b["nv"] < 4 or b["a"] < 420 or plein < .62 or D > 2200: O.append(b); continue
         an = math.radians(an); e1, e2 = np.array([math.cos(an), math.sin(an)]), np.array([-math.sin(an), math.cos(an)]); la, lb = w, h
@@ -516,7 +518,7 @@ def digues():
         if ferme: (cx, cy), (w, h), a = cv2.minAreaRect(P.astype(np.float32)); a = math.radians(a); e1 = np.array([math.cos(a), math.sin(a)]); e1 = e1 if w > h else np.array([-e1[1], e1[0]]); P = np.array([[cx, cy]]-e1*max(w, h)/2)+np.linspace(0, 1, 5)[:, None]*e1*max(w, h) if min(w, h) < 14 else P[:len(P)//2+1]
         k = e["tags"]["man_made"] == "pier"; O += [(i, *q, 3.0 if k else 5.5, 1.7 if k else 2.3) for q in P]
     return np.array(O, np.float32)
-# ---------------------------------------------------------------- chantiers : ossatures de béton et grues, aux endroits où la carte montre de vrais chantiers
+# ---------------------------------------------------------------- chantiers : trois ossatures de béton génériques avec leur grue ; leur place est choisie pour l'image, la carte n'indique pas de chantier à ces endroits
 CHANTIERS = [((-228, 352), 58, 25, 19, 9, F_CHANTIERS[0]), ((52, 176), 60, 27, 22, 12, F_CHANTIERS[1]), ((392, -212), 54, 30, 21, 10, F_CHANTIERS[2])]     # centre, angle, longueur, largeur, niveaux, image où il s'allume
 def chantiers(W, Z2):
     """ossatures ouvertes (dalles, poteaux, noyau), étages bas déjà fermés ; renvoie les grues (x, y, z, hauteur, cap et longueur de flèche), les projecteurs (lignes de lampes, type 4) et les travées éclairées (lignes de fenêtres)."""
@@ -543,7 +545,7 @@ def chantiers(W, Z2):
             if et >= nv-3:                                                                                    # étais sous les dalles fraîches
                 for _ in range(34): x, y = r.uniform(-X+.6, X-.6), r.uniform(-Y+.6, Y-.6); pave(x-.05, x+.05, y-.05, y+.05, z0, z1-.28, np.array([150, 62, 40.]), faces="NSEO")
             if et < nv-1 and r.random() < (.62 if n_ == 0 else .45):                                           # travée éclairée : le mur du noyau reçoit une ampoule de chantier
-                froid = r.random() < .55; col = (.86, .95, 1.0) if froid else (1.0, .74, .44); I = float(r.uniform(.5, 1.25))
+                froid = r.random() < .55; col = (1.0, .94, .82) if froid else (1.0, .76, .47); I = float(r.uniform(.5, 1.25))
                 for (nxn, nyn), (xa, ya), (xb, yb) in (((0, -1), (ox-kx, oy-ky), (ox+kx, oy-ky)), ((1, 0), (ox+kx, oy-ky), (ox+kx, oy+ky)), ((-1, 0), (ox-kx, oy+ky), (ox-kx, oy-ky))):
                     nw = e1*nxn+e2*nyn; TR.append((*pt(xa, ya, z0)[:2], z0+.1, *nw, 2*(kx if nyn else ky), h-.5, I*.8, *col, f_on+r.uniform(0, 5), .0, float(np.hypot(*(o-C0[:2])))))
                 q = pt(r.choice([-1, 1])*r.uniform(kx+1.5, X-1.5), -Y+r.uniform(1, 4), 0)[:2]; PJ.append((*q, z1-.6, z, 7, .30*I, *col, *e1, f_on+r.uniform(0, 5), n_))
@@ -551,7 +553,7 @@ def chantiers(W, Z2):
         g = o+e2*(-lb/2-5.0)+e1*r.uniform(-.3, .3)*la; G.append((*g, z, nv*h+(19.0, 16.0, 21.0)[n_], (204.0, 28.0, 212.0, 140.0, 20.0)[n_], r.uniform(42, 54)))
         for i, (x, y) in enumerate(((-X-9, -Y-10), (X+8, -Y-12), (X+10, Y+6), (-X-8, Y+9))):                    # projecteurs du chantier, tournés vers l'ouvrage
             if n_ > 2 and i > 1: continue
-            q = pt(x, y, 0)[:2]; PJ.append((*q, z+11.5, z, 4, r.uniform(.75, 1.15), *((.90, .97, 1.0) if r.random() < .7 else (1.0, .80, .52)), *e1, f_on+i*1.3, n_))
+            q = pt(x, y, 0)[:2]; PJ.append((*q, z+11.5, z, 4, r.uniform(.75, 1.15), *((1.0, .93, .80) if r.random() < .6 else (1.0, .80, .55)), *e1, f_on+i*1.3, n_))
         for _ in range(26):                                                                                    # baraques, piles de matériaux, engins à l'arrêt
             x, y = r.uniform(-X-24, X+24), r.uniform(-Y-24, Y+24)
             if abs(x) < X+2 and abs(y) < Y+2: continue

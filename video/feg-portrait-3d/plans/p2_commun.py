@@ -103,8 +103,9 @@ def vantail(x, y, z, th, cote, eq=0.0, eh=0.0):
     return doux(q - q0, lq) * doux(q1 - q, lq) * doux(haut - h, lh) * doux(h - BAS, lh) * (t > 0)
 
 
-def soleil_porte(x, y, z, f, ang=None, eq=0.0, eh=0.0):
-    """part du soleil (0..1) qui arrive au point (x, y, z), porte et muraille comprises (sans l'homme)."""
+def soleil_porte(x, y, z, f, ang=None, eq=.05, eh=.05):
+    """part du soleil (0..1) qui arrive au point (x, y, z), porte et muraille comprises (sans l'homme).
+    Pénombre élargie de 5 cm par défaut : c'est ce qu'il faut au recalage des images sautées (masque), sinon un filet clair borde l'ombre du vantail. Donner eq = eh = 0 pour la valeur exacte."""
     a, b = ang or angles(f); v = 1.0
     for yy in (EP, Y1):
         t = (yy - y) / _CA; l = np.maximum(t, 0) * DISQUE * .5
