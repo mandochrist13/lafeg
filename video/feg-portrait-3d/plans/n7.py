@@ -41,7 +41,7 @@ dit("sol, %d cailloux" % cailloux())
 semis = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "n7_semis.npz")); P, rz, num, final = semis["P"], semis["rz"], semis["num"], semis["gid"] >= 10000; N = len(P); mats, tissu = F.matieres_familles(); NOMS = [p["nom"] for p in FA.PERSONNES]
 GENS = [F.proche(p["nom"], mats, tissu, angle=p["a"]) for p in FA.PERSONNES]; dit("%d personnages" % len(GENS)); loin = np.clip((np.hypot(P[:, 0], 1.6 * P[:, 1]) - 13) / 14, 0, 1); coul = F.vetir([NOMS[i] for i in num], final, loin, np.random.default_rng(17)); ech = np.where(final, 1., np.random.default_rng(6).normal(1., .025, N).clip(.94, 1.06)) * (1 + .20 * loin)
 CASQUES = [i for i, p in enumerate(FA.PERSONNES) if p.get("casque")]; LOINS = [F.proche(NOMS[i], mats, tissu, cles=False, angle=FA.PERSONNES[i]["a"], large=1.13) for i in CASQUES]; num2 = np.array([len(GENS) + CASQUES.index(i) if i in CASQUES and l > .25 else i for i, l in zip(num, loin)])      # au loin, les casques restent un peu plus larges que nature
-FOULE = F.semer("foule", GENS + LOINS, np.c_[P, np.zeros(N)], rz, ech, num2, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
+FOULE = F.semer("foule", GENS + LOINS, np.c_[P, np.where(np.isin(semis["gid"], K.HORS_CHAMP), -40., 0.)], rz, ech, num2, coul); dit("%d personnes, dont %d casques" % (N, int(semis["casque"].sum())))
 
 # ------------------------------------------------------------------ le chantier autour
 M = G.matieres_site(); rs = np.random.default_rng(8); MOD = {"camion": G.camion(M, rs, True, "jaune", "camion"), "camion_vide": G.camion(M, rs, False, "blanc", "camion_vide"), "camion2": G.camion(M, rs, True, "blanc", "camion2"), "pelle": G.pelle(M, rs, 2.35), "rouleau": G.rouleau(M, rs), "chargeuse": G.chargeuse(M, rs), "pickup": G.pickup(M, rs), "pickup2": G.pickup(M, np.random.default_rng(1), "pickup2")}
@@ -49,7 +49,9 @@ def pose(o, x, y, a, z=0.): c = bpy.data.objects.new(o.name + "_i", o.data); c.l
 for k, x, y, a in K.ENGINS: pose(MOD[k], x, y, a)
 for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.06, bool(b), "conteneur%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
-for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
+for i, (x, y, a) in enumerate(K.FERS):                                                 # construits (les tirages au sort suivants en dépendent) mais plus posés : vus de haut, ils se lisaient comme des échelles fantômes
+    _f = G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i)
+    if "FERS" in os.environ: pose(_f, x, y, a)
 if "FERS_C" in os.environ: _f = pose(G.fers(M, np.random.default_rng(5), 5, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3      # retiré le 25/12 à 19 h 30 : vu de haut, ce lot de fers se lisait comme une grille fantôme au milieu de la foule
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k + "_tas"], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6; G.eboulis(o, R, M, k, i)
 dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60., evite=[(x, y, R * 1.45) for k, x, y, R, _ in K.TAS if k == "gravier"]))

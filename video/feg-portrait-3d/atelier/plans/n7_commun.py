@@ -87,6 +87,8 @@ FINALE = [  # « +nom » : une personne seule
 VIDE = (-10.55, 10.2, -6.85, 4.0)                                     # rien d'autre ici : ni corps, ni ombre venue d'en bas (foule de base)
 SERRE = (-11.45, 10.65, -7.75, 4.75)                                  # au plus près : les personnes ajoutées contre la place réservée restent hors de ce rectangle (ombre comprise, rien n'entre dans le dernier cadre)
 
+HORS_CHAMP = (549, 827, 960, 1011, 1120, 6006, 473, 6025)             # groupes du semis retirés de la scène à la relecture : les cinq premiers se tenaient sous le bras ou contre le godet de la pelle ; les trois autres dessinaient le bord droit, tout droit, de la place gardée aux ombres
+
 # ------------------------------------------------------------------ plan du chantier (m) : lu par le sol (traces) et par la scène
 SOL = (-72., 72., -36., 36.)                                          # emprise de la carte du sol : x0, x1, y0, y1
 def lisiere(y): return 38.5 + 2.2 * math.sin(.17 * y + 1.0) + 1.3 * math.sin(.43 * y + 2.2) + .7 * math.sin(1.1 * y) - 3.4 * math.exp(-((y - 23) / 7) ** 2) - 2.6 * math.exp(-((y + 27) / 6) ** 2)   # abscisse de la lisière
