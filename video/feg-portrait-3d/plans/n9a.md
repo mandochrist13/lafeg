@@ -71,6 +71,15 @@ Aucun fichier de la scène n'a changé ; les images brutes et les commandes du r
 - Cheveux : grain fin accroché au crâne, sur la seule bande claire et seulement quand la caméra s'éloigne (rien à l'image 6).
 - Contrôle : la finition en suite (`tools/suite.py`) a tourné sur six images d'allumage (94 à 99), imitées à partir de l'image 107, sans erreur. Les images brutes de l'essai de mouvement ayant été effacées après l'essai, le mouvement est à regarder sur le rendu final : cheveux, croissant de l'anneau, bord de la manche.
 
+## L'orateur refait (25/12, 19 h UTC, après relecture indépendante)
+La relecture le trouvait trop « mannequin » : nuque blanchie par la poursuite, couture du dos trop noire, veston sans plis, oreilles taillées droit. Repris en 3D, sur la passe « homme » seulement (`SEUL_HOMME=1`, 107 images) :
+- **peau** : presque plus de reflet (`LUISANT` .045) et un ton plus brun ; oreilles moins translucides ;
+- **oreilles** (`n9a_tete.oreilles`) : lobes arrondis, plus un cheveu sur les pavillons ; les lunettes, dont on ne voyait de dos qu'un éclat et un trait, ne sont pas calculées ici ;
+- **veston** (`n9a_tete.carte_plis`, `plis`) : relief de plis dessiné au demi-millimètre (tirage des emmanchures vers le milieu du dos, chute des omoplates, cassure sous le col), posé sur la position au repos ; force `PLIS` 1,5. Couture du milieu fine ;
+- **lumière du dos** : lampe bleue un peu plus rasante, et une lampe faible à droite (`DOS_D`) pour que l'emmanchure droite se lise.
+Finition : bords des masques du col adoucis, plus de filet doré sur la pointe gauche du col, grain .0096 (au lieu de .012).
+Calcul : `SEUL_HOMME=1 blender … plans/n9a.py -- --frames 1-107 --res 1600x670 --spp 12 --out final/n9a_v2` (la salle et la lumière des anneaux y sont des liens vers `final/n9a`), puis `tools/suite.py n9a 1-107 final/n9a_v2 out/n9a_v2 --mode fixe --jobs 4`.
+
 ## Points faibles connus
 - La fente du veston reste hors cadre : l'image s'arrête au milieu du dos.
 - Les bulles vertes, le logo, la lueur et le filet dorés, le relief du public et la couleur du bois sont posés à la finition, pas calculés par la lumière de la scène.

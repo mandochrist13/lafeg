@@ -84,3 +84,8 @@ Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont
 ## Traversée de la table : la pose longue (25/12, 18 h 30)
 À pleine vitesse, un rang de feuilles et son intervalle sombre passent sept fois par seconde devant l'œil : cela papillotait. `pose_longue()` (`n9c_fini.py`) allonge la pose, sur les feuilles seulement, jusqu'à 85 % d'un rang : elles se fondent en six rubans (montée des images 35 à 42 du film, descente de 58 à 67). `POSE=0` la retire, `CLP=a,b,c,d` déplace la montée et la descente (en instants internes : image du film moins 10).
 Contrôle des flashs : `tools/clignotements.py` suit la méthode des normes (UIT-R BT.1702 : ce qui change en même temps sur un quart de l'image). Résultat : deux flashs par seconde au plus, pour trois permis. La ligne « papillotement » qu'il affiche en plus est une simple indication : des feuilles qui défilent y comptent, même si elles ne clignotent pas ensemble.
+
+## Après relecture indépendante (25/12, 19 h UTC)
+- **Arrivée** : l'appareil se relève de 2,8 degrés de plus entre les images 52 et 71 (`RELEVE` dans `n9c_commun.py`) ; l'arc de la porte, qui touchait la bande noire, entre en entier dans le cadre et y reste jusqu'à la coupe. Images 52 à 77 recalculées.
+- **Tasse** du bord droit retirée (images 41 à 48 recalculées) : le flou de vitesse la déchirait.
+- **Numéros** des deux feuilles voisines de la page de titre recouverts (`numeros()` dans `n9c_fini.py`) : à 8 pixels, ils passaient pour une poussière.

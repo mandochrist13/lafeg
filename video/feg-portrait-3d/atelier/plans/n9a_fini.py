@@ -4,7 +4,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *
 import numpy as np, cv2, n9a_commun as C, reproj as RP
-GRAIN = .012
+GRAIN = .0096
 E_ = lambda k, d: float(os.environ.get(k, d))
 LAIT = np.array([.40, 1.0, .50], np.float32); FLOU = E_("FLOU", 23.)          # vert clair laiteux ; diamètre du flou de la salle, en pixels pour 1600 de large, le même du début à la fin; LUM = np.array([.2126, .7152, .0722], np.float32)
 A0 = np.array(C.POURSUITE, np.float32); AX = np.array(C.VISE, np.float32) - A0; L0 = float(np.linalg.norm(AX)); AX /= L0; DEMI = math.tan(math.radians(3.25))
@@ -219,7 +219,7 @@ def reprises(Q, Ph, a, W, g, f):
     k = ok & (z > 1.662) & (y < .12); k[k] = L[k] > .06; e = E_("GRAIN_CHEVEUX", .24) * float(rampe(_dc[0], 1.5, 2.3))
     if e > 0 and k.any(): n = np.zeros_like(L); n[k] = np.clip(grain_cheveux(Ph[k], f), -2.2, 1.8) * rampe(L[k], .06, .20); Q = Q * np.exp(e * n)[..., None]
     # --- veston : la lumière de la poursuite reste celle d'un drap bleu nuit, à bord doux, et s'éteint vers le coude
-    L = Q @ LUM; ve = (ok & (y < .27) & ((z < 1.50) | ((z < 1.60) & (np.abs(x - .03) > .105) & (y < .06)))).astype(np.float32) * (1 - m); w = cv2.GaussianBlur(ve, (0, 0), 1.3 * t) + 1e-3; D = cv2.GaussianBlur(Q * ve[..., None], (0, 0), 1.3 * t) / w[..., None]; Ld = D @ LUM; wc = cv2.GaussianBlur(ve, (0, 0), 3.2 * t) + 1e-3; bas = (ve * (1 - rampe(z, 1.38, 1.47)))[..., None]; D = D * (1 - bas) + cv2.GaussianBlur(Q * ve[..., None], (0, 0), 3.2 * t) / wc[..., None] * bas; Ld = D @ LUM; k = ve * np.maximum(rampe(Ld, .018, .070), rampe(L, .018, .050)); k = np.maximum(k, ve * bas[..., 0] * rampe(x, .215, .262)); bas2 = 1 - bas[..., 0] * (1 - rampe(y, -.014, .024)); dt = (.35 - .20 * bas); Q2 = Q * dt + D * (1 - dt) * a[..., None]; L2 = np.maximum(Q2 @ LUM, 1e-5)
+    L = Q @ LUM; ve = (ok & (y < .27)).astype(np.float32) * np.maximum(1 - rampe(z, 1.492, 1.508), (z < 1.60) * rampe(np.abs(x - .03), .092, .118) * (1 - rampe(y, .050, .070))).astype(np.float32) * (1 - m); w = cv2.GaussianBlur(ve, (0, 0), 1.3 * t) + 1e-3; D = cv2.GaussianBlur(Q * ve[..., None], (0, 0), 1.3 * t) / w[..., None]; Ld = D @ LUM; wc = cv2.GaussianBlur(ve, (0, 0), 3.2 * t) + 1e-3; bas = (ve * (1 - rampe(z, 1.38, 1.47)))[..., None]; D = D * (1 - bas) + cv2.GaussianBlur(Q * ve[..., None], (0, 0), 3.2 * t) / wc[..., None] * bas; Ld = D @ LUM; k = ve * np.maximum(rampe(Ld, .018, .070), rampe(L, .018, .050)); k = np.maximum(k, ve * bas[..., 0] * rampe(x, .215, .262)); bas2 = 1 - bas[..., 0] * (1 - rampe(y, -.014, .024)); dt = (.35 - .20 * bas); Q2 = Q * dt + D * (1 - dt) * a[..., None]; L2 = np.maximum(Q2 @ LUM, 1e-5)
     n = E_("MANCHE", 1.3) * (.42 + .58 * rampe(z, 1.22, 1.47)) * bas2 * L2 / (1 + 1.2 * L2); T = Q2 / L2[..., None] * .40 + np.array([.86, 1.0, 1.42], np.float32) * .60; Q = Q * (1 - k[..., None]) + T * n[..., None] * k[..., None]
     return np.maximum(Q, 0).astype(np.float32), M + [cv2.dilate(an, np.ones((3, 3), np.uint8))]
 
@@ -290,6 +290,7 @@ def fini(E, cam, f, d):
         if g > .002:                                                          # quand son micro s'ouvre, un filet doré le borde du côté du micro : large et doux sur la joue, le cou et l'épaule droite, presque rien à gauche
             q = W / 1600; A_ = a[..., 0].astype(np.float32); m = cv2.GaussianBlur((~loin).astype(np.float32), (0, 0), 1.2 * q) * A_; G4 = cv2.GaussianBlur(A_, (0, 0), 4 * q, borderType=cv2.BORDER_REPLICATE); gx, gy = cv2.Sobel(G4, cv2.CV_32F, 1, 0), cv2.Sobel(G4, cv2.CV_32F, 0, 1); n = np.maximum(np.hypot(gx, gy), 1e-4); vx, vy = -gx / n, -gy / n; xm, ym, _ = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); dx, dy = xm - X, ym - 60 * q - Y; dm = np.hypot(dx, dy) + 1
             cote = np.clip((vx * dx + vy * dy) / dm * .75 + .25, 0, 1) ** 1.4 / (1 + (dm / (150 * q)) ** 2); fin, large = (1 - cv2.GaussianBlur(A_, (0, 0), s * q, borderType=cv2.BORDER_REPLICATE) for s in (1.7, 4.5)); bord = np.clip(fin * 2, 0, 1) ** 1.6 * .55 + np.clip(large * 2, 0, 1) ** 2.2 * .75
+            bord = bord * (1 - .92 * cv2.GaussianBlur(((Ph[..., 0] < .0) & (Ph[..., 2] > 1.505) & (Ph[..., 2] < 1.600)).astype(np.float32), (0, 0), 3 * q))      # la pointe gauche du col, loin du micro, ne prend pas de flamme
             rgb = rgb + (cv2.GaussianBlur(bord * m * cote, (0, 0), 1.4 * q) * g * E_("CERNE", 2.4))[..., None] * np.array([1, .62, .26], np.float32)
         rgb = rgb + F * .16 * a * np.array([1, .77, .50], np.float32)
     g = C.mon_micro(f)

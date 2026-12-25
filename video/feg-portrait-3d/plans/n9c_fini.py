@@ -155,6 +155,15 @@ def bois(rgb, pos, cam, f):
     return (rgb * np.exp(t[..., 0] * V_("FIL", 1.2) * k)[..., None] + (t[..., 1] * k * V_("RAYURE", .012))[..., None] * SOL).astype(f4)
 
 
+def numeros(rgb, P, f):
+    """les numéros imprimés au pied des deux feuilles voisines de la page de titre font 8 pixels : illisibles, ils passaient pour une poussière. Le papier d'alentour les recouvre"""
+    if f > 26: return rgb
+    m = np.zeros(P.shape[:2], bool)
+    for x, y in ((-.1260, -19.0820), (.1246, -19.0804)): m |= (((P[..., 0] - x) / .0040) ** 2 + ((P[..., 1] - y) / .0058) ** 2 < 1) & (P[..., 2] > K.ZT)
+    if not m.any(): return rgb
+    k = 1 - cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(f4); s = 5 * rgb.shape[1] / 1600; g = cv2.GaussianBlur(rgb * k[..., None], (0, 0), s) / np.maximum(cv2.GaussianBlur(k, (0, 0), s), .05)[..., None]; return np.where(k[..., None] > 0, rgb, g).astype(f4)
+
+
 def pose_longue(rgb, P, cam, f):
     """pendant la traversée (images 36 à 66 du film), les rangs blancs et leurs intervalles sombres se succèdent sept fois par seconde : cela papillotait.
     Sur les feuilles seulement, la pose s'allonge jusqu'à presque un rang entier : elles se fondent en six rubans au plus fort de la vitesse, puis se séparent quand l'appareil ralentit"""
@@ -172,7 +181,7 @@ def fini(E, cam, f, d):
     f = f - K.DEC; el = K.elan(f)[1]                                       # el : élan final vers la porte (0..1)
     if "suite" not in E: E = {**E, "rgb": _fond(E, cam, f, d), "pos": RP.clean_pos(E, cam)[0]}
     P = E["pos"]; o = np.asarray(cam["matrix"], f4)[:3, 3]; hit = np.linalg.norm(P - o, axis=-1) < 600; W = P.shape[1]
-    r = air(pose_longue(bois(E["rgb"], P, cam, f), P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (56, .32), (60, .34), (67, .46), (77, .46)))), maxlen=110 * W / 1600, taps=25)
+    r = air(pose_longue(numeros(bois(E["rgb"], P, cam, f), P, f), P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (56, .32), (60, .34), (67, .46), (77, .46)))), maxlen=110 * W / 1600, taps=25)
     r = bloom(r, V_("HALO", .035) + V_("HALOEL", .030) * el, (3, 10, 32, 110)); r = aberration(vignette(r, .24), .15)
     t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); pg = 1 - float(pas(f, 20, 34)); r = to_display(r, exposure=EXPO + V_("EXPOEL", .15) * el + V_("EXPOPG", .30) * pg); al = E.get("alpha")
     if pg > 0: r = np.clip(r * (1 + V_("PAPIER", .085) * pg * pas(r @ LUM, .52, .80))[..., None], 0, 1).astype(f4)      # la page de titre : un papier franchement blanc, le temps de la lire

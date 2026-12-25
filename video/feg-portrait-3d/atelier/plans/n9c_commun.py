@@ -112,6 +112,7 @@ FOCALE, OUV = _e("FOCALE", 27.0), _e("OUV", 4.0)
 D_PAGE, P_PAGE = .405, -50.0                                         # distance à la page et plongée au départ
 Y_FIN, Z_FIN, X_FIN = _e("YC", -16.0), _e("ZC", 2.85), _e("XC", -.10)      # assez haut pour voir les dalles entre le bout de la table et ses semelles
 P_FIN = _e("PF", -2.2)                                                # assiette finale (degrés)
+RELEVE = _e("RELEVE", 2.8)                                            # degrés ajoutés des instants 42 à 61 (images 52 à 71 du film) : l'arc de la porte entre en entier dans le cadre et y reste jusqu'à la coupe
 _y0, _z0 = Y_TITRE - D_PAGE * math.cos(math.radians(P_PAGE)), ZT - D_PAGE * math.sin(math.radians(P_PAGE))
 
 
@@ -133,7 +134,7 @@ def etat(f):
     """position, assiette et cap (degrés) à l'instant f"""
     y = plateau(f, 17, 31, 48, 66, _y0 + .021, Y_FIN, .0014, .15 / FPS); z = plateau(f, 16, 31, 46, 64, _z0 - .0105, Z_FIN, -.0006, .0004)
     x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = plateau(f, 16, 28, 48, 65, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0)
-    d, s = elan(f); return (x + d * U_ELAN[0], y + d * U_ELAN[1], z + d * U_ELAN[2]), p - _e("PIQUE", .9) * s, c
+    d, s = elan(f); return (x + d * U_ELAN[0], y + d * U_ELAN[1], z + d * U_ELAN[2]), p - _e("PIQUE", .9) * s + RELEVE * smooth((f - 42) / 19), c
 
 
 def chemin(f):

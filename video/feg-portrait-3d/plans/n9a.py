@@ -218,9 +218,9 @@ def cheveu_ras():
     ligne = M("ADD", M("MULTIPLY_ADD", M("MAXIMUM", M("ADD", y, -.02), 0.), 1.05, 1.594), M("MULTIPLY", bruit(70.), .010)); k = M("MULTIPLY", pas(M("SUBTRACT", z, ligne), 0., .034, 0., 1.), pas(z, 1.715, 1.770, 1., .45)); grain = pas(bruit(1300.), .36, .64, 0., 1.)
     def source(nom): e = p.inputs[nom]; return e.links[0].from_socket if e.links else e.default_value
     c = nd(t, "ShaderNodeMix", {0: M("MULTIPLY", k, M("MULTIPLY_ADD", grain, .30, .30))}, data_type="RGBA"); t.links.new(source("Base Color"), c.inputs[6]); c.inputs[7].default_value = (.016, .014, .0135, 1); r = M("MINIMUM", M("MULTIPLY_ADD", k, .18, M("ADD", source("Roughness"), .16)), .92)
-    t.links.new(c.outputs[2], p.inputs["Base Color"]); t.links.new(r, p.inputs["Roughness"]); t.links.new(M("MULTIPLY_ADD", k, -.18, .32), p.inputs["Specular IOR Level"])
+    ton = nd(t, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); ton.inputs[0].default_value = 1.; t.links.new(c.outputs[2], ton.inputs[6]); ton.inputs[7].default_value = (.82, .68, .57, 1); t.links.new(ton.outputs[2], p.inputs["Base Color"]); t.links.new(r, p.inputs["Roughness"]); l_ = E_("LUISANT", .045); t.links.new(M("MULTIPLY_ADD", k, .14 - l_, l_), p.inputs["Specular IOR Level"])      # nuque et oreilles : presque pas de reflet, sinon la poursuite, rasante, les blanchissait
     for l in list(p.inputs["Coat Weight"].links): t.links.remove(l)
-    p.inputs["Coat Weight"].default_value = 0.                                                         # peau mate
+    p.inputs["Subsurface Weight"].default_value = .07; p.inputs["Coat Weight"].default_value = 0.                                                         # peau mate
 cheveu_ras()
 def hocher():
     """clé de forme « Hoche » : la tête et les lunettes basculent de 5 degrés vers le bas autour de la nuque ; puis souffle, port de tête et hochements, posés en clés"""
@@ -235,12 +235,13 @@ def hocher():
             for nom, val in (("Souffle", .5 + .5 * math.sin(t * math.tau * .27 + .6)), ("Tete_gauche_8deg", .30 + .22 * math.sin(t * 1.35 + .4) + .25 * C._s((f - 60) / 34)), ("Hoche", .20 + .16 * math.sin(t * 2.9) + .10 * math.sin(t * 5.3 + 1) - .55 * C._s((f - 68) / 13) + .20 * C._s((f - 88) / 16))):
                 if nom in kb: kb[nom].slider_min = -1; kb[nom].value = val; kb[nom].keyframe_insert("value", frame=f)
 hocher()
-import n9a_tete as TT; par = {o.name.split(".")[0]: o for o in HOMME if o.type == "MESH"}; TT.veston(par["Veste"], par["Col_veste"]); COIFFE = TT.Coiffe(par["Tete"], int(E_("CHEVEUX", 52000))); HOMME.append(COIFFE.o)
+for o in [o for o in HOMME if o.name.startswith("Lunettes")]: HOMME.remove(o); o.hide_render = True                       # vu de dos, il ne restait des lunettes qu'un éclat sur une oreille et un trait clair au bord de l'autre
+import n9a_tete as TT; par = {o.name.split(".")[0]: o for o in HOMME if o.type == "MESH"}; TT.veston(par["Veste"], par["Col_veste"]); TT.plis(force=E_("PLIS", 1.5)); TT.oreilles(par["Tete"]); COIFFE = TT.Coiffe(par["Tete"], int(E_("CHEVEUX", 52000))); HOMME.append(COIFFE.o)
 from n9a_pupitre import pupitre
 PUP, LP_ = pupitre({"maille": maille, "fusion": fusion, "pave": pave, "tube": tube, "tour": tour}); HOMME += PUP; LAMPES_H += LP_
 HOMME.append(sans(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]), camera=False))
 l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 36000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
-lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 165), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 160), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
+lampe(area((-3.8, -3.0, 3.4), (0, 0, 1.4), 2.0, E_("DOS", 205), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((3.6, -3.4, 2.6), (.1, 0, 1.35), 2.0, E_("DOS_D", 34), (.50, .66, 1.0), "dos_droit"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 160), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
 
 RETOUR = lampe(area((0, 9.5, .7), (0, 0, 1.35), 13, 1, (.52, 1, .62), "retour_salle", size_y=2.2), LAMPES_H)                   # la salle allumée se reflète sur l'orateur
 # son anneau, doré, à la base de la bonnette du premier micro : le dernier à s'allumer, le plus fort
