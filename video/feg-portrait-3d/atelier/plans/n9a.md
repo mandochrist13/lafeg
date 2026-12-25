@@ -79,6 +79,7 @@ La relecture le trouvait trop « mannequin » : nuque blanchie par la poursuite,
 - **lumière du dos** : lampe bleue un peu plus rasante, et une lampe faible à droite (`DOS_D`) pour que l'emmanchure droite se lise.
 Finition : bords des masques du col adoucis, plus de filet doré sur la pointe gauche du col, grain .0096 (au lieu de .012).
 Calcul : `SEUL_HOMME=1 blender … plans/n9a.py -- --frames 1-107 --res 1600x670 --spp 12 --out final/n9a_v2` (la salle et la lumière des anneaux y sont des liens vers `final/n9a`), puis `tools/suite.py n9a 1-107 final/n9a_v2 out/n9a_v2 --mode fixe --jobs 4`.
+Dernière étape : `venv/bin/python tools/retouche_n9a.py out/n9a_v2 final/n9a_v2 fini/n9a` éteint un point clair de quatre pixels entre la pointe gauche du col et la chemise (une seule fois, dans un dossier neuf). Vérifié le 25/12 à 19 h 45 : images voisines, coupes de temps et têtes agrandies ; l'homme est plus stable qu'avant (écart moyen entre voisines 2,31 au lieu de 2,48).
 
 ## Points faibles connus
 - La fente du veston reste hors cadre : l'image s'arrête au milieu du dos.

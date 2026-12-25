@@ -50,7 +50,7 @@ for k, x, y, a in K.ENGINS: pose(MOD[k], x, y, a)
 for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.06, bool(b), "conteneur%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
-_f = pose(G.fers(M, np.random.default_rng(5), 5, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3
+if "FERS_C" in os.environ: _f = pose(G.fers(M, np.random.default_rng(5), 5, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3      # retiré le 25/12 à 19 h 30 : vu de haut, ce lot de fers se lisait comme une grille fantôme au milieu de la foule
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k + "_tas"], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6; G.eboulis(o, R, M, k, i)
 dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60., evite=[(x, y, R * 1.45) for k, x, y, R, _ in K.TAS if k == "gravier"]))
 
