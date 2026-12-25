@@ -8,7 +8,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(
 import numpy as np, cv2
 from finish import to_display, read_exr
 import p3_carte as K
-cv2.setNumThreads(1); HB, DER = 138, 48; f32 = np.float32
+cv2.setNumThreads(1); HB, DER = 138, 44; f32 = np.float32
 flou = lambda x, s: cv2.GaussianBlur(x, (0, 0), s) if s > .05 else x
 def lire(d, f): return cv2.imread("%s/fini_%04d.png" % (d, f))[HB:1080 - HB, :, ::-1].astype(f32) / 255
 def carte(png, dst):
@@ -18,7 +18,8 @@ def norme(x, s=14):
     """détail local, indépendant de l'éclairement : ce que l'on recale"""
     y = np.log2(x.mean(-1) + .02); y = flou(y, 1.2); d = y - flou(y, s); return (d / (flou(np.abs(d), s) + .02)).astype(f32)
 def pose(M, W, s, inter=cv2.INTER_CUBIC): return flou(cv2.warpPerspective(M, W, (1920, 804), flags=inter | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT), s)
-Z0 = np.array([[1600 / 1920, 0, 320], [0, 670 / 804, 134], [0, 0, 1]], f32)              # image 1 : la carte sans sa marge remplit le cadre
+def bb_(m, e=60): ys, xs = np.nonzero(m > .02); return slice(max(0, ys.min() - e), ys.max() + e), slice(max(0, xs.min() - e), xs.max() + e)
+Z0 = np.array([[1600 / 1920, 0, 319], [0, 670 / 804, 133], [0, 0, 1]], f32)              # image 1 : la carte sans sa marge remplit le cadre
 
 
 def local(L, X, w, s=26):
@@ -30,18 +31,36 @@ def local(L, X, w, s=26):
 if __name__ == "__main__":
     if sys.argv[1] == "mesure":
         T = sys.argv[3]; os.makedirs(T, exist_ok=True); M = carte(sys.argv[2], T + "/carte_avant.exr"); Md = to_display(M); W = Z0.copy(); R = {}; src = os.path.join(H, "..", "fini", "p3")
-        z = np.zeros(M.shape[:2], f32); z[134:760, 640:1000] = 1; zc = np.zeros(M.shape[:2], f32); zc[134:560, 640:790] = 1          # recalage : piliers et mur de gauche ; flou : autour de la chaîne
+        r_ = lambda y0, y1, x0, x1: (lambda q: (q.__setitem__((slice(y0, y1), slice(319 + x0, 319 + x1)), 1), q)[1])(np.zeros(M.shape[:2], f32))
+        # recalage puis flou. Jusqu'à l'image 23 : piliers de gauche et chaîne ; ensuite la monture les cache : mur du fond et porte, entiers dans le verre jusqu'à l'image 37
+        ZA, ZB, ZC, ZD = r_(134, 760, 320, 680), r_(134, 560, 320, 470), r_(190, 640, 560, 1130), r_(190, 600, 560, 740)
         for f in range(1, DER + 1):
-            D = lire(src, f); nD = norme(D); cc = 0
-            for it in range(2):
-                X = to_display(pose(M, W, max(.6, R[str(f - 1)]["flou"] if f > 1 else .6))); m = pose(z, W, 0, cv2.INTER_NEAREST) > .5; m &= cv2.GaussianBlur(X.mean(-1), (0, 0), 20) > .01; A = np.eye(2, 3, dtype=f32)
-                try: cc, A = cv2.findTransformECC(nD, norme(X), A, cv2.MOTION_AFFINE, (3, 100, 1e-6), m.astype(np.uint8) * 255, 3)
+            D = lire(src, f); nD = norme(D); cc = 0; z, zc = (ZA, ZB) if f < 24 else (ZC, ZD)
+            if f > 37: A_, B_ = (np.array(R[str(q)]["W"]) for q in (31, 37)); W = (B_ + (B_ - A_) * (f - 37) / 6).astype(f32)          # presque tout est flou ou caché : on prolonge le mouvement
+            for it in range(2 if f <= 37 else 0):
+                X = to_display(pose(M, W, .8)); m = pose(z, W, 0, cv2.INTER_NEAREST) > .5; m &= cv2.GaussianBlur(X.mean(-1), (0, 0), 20) > .01; A = np.eye(2, 3, dtype=f32)
+                try: cc, A = cv2.findTransformECC(nD, norme(X), A, cv2.MOTION_AFFINE, (3, 100, 1e-6), m.astype(np.uint8) * 255, 5)
                 except cv2.error as e: print(f, "ECC", str(e)[:60]); break
-                B = np.vstack([A, [0, 0, 1]]); W = (W @ np.linalg.inv(B)).astype(f32)
-            L = K.inverse(D, 8); m = pose(zc, W, 2) * (np.arange(804)[:, None] < 804); e = {}; C = pose(M, W, 0)
-            ys, xs = np.nonzero(m > .02); bb = (slice(max(0, ys.min() - 60), ys.max() + 60), slice(max(0, xs.min() - 60), xs.max() + 60)) if len(ys) else None
+                B = np.vstack([A, [0, 0, 1]]); W = (W @ B).astype(f32)
+            m = pose(zc, W, 2) * (np.arange(804)[:, None] < 804); e = {}; C = pose(M, W, 0)[bb_(m)]; bb = bb_(m); L = K.inverse(D[bb], 8)
             for s in (0, .5, .8, 1.1, 1.5, 2, 2.6, 3.3, 4.2, 5.5, 7, 9):
-                X = flou(C[bb], s); a, b = local(L[bb], X, m[bb]); r = D[bb] - to_display(a * X + b); e[s] = float(np.sqrt((flou(r, .8) ** 2 * m[bb][..., None]).sum() / m[bb].sum() / 3))
+                X = flou(C, s); a, b = local(L, X, m[bb]); r = D[bb] - to_display(a * X + b); e[s] = float(np.sqrt((flou(r, .8) ** 2 * m[bb][..., None]).sum() / m[bb].sum() / 3))
             s = min(e, key=e.get); R[str(f)] = {"W": W.tolist(), "flou": s, "cc": float(cc), "reste": e[s]}
             v = W / W[2, 2]; print(f, "cc %.3f flou %.1f reste %.4f | échelle %.4f %.4f place %.2f %.2f" % (cc, s, e[s], v[0, 0], v[1, 1], v[0, 2], v[1, 2]), flush=True)
         json.dump(R, open(T + "/pose.json", "w"))
+    else:
+        av, ap, T, src, dst = sys.argv[2:7]; os.makedirs(dst, exist_ok=True); assert os.path.realpath(src) != os.path.realpath(dst); M, N = carte(av, T + "/carte_avant.exr"), carte(ap, T + "/carte_apres.exr"); R = json.load(open(T + "/pose.json"))
+        d = np.abs(flou(np.log2(M.mean(-1) + .004), 2) - flou(np.log2(N.mean(-1) + .004), 2)); z = (d > .06).astype(np.uint8); z = cv2.morphologyEx(z, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); z[:, 319 + 520:] = 0; z = flou(cv2.dilate(z, np.ones((9, 9), np.uint8)).astype(f32), 2.5)      # seulement là où la chaîne, l'anneau et leurs ombres ont disparu
+        cv2.imwrite(T + "/zone.png", (z * 255).astype(np.uint8)); P = N * z[..., None] + M * (1 - z[..., None]); J = {}
+        for x in sorted(os.listdir(src)):
+            f = int(x[5:9]); r = R.get(str(f)); o = "%s/%s" % (dst, x)
+            if r is None: shutil.copyfile("%s/%s" % (src, x), o); continue
+            I = cv2.imread("%s/%s" % (src, x)); D = I[HB:1080 - HB, :, ::-1].astype(f32) / 255; E = np.zeros_like(D)
+            for W, s, x0, x1 in [(np.array(r["W"], f32), r["flou"], r.get("x0", 0), 1920)] + ([(np.array(r["Wg"], f32), r["floug"], 0, r["x0"])] if "Wg" in r else []):
+                m = pose(z, W, s) > .004; m[:, :x0] = False; m[:, x1:] = False
+                if not m.any(): continue
+                bb = bb_(m, 90); X, Y = pose(M, W, 0)[bb], pose(P, W, 0)[bb]; X, Y = flou(X, s), flou(Y, s); L = K.inverse(D[bb], 8); w = np.ones(X.shape[:2], f32); a, b = local(L, X, w); q = to_display(np.maximum(a * Y + b, 0)) - to_display(np.maximum(a * X + b, 0)); E[bb] += q * m[bb][..., None]
+            e = np.abs(E).max(); J[f] = float(e)
+            if e < .5 / 255: shutil.copyfile("%s/%s" % (src, x), o); print(f, "inchangée %.4f" % e); continue
+            I[HB:1080 - HB] = np.clip((D + E)[..., ::-1] * 255 + .5, 0, 255).astype(np.uint8); cv2.imwrite(o, I); print(f, "corrigée, écart maximal %.3f, pixels changés %.2f %%" % (e, 100 * (np.abs(E).max(-1) > .5 / 255).mean()), flush=True)
+        json.dump(J, open(T + "/ecarts.json", "w"))

@@ -1,6 +1,13 @@
 # Plan n9c « La feuille de route » : mode d'emploi
 
-77 images, 24 i/s (3,208 s ; film 63,167 → 66,375 s). Une page de titre au bout d'une longue table (258, RECOMMANDATIONS, 2026). La caméra relève les yeux et avance : 258 feuilles en rang mènent à la grande porte de p2, ouverte sur le pays, et à lui, de dos, debout sur le seuil.
+77 images, 24 i/s (3,208 s ; film 63,167 → 66,375 s). Une page de titre au bout d'une longue table (258, RECOMMANDATIONS, 2026, puis 218 Haut Conseil pour l'Investissement et 40 Gabon Economic Forum). La caméra relève les yeux et avance : 258 feuilles en rang mènent à la grande porte de p2, ouverte sur le pays, et à lui, de dos, debout sur le seuil. Sur les onze dernières images elle s'élance vers la porte et passe la coupe à pleine vitesse, avec un souffle d'air.
+
+## Décalage du 25/12, 16 h 45 (revue du brouillon)
+- La page de titre reste 10 images de plus. **Image du film f = instant interne g + `DEC` (10).** Toutes les fonctions de `n9c_commun.py` parlent en instants internes ; `n9c.py` et `n9c_fini.py` convertissent à l'entrée. Les numéros d'image cités plus bas dans « État », « Rendu », « Points faibles » et « Après le second avis » sont ceux d'avant : ajouter 10.
+- `elan(f)` : la caméra ne se pose plus ; à partir de l'image 66 elle accélère jusqu'à 6,1 m/s, vers le point de départ de n10b.
+- La chaîne à crochet et les sept lignes d'anneaux de fer sont retirées de la salle (`n9c_salle.py`, `n9c.py`) : dans un fort de la côte africaine, elles évoquaient la traite. Même décision dans p2, p3 et n1.
+- `page2.png` remplace `page.png` : l'origine des 258 est écrite (biographie : 218 et 40).
+- Les anciennes images 28 à 42 (sans anneau visible) servent de nouvelles 38 à 52.
 
 ## État (25/12, 15 h 39) : prêt pour le rendu final, critique traitée
 1. **Dehors.** Plus de peinture. `n9c_cote.py` reprend l'image 4 du plan suivant (n10b), avec la position de chaque point en mètres, et la revoit depuis notre porte (430 m au large, 26 m au-dessus de l'eau) : mêmes arbres, mêmes palmiers, même plage, même pirogue ; pied de la forêt sombre, collines bleutées par l'air, sable plus foncé et mouillé au bord. La mer est un vrai spectre de vagues (reflet du ciel et des arbres selon la pente, éclats du soleil discrets, filet d'écume irrégulier sur la rive).
@@ -12,15 +19,12 @@
 
 Compte des feuilles : 6 x 43 = 258, plus la page de titre (deux `assert`, dans `n9c_commun.py` et `n9c.py`).
 
-## Rendu final (53 images calculées sur 77)
+## Rendu final (64 images calculées sur 77)
 Depuis `/tmp/claude-0/s/484716051818/scratchpad/b3d`, dans l'ordre :
-1. La page, presque immobile, une image sur deux (9 images) : `./rendu.sh n9c 1-17 2 1600x670 12 4500`
-2. Le mouvement, toutes les images (39 images) : `./rendu.sh n9c 19-57 1 1600x670 12 4500`
-3. Le cadre qui se pose, une image sur quatre (5 images : 61, 65, 69, 73, 77) : `./rendu.sh n9c 61-77 4 1600x670 12 4500`
-4. Finition des 77 images : `venv/bin/python tools/suite.py n9c 1-77 final/n9c fini/n9c --mode fixe --jobs 2`
+1. La page, presque immobile, une image sur deux (14 images) : `./rendu.sh n9c 1-27 2 1600x670 12 4500`
+2. Le mouvement, toutes les images (50 images, dont 15 reprises de l'ancien rendu) : `./rendu.sh n9c 28-77 1 1600x670 12 4500`
+3. Finition des 77 images : `venv/bin/python tools/suite.py n9c 1-77 final/n9c fini/n9c --mode fixe --jobs 2`
 
-Vérifié en 640x268 : les images 59 et 63 recalculées à partir de 57, 61 et 65 valent les vraies (écart moyen 2 sur 255).
-Ne pas sauter d'images entre 19 et 57 : essayé au tour précédent, les coins de la table et les dossiers des chaises se déforment.
 `lib/n9c/cote.npz` est prêt ; le refaire (1 s) seulement si n10b change de forêt : `venv/bin/python plans/n9c_cote.py <image EXR de n10b>`.
 
 ## Temps et mémoire
@@ -29,21 +33,21 @@ En 1600x670 à 12 échantillons, mesuré sur les images 12, 38 et 70 : 25 à 28 
 ## Fichiers
 - `n9c_commun.py` : mesures, calendrier, feuilles, souffle, caméra (`plateau`), soleil. `n9c.py` : la scène. `n9c_salle.py` : la salle, copiée de p2.
 - `n9c_textures.py` → `lib/n9c/page.png`, `lignes.png`, `numeros.png`, `papier.png`. `n9c_cote.py` → `lib/n9c/cote.npz` (source : `lib/n9c/n10b_0004.exr`). `n9c_prep.py` → `lib/n9c/ciel.npy`.
-- `n9c_fini.py` : dehors, mer, air, poussière, flou de mouvement, étalonnage. Réglages par variable d'environnement : `EXPO` (.75), `AMB` (1.6), `HALO` (.035), `FAISC` (.38), `AIRLUI` et `LUIK` (l'air et la clarté sur lui), `PSS` (poussière), `TERRE`, `ECLATS`, `PENTE` (vagues), `OBTUR` (.30, porté à .45 pendant la traversée).
+- `n9c_fini.py` : dehors, mer, air, poussière, flou de mouvement, étalonnage. Réglages par variable d'environnement : `EXPO` (.92), `AMB` (1.6), `HALO` (.035), `FAISC` (.38), `AIRLUI` et `LUIK` (l'air et la clarté sur lui), `PSS` (poussière), `TERRE`, `ECLATS`, `PENTE` (vagues), `OBTUR` (.30, porté à .45 pendant la traversée).
 - `n9c_v.py`, `n9c_v_fini.py` : la même scène dans un autre dossier, pour les images de preuve.
 - `n9c_page.py`, `n9c_feuilles.py`, `n9c_feuilles_t.py`, `n9c_prep.sh` : restes de l'ancienne idée, inutiles.
 
-## Sons à prévoir (secondes du plan)
+## Sons (secondes du plan, après décalage)
 | seconde | son |
 |---|---|
-| 0,00 | salle de pierre au matin, papier qui frémit tout près (jusqu'à 0,9) |
-| 0,42 | petit coup d'air dans le coin de la page |
-| 0,71 | la caméra se relève (`T_REGARD`) : départ d'un souffle grave qui monte |
-| 1,25 | pleine vitesse au-dessus de la table (2,8 m/s), tenue jusqu'à 1,96 |
-| 1,46 | l'air entre par la porte (`T_SOUFFLE`) : mer lointaine, vent doux |
-| 1,79 | il apparaît (image 44) |
-| 2,36 | le frisson des feuilles passe sous nous (`T_PASSAGE`) |
-| 2,65 | le cadre se pose : mer, oiseaux au loin, jusqu'à la coupe |
+| 0,00 | salle de pierre au matin, papier qui frémit tout près (jusqu'à 1,3) |
+| 0,83 | petit coup d'air dans le coin de la page |
+| 1,125 | la caméra se relève (`T_REGARD`) : départ d'un souffle grave qui monte |
+| 1,67 | pleine vitesse au-dessus de la table (2,8 m/s), tenue jusqu'à 2,38 |
+| 1,875 | l'air entre par la porte (`T_SOUFFLE`) : mer lointaine, vent doux |
+| 2,21 | il apparaît (image 54) |
+| 2,71 | la caméra s'élance (`T_ELAN`) : souffle d'air et de mer, au plus fort à la coupe (3,208) |
+| 2,78 | le frisson des feuilles passe sous nous (`T_PASSAGE`) |
 
 ## Points faibles connus
 - Pendant la traversée, les rangs du fond défilent de plus d'un rang par image à cause de la bascule (aucune vitesse d'avancée ne l'évite) : ils se fondent en bandes, les six colonnes restent nettes ; les feuilles se séparent dès que le cadre se pose.

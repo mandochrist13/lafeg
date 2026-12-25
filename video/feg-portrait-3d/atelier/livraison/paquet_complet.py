@@ -25,17 +25,18 @@ for n in N: ecrire("plans/" + n, propre(B + "plans/" + n, 1), n.endswith(".sh"))
 # --------------------------------------------------------------- outils et scripts communs
 for n in ("inventaire", "revue_film"): ecrire("tools/%s.py" % n, propre(B + "tools/%s.py" % n, 1))
 ecrire("tools/credits.py", propre(B + "tools/credits_complet.py", 1)); ecrire("tools/credits_plans.json", lire("tools/credits_plans.json"))
-os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, re.sub(re.escape(BR) + "/?", "", lire("flux/" + n)).replace("/home/user/lafeg", "le dépôt")) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_film.js")]
+os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, re.sub(re.escape(BR) + "/?", "", lire("flux/" + n)).replace("/home/user/lafeg", "le dépôt")) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_brouillon.js", "corriger.js", "revue_film.js")]
 os.makedirs(D + "rendus", exist_ok=True)                                         # les commandes exactes de chaque rendu final, dans l'ordre où elles ont été lancées
 for p in sorted(glob.glob(B + "file/fait/*.sh")): ecrire("rendus/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace(BR, "."), True)
 for n in ("place.sh", "film_livrer.sh", "file.sh", "preparer_complet.sh", "finir_complet.sh"):
     if os.path.exists(B + n): ecrire(n, lire(n).replace(BR + "/", "").replace(BR, "."), True)
-for n in ("film.py", "planche_film.py"): ecrire(n, propre(B + n, 0))
+for n in ("film.py", "planche_film.py", "legendes.py"): ecrire(n, propre(B + n, 0))
+if os.path.exists(B + "plans/greffe_fenetres.py"): ecrire("plans/greffe_fenetres.py", propre(B + "plans/greffe_fenetres.py", 1))
 for f in glob.glob(D + "fiches/*"): os.remove(f)
 for p in sorted(glob.glob(B + "fiches/*.md")): ecrire("fiches/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace("/home/user/lafeg/", ""))
 ecrire("SPEC-complet.md", lire("SPEC3D-complet.md").replace(BR + "/", "").replace("/home/user/lafeg/", ""))
 # --------------------------------------------------------------- son
-for n in "mix.py voix.py soustitres.py musique.py montage.json phrases.json soustitres.ass soustitres.srt mention.ass".split():
+for n in "mix.py voix.py soustitres.py musique.py montage.json phrases.json soustitres.ass soustitres.srt mention.ass legendes.json".split():
     if os.path.exists(B + "son2/" + n): ecrire("son-complet/" + n, propre(B + "son2/" + n, 1).replace("son2/", "son-complet/"))
 for d, src in (("voix", "voix2/assets/voice/"), ("voix", "voix3/assets/voice/")):
     os.makedirs(D + "son-complet/" + d, exist_ok=True)

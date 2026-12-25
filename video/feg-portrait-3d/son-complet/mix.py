@@ -1,15 +1,15 @@
-"""mix.py [--sortie mix.wav] [--pistes dossier] : bande son du film complet (78,5 s). Voix (voix.wav) + musique montée (musique.flac) + sons réels calés sur l'image.
+"""mix.py [--sortie mix.wav] [--pistes dossier] : bande son du film complet (79,5 s : 78,5 s de plans, puis 1 s de fondu et de noir). Voix (voix.wav) + musique montée (musique.flac) + sons réels calés sur l'image.
 Les instants viennent de montage.json et des plans eux-mêmes (plans/*_commun.py). Temps en secondes du film ; niveaux en dB."""
 import sys, os, argparse, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H + "/../son", H + "/../plans"]
 from mixlib import *
 from scipy import signal
 import soundfile as sf, pyloudnorm as pyln, time; T0_ = time.time()
-ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=H + "/mix.wav"); ap.add_argument("--pistes", default=""); ap.add_argument("--lufs", type=float, default=-16.0); ap.add_argument("--sans-musique", action="store_true"); A = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=H + "/mix.wav"); ap.add_argument("--pistes", default=""); ap.add_argument("--lufs", type=float, default=-16.0); ap.add_argument("--sans-musique", action="store_true"); ap.add_argument("--mesures", default="", help="dossier : chaque effet étiqueté (M.etq) est aussi écrit seul, au niveau du mixage"); A = ap.parse_args()
 AU = os.environ.get("SONS", os.path.join(H, "..", "audio")); MANQUE = []; UTIL = set()
 F = json.load(open(os.environ.get("MONTAGE", H + "/montage.json")))["plans"]; D, n_ = {}, 0
 for k_, c_ in F: D[k_] = n_ / 24; n_ += c_
-DUR = n_ / 24; FINP = {k_: D[k_] + c_ / 24 for k_, c_ in F}
+FIN = n_ / 24; QUEUE = 24 / 24; DUR = FIN + QUEUE; FINP = {k_: D[k_] + c_ / 24 for k_, c_ in F}
 T = lambda plan, f: D[plan] + (f - 1) / 24                                     # image d'un plan → seconde du film
 def son(nom, a=0.0, d=None, repli=None):
     """son préparé de la bibliothèque (nom, ou nom_pret_2 pour une variante) ; `repli` = autre son si celui-ci manque"""
@@ -57,9 +57,19 @@ def limiter(x, ceiling=-1.5, look=.004, release=.08, B=16):
 def commun(nom, **defaut):
     """valeurs d'un plans/<nom>_commun.py, avec repli sur la fiche"""
     try: m = __import__(nom + "_commun")
-    except Exception: m = None
+    except Exception as e: m = None; print("ATTENTION : %s_commun illisible (%s), valeurs de la fiche" % (nom, e))
     return {k: getattr(m, k, v) if m else v for k, v in defaut.items()}
-M = Mix(DUR); rng = np.random.default_rng(4)
+PH = json.load(open(H + "/phrases.json")); phrase = lambda debut: next(q for q in PH if q["texte"].startswith(debut))      # instants réels de la voix
+def balaye(x, pts, bas, haut):
+    """coupe-haut mobile : le son s'ouvre de `bas` à `haut` Hz ; pts = [(seconde, ouverture 0..1)]"""
+    k = np.interp(np.arange(len(x)) / SR, [p[0] for p in pts], [p[1] for p in pts])[:, None]; a, b = filt(x, None, bas), filt(x, None, haut); return a * (1 - k) + b * k
+class MixE(Mix):
+    """le même mélangeur, qui garde à part les effets étiquetés quand on veut les mesurer"""
+    etq = None
+    def put(s, bus, x, t, gain=0.0):
+        super().put(bus, x, t, gain)
+        if A.mesures and s.etq: super().put("%s|%s" % (s.etq, bus), x, t, gain)
+M = MixE(DUR); rng = np.random.default_rng(4)
 P1, N1, P2, P3, N2, N3, N4, N5, N6, N7, N8, P4, N9A, N9B, N10, P5 = [D[k] for k, _ in F]; QB, QN = F[13][0], F[14][0]      # versions retenues : n9b ou n9c, n10 ou n10b
 # ---------------------------------------------------------------- p1 la forteresse, n1 la pierre : la forêt à l'aube, le vent en altitude
 M.put("amb", suit(filt(seg(son("foret-bobiri"), P1, N1 + .35, .05, .30), 120, 9500), [(0, -9), (1.2, -4), (4.2, -1), (5.35, -6)]), P1, 0)
@@ -102,6 +112,16 @@ rem = son("montre-remontoir", repli="chaine-mecanisme"); rem = loop(rem, int((cl
 pose(M, "fx", room(filt(son("montre-couvercle", repli="porte-serrure_pret_1"), 180, 9000), 1.6, .25, 4200), clic, 5, attaque(son("montre-couvercle", repli="porte-serrure_pret_1")))
 pose(M, "fx", room(filt(pitch(son("metal-plaque-lourde_pret_4"), .60), 60, 1400), 2.2, .5, 1600), clic, -8, .05 / .60)
 for i, t in enumerate(commun("n2", T_REPART=(100 / 24, 108 / 24))["T_REPART"]): pose(M, "fx", room(filt(un, 300, 9000), .7, .16, 5200), N2 + t, 1 + 2 * i, .004)      # elle repart, dans le bon sens
+# ---------------------------------------------------------------- les trois légendes datées : le compteur de la montre revient, trois fois plus discret (−9,5 dB au déclic ; le roulement, couvert par la voix, l'est un peu moins)
+LEG = json.load(open(H + "/legendes.json")) if os.path.exists(H + "/legendes.json") else {k: dict(roulement=a, declic=b, crans=[]) for k, a, b in (("A", 32.42, 33.12), ("B", 37.30, 37.95), ("C", 66.75, 67.25))}
+COUV = son("montre-couvercle", repli="porte-serrure_pret_1"); REM = son("montre-remontoir", repli="chaine-mecanisme"); DISCRET = -9.5
+for k_ in "ABC":
+    M.etq = "legende_" + k_; q = LEG[k_]; a, b = q["roulement"], q["declic"]; x = loop(REM, int((b - a) * SR)); M.put("fx", pan(suit(filt(fade(x, .10, .04), 250, 8000), [(0, -8), ((b - a) * .55, -2), (b - a, -6)]), -.45), a, DISCRET)      # les tambours, à gauche comme la légende
+    der_ = -1.0
+    for t in q.get("crans", []):                                             # un cran entendu au plus toutes les 45 ms : au-delà, c'est le roulement qui parle
+        if t - der_ >= .045 and t < b - .03: pose(M, "fx", pan(filt(un, 300, 9000), -.45), t, -10 + DISCRET, .004); der_ = t
+    pose(M, "fx", room(pan(filt(COUV, 180, 9000), -.40), 1.0, .18, 4200), b, 5 + DISCRET, attaque(COUV)); pose(M, "fx", room(pan(filt(pitch(son("metal-plaque-lourde_pret_4"), .60), 60, 1400), -.40), 1.4, .4, 1600), b, -13 + DISCRET, .05 / .60)
+M.etq = None
 # ---------------------------------------------------------------- n3 le camion sur la piste
 K = commun("n3", DEPART=4.0, PASSAGE=41.0, T_GAZ=4.48); dep, vit, L3 = (K["DEPART"] - 1) / 24 + .04, (K["PASSAGE"] - 1) / 24, N4 - N3
 cam = son("camion-moteur-proche", repli="camion-moteur" if os.path.exists(AU + "/camion-moteur") else "camion-cote"); x = filt(seg(cam, N3 - .12, N4 + .12, .10, .12), 45, 6000)
@@ -114,13 +134,20 @@ for dt, gn, p_, v_ in ((K["T_GAZ"] - 1.62, -13, -.3, 2), (K["T_GAZ"], -5, .25, 1
 # ---------------------------------------------------------------- n4 le rouleau passe à côté de nous ; l'eau touche l'enrobé brûlant, la vapeur emplit tout et devient la brume de n5
 r_ = son("rouleau-compacteur-proche", repli="rouleau-compacteur" if os.path.exists(AU + "/rouleau-compacteur") else "camion-cote"); L4_ = N5 - N4; r_ = filt(seg(r_, N4, N5 + .30, .02, .30), 30, 5000)
 M.put("fx", pan(suit(r_, [(0, -11), (1.4, -7), (2.35, 0), (2.8, -3), (L4_, -12), (L4_ + .3, -22)]), np.interp(np.arange(len(r_)) / SR, [0, 1.5, 2.5, 3.2], [.05, .15, .55, .8])), N4, 0)
-va = son("vapeur", repli="souffle-grave-1"); x = filt(seg(va, N4 + 1.44, N5 + .7, .03, .6), 700, 11000); M.put("fx", suit(x, [(0, -7), (.35, -13), (1.05, -9), (1.75, -3), (2.0, -8), (2.4, -22)]), N4 + 1.44, 0)
+va = son("vapeur", .17, repli="souffle-grave-1"); VAPEUR, BOUFFEE, BLANC = 1.50, 2.53, 74 / 24; v0 = VAPEUR - .03                 # n4.md : première bouffée au contact du cylindre ; elle roule vers nous ; blanc uni à l'image 75
+x = filt(seg(va, N4 + v0, N5 + .7, .03, .6), 700, 11000); M.etq = "vapeur"; M.put("fx", suit(x, [(t_ - v0, g_) for t_, g_ in ((VAPEUR, -7), (VAPEUR + .35, -9), (BOUFFEE, -8), (BOUFFEE + .28, -6), (BLANC, -3), (L4_, -4), (L4_ + .24, -9), (L4_ + .64, -22))]), N4 + v0, 0); M.etq = None
 M.put("fx", suit(filt(seg(son("gravier-ecrase", repli="piste-pneus-gravier"), N4 + .6, N5 - .1, .3, .3), 150, 6500), [(0, -14), (1.7, -5), (2.4, -12)]), N4 + .6, 0)
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1600), N5 - .10, -13, .79 / .9)                  # la vapeur nous enveloppe
 # ---------------------------------------------------------------- n5 Lambaréné : de l'air, le fleuve, des oiseaux loin
 M.put("amb", suit(filt(seg(son("vent-altitude", repli="vent-atacama"), N5, N6 + .04, .10, .04), 70, 3500), [(0, 3), (1.6, 1), (5, -2)]), N5, 0)
 M.put("amb", suit(filt(seg(son("fleuve", repli="eau-port"), N5 + 1.2, N6 + .04, .9, .04), 150, 5000), [(0, -12), (1.8, 3), (3.9, 4)]), N5 + 1.2, 0)
 M.put("amb", suit(filt(seg(son("oiseaux-fleuve", repli="foret-tutu"), N5 + .2, N6 + .04, .5, .04), 400, 9000), [(0, -8), (2.5, 0), (4.9, 1)]), N5 + .2, 0)
+# la fête, très loin, quand la brume s'ouvre (fanfare de rue et marché, trois demi-tons plus haut pour s'accorder avec la musique) : le vent la porte par bouffées
+M.etq = "fanfare"; FETE = N5 + 1.783; x = filt(son("fanfare-rue", .87, 3.5), 420, 2300, 2); x = x + .22 * filt(son("fanfare-rue", .87, 3.5), 90, 180); x = np.pad(fade(x, .6, .10), ((0, int(.4 * SR)), (0, 0)))
+x = room(pan(x, -.18), 2.6, .62, 1900, .05)[:int((N6 + .04 - FETE) * SR)]; b_ = np.arange(len(x)) / SR; x = fade(x, .02, .05) * db(1.8 * np.sin(2 * np.pi * .55 * b_ - 1.2) + 1.0 * np.sin(2 * np.pi * 1.3 * b_))[:, None]
+M.put("amb", suit(x, [(0, -11), (1.0, -3), (2.4, 1.5), (3.3, 1.5)]), FETE, 0)
+M.etq = "foule_fete"; M.put("amb", suit(room(filt(seg(son("foule-dehors", 2), FETE, N6 + .04, .8, .04), 320, 1900), 2.4, .5, 1900)[:int((N6 + .04 - FETE) * SR)], [(0, -16), (1.4, -8), (3.3, -5)]), FETE, 0)
+M.etq = None
 # ---------------------------------------------------------------- n6 huit plaques, puis la neuvième : clac sur les demi-temps
 K = commun("n6", IMPACTS=[1.596, 1.915, 2.234, 2.553, 2.872, 3.191, 3.511, 3.830], IMPACT_ENTETE=4.468)
 if len(K["IMPACTS"]) > 8: K = dict(K, IMPACT_ENTETE=K["IMPACTS"][8], IMPACTS=K["IMPACTS"][:8])
@@ -132,11 +159,16 @@ for i, t in enumerate(K["IMPACTS"]):
 x = pitch(pl[3], .62); pose(M, "fx", room(filt(x, 28, 6500), 2.6, .32, 2600), N6 + K["IMPACT_ENTETE"], -2, ap_[3] / .62); pose(M, "fx", filt(pitch(son("souffle-grave-1"), .8), 28, 600), N6 + K["IMPACT_ENTETE"] + .02, -9, .79 / .8)
 for iv, gn in ((1.26, -17), (1.5, -19)): pose(M, "fx", room(filt(pitch(pl[3], .62 * iv), 120, 5200), 3.0, .55, 3000), N6 + K["IMPACT_ENTETE"] + .03, gn, ap_[3] / (.62 * iv))      # les huit notes finissent en accord
 # ---------------------------------------------------------------- n7 mille casques vus du ciel ; le soleil revient, les familles apparaissent ; on descend parmi elles, un enfant fait signe
-K = commun("n7", T_SOLEIL=2.60, T_SIGNE=5.45); sol = N7 + K["T_SOLEIL"]; L7 = N8 - N7
+K = commun("n7", T_SOLEIL=2.60, T_SIGNE=4.90); sol = N7 + K["T_SOLEIL"]; L7 = N8 - N7
 M.put("amb", suit(filt(seg(son("vent-altitude", 5, repli="vent-atacama"), N7, N7 + 4.2, .02, 1.2), 70, 3000), [(0, -6), (2.2, -10), (4.2, -22)]), N7, 0)
 fo = son("foule-dehors", repli="foret-tutu"); M.put("amb", suit(filt(seg(fo, N7, N8 + .02, .02, .05), 140, 7000), [(0, -12), (1.8, -6), (3.4, 1), (5.2, 1), (6.4, -2)]), N7, 0)
 en = son("enfants", repli="foule-dehors"); M.put("amb", suit(filt(seg(en, sol + .2, N8 + .05, .7, .1), 300, 8000), [(0, -10), (1.6, -2), (2.6, 6), (3.6, 4)]), sol + .2, 0)
-pose(M, "fx", filt(pitch(son("souffle-grave-1"), .85), 35, 1800), sol + .45, -12, .79 / .85)               # la lumière balaie le sol
+VIE = N7 + 2.825                                                             # 46,2 s : des enfants au loin, partout autour ; des rires quand la voix se tait ; l'enfant qui fait signe appelle
+M.etq = "enfants_cour"; M.put("amb", suit(room(filt(seg(son("ecole-cour", 1.5), VIE, N8 + .05, .6, .10), 260, 3600), 1.4, .30, 3000)[:int((N8 + .05 - VIE) * SR)], [(0, -5), (1.0, 1), (2.3, 3), (3.5, 3)]), VIE, 0)
+M.etq = "rires"; ri = son("enfants-rires"); M.put("amb", room(pan(filt(fade(ri[int(1.55 * SR):int(3.10 * SR)], .02, .15), 320, 3800), -.42), 1.8, .42, 3000), VIE + .28, -3)
+M.put("amb", room(pan(filt(fade(ri[int(4.05 * SR):int(4.80 * SR)], .02, .15), 320, 3800), .38), 1.8, .42, 3000)[:int((N8 + .04 - 48.79) * SR)] if N8 > 48.9 else np.zeros((480, 2)), phrase("Près de mille")["fin"] + .06, -6)
+M.etq = "appel"; ae = son("enfant-appel"); pose(M, "fx", room(pan(filt(ae, 380, 4200), -.05), 1.6, .30, 3400), N7 + K["T_SIGNE"], -9, attaque(ae))
+M.etq = None; pose(M, "fx", filt(pitch(son("souffle-grave-1"), .85), 35, 1800), sol + .45, -12, .79 / .85)               # la lumière balaie le sol
 # ---------------------------------------------------------------- n8 la maquette : l'atelier au calme, une lampe qui ronronne ; la pince pose la dernière pièce ; la mer arrive avant l'image
 K = commun("n8", T_PINCE=2.33); L8 = P4 - N8
 M.put("amb", filt(seg(son("bureau-calme", 3), N8, P4 + .2, .03, .2), 60, 2500), N8, 2)
@@ -156,8 +188,9 @@ for i in range(n):
 # ---------------------------------------------------------------- n9a la salle : rumeur, son micro s'ouvre, le silence ; la voix des entreprises monte du dernier rang jusqu'à lui
 K = commun("n9a", F_VOIX=69, F_FIN=93, F_MICRO=95, RANGS=14); sr_ = son("salle-rumeur_pret_2", repli="bureau-vide")
 if K["F_MICRO"] < K["F_FIN"]: K = dict(K, F_VOIX=69, F_FIN=93, F_MICRO=95)                                   # ancien réglage du plan (l'onde partait de lui)
-M.put("amb", suit(filt(seg(sr_, N9A - .05, N9B + .1, .05, .1), 90, 5000), [(0, -5), (.9, -9), (2.2, -16), (4.5, -18)]), N9A - .05, 0)
-mi = son("micro-touche", repli="porte-choc-battant"); pose(M, "fx", room(filt(mi, 70, 5000), 2.8, .45, 2600), N9A + .16, -12, attaque(mi))
+TAIT = 65.95 if QB == "n9c" else N9B + .1                                      # le murmure de l'assemblée reste derrière la feuille et s'éteint avant 66 s
+M.etq = "murmure"; M.put("amb", suit(filt(seg(sr_, N9A - .05, TAIT, .05, .1), 90, 5000), [(0, -5), (.9, -9), (2.2, -16), (4.5, -18)] + ([(5.2, -6), (6.0, -6), (6.65, -13), (TAIT - N9A + .05, -45)] if QB == "n9c" else [])), N9A - .05, 0)
+M.etq = None; mi = son("micro-touche", repli="porte-choc-battant"); pose(M, "fx", room(filt(mi, 70, 5000), 2.8, .45, 2600), N9A + .16, -12, attaque(mi))
 R = int(K["RANGS"]) if not hasattr(K["RANGS"], "__len__") else len(K["RANGS"])
 for i in range(R):                                                                                          # i = 0 : le dernier rang, loin ; i = R - 1 : le premier, tout près
     u = i / max(1, R - 1); v_ = 1 - u; f = K["F_VOIX"] + (K["F_FIN"] - K["F_VOIX"]) * u ** .8
@@ -177,12 +210,20 @@ if QB == "n9b":
     M.put("fx", suit(filt(fade(loop(pf, int((tp - N9B + .05) * SR)), .01, .1), 900, 9000), [(0, -20), (.5, -24), (.9, -34)]), N9B, 0)
     pose(M, "fx", room(filt(son("papier-pile", repli="objet-ceramique-bois"), 45, 6500), .9, .16, 3500), tp, -10, attaque(son("papier-pile", repli="objet-ceramique-bois")))
 else:                                                                        # n9c : la page de titre, puis la longue table ; un souffle entre par la porte et court sur les 258 feuilles ; le pays s'entend dehors
-    K = commun("n9c", T_SOUFFLE=1.46, T_REGARD=.80); g9 = np.random.default_rng(9); so = N9B + K["T_SOUFFLE"]
-    x = filt(loop(pf, int(.9 * SR)), 700, 9000); M.put("fx", suit(fade(x, .05, .4), [(0, -26), (.35, -21), (.9, -32)]), N9B + .08, 0)                   # un coin de page frémit
-    for t in np.sort(g9.beta(2.0, 2.4, 90)) * 1.05: r = 1.05 + .25 * g9.uniform(-1, 1); u = t / 1.05; pose(M, "fx", room(pan(pitch(clap, r), (.15 + .5 * u) * g9.uniform(-1, 1)), 1.7 - .9 * u, .34 - .20 * u, 4200), so + t, -22 + 9 * u + 3 * g9.uniform(-1, 1), .003)
-    M.put("amb", suit(filt(seg(son("vent-atacama", 9), N9B - .05, N10 + .1, .1, .1), 80, 3800), [(0, -22), (K["T_SOUFFLE"], -14), (K["T_SOUFFLE"] + .5, -7), (3.3, -5)]), N9B - .05, 0)
-    M.put("amb", suit(room(filt(seg(son("foret-bobiri", 20), N9B + K["T_REGARD"], N10 + .1, .5, .1), 300, 6000), 1.8, .4, 3000)[:int((N10 + .1 - N9B - K["T_REGARD"]) * SR)], [(0, -22), (1.2, -13), (2.4, -9)]), N9B + K["T_REGARD"], 0)
+    import n9c_commun as K9                                                     # les repères viennent du plan, sans repli
+    K = {k: getattr(K9, k) for k in ("T_REGARD", "T_SOUFFLE", "T_PASSAGE", "T_ELAN")}; g9 = np.random.default_rng(9); so = N9B + K["T_SOUFFLE"]; court = K["T_PASSAGE"] - K["T_SOUFFLE"] + .15; print("n9c :", {k: round(N9B + v, 3) for k, v in K.items()})
+    z = np.array([K9.titre(1 + 24 * t - getattr(K9, "DEC", 0))[:, 2].max() for t in np.arange(0, K["T_REGARD"] + .30, 1 / 240)]); e = np.abs(np.gradient(z)); e = np.convolve(e, np.ones(9) / 9, "same"); e = np.interp(np.arange(int(len(e) / 240 * SR)) / SR, np.arange(len(e)) / 240, e / e.max())      # vitesse du coin de la page de titre, image par image
+    M.etq = "page"; x = filt(loop(pf[int(.05 * SR):], len(e)), 900, 10000); x = x / np.sqrt(np.convolve((x ** 2).mean(1), np.ones(960) / 960, "same") + 1e-9)[:, None]; M.put("fx", pan(fade(x * (e ** .8)[:, None], .03, .30), .22), N9B, -36)                  # le coin de la page frémit tout près, exactement quand on le voit bouger
+    M.etq = "frisson"
+    for t in np.sort(g9.beta(2.0, 2.4, 90)) * court: r = 1.05 + .25 * g9.uniform(-1, 1); u = t / court; pose(M, "fx", room(pan(pitch(clap, r), (.15 + .5 * u) * g9.uniform(-1, 1)), 1.7 - .9 * u, .34 - .20 * u, 4200), so + t, -22 + 9 * u + 3 * g9.uniform(-1, 1), .003)
+    M.etq = "vent_porte"; M.put("amb", suit(filt(seg(son("vent-atacama", 9), N9B - .05, N10 + .1, .1, .1), 80, 3800), [(0, -22), (K["T_SOUFFLE"], -14), (K["T_SOUFFLE"] + .5, -7), (3.3, -5)]), N9B - .05, 0)
+    M.etq = None; M.put("amb", suit(room(filt(seg(son("foret-bobiri", 20), N9B + K["T_REGARD"], N10 + .1, .5, .1), 300, 6000), 1.8, .4, 3000)[:int((N10 + .1 - N9B - K["T_REGARD"]) * SR)], [(0, -22), (1.2, -13), (2.4, -9)]), N9B + K["T_REGARD"], 0)
 M.put("amb", room(filt(seg(son("bureau-vide", 4), N9B, N10 + .02, .05, .02), 60, 1500), 2.2, .4, 1400)[:int((N10 - N9B + .02) * SR)], N9B, 1)
+if QB == "n9c" and QN == "n10b":                                             # l'appareil accélère vers la porte et la franchit : un souffle d'air et de mer monte, culmine à la coupe, se défait avant « Colas Gabon »
+    s0, s1 = max(66.0, phrase("À la tête")["fin"] + .07), phrase("Colas Gabon. Bien")["debut"] - .02; pk = N10 - s0; L_ = s1 - s0
+    env_ = lambda n, creux: db(np.interp(np.arange(n) / SR, [0, pk * .45, pk * .80, pk, pk + .09, pk + .20, L_], [-34, creux, -6, 0, -7, -18, -46]))[:, None]
+    ai = seg(son("vent-altitude", 6, repli="vent-atacama"), s0, s1, .02, .02); ai = balaye(filt(ai, 140), [(0, 0), (pk, 1), (L_, .2)], 700, 6500); me = balaye(filt(seg(son("mer-nuit", 4.2), s0, s1, .02, .02), 220), [(0, 0), (pk, 1), (L_, .3)], 900, 9000)
+    M.etq = "souffle_coupe"; M.put("fx", fade(ai * env_(len(ai), -17), .01, .02), s0, 7); M.put("fx", fade(me * env_(len(me), -13), .01, .02), s0, 9); M.etq = None
 # ---------------------------------------------------------------- n10 la forteresse au soleil : le vent, la toile, la rafale
 if QN == "n10":
     K = commun("n10", T_RAFALE=4.30); ra = N10 + K["T_RAFALE"]
@@ -190,19 +231,20 @@ if QN == "n10":
     M.put("amb", suit(filt(seg(son("foret-bobiri", 20), N10, P5 + .05, .05, .05), 350, 7000), [(0, -7), (2.5, -14), (6, -18)]), N10, 0)
     dr = son("drapeau", repli="papier-pliage"); M.put("fx", suit(filt(seg(dr, N10 + .5, P5 + .12, .8, .12), 70, 6500), [(0, -22), (1.6, -12), (3.6, -10), (4.0, -3), (5.8, -4)]), N10 + .5, 0)
     dc = son("drapeau-coup", repli="papier-pliage"); pose(M, "fx", room(filt(dc, 45, 7000), 1.6, .18, 3200), ra + .12, -3, attaque(dc)); pose(M, "fx", filt(pitch(son("souffle-grave-6"), .85), 26, 900), ra + .15, -8, .881 / .85)
-else:                                                                        # n10b : on sort par la porte ; le vent, la forêt, puis l'océan qui prend toute la place quand les trois bandes se rangent
-    K = commun("n10b", T_BANDES=4.59); tb = K["T_BANDES"]; VAGUE = 1.9                                                  # une vague entière de l'enregistrement monte de 2,1 à 2,9 s
+else:                                                                        # n10b : on sort par la porte ; le vent, la forêt, puis l'océan qui prend toute la place quand les trois bandes se rangent (« souveraineté », 4,33 s dans N10.wav)
+    q = phrase("un acte"); tb = q["pose"] - q["coupe"][0] + 4.33 - N10; VAGUE = 1.9                                                  # une vague entière de l'enregistrement monte de 2,1 à 2,9 s
     M.put("amb", suit(filt(seg(son("vent-altitude", 2, repli="vent-atacama"), N10, P5 + .10, .02, .10), 60, 4500), [(0, -13), (.42, -11), (.58, -2), (2.0, 1), (3.5, -7), (4.1, -11), (6.4, -13)]), N10, 0)
     M.put("amb", suit(filt(seg(son("foret-bobiri", 20), N10 + .15, P5 + .05, .3, .05), 350, 8000), [(0, -19), (.30, -17), (.45, -6), (1.6, -7), (3.0, -11), (6, -13)]), N10 + .15, 0)
     M.put("amb", suit(filt(seg(son("mer-nuit", 9), N10, P5 + .08, .05, .08), 70, 7500), [(0, -19), (.42, -17), (.60, -8), (1.9, -1), (tb, 6), (6.1, 7)]), N10, 0)
     VAG = son("mer-nuit"); M.put("amb", suit(fade(filt(VAG[int(VAGUE * SR):int((VAGUE + 2.6) * SR)], 90, 9000), .5, .5), [(0, -8), (.7, 4), (2.4, 0)]), N10 + 4.9 - .55, 0)      # la vague qui se brise au bord, à gauche
     M.put("amb", suit(filt(seg(son("oiseaux-fleuve", 4, repli="foret-tutu"), N10 + 1.0, P5 + .02, .5, .05), 600, 9000), [(0, -22), (3.1, -16), (3.6, -8), (5.2, -9)]), N10 + 1.0, 0)
-    pose(M, "fx", filt(pitch(son("souffle-grave-6"), .85), 26, 900), N10 + tb + .05, -8, .881 / .85)
-pose(M, "fx", pan(filt(son("souffle-grave-6"), 40, 3200), np.linspace(-.6, .9, len(son("souffle-grave-6")))), P5 - .03, -13, .881)
+    M.etq = "souverainete"; pose(M, "fx", filt(pitch(son("souffle-grave-6"), .85), 26, 900), N10 + tb + .05, -8, .881 / .85)
+M.etq = None; pose(M, "fx", pan(filt(son("souffle-grave-6"), 40, 3200), np.linspace(-.6, .9, len(son("souffle-grave-6")))), P5 - .03, -13, .881)
 # ---------------------------------------------------------------- p5 le nom : un déclic par lettre, le courant qui monte, le dernier A seul, puis le logo
 import p5_commun as K5
-hall = filt(seg(son("bureau-vide", 8), P5 - .05, DUR, .05, .8), 60, 1200); M.put("amb", room(hall, 2.2, .45, 1400)[:len(hall)], P5 - .05, 3)
-bz = filt(seg(son("lampe-bourdonnement"), T("p5", K5.ON1[0]), DUR, .3, .9), 70, 3200); M.put("amb", suit(bz, [(0, -14), (1.2, -2), (3.0, -4), (5, -8)]), T("p5", K5.ON1[0]), 0)
+NUIT = FIN + 10 / 24                                                          # le hall et le courant s'éteignent avec l'image (10 images de fondu), la musique va jusqu'au bout
+hall = filt(seg(son("bureau-vide", 8), P5 - .05, NUIT, .05, .8), 60, 1200); M.put("amb", fade(room(hall, 2.2, .45, 1400)[:len(hall)], 0, .30), P5 - .05, 3)
+bz = filt(seg(son("lampe-bourdonnement"), T("p5", K5.ON1[0]), NUIT, .3, .9), 70, 3200); M.put("amb", suit(bz, [(0, -14), (1.2, -2), (3.0, -4), (5, -8)]), T("p5", K5.ON1[0]), 0)
 lettres = list(K5.ON1) + list(K5.ON2)
 for i, f in enumerate(lettres):
     x = pitch(L4, 1.42 + .10 * rng.uniform(-1, 1)); x = filt(fade(x, .001, .45), 220, 7500); u = (i / (len(K5.ON1) - 1)) if i < len(K5.ON1) else (i - len(K5.ON1)) / (len(K5.ON2) - 1)
@@ -225,10 +267,13 @@ else:
     env_ = np.clip(np.arange(L_) / (.10 * SR), 0, 1)[:, None]; bas = filt(src, None, 900); src = src * (1 - .55 * k) + bas * .55 * k; mu[i0:i1] = mu[i0:i1] * (1 - env_) + suit(src, [(0, -2), (L_ / SR * .5, 1), (L_ / SR, 2)]) * env_
     q = room(fade(mu[i1 - int(.6 * SR):i1], .3, .004), 1.6, 1.0, 1800)[int(.6 * SR):]; m_ = int(N3 * SR) - i1 - int(.02 * SR); mu[i1:i1 + m_] = fade(np.pad(q, ((0, max(0, m_ - len(q))), (0, 0)))[:m_], .001, .2) * db(-6)
     a, b = int((P5 + 1.85) * SR), int((P5 + 3.87) * SR); q = room(fade(mu[a:b], .4, .02), 5.5, 1.0, 5200)                       # l'accord final tient jusqu'au bout
-    q = q[b - a - int(.35 * SR):]; q = q[:M.n - b + int(.35 * SR)]; q = fade(q, .35, .9); q *= db(rms(mu[int((P5 + 2.85) * SR):b]) - rms(q[:int(.8 * SR)]) - 1.5); mu[M.n - len(q):] += q
+    q = q[b - a - int(.35 * SR):]; q = q[:M.n - b + int(.35 * SR)]; q = fade(q, .35, 1.9); q *= db(rms(mu[int((P5 + 2.85) * SR):b]) - rms(q[:int(.8 * SR)]) - 1.5); mu[M.n - len(q):] += q
     G = [(0, 2), (P2, 2), (P2 + .4, 0), (P3 - .2, 1), (P3, 0), (N2, -1), (N3 - .01, 0), (N3, 0), (N7, 0), (P4, -1), (P4 + 3.1, -2), (P4 + 3.25, -6), (P4 + 3.7, -6), (P4 + 4.0, -2), (N9A + .2, 0), (N10, 0), (P5, 0), (DUR, 0)]
     mu = suit(mu, G) * db(-5.0); t_ = np.arange(M.n) / SR; k_ = lambda a, b: np.clip((t_ - a) / (b - a), 0, 1)[:, None]
     g_ = filt(mu, None, 150); mu = mu + (g_[:, :1] - g_) * k_(P5, P5 + .25); mu = mu + filt(mu, 300) * (db(10) - 1) * k_(P5 + 3.55, P5 + 4.05); amb = amb * (1 - (1 - db(-5)) * k_(P5 + 3.65, P5 + 4.15))
+    j0, j1 = int((FIN - .25) * SR), int((FIN + .05) * SR); u_ = np.clip((np.arange(M.n) - j0) / (j1 - j0), 0, 1)[:, None]              # après la dernière image : plus aucune note nouvelle, seulement la résonance de ce qui vient d'être joué
+    q = room(fade(mu[int((FIN - 2.2) * SR):j1], .4, .10), 4.2, 1.0, 4200); q = q[j0 - int((FIN - 2.2) * SR):][:M.n - j0]; q = np.pad(q, ((0, M.n - j0 - len(q)), (0, 0))) * db(rms(mu[int((FIN - .45) * SR):j0]) - rms(q[int(.05 * SR):int(.30 * SR)]) - 2.5)
+    mu = mu * np.cos(u_ * np.pi / 2); mu[j0:] += fade(q, 0, .75) * np.sin(u_[j0:] * np.pi / 2)
     mu = duck(mu, w, 9.5, .10, .60)
 print("assemblé en %.0f s" % (time.time() - T0_), flush=True); mix = w + amb + fx + mu; g = A.lufs - mt.integrated_loudness(mix)
 for _ in range(3): y = limiter(mix * db(g), -1.6); g += A.lufs - mt.integrated_loudness(y)
@@ -237,6 +282,10 @@ print("intégré %.1f LUFS, crête %.1f dBFS, gain %.1f dB" % (mt.integrated_lou
 if A.pistes:
     os.makedirs(A.pistes, exist_ok=True)
     for n_, x in (("voix", w), ("ambiances", amb), ("bruitages", fx), ("musique", mu)): sf.write("%s/%s.wav" % (A.pistes, n_), x * db(g), SR, subtype="PCM_24")
-for k_, c_ in F:
+for k_, c_ in F + [["fin", 24]]:
+    if k_ == "fin": D[k_], FINP[k_] = FIN, DUR
     s = slice(int(D[k_] * SR), int(FINP[k_] * SR)); print("%-4s" % k_, "  ".join("%s %6.1f" % (q, rms(x[s]) + g) for q, x in (("voix", w), ("amb", amb), ("bruit", fx), ("mus", mu), ("total", mix))))
 json.dump(sorted(UTIL), open(H + "/sons_utilises.json", "w"), ensure_ascii=False, indent=1)
+if A.mesures:
+    os.makedirs(A.mesures, exist_ok=True)
+    for e_ in sorted({k.split("|")[0] for k in M.bus if "|" in k}): sf.write("%s/%s.wav" % (A.mesures, e_), sum(duck(x, w, 5.0) for k, x in M.bus.items() if k.startswith(e_ + "|")) * db(g), SR, subtype="PCM_24")

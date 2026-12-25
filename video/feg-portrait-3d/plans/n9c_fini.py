@@ -161,7 +161,8 @@ def fini(E, cam, f, d):
     P = E["pos"]; o = np.asarray(cam["matrix"], f4)[:3, 3]; hit = np.linalg.norm(P - o, axis=-1) < 600; W = P.shape[1]
     r = air(bois(E["rgb"], P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (56, .32), (60, .34), (67, .46), (77, .46)))), maxlen=110 * W / 1600, taps=25)
     r = bloom(r, V_("HALO", .035) + V_("HALOEL", .030) * el, (3, 10, 32, 110)); r = aberration(vignette(r, .24), .15)
-    t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); r = to_display(r, exposure=EXPO + V_("EXPOEL", .15) * el); al = E.get("alpha")
+    t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); pg = 1 - float(pas(f, 20, 34)); r = to_display(r, exposure=EXPO + V_("EXPOEL", .15) * el + V_("EXPOPG", .30) * pg); al = E.get("alpha")
+    if pg > 0: r = np.clip(r * (1 + V_("PAPIER", .085) * pg * pas(r @ LUM, .52, .80))[..., None], 0, 1).astype(f4)      # la page de titre : un papier franchement blanc, le temps de la lire
     if al is None or al.min() > .5: return r
     k = max(3, int(round(3 * W / 1600)) * 2 + 1); m = cv2.GaussianBlur(cv2.dilate((al < .98).astype(f4), np.ones((k, k), np.uint8)), (0, 0), .8 * W / 1600)[..., None]; return r * (1 - m) + lisse_bords(r) * m      # contours sur le ciel seulement : ailleurs, le lissage traçait un liseré clair le long des jambes
 

@@ -18,14 +18,15 @@ H = 84                                                             # hauteur d'u
 CREME = (.960, .905, .800)                                         # crème des tambours, en lumière (rouge, vert, bleu)
 L1, L2 = ("Medium", 37), ("Regular", 34)                           # police et taille des petites lignes
 ECART, INTER, DESC = 27, 45, 6                                     # chiffres → première ligne (entre la base et le haut des capitales) ; entre lignes ; sous la dernière ligne
-LMAX = .15                                                        # lumière la plus forte tolérée derrière le texte (le reste est assombri en douceur, comme un coin de cadre)
+LMAX = .24                                                        # lumière la plus forte tolérée derrière le texte (le reste est assombri en douceur, comme un coin de cadre)
+PLUS = .52                                                        # assombrissement le plus fort du grand dégradé : dans une brume claire et unie, plus fort se lirait comme une colline ou une fumée
 OBT = .5                                                           # durée d'ouverture (comme les plans)
 
 # ---------------------------------------------------------------- instants (secondes du film). marche : (seconde, année) ; le dernier point est le déclic
 LEG = {
     "A": dict(plans=["n5"], chiffres=(32.05, 32.33, 36.70, 36.94), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
               lignes=[("Lambaréné, fêtes tournantes de l’indépendance", 33.10, 33.36), ("une série de marchés publics", 33.27, 33.54)], depart=(36.70, 36.94), base=2),
-    "B": dict(plans=["n6"], chiffres=(37.02, 37.26, 39.04, 39.36), marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(39.04, 39.36), base=0),
+    "B": dict(plans=["n6"], chiffres=(37.02, 37.26, 38.78, 39.06), marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.78, 39.06), base=0),      # partis avant que la tablette ne monte derrière eux
     "C": dict(plans=["n10b"], chiffres=(66.55, 66.73, 69.25, 69.50), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
               lignes=[("La Holding ACK prend le contrôle de Colas Gabon", 67.10, 67.36)], depart=(69.25, 69.50), base=1, bas=10)}
 # « bas » : pixels de moins dans la marge du bas (C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
@@ -93,7 +94,7 @@ def _cod(l): l = np.clip(l, 0, 1); return np.where(l <= .0031308, l * 12.92, 1.0
 def applique(plan, image, img):
     e = etat(plan, image)
     if e is None: return img
-    k, t, o, L, (base, bas) = e; x1, y0 = 1440, 420; C = np.zeros((942 - y0, x1), np.float32)              # couverture du texte, dans le coin en bas à gauche seulement
+    k, t, o, L, (base, bas) = e; x1, y0 = 1720, 138; C = np.zeros((942 - y0, x1), np.float32)              # couverture du texte, dans le coin en bas à gauche seulement
     cap = ligne("L", 0)[2]; yb = bas - DESC - (base - 1) * INTER; yc = round(yb - cap - ECART) if base else bas       # base de la première ligne ; base des chiffres
     if o > 0:
         q = chiffres(k, t) * o; y = yc - H // 2 - OUV - y0; x = round(X0 - G2); C[y:y + 2 * OUV, x:x + 4 * PASX] = q
@@ -105,12 +106,14 @@ def applique(plan, image, img):
     z = img[y0:942, :x1]; I = _lin[z]                              # lumière, bleu vert rouge
     pet = lambda a, s: cv2.GaussianBlur(cv2.resize(a, (x1 // 4, (942 - y0 + 3) // 4), interpolation=cv2.INTER_AREA), (0, 0), s / 4, borderType=cv2.BORDER_REPLICATE); gr = lambda a: cv2.resize(a, (x1, 942 - y0), interpolation=cv2.INTER_CUBIC)
     lum = I @ np.array([.0722, .7152, .2126], np.float32); fond = np.maximum(pet(lum, 34), .8 * pet(lum, 7)); yy, xx = np.mgrid[0:fond.shape[0], 0:fond.shape[1]].astype(np.float32) * 4
-    d = np.hypot(xx / (large + 330), (942 - y0 - yy) / (haut + 150)); m = np.clip((1.0 - d) / .72, 0, 1); m = m * m * (3 - 2 * m) * force      # un quart d'ellipse posé dans le coin
-    ombre = gr(1 / (1 + m * np.maximum(fond - LMAX, 0) / LMAX))                                    # 1) coin assombri, large et doux, seulement là où l'image est claire
-    ombre = ombre * (1 - .32 * np.clip(gr(1.7 * pet(C, 15)), 0, 1))                              # 2) ombre portée très douce au plus près des lettres
+    p_ = lambda u: (lambda q: q * q * (3 - 2 * q))(np.clip(1 - u, 0, 1)); m = p_((942 - y0 - yy) / (haut + 420)) ** .8 * p_(np.maximum(xx - .35 * large, 0) / (.65 * large + 620)) * force      # un dégradé qui tombe vers le coin, en hauteur puis en largeur : pas d'arrondi, donc pas de forme
+    ombre = 1 - gr(np.minimum(m * PLUS, 1 - 1 / (1 + m * np.maximum(fond - LMAX, 0) / LMAX)))      # 1) coin assombri, large et doux, seulement là où l'image est claire
+    pres = np.clip(gr(1.9 * pet(C, 13)), 0, 1); ombre = ombre * (1 - .40 * pres)                       # 2) ombre portée très douce au plus près des lettres
+    moy = gr(pet(lum, 30)); w = .92 * np.clip(1.7 * pres, 0, 1) * np.clip(1.5 * np.maximum(lum - moy, 0) / np.maximum(moy, 1e-4) - .15, 0, 1)
+    I = I * (1 - w[..., None]) + gr(pet(I, 30)) * w[..., None]                                       # 3) un trait clair qui passe derrière les mots (crête d'écume) prend la couleur moyenne du fond
     bord = np.clip((x1 - 1 - np.arange(x1)) / 160, 0, 1).astype(np.float32)[None] * np.clip(np.arange(942 - y0) / 80, 0, 1).astype(np.float32)[:, None]; ombre = 1 - (1 - ombre) * bord
     J = I * ombre[..., None]; J = J * (1 - C[..., None]) + np.array(CREME[::-1], np.float32) * C[..., None]
-    s = img.copy(); r = _cod(J); s[y0:942, :x1] = np.where((np.abs(1 - ombre) < 2e-4)[..., None] & (C[..., None] < 1e-4), z, np.round(r)).astype(np.uint8); return s
+    s = img.copy(); r = _cod(J); s[y0:942, :x1] = np.where((np.abs(1 - ombre) + w < 2e-4)[..., None] & (C[..., None] < 1e-4), z, np.round(r)).astype(np.uint8); return s
 
 def images(plan): return [i for i in range(1, DEB[plan][1] + 1) if etat(plan, i)]
 

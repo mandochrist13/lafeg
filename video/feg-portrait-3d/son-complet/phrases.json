@@ -197,15 +197,28 @@
  {
   "plan": "n10",
   "debut": 66.676,
-  "fin": 72.523,
+  "fin": 69.72,
   "pose": 66.595,
   "fichier": "N10.wav",
   "coupe": [
    0.0,
+   3.7
+  ],
+  "gain": 1.25,
+  "texte": "Colas Gabon. Bien plus qu'une opération financière :"
+ },
+ {
+  "plan": "n10",
+  "debut": 70.131,
+  "fin": 72.19,
+  "pose": 69.962,
+  "fichier": "N10.wav",
+  "coupe": [
+   3.7,
    5.97
   ],
   "gain": 1.25,
-  "texte": "Colas Gabon. Bien plus qu'une opération financière : un acte de souveraineté économique."
+  "texte": "un acte de souveraineté économique."
  },
  {
   "plan": "p5",

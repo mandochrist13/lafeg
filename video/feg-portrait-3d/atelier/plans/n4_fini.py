@@ -113,8 +113,9 @@ def fini(E, cam, f, d):
         sg = np.where(R[..., 2] < -1e-3, -o[2]/np.minimum(R[..., 2], -1e-3), 0); gx, gy = o[0]+sg*R[..., 0], o[1]+sg*R[..., 1]; ya = K.y_axe(f); ta = pas(gx, -.99, -.89)*(1-pas(gx, 1.12, 1.25))*(sg > 0)*(1-M)*(1-pas(gy, 14, 22)); ly = c_@LUM; ecl = pas(ly/(cv2.GaussianBlur(ly, (0, 0), 7*k)+1e-5), 1.5, 3.2); omb = .60*np.exp(-np.abs(ya-.02-gy)/.11)*pas(gx, K.X0-K.L/2-.10, K.X0-K.L/2+.06)*(1-pas(gx, K.X0+K.L/2-.06, K.X0+K.L/2+.10))
         c_ = c_*(1-ta*(1-(e_("TAPIS", .58)*(1-ecl)+ecl)*(1-omb)))[..., None]                       # enrobé neuf : noir et gras, les éclats restent ; ombre au contact du cylindre
         r = c_+(1-al)[..., None]*fond; r = ondule(r, M, cam, f); am = K.ciel_nuit(np.zeros((1, 1)))[0, 0].astype(f4)
+        sous = pas(gx, -1.22, -.86)*pas(gy, ya+.35, ya+.9)*(1-pas(gy, ya+3.6, ya+3.95))*(sg > 0)*(1-float(pas(t, 2.6, 2.85)))      # sous la machine, entre les deux cylindres : ombre, contact du second cylindre
         def voile(D): Tr = np.exp(-sig*1.4*D*bas)[..., None]; return r*Tr+(1-Tr)*am+halo(R, o, D, sig)*((.75+.5*n)*bas)[..., None]
-        a, b = voile(Dm), voile(Db); (T0, L0), (T1, L1) = vapeur(cam, f, h//4, w//4); up = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC); m = M[..., None]; r = m*(a*up(T0)[..., None]+up(L0))+(1-m)*(b*up(T1)[..., None]+up(L1)); r = np.maximum(r, 0)
+        a, b = voile(Dm), voile(Db); (T0, L0), (T1, L1) = vapeur(cam, f, h//4, w//4); up = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC); m = M[..., None]; r = m*(a*up(T0)[..., None]+up(L0))+(1-m)*(b*up(T1)[..., None]+up(L1))*(1-.72*sous)[..., None]; r = np.maximum(r, 0)
         r = bloom(r, .10, (3, 10, 34, 120), 60.); r = aberration(vignette(r, .24), .5); u = np.clip((np.log2(np.maximum(r@LUM, 1e-5))-np.log2(.18))/3+.5, 0, 1)[..., None]; r = r*((1-u)*A_(.95, 1., 1.06)+u*A_(1.04, 1., .93))
         im = to_display(r, "AgX - High Contrast", exposure=e_("EXPO", .45)); g = (im@LUM)[..., None]; im = (g+(im-g)*1.10).clip(0, 1); im = im-.35*np.maximum(im-.85, 0)
     else: im = np.zeros((h, w, 3), f4)
