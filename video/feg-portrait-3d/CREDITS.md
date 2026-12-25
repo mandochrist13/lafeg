@@ -2,20 +2,25 @@
 
 ## À afficher ou à reprendre en publication
 
-- **Plan de Libreville** : « © les contributeurs d'OpenStreetMap ». La mention est à l'écran pendant tout le plan.
-- Rien d'autre n'est obligatoire : la musique, les bruitages, les matières et les objets sont tous en CC0 ou dans le
-  domaine public. Citer les auteurs reste un geste apprécié.
+La mention « Carte : © les contributeurs d'OpenStreetMap, openstreetmap.org/copyright » s'affiche à la fin du film, dans la
+bande noire du bas : ne pas la couper. À recopier aussi dans la description de la vidéo :
+
+> Carte : © les contributeurs d'OpenStreetMap, licence ODbL, openstreetmap.org/copyright. Relief : GMTED2010 et SRTM,
+> U.S. Geological Survey. Images et voix de synthèse.
+
+Pour la musique, les bruitages, les matières et les objets, aucune mention n'est obligatoire : ils sont en CC0 ou dans le
+domaine public. Citer les auteurs reste un geste apprécié.
 
 ## Images de la FEG
 
 | Élément | Fichier | Source |
 |---|---|---|
-| Portrait dans le cadre (plan 3) | `public/images/président2.png` | Site de la FEG. La photo est imprimée dans le cadre, sans retouche du visage. |
-| Logo FEG (plans 3 et 5) | `video/feg-portrait-kit/assets/img/feg-logo*.png` | Logo de la FEG, mis en relief. |
+| Portrait dans le cadre (plan 3) | `public/images/président2.png` | Photo officielle de la FEG, fond d'origine compris. Elle est seulement recadrée ; le fond gris uni est prolongé de quelques millimètres en haut. Aucune retouche. |
+| Logo FEG (plans 3 et 5) | `video/feg-portrait-kit/assets/img/feg-logo*.png` | Logo de la FEG, mis en relief. Dans le plan 5, le nom complet de la fédération a été retiré : trop petit pour être lu. |
 
 Le visage du président n'est jamais recréé en 3D. La plaque du bureau (« Alain-Claude KOUAKOUA, Président de la FEG »)
-s'inspire de la plaque visible sur une photo du site de la FEG. Les lunettes sont une création originale d'après la même
-photo. L'homme vu de dos (plan 2) est une silhouette générique.
+s'inspire de la plaque visible sur une photo du site de la FEG. Les lunettes sont une création originale d'après celles du
+portrait officiel. L'homme vu de dos (plan 2) est une silhouette générique.
 
 ## Décors, matières et objets
 
@@ -47,13 +52,22 @@ La forteresse, la forêt, la porte, la salle, les lunettes, la plaque, les lettr
 film. Le corps du personnage vient de MakeHuman / MPFB (CC0) ; son costume est une création originale.
 
 **Libreville** : rues, rivage et emprises des bâtiments d'OpenStreetMap (ODbL 1.0, https://www.openstreetmap.org/copyright) ;
-relief des Terrain Tiles (projet Tilezen, hébergement AWS), données SRTM (NASA, USGS) et ETOPO1 (NOAA). La hauteur et les
+relief des Terrain Tiles (projet Tilezen, hébergement AWS), données GMTED2010 et SRTM fournies par l'U.S. Geological Survey. La hauteur et les
 façades des bâtiments sont inventées, comme les grues : le plan évoque la ville, il ne la documente pas.
+
+## Polices
+
+| Police | Où | Droits |
+|---|---|---|
+| Hyundai Sans Head Office | Nom en laiton (plan 5), sous-titres | Fournie par la FEG (`public/Police Feg/`). Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG**. |
+| Carlito | Plaque du bureau (plan 3) | Libre (SIL Open Font License) |
+| Inter | Mention de la carte (fin du film) | Libre (SIL Open Font License) |
 
 ## Son
 
 - **Voix** : voix de synthèse Gemini TTS (voix « Sadaltager »), prises C01, C02, C03 et C10 du portrait court et L23 du
-  portrait long, sans modification.
+  portrait long. Les phrases sont coupées et remontées, avec un léger filtre et une légère réverbération. Dans la première,
+  une liaison fautive (« croi-z-imprenables ») a été retirée.
 - **Musique** : « Epic Vista », John Bartmann, CC0 1.0,
   https://freemusicarchive.org/music/John_Bartmann/making-soundtracks-is-easy/epic-vista-moving-orchestral-electronic-commercial-soundtrack-music/,
   raccourcie et remontée pour ce film.
@@ -64,8 +78,8 @@ façades des bâtiments sont inventées, comme les grues : le plan évoque la vi
 | Bureau calme | [Empty Office Room Tone](https://freesound.org/people/richwise/sounds/456207/) | richwise | CC0 1.0 |
 | Chaînes | [Chains - heavy](https://freesound.org/people/Vrymaa/sounds/734608/) | Vrymaa | CC0 1.0 |
 | Chantier au loin | [Poznan, Piatkowo distrtict - construction site form the distance](https://archive.org/details/aporee_15177_17703) | maciej janasik | Domaine public |
-| Forêt | [XH9V+2F Yonso, Ghana - Turacos, subtle insects, gentle winds, and distant voices at Atwea Forest, Ghana.](https://archive.org/details/aporee_67264_77821) | Samuel Kudjodzi | Domaine public |
-| Forêt | [Juaben Municipal District, Ashanti Region, Ghana - Vociferous Wildlife and Anthrophonies at Bobiri Butterfly Sanctuary, Ghana](https://archive.org/details/aporee_70008_81544) | Samuel Kudjodzi | Domaine public |
+| Forêt | [XH9V+2F Yonso, Ghana - Turacos, subtle insects, gentle winds, and distant voices at Atwea Forest, Ghana.](https://archive.org/details/aporee_67264_77821) | Samuel Kudjodzi, prise de son d'Emmanuel Baffoe | Domaine public |
+| Forêt | [Juaben Municipal District, Ashanti Region, Ghana - Vociferous Wildlife and Anthrophonies at Bobiri Butterfly Sanctuary, Ghana](https://archive.org/details/aporee_70008_81544) | Samuel Kudjodzi, prise de son d'Abigail Baffoe | Domaine public |
 | Mer et électricité | [electrical_hum_01.wav](https://freesound.org/people/joedeshon/sounds/320871/) | joedeshon | CC0 1.0 |
 | Mer et électricité | [Kill Switch (Large Breaker Switch) .WAV](https://freesound.org/people/EchoCinematics/sounds/131599/) | EchoCinematics | CC0 1.0 |
 | Mer et électricité | [Gym Lights Powering Up](https://freesound.org/people/OBXJohn/sounds/262510/) | OBXJohn | CC0 1.0 |

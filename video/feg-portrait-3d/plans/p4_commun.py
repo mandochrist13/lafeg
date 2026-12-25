@@ -14,7 +14,7 @@ KX, KY = 111319.5*math.cos(math.radians(LAT0)), 110574.0
 def xy(lon, lat): return (np.asarray(lon, float)-LON0)*KX, (np.asarray(lat, float)-LAT0)*KY
 RT = 2*6371000*7/6                                                     # courbure de la Terre, réfraction comprise : z baisse de r²/RT
 # ---------------------------------------------------------------- caméra : au ras de l'eau, face au levant
-P0, CAP, FOC = (-790.0, 470.0, 11.0), 110.0, 50.0
+P0, CAP, FOC = (-790.0, 470.0, 11.0), 118.0, 50.0                      # cap 118 : la place Georges Damas Aléka (81 à 101°) et son monument restent hors champ, à gauche
 P0 = np.array(P0); LATERAL, AVANCE = 11.0, 5.0                          # déplacement total (m) : vers la droite, vers l'avant
 HORIZON = .60                                                           # hauteur de l'horizon dans l'image (0 en haut)
 def camera(f):
@@ -36,10 +36,10 @@ CIEL_FORCE, CIEL_TEINTE = 1.0, (.80, .95, 1.22)
 # ---------------------------------------------------------------- grilles des données préparées : x0, x1, y0, y1, pas (m)
 GRILLES = {"pres": (-520, 700, -560, 860, .4), "moyen": (-700, 4300, -2600, 1900, 2.0), "loin": (-3000, 9800, -3900, 6000, 20.0)}
 VU_AZ = (CAP-math.degrees(math.atan(18/FOC))-2.5, CAP+math.degrees(math.atan(18/FOC))+2.5)      # azimuts modélisés autour de la position moyenne de la caméra
-REMBLAI = [(-420, 380), (-420, 540), (-300, 540), (-262, 400)]         # esplanade sur la mer, en travaux
+REMBLAI = [(-420, 380), (-420, 540), (-300, 540), (-262, 400)]         # esplanade gagnée sur la mer : promenade et pelouses
 # ---------------------------------------------------------------- mâts (génériques) : x, y, hauteur
 MATS = [(1210, -330, 52), (640, 420, 40)]
 # ---------------------------------------------------------------- cocotiers du front de mer, par groupes inégaux (2, 1, 3, 1, 2, 1) : x, y, hauteur (m), inclinaison (°), vers où (°)
 PALMIERS = [(-374.0, 428.7, 17.2, 7.0, 205), (-367.6, 421.2, 13.8, 12.0, 250), (-335.0, 393.0, 16.2, 6.0, 150), (-242.7, 312.9, 17.6, 8.0, 230), (-244.1, 307.4, 13.6, 13.0, 200), (-239.9, 300.6, 15.8, 4.0, 60), (-215.3, 245.0, 17.8, 9.0, 215), (-175.4, 142.8, 18.0, 8.0, 165), (-167.2, 129.5, 15.0, 12.0, 240), (-121.0, 54.0, 17.4, 6.0, 200)]
 # ---------------------------------------------------------------- pirogue : position à l'image 1, cap (degrés, 0 = est, sens trigonométrique), vitesse (m/s), longueur (m)
-PIROGUE = ((-607.5, 376.5), -100.0, 4.4, 11.5)
+PIROGUE = ((-622.3, 352.0), -108.0, 4.4, 11.5)

@@ -127,7 +127,7 @@ def poteau(name, h, bras, prom=False):
 for k, o in ((0, poteau("p0", 10.2, (-1, 1))), (2, poteau("p2", 8.6, (1,))), (3, poteau("p3", 6.2, (), True))):
     t = LA[((LA[:, 4] == k) | ((LA[:, 4] == 1) & (k == 0))) & (d_ < 2300)]
     if k == 2: t = t[np.hypot(t[:, 0]-C0[0], t[:, 1]-C0[1]) < 1500]
-    scatter("poteaux%d" % k, [o], np.c_[t[:, :2], t[:, 3]], np.arctan2(t[:, 10], t[:, 9]), None, np.zeros(len(t), int))
+    if os.environ.get("POTEAUX") == "1": scatter("poteaux%d" % k, [o], np.c_[t[:, :2], t[:, 3]], np.arctan2(t[:, 10], t[:, 9]), None, np.zeros(len(t), int))      # trop fins pour être recalés d'une image à l'autre : la finition les dessine
 def treillis(a, b, w, n, r):
     """poutre en treillis à quatre membrures."""
     a, b = np.array(a, float), np.array(b, float); d = unit(b-a); u = unit(np.cross(d, [.0, 1, .0] if abs(d[2]) > .5 else [0, 0, 1])); v = np.cross(d, u); K_ = [u*x*w/2+v*y*w/2 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; q = [barre(a+k, b+k, r) for k in K_]; t = np.linspace(0, 1, n+1); L_ = b-a

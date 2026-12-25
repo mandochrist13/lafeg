@@ -70,7 +70,7 @@ def etats(f):
     """force de chaque lampe à l'image f : montée en deux images, léger éclat ; une lampe reste éteinte, deux hésitent."""
     L = don()["lampes"]; T = L[:, 13]; u = f-T; on = pas_(u, 0, 2.2)*(1+.50*np.exp(-np.maximum(u-1.5, 0)/2.6)*(L[:, 4] != 4)); on[T < 0] = 1.0; bv = np.where((L[:, 4] < 2) & (T >= K.F_ALLUME) & (T < K.F_FIN))[0]; bv = bv[np.argsort(T[bv])]; on[bv[9]] = 0
     for k, s in ((bv[3], 1.0), (bv[14], 2.6)):
-        v = f-T[k]; on[k] = 0 if v < 0 else (.85 if v < 1.6 else .06 if v < 4.2 else .7 if v < 5.4 else .12 if v < 7.6 else 1.0)
+        v = f-T[k]; on[k] = 0 if v < 0 else (.85 if v < 2.6 else .06 if v < 5.6 else .7 if v < 8.6 else .12 if v < 11.0 else 1.0)
     return on.astype(f4)
 # ---------------------------------------------------------------- lumière des lampes sur la ville
 def eclaire(P, nor, on):
@@ -272,18 +272,27 @@ def cocotiers(vi, a, f, cam, h, w, on, o, hc):
         T = cv2.resize(T, (u1-u0, v1-v0), interpolation=cv2.INTER_AREA).astype(f4)/255; T = cv2.GaussianBlur(T, (0, 0), .42*max(w/1600, .7)); c = T[..., :1]; s = np.s_[v0:v1, u0:u1]; Tv = float(voile(d)); co = T[..., 2:]*np.array([.020, .030, .046], f4)+T[..., 1:2]*np.array([1.0, .60, .27], f4)*PALME; vi[s] = vi[s]*(1-c)+co*Tv+hc[s]*c*(1-Tv); a[s] = a[s]*(1-c[..., 0])+c[..., 0]; C[s] = np.maximum(C[s], c[..., 0])
     return C
 PALME = 1.0
-# ---------------------------------------------------------------- mention des auteurs de la carte (licence ODbL), à l'écran pendant tout le plan
-def mention(im):
-    from PIL import Image, ImageDraw, ImageFont
-    h, w = im.shape[:2]
-    if ("m", w) not in _c:
-        n = 4; ft = next((q for q in ("/usr/share/fonts/opentype/inter/Inter-Medium.otf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") if os.path.exists(q)), None); t = Image.new("L", (w*n, int(40*w/1920)*n), 0); d = ImageDraw.Draw(t); d.text((w*n-26*w/1920*n, t.size[1]/2), "© les contributeurs d’OpenStreetMap", font=ImageFont.truetype(ft, 17.5*w/1920*n), fill=255, anchor="rm"); _c[("m", w)] = cv2.resize(np.asarray(t), (w, t.size[1]//n), interpolation=cv2.INTER_AREA).astype(f4)/255
-    m = _c[("m", w)]; k = m.shape[0]; y = h-k-int(8*w/1920); s = np.s_[y:y+k]; o = cv2.GaussianBlur(m, (0, 0), 2.2*w/1920)[..., None]; im = im.copy(); im[s] = im[s]*(1-.30*np.minimum(o*1.6, 1)); im[s] = im[s]*(1-.74*m[..., None])+.74*m[..., None]*np.array([.93, .94, .96], f4); return im
+def poteaux(vi, a, f, cam, h, w, I, o, hc, DM):
+    """mâts et crosses des lampadaires, dessinés à chaque image : au pixel près de large, ils se perdraient dans le recalage et ne paraîtraient que sur les images calculées."""
+    LA = don()["lampes"]; q = LA[LA[:, 4] < 4]; d = np.hypot(q[:, 0]-o[0], q[:, 1]-o[1]); q, d = q[d < 1500], d[d < 1500]; kp = K.FOC/36*w; n = 6; up = np.array([0, 0, 1.0])
+    for l, di in sorted(zip(q, d), key=lambda v: -v[1]):
+        p = np.array([l[0], l[1], l[3]]); ty = int(l[4]); H = {0: 10.2, 1: 10.2, 2: 8.6, 3: 6.2}[ty]; c, s_ = l[9], l[10]; e = np.array([-s_, c, 0.0]); S_ = [(p-up*.5, p+up*(H-.7), .13, .085)]
+        for sg in {0: (-1, 1), 1: (-1, 1), 2: (1,), 3: ()}[ty]: S_ += [(p+up*(H-.75), p+e*sg*1.1+up*(H-.08), .07, .06), (p+e*sg*1.1+up*(H-.08), p+e*sg*2.1+up*(H+.05), .06, .05), (p+e*sg*2.0+up*(H+.06), p+e*sg*2.9+up*(H+.06), .10, .10)]
+        if ty == 3: S_ += [(p+up*(H-.7), p+up*(H-.2), .20, .24)]
+        xa, ya, za = RP.project(np.array([v[0] for v in S_], f4), cam, h, w); xb, yb, zb = RP.project(np.array([v[1] for v in S_], f4), cam, h, w)
+        if za.min() < 5: continue
+        u0, v0, u1, v1 = int(min(xa.min(), xb.min()))-3, int(min(ya.min(), yb.min()))-3, int(max(xa.max(), xb.max()))+5, int(max(ya.max(), yb.max()))+5
+        if u0 < 1 or v0 < 1 or u1 >= w-1 or v1 >= h-1: continue
+        dx, dy = xb-xa, yb-ya; lg = np.maximum(np.hypot(dx, dy), 1e-3); nx, ny = -dy/lg, dx/lg; ra, rb = np.array([v[2] for v in S_])*kp/di, np.array([v[3] for v in S_])*kp/di
+        Q = np.stack([np.stack([xa+nx*ra, ya+ny*ra], -1), np.stack([xb+nx*rb, yb+ny*rb], -1), np.stack([xb-nx*rb, yb-ny*rb], -1), np.stack([xa-nx*ra, ya-ny*ra], -1)], 1); Q = np.round(((Q-[u0, v0]+.5)*n-.5)*16).astype(np.int32); T = np.zeros(((v1-v0)*n, (u1-u0)*n), np.uint8)
+        for k in range(len(Q)): cv2.fillConvexPoly(T, Q[k], 255, cv2.LINE_AA, 4)
+        c_ = cv2.resize(T, (u1-u0, v1-v0), interpolation=cv2.INTER_AREA).astype(f4)/255; s = np.s_[v0:v1, u0:u1]; c_ = (c_*(DM[s] > np.linalg.norm(p-o)-3.0))[..., None]; b = I[int(np.clip(ya[0], 0, h-1)), int(np.clip(xa[0], 0, w-1))]*GL; Tv = float(voile(di))
+        vi[s] = vi[s]*(1-c_)+c_*(.42*(AMBV*.42+b*.30)*Tv+hc[s]*(1-Tv)); a[s] = a[s]*(1-c_[..., 0])+c_[..., 0]
 # ---------------------------------------------------------------- taille finale, grain d'un pixel
 def finale(im, f):
-    """image d'affichage portée à 1920 x 804 (même agrandissement que finish.frame_1080), mention, puis grain très fin : un pixel, sans composante large (ni marbrure ni bande dans le ciel)."""
+    """image d'affichage portée à 1920 x 804 (même agrandissement que finish.frame_1080), puis grain très fin : un pixel, sans composante large (ni marbrure ni bande dans le ciel)."""
     if im.shape[1] < 1920: im = cv2.resize(im, (1920, 804), interpolation=cv2.INTER_LANCZOS4); im = im+.35*(im-cv2.GaussianBlur(im, (0, 0), 1.1))
-    im = mention(np.clip(im, 0, 1).astype(f4)); n = np.random.default_rng(7919*f+13).standard_normal((*im.shape[:2], 4), dtype=f4); n -= cv2.GaussianBlur(n, (0, 0), 1.0); n /= n.std(); n = .8*n[..., 3:]+.45*n[..., :3]; y = np.clip(lum(im), 0, 1); return np.clip(im+n*(GRAIN_FIN*(.35+2.2*np.sqrt(y)*(1-y)))[..., None], 0, 1)
+    im = np.clip(im, 0, 1).astype(f4); n = np.random.default_rng(7919*f+13).standard_normal((*im.shape[:2], 4), dtype=f4); n -= cv2.GaussianBlur(n, (0, 0), 1.0); n /= n.std(); n = .8*n[..., 3:]+.45*n[..., :3]; y = np.clip(lum(im), 0, 1); return np.clip(im+n*(GRAIN_FIN*(.35+2.2*np.sqrt(y)*(1-y)))[..., None], 0, 1)
 # ---------------------------------------------------------------- assemblage
 AMBV = np.array([.17, .24, .42], f4); FENETRE = 14.0; EXT = 3400.0        # brume : distance d'extinction (m), au-delà des premiers 430 m
 def flou_r(f): return 13.0*max(0.0, 1-(f-1)/7.5)**1.25                  # l'image s'ouvre un peu floue (suite de la fin floue du plan 3), nette à l'image 8 ; rayon en pixels pour 1600 de large
@@ -303,7 +312,7 @@ def fini(E, cam, f, d):
     vo = trafic(f); q = RP.project(vo[0], cam, h, w); dv = np.linalg.norm(vo[0]-o, axis=1); dans = (q[0] > 2) & (q[0] < w-3) & (q[1] > 2) & (q[1] < h-3) & (q[2] > 5) & (dv < 1500)
     vi = A[..., :3]*VILLE+A[..., 4:7]*I*GL
     for i in np.where(dans)[0][np.argsort(-dv[dans])]: caisse(vi, a, DM, vo[0][i], vo[1][i], vo[2][i], vo[3][i].astype(f4), I[int(q[1][i]), int(q[0][i])]*GL, cam, h, w, float(vo[6][i]))
-    fenetres(vi, a, DM, f, cam, h, w, o, d); Tv = voile(dist)[..., None]; vi = vi*Tv+hc*a[..., None]*(1-Tv); a = a.copy(); cc = cocotiers(vi, a, f, cam, h, w, on, o, hc)
+    fenetres(vi, a, DM, f, cam, h, w, o, d); Tv = voile(dist)[..., None]; vi = vi*Tv+hc*a[..., None]*(1-Tv); a = a.copy(); poteaux(vi, a, f, cam, h, w, I, o, hc, DM); cc = cocotiers(vi, a, f, cam, h, w, on, o, hc)
     # points lumineux : lampes (reflétées une à une) et autres (reflétées avec l'image)
     fx = feux(f); lot = []; m = on > .004; q = LA[m]; ty = q[:, 4]; ta = np.choose(ty.astype(int), [1.0, .85, .42, .42, .30, 3.0, 0, .30]); fl = (ty == 4) & (q[:, 11] == -1); lot.append((q[:, :3], q[:, 6:9]*(np.where(fl, 1.5, ta)*np.maximum(q[:, 5], .05)*on[m])[:, None]*LAMPE, np.where(ty == 7, .8, 2.6), 0, vis_fixe("lampes", LA[:, :3], np.where(LA[:, 4] == 7, .8, 2.6), f, d, h, w)[m]))
     e = vo[6]*(q0(vo[0], cam, h, w)[2] > 5); vc = o-vo[0]; vc /= np.linalg.norm(vc, axis=1)[:, None]; co = (vc[:, :2]*vo[1]).sum(1); n = np.stack([-vo[1][:, 1], vo[1][:, 0]], -1); lgv = np.array([FORME[int(k)][0]/2 for k in vo[2]])

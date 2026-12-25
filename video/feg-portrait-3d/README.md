@@ -1,7 +1,7 @@
 # Portrait d'Alain-Claude Kouakoua : extrait en 3D réaliste
 
 24,5 s, 1920 × 1080, 24 images/s. Cinq plans calculés dans Blender 5.3 (moteur Cycles, sur processeur, sans carte
-graphique), finis et étalonnés en Python, avec la voix off des portraits déjà validés.
+graphique), finis et étalonnés en Python, avec la voix off des portraits déjà livrés.
 
 - [`SPEC.md`](SPEC.md) : le traitement, le découpage, les règles de réalisme.
 - [`REVIEW.md`](REVIEW.md) : la revue, les mesures du fichier livré et les points à valider par la FEG.
@@ -28,10 +28,11 @@ graphique), finis et étalonnés en Python, avec la voix off des portraits déj�
 | `plans/pN.md` | Mode d'emploi du plan, réglages, points faibles connus |
 | `tools/b3d.py` | Boîte à outils Blender (matières, dispersion, caméra, rendu, reprise) |
 | `tools/finish.py` | Finition « cinéma » : brume volumétrique, halo, vignette, AgX, grain, cadre |
-| `tools/reproj.py`, `tools/suite.py` | Débruitage dans le temps et images intermédiaires exactes |
+| `tools/reproj.py`, `tools/suite.py` | Débruitage dans le temps et images intermédiaires recalculées |
+| `tools/contours.py`, `tools/zone.py` | Contours sans scintillement ; retouche d'une seule zone sans tout recalculer |
 | `tools/regul.py`, `tools/revue.py`, `tools/peau.py` | Contrôles : scintillement, fichier exporté, fidélité de la photo officielle |
 | `tools/ph.py`, `elements.json` | Téléchargement des éléments libres de Poly Haven |
-| `son/` | Voix, bruitages, musique, mixage, sous-titres ; `son/pistes/` garde les quatre pistes séparées |
+| `son/` | Voix, bruitages, musique, mixage, sous-titres ; `son/pistes/` garde les quatre pistes séparées ; `son/mention.ass` : la mention de la carte à la fin du film |
 | `personnage/` | L'homme en costume vu de dos (création originale) et les scripts qui l'ont construit |
 | `donnees/osm/` | Requêtes OpenStreetMap et trait de côte de Libreville |
 | `montage.sh`, `livrer.sh` | Assemblage des 588 images avec le son ; les trois fichiers livrés |
@@ -39,7 +40,7 @@ graphique), finis et étalonnés en Python, avec la voix off des portraits déj�
 
 ## Reconstruire le film
 
-Il faut Linux, Python 3.13, ffmpeg, 16 Go de mémoire et environ 10 Go de disque. Depuis ce dossier :
+Il faut Linux, Python 3.13, ffmpeg, les polices Carlito et Inter, 16 Go de mémoire et environ 10 Go de disque. Depuis ce dossier :
 
 ```bash
 ./installer.sh
@@ -73,7 +74,8 @@ venv/bin/python plans/p3_carte.py fini/p2/fini_0090.png
 ```
 
 Le son est prêt : `son/pistes/mixage.flac`, avec les quatre pistes séparées (voix, ambiances, bruitages, musique). Pour
-le refaire depuis les enregistrements cités dans `CREDITS.md`, placés dans `audio/` :
+le modifier, le plus simple est de partir de ces pistes. `son/mix.py` refait tout depuis les enregistrements cités dans
+`CREDITS.md`, mais il attend des extraits déjà découpés et nettoyés dans `audio/`, qui ne sont pas fournis ici :
 
 ```bash
 venv/bin/python son/voix.py

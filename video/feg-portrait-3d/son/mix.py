@@ -43,13 +43,13 @@ M.put("amb", suit(filt(seg(son("vent-atlas", 4), P1, P2 + .2, .05, .2), 60, 1400
 pose(M, "fx", filt(pitch(son("souffle-grave-6"), .72), 24, 900), .10, -8, .881 / .72)
 # ---------------------------------------------------------------- 2. la porte : choc de nef, serrure, bois et gonds, chaîne, puis le vent et le dehors
 import p2_commun as K2
-cede = T(P2, 13); touche = T(P2, 40)
+cede = T(P2, 20); touche = T(P2, 40)                                          # les vantaux tournent dès 13, mais de face l'ouverture ne se voit qu'à partir de 20
 pose(M, "fx", filt(room(pitch(son("porte-choc-nef_pret_2"), .80), 3.0, .45, 1800), 28, 2600), P2 + .02, -8, .06 / .80)
 RF = P3 + 1.55                                                                                        # le reflet a fini de s'éloigner : on est dans le bureau
-salle = filt(seg(son("bureau-vide"), P2, P3 + .6, .05, .5), 50, 500); M.put("amb", room(salle, 2.8, .5, 900)[:len(salle)], P2, 4)
-pose(M, "fx", room(son("porte-serrure_pret_1", .55), 2.4, .35, 2400), cede - .08, -13, .09)
+salle = filt(seg(son("bureau-vide"), P2, P3 + .6, .05, .5), 50, 500); M.put("amb", fade(room(salle, 2.8, .5, 900)[:len(salle)], 0, .3), P2, 4)
+pose(M, "fx", room(fade(son("porte-serrure_pret_1", .55), .035, .01), 2.4, .35, 2400), cede - .08, -13, .09)
 pose(M, "fx", room(filt(son("porte-choc-battant"), 40, 1500), 2.6, .4, 1500), cede, -9, .06)
-g = fade(son("porte-grincement-grave_pret_2_grave", 1.9, 3.9), .05, .5); M.put("fx", room(suit(g, [(0, -4), (1.4, 1), (2.6, -2), (3.9, -12)]), 2.6, .30, 2600), cede + .02, -3)
+g = fade(son("porte-grincement-grave_pret_2_grave", 1.9, 3.9), .05, .5); M.put("fx", room(suit(g, [(0, -4), (1.4, 1), (2.6, -2), (3.9, -12)]), 2.6, .30, 2600), cede + .02, -5)
 g = fade(filt(son("porte-chateau-entiere", .5, 3.7), 45, 1700), .08, .6); M.put("fx", room(suit(g, [(0, -3), (2.0, -3), (3.7, -14)]), 2.6, .30, 1800), cede + .05, -15)
 c = fade(son("chaine-lourde_pret_1", 0, 3.2), .02, .5); M.put("fx", room(pan(c, -.55), 2.4, .35, 3200), cede + .25, -21)
 def eloigne(x, t0):
@@ -65,17 +65,17 @@ M.put("amb", filt(seg(son("foret-bobiri", 26), P3 + .6, P4 + .3, .8, .5), 400, 1
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1100), T(P3, 16), -14, .79 / .9)               # la caméra recule : ce n'était qu'un reflet
 pose(M, "fx", room(pan(fade(filt(son("objet-verre-bois_pret_1"), 200, 7000), .003, .1), .1), .6, .2, 5200), T(P3, 48), -25)      # les lunettes deviennent nettes
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .8), 40, 700), T(P3, 67), -17, .79 / .8)                # bascule vers le portrait
-pose(M, "fx", room(pan(filt(pitch(son("metal-tintement-pierre_pret_1"), .62), 500, 6500), .25), 2.2, .55, 4200), T(P3, 106), -31, .05 / .62)      # le trait de lumière sur le laiton
+pose(M, "fx", room(pan(filt(pitch(son("metal-tintement-pierre_pret_1"), .62), 500, 6500), .25), 2.2, .55, 4200), T(P3, 106), -23, .05 / .62)      # le trait de lumière sur le laiton
 # ---------------------------------------------------------------- 4. la ville : la mer, un chantier au loin, les lampadaires un par un
 M.put("amb", suit(seg(son("mer-nuit", 3), P4 - .35, P5 + .1, .5, .15), [(0, 2), (4.8, 2)]), P4 - .35, 0)
 M.put("amb", filt(seg(son("chantier-poznan", 8), P4 - .1, P5 + .1, .5, .2), 200, 1500), P4 - .1, -6)
 import p4_commun as K4
 F0, F1 = getattr(K4, "F_ALLUME", 74.0), getattr(K4, "F_FIN", 91.0); rng = np.random.default_rng(4); L4 = son("lampe-disjoncteur"); G4 = son("lampe-gymnase"); n = 13
 for i, f in enumerate(getattr(K4, "F_CHANTIERS", [8, 23, 38])):                                         # chantier après chantier : un disjoncteur au loin, porté par l'eau
-    pose(M, "fx", room(pan(filt(pitch(G4, .92 - .06 * i), 70, 2600 - 500 * i), -.55 + .5 * i), 2.4, .42, 1900), T(P4, f), -14 - 2.5 * i, .06 / (.92 - .06 * i))
+    pose(M, "fx", room(pan(filt(pitch(G4, .92 - .06 * i), 70, 2600 - 500 * i), -.70 + .40 * i), 2.4, .42, 1900), T(P4, f), -14 - 2.5 * i, .06 / (.92 - .06 * i))
 for i in range(n):                                                                                    # les lampadaires, de gauche à droite : de plus en plus nets et proches, la course sort par la droite
     u = i / (n - 1); x = pitch(L4 if i % 3 else G4, 1.28 - .30 * u + .05 * rng.uniform(-1, 1)); x = filt(fade(x, .001, .4), 160, 1800 + 7000 * u)
-    pose(M, "fx", room(pan(x, -.7 + 1.5 * u), 1.2, .30 - .14 * u, 3000), T(P4, F0 + (F1 - F0) * u ** 1.15), -27 + 12 * u, .06 / 1.2)
+    pose(M, "fx", room(pan(x, -.7 + 1.5 * u), 1.2, .30 - .14 * u, 3000), T(P4, F0 + (F1 - F0) * u ** 1.15), -17 + 2 * u, .06 / 1.2)
 pose(M, "fx", pan(filt(son("souffle-grave-6"), 40, 3200), np.linspace(-.6, .9, len(son("souffle-grave-6")))), P5 - .03, -13, .881)
 # ---------------------------------------------------------------- 5. le nom : un déclic par lettre, le courant qui monte, le dernier A seul, puis le logo
 import p5_commun as K5
@@ -84,13 +84,13 @@ bz = filt(seg(son("lampe-bourdonnement"), T(P5, K5.ON1[0]), DUR, .3, .9), 70, 32
 lettres = list(K5.ON1) + list(K5.ON2)
 for i, f in enumerate(lettres):
     x = pitch(L4, 1.42 + .10 * rng.uniform(-1, 1)); x = filt(fade(x, .001, .45), 220, 7500); u = (i / (len(K5.ON1) - 1)) if i < len(K5.ON1) else (i - len(K5.ON1)) / (len(K5.ON2) - 1)
-    pose(M, "fx", room(pan(x, -.5 + u), 1.6, .22, 3600), T(P5, f), -23 + 4 * (i >= len(K5.ON1)) + rng.uniform(-1, 1), .06 / 1.42)
-der = T(P5, K5.ON2[-1]); plein = T(P5, getattr(K5, "F_SUFFIT", 68.0))
+    pose(M, "fx", room(pan(x, -.5 + u), 1.6, .22, 3600), T(P5, f + 2), -23 + 4 * (i >= len(K5.ON1)) + rng.uniform(-1, 1), .06 / 1.42)
+der = T(P5, K5.ON2[-1] + 2); plein = T(P5, getattr(K5, "F_SUFFIT", 68.0))
 pose(M, "fx", room(filt(son("lampe-gymnase"), 60, 7000), 2.6, .30, 3000), der, -14, .06)                 # le nom est complet
 pose(M, "fx", room(filt(pitch(son("metal-plaque-lourde_pret_4"), .52), 32, 1100), 3.2, .5, 1400), plein, -11, .05 / .52)      # « suffit » : sa lumière emplit la pièce
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .7), 32, 900), plein + .1, -12, .79 / .7)
 for k, f in enumerate(np.linspace(K5.LOGO_ON[0], K5.LOGO_ON[1], 5)):
-    pose(M, "fx", room(pan(filt(fade(pitch(L4, 1.6 - .05 * k), .001, .4), 260, 5200), -.2 + .1 * k), 1.6, .30, 3000), T(P5, f), -29 + k, .06 / 1.6)
+    pose(M, "fx", room(pan(filt(fade(pitch(L4, 1.6 - .05 * k), .001, .4), 260, 5200), -.2 + .1 * k), 1.6, .30, 3000), T(P5, f + 2), -29 + k, .06 / 1.6)
 
 # ---------------------------------------------------------------- voix, musique, master
 v, sr = sf.read(H + "/voix.wav"); v = np.stack([v, v], 1)[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
@@ -98,13 +98,18 @@ v = filt(v, 75); w = room(v, 1.1, .06, 3800)[:M.n]                              
 import pyloudnorm as pyln
 mt = pyln.Meter(SR); w *= db(-17.0 - mt.integrated_loudness(w))
 amb, fx = M.bus["amb"], M.bus["fx"]
-amb = duck(amb, w, 4.0); fx = duck(fx, w, 3.0)
+amb = duck(amb, w, 5.0); fx = duck(fx, w, 5.0)
+amb = suit(amb, [(0, 0), (14.1, 0), (14.5, -4), (18.0, -4), (18.7, 0), (24.5, 0)])                      # « Chantier après chantier… » : la mer et la ville laissent passer la phrase
 if A.musique:
     mu = load(A.musique)[:M.n]; mu = np.pad(mu, ((0, M.n - len(mu)), (0, 0)))
     a, b = int(20.6 * SR), int(22.62 * SR); q = room(fade(mu[a:b], .4, .02), 5.5, 1.0, 5200)                # l'accord final tient jusqu'au bout : sa propre résonance prend le relais
     q = q[b - a - int(.35 * SR):]; q = q[:M.n - b + int(.35 * SR)]; q = fade(q, .35, .9); q *= db(rms(mu[int(21.6 * SR):b]) - rms(q[:int(.8 * SR)]) - 1.5); mu[M.n - len(q):] += q
-    mu = suit(mu, [(0, 7), (4.6, 6), (5.0, 3), (7.0, 7), (9.0, 8), (9.20, 0), (24.5, 0)]) * db(A.gm)      # l'ouverture de la musique est très douce : on la remonte, sans toucher au coup de 9,25 s
-    mu = duck(mu, w, 8.0, .10, .60)
+    mu = suit(mu, [(0, 7), (.9, 7), (1.4, 3.5), (3.7, 3.5), (4.2, 6), (4.6, 6), (5.0, 3), (7.0, 7), (9.0, 8), (9.20, 0), (14.1, 0), (14.5, -3), (18.0, -3), (18.7, 0), (24.5, 0)]) * db(A.gm)      # l'ouverture de la musique est très douce : on la remonte, sans toucher au coup de 9,25 s
+    t_ = np.arange(M.n) / SR; k_ = lambda a, b: np.clip((t_ - a) / (b - a), 0, 1)[:, None]
+    g_ = filt(mu, None, 150); mu = mu + (g_[:, :1] - g_) * k_(18.75, 19.0)                               # la note grave de la fin est en opposition de phase : sur un seul haut-parleur elle s'annulait sous le nom
+    mu = mu + filt(mu, 300) * (db(10) - 1) * k_(22.3, 22.8)                                             # l'accord final n'avait que du grave : au téléphone, le logo restait sans musique
+    amb = amb * (1 - (1 - db(-5)) * k_(22.4, 22.9))
+    mu = duck(mu, w, 9.5, .10, .60)
 else: mu = np.zeros((M.n, 2))
 mix = w + amb + fx + mu
 g = A.lufs - mt.integrated_loudness(mix)

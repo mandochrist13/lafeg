@@ -449,4 +449,10 @@ def animate(f):
     p = PLQ.matrix_world @ Vector((0, .004, .0185)); n = (PLQ.matrix_world.to_3x3() @ Vector((0, -math.cos(math.radians(13)), math.sin(math.radians(13))))).normalized(); e = (camera_loc(114)[0]-p).normalized(); r = (2*n.dot(e)*n-e).normalized(); g = ease(f, 100, 123); ECL.location = p+r*1.25+Vector((-1.15*(1-g), 0, 0)); ECL.rotation_euler = (p-ECL.location).to_track_quat("-Z", "Y").to_euler(); ECL.data.energy = J*float(os.environ.get("ECLAT", "9"))*(.10+.90*g)
     if VUE:                                                          # vues de contrôle : VUE=contact, pile, dessus, cadre…
         l, t, n = {"contact": ((-.10, -.20, .055), (-.03, .0, .040), 50), "pile": ((-.24, -.30, .10), (-.05, .03, .02), 45), "dessus": ((-.45, -.80, .66), (.05, .25, .0), 35), "cadre": ((.02, .02, .09), (.07, .415, .075), 45), "bouts": ((.16, -.02, .07), (0, .14, .04), 60), "plaque": ((.12, .13, .075), (.165, .40, .066), 60), "gauche": ((-.10, .12, .10), (-.17, .42, .065), 60), "tasse": ((.20, .22, .12), (.262, .610, .10), 60)}[VUE]; aim(C, l, t, lens=n, focus=Vector(t)); C.data.dof.aperture_fstop = 11; C.data.dof.keyframe_insert("aperture_fstop", frame=f); key(G_JOUR, 1.0, f); key(V_["miroir"].outputs[0], 0.0, f)
+if os.environ.get("ZONE") == "photo":                                       # ne calcule que le tirage photo et ses abords (retouche du portrait) ; tools/zone.py pose le résultat sur l'image entière
+    from bpy_extras.object_utils import world_to_camera_view as wcv
+    def zone(scene, *_):
+        o = bpy.data.objects["tirage"]; q = [wcv(scene, C, o.matrix_world @ Vector(c)) for c in o.bound_box]; r = scene.render; r.use_border, r.use_crop_to_border = True, False; f = scene.frame_current; mx, my = (.030, .071) if f < 126 else (.055, .131)
+        r.border_min_x, r.border_max_x = max(0, min(v.x for v in q)-mx), min(1, max(v.x for v in q)+mx); r.border_min_y, r.border_max_y = max(0, min(v.y for v in q)-my), min(1, max(v.y for v in q)+my)
+    bpy.app.handlers.frame_change_post.append(zone)
 run("p3"+("_"+VUE if VUE else ""), LAST, animate, [C, ECL]+([CARTE] if CARTE else []), bounces=(5, 2, 3, 3, 12))

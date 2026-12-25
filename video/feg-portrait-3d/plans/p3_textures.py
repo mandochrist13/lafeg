@@ -3,7 +3,8 @@ usage : venv/bin/python plans/p3_textures.py [tirage] [plaque] [carte] [plan] [p
 import os, sys, math
 import numpy as np, cv2
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "..", "lib", "texture", "p3"); os.makedirs(OUT, exist_ok=True)
-KIT = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit")                               # portrait détouré, logo et carte (lecture seule)
+KIT = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit")                               # logo et contour du Gabon (lecture seule)
+PHOTO = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/public/images/président2.png")                       # portrait officiel fourni par la FEG
 PLAQUE = (156.0, 31.0); CARTE_L = 54.0; TOUR = -20.0                            # plaque et ornement en millimètres ; orientation de la pièce en degrés
 # recadrage du tirage, en pixels de la photo d'origine président2.png (1120 x 881)
 X0, X1, Y0, Y1 = 262, 914, -52, 716
@@ -36,16 +37,10 @@ def precompense(o):
 
 
 def tirage():
-    """portrait officiel : silhouette détourée du kit (visage intact), posée sur un fond de studio clair ; lisière reprise depuis l'intérieur pour ôter le liseré sombre."""
-    c = cv2.imread(KIT+"/assets/img/president-cut.png", -1).astype(np.float32); al, im = c[..., 3]/255, c[..., :3]; h, w = al.shape; rng = np.random.default_rng(3)
-    dedans = cv2.erode((al > .995).astype(np.uint8), np.ones((3, 3), np.uint8), iterations=2).astype(np.float32); num, den = np.zeros_like(im), np.zeros_like(al)
-    for sg, k in ((1.6, 1.0), (4.0, 1e-3), (10.0, 1e-6)): num += k*cv2.GaussianBlur(im*dedans[..., None], (0, 0), sg); den += k*cv2.GaussianBlur(dedans, (0, 0), sg)
-    pris = np.clip(cv2.GaussianBlur(dedans, (0, 0), 1.0)*1.25-.12, 0, 1)[..., None]; col = im*pris+(1-pris)*num/np.maximum(den, 1e-12)[..., None]
-    mat = np.clip((cv2.GaussianBlur(al, (0, 0), .8)-.60)/.36, 0, 1); up = -Y0; H2 = h+up; pad = lambda x: np.concatenate([np.repeat(x[:1]*0, up, 0), x], 0); col, mat = pad(col), pad(mat)
-    y, x = np.mgrid[0:H2, 0:w].astype(np.float32); d = np.hypot((x-520)/620, (y-300)/560); t = np.clip(1.12-.62*d**1.5, .36, 1.12)[..., None]; fond = np.array([163, 157, 151], np.float32)*t**.9                       # BVR : gris clair, à peine bleuté
-    fond += 5*cv2.resize(gauss((H2//16, w//16), 5, rng), (w, H2), interpolation=cv2.INTER_CUBIC)[..., None]; voile = cv2.GaussianBlur((1-mat), (0, 0), 7)[..., None]*mat[..., None]
-    full = (col*(1-.16*voile)+.16*voile*fond)*mat[..., None]+fond*(1-mat[..., None]); full += cv2.GaussianBlur(rng.normal(size=(H2, w)).astype(np.float32), (0, 0), .7)[..., None]*2.2*(1-mat[..., None])
-    c = full[Y0+up:Y1+up, X0:X1]; T = precompense(c[..., ::-1].clip(0, 255)/255); e = np.where(T <= .0031308, T*12.92, 1.055*np.maximum(T, 1e-9)**(1/2.4)-.055)
+    """portrait officiel tel que la FEG le diffuse (public/images/président2.png), fond gris d'origine compris, simplement recadré. Le fond, uni, est prolongé de 52 lignes en haut pour laisser de l'air sous le passe-partout."""
+    c = cv2.imdecode(np.fromfile(PHOTO, np.uint8), cv2.IMREAD_UNCHANGED)[..., :3].astype(np.float32); up = -Y0; rng = np.random.default_rng(3)
+    haut = np.repeat(cv2.GaussianBlur(c[:4].mean(0, keepdims=True), (0, 0), 20), up, 0) + rng.normal(size=(up, c.shape[1], 1)).astype(np.float32)*.7
+    c = np.concatenate([haut, c], 0)[Y0+up:Y1+up, X0:X1]; T = precompense(c[..., ::-1].clip(0, 255)/255); e = np.where(T <= .0031308, T*12.92, 1.055*np.maximum(T, 1e-9)**(1/2.4)-.055)
     cv2.imwrite(OUT+"/p3_tirage.png", (e[..., ::-1]*65535).clip(0, 65535).astype(np.uint16)); print("tirage", c.shape, "blanc le plus fort %.2f" % T.max())
 
 

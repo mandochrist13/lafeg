@@ -128,9 +128,9 @@ def lisser(t, m, r):
 
 def fond(E, cam, f, d):
     """image de Cycles (fond transparent) posée sur le dehors. Au ras des silhouettes le ciel est plafonné : le bord reste lisse malgré l'écart de lumière."""
-    E = {**E, "rgb": E["rgb"].astype(np.float32)}; H, W = E["rgb"].shape[:2]; P = E["pos"] if "suite" in E else RP.clean_pos(E, cam)[0]; t = lisser(1 - np.clip(E["alpha"], 0, 1), devant(P, np.linalg.norm(P - np.asarray(cam["matrix"], np.float32)[:3, 3], axis=-1) < 600).astype(np.float32), clef(f, (13, 6.0), (24, 2.0)) * W / 1600); C = dehors(cam, H, W, f)
-    k = cv2.GaussianBlur(cv2.erode(t, np.ones((3, 3), np.uint8)), (0, 0), .8 * W / 1600 + .3)[..., None]; L = C.max(-1, keepdims=True); B = C * np.minimum(1, clef(f, (13, 9.0), (22, .50)) / L); S = t[..., None] * (B + (C - B) * k ** 1.5)
-    fil = clef(f, (14, 1), (24, 0))                                                                                           # porte à peine ouverte : un fil d'un pixel, étalé comme par un objectif
+    E = {**E, "rgb": E["rgb"].astype(np.float32)}; H, W = E["rgb"].shape[:2]; P = E["pos"] if "suite" in E else RP.clean_pos(E, cam)[0]; t = lisser(1 - np.clip(E["alpha"], 0, 1), devant(P, np.linalg.norm(P - np.asarray(cam["matrix"], np.float32)[:3, 3], axis=-1) < 600).astype(np.float32), clef(f, (17, 6.0), (27, 2.0)) * W / 1600); C = dehors(cam, H, W, f)
+    k = cv2.GaussianBlur(cv2.erode(t, np.ones((3, 3), np.uint8)), (0, 0), .8 * W / 1600 + .3)[..., None]; L = C.max(-1, keepdims=True); B = C * np.minimum(1, clef(f, (17, 9.0), (29, .50)) / L); S = t[..., None] * (B + (C - B) * k ** 1.5)
+    fil = clef(f, (20, 1), (30, 0))                                                                                           # porte à peine ouverte : un fil d'un pixel, étalé comme par un objectif
     if fil > 0:                                                                                                               # le jour entre deux vieux vantaux n'est pas régulier : il se pince par endroits
         R, o = cam_rays(cam, H, W); z = o[2] - R[..., 2] / np.maximum(R[..., 1], .1) * o[1]; v = np.random.default_rng(12).random(64); u = np.clip(z, 0, 9) * 3.1; i = u.astype(int); a = u - i; a = a * a * (3 - 2 * a); q = v[i] * (1 - a) + v[i + 1] * a; S = S * (1 - fil * (1 - np.clip(.10 + 1.7 * q, 0, 1.25)))[..., None]
     return E["rgb"] + (S * (1 - fil) + cv2.GaussianBlur(S, (0, 0), .75 * W / 1600 + .05) * fil if fil > 0 else S)

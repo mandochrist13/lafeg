@@ -1,4 +1,4 @@
-"""voix.py : pose les phrases de la voix off existante sur la ligne de temps de l'extrait (24,5 s). Aucune retouche, seulement des coupes entre deux phrases."""
+"""voix.py : pose les phrases de la voix off existante sur la ligne de temps de l'extrait (24,5 s). Des coupes entre deux phrases, et une seule retouche : la liaison fautive « croi-z-imprenables » de la prise d'origine (50 ms de « z ») est retirée."""
 import numpy as np, soundfile as sf, sys, os
 V = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-")
 # (fichier, début dans le fichier, fin dans le fichier, instant du film où commence la phrase, texte)
@@ -16,6 +16,7 @@ if __name__ == "__main__":
     out = np.zeros(int(DUR*SR))
     for f, a, b, t, txt in PHR:
         x, sr = sf.read(V+f); assert sr == SR; x = x if x.ndim == 1 else x.mean(1); s = x[int(a*SR):int(b*SR)]
+        if f.endswith("C01.wav"): t += .05; u = np.linspace(0, 1, 288)**.5; s = np.r_[s[:82272], s[82272:82560]*u[::-1]+s[84672:84960]*u, s[84960:]]      # la fin de la phrase ne bouge pas
         e = np.sqrt(np.convolve(s**2, np.ones(480)/480, "same")); on = np.where(e > 10**(-38/20))[0]; print("%6.2f → %6.2f  %s" % (t+on[0]/SR, t+on[-1]/SR, txt))
         s = fade(s); i = int(t*SR); out[i:i+len(s)] += s[:len(out)-i]
     sf.write(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voix.wav"), out, SR, subtype="PCM_24")

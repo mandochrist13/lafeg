@@ -1,5 +1,5 @@
 1
-00:00:01,300 --> 00:00:04,050
+00:00:01,300 --> 00:00:04,400
 Il y a des forteresses que l’on croit imprenables.
 
 2
@@ -15,7 +15,7 @@ Cet homme, c’est Alain-Claude Kouakoua.
 Le patron des patrons.
 
 5
-00:00:14,500 --> 00:00:15,820
+00:00:14,330 --> 00:00:15,820
 Chantier après chantier,
 
 6

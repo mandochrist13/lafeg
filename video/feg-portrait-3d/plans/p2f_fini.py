@@ -20,6 +20,10 @@ def costume(rgb, P, cam):
     return rgb * (1 - m) + (sombre * (1 - k) + rgb * k) * m
 
 
+LEVE = float(os.environ.get("LEVE", ".7")); _expo = B.EXPO                # la salle fermée est très sombre : l'œil s'y habitue, puis le diaphragme se referme quand la porte s'ouvre
+
+
 def fini(E, cam, f, d):
+    B.EXPO = _expo + B.clef(f, (12, LEVE), (46, 0))
     if "suite" not in E: E = {**E, "rgb": B.fond(E, cam, f, d), "pos": B.RP.clean_pos(E, cam)[0], "suite": True}
     return lisse_bords(B.fini({**E, "rgb": costume(E["rgb"], E["pos"], cam)}, cam, f, d))      # contre-jour très contrasté : contours sans escaliers

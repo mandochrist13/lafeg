@@ -3,7 +3,7 @@ Empreintes OpenStreetMap relevées de 0 à 45 m. Usage : venv/bin/python plans/p
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p4_commun import *
-EVITES = {168587922: "Palais présidentiel", 380056505: "bâtiment noté « Service secret du Gabon »", 410343353: "Cour constitutionnelle", 251029377: "Primature"}
+EVITES = {168587922: "Palais présidentiel", 380056505: "services de sécurité", 410343353: "Cour constitutionnelle", 251029377: "Primature"}
 RETIRES = (*range(1435653859, 1435653868), 1495944465)                                      # monument et tribune de la place : aucun monument imité, on ne les modélise pas
 B = json.load(open(LIB+"/p4_osm/bati.json"))["elements"]
 def geo(e): g = e["geometry"]; return np.stack(xy([q["lon"] for q in g], [q["lat"] for q in g]), -1)

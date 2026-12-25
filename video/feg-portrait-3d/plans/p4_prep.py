@@ -240,9 +240,9 @@ def sol(G, M):
     q = Grille("t", G.x0, G.x1, G.y0, G.y1, 4.0); db = cv2.resize(cv2.GaussianBlur(cv2.resize(M["bati"], (q.W, q.H), interpolation=cv2.INTER_AREA).astype(np.float32)/255, (0, 0), 9), (G.W, G.H), interpolation=cv2.INTER_LINEAR)
     c = np.empty((G.H, G.W, 3), np.float32); c[:] = (74, 84, 46)
     c = mel(c, (104, 98, 62), .5+.4*n1); c = mel(c, (52, 66, 34), .5*(n2 > .4)+.3*n3); c = mel(c, (128, 92, 66), (db*2.2-.10)+.33*n2+.12*n3); c = mel(c, (142, 134, 120), (db*3.2-.45)+.28*n1+.10*n3)
-    rb = flou(M["remblai"] > 0, 3, G); c = mel(c, (142, 121, 92), rb*(.90+.06*n2)); c = mel(c, (112, 90, 66), rb*np.clip(.55*n1+.35*n2-.15, 0, .8)); c = mel(c, (78, 88, 48), rb*np.clip(.95*fbm(G, 38, 61)+.35*n2-.12, 0, .88)); c = mel(c, (164, 148, 120), rb*np.clip(.8*fbm(G, 24, 66, 3)-.75, 0, .8))
+    rb = flou(M["remblai"] > 0, 3, G); c = mel(c, (146, 142, 133), rb*(.92+.04*n2)); c = mel(c, (60, 80, 38), rb*np.clip(1.6*fbm(G, 38, 61)+.15*n2+.25, 0, .92))      # dalles claires et pelouses
     c = mel(c, (44, 56, 28), flou(M["bois"] > 0, 4, G)*.9); c = mel(c, (70, 92, 42), flou(M["herbe"] > 0, 1.2, G)*(.80+.1*n3))
-    ch = flou(M["chantier"] > 0, 5, G); c = mel(c, (150, 122, 92), ch*(.85+.15*n2)); c = mel(c, (112, 86, 64), ch*np.clip(n1*.5, 0, .6))
+    ch = flou(M["chantier"] > 0, 5, G); c = mel(c, (150, 146, 137), ch*(.90+.05*n2))                                      # la place inaugurée en août 2026 : la carte la dit encore en chantier
     pres_b = cv2.distanceTransform((M["bati"] == 0).astype(np.uint8), cv2.DIST_L2, 3)*G.m; c = mel(c, (136, 130, 120), np.clip(1.3-pres_b/2.2, 0, 1)*(.55+.2*n2))
     c = mel(c, (92, 92, 92), (M["parking"] > 0)*(.92+.05*n3)); c = mel(c, (112, 104, 88), (M["terrain"] > 0)*.35)
     # promenade et trottoirs

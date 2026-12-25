@@ -65,20 +65,20 @@ def one_static(f):
     if hasattr(M, "fond"): E["rgb"] = M.fond(E, cam, f, A.src)
     im = M.fini(E, cam, f, A.src)
     if a != b: im = np.clip(im + A.net * (im - cv2.GaussianBlur(im, (0, 0), .8)), 0, 1)     # une image recalculée est un rien plus douce : même netteté que ses voisines
-    F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)))
+    F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)), int(os.environ.get("BITS", 8)))
     print("SUITE %s %d %.1f s" % (A.plan, f, time.time() - t0), flush=True)
 
 
 def one_flux(f):
     t0 = time.time(); k = HAVE.index(f); fr = [F.read_exr("%s/%04d.exr" % (A.src, HAVE[q]))["rgb"] if 0 <= q < len(HAVE) else None for q in range(k - A.r, k + A.r + 1)]
     ok = [x for x in fr if x is not None]; i = sum(x is not None for x in fr[:A.r]); E = F.read_exr("%s/%04d.exr" % (A.src, f)); E["rgb"] = F.temporal(ok, i, A.r); E["cams"] = (cam_at(max(1, f - 1)), cam_at(f + 1)); E["suite"] = True
-    im = M.fini(E, cam_at(f), f, A.src); np.save("%s/brut_%04d.npy" % (A.dst, f), (np.clip(im, 0, 1) * 65535).astype(np.uint16)); F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)))
+    im = M.fini(E, cam_at(f), f, A.src); np.save("%s/brut_%04d.npy" % (A.dst, f), (np.clip(im, 0, 1) * 65535).astype(np.uint16)); F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)), int(os.environ.get("BITS", 8)))
     print("SUITE %s %d %.1f s" % (A.plan, f, time.time() - t0), flush=True)
 
 
 def one_mid(f):
     t0 = time.time(); a, b = max(x for x in HAVE if x < f), min(x for x in HAVE if x > f); L = lambda q: np.load("%s/brut_%04d.npy" % (A.dst, q)).astype(np.float32) / 65535
-    im = F.between(L(a), L(b), (f - a) / (b - a)); F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)))
+    im = F.between(L(a), L(b), (f - a) / (b - a)); F.save_png("%s/fini_%04d.png" % (A.dst, f), F.frame_1080(im, f, getattr(M, "GRAIN", .013)), int(os.environ.get("BITS", 8)))
     print("SUITE %s %d (flot) %.1f s" % (A.plan, f, time.time() - t0), flush=True)
 
 
