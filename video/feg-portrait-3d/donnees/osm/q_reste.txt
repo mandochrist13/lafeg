@@ -1,0 +1,3 @@
+[out:json][timeout:180][bbox:0.372,9.398,0.446,9.466];
+(way["highway"];way["man_made"];way["natural"];way["landuse"];way["leisure"];way["amenity"="parking"];node["natural"="tree"];node["highway"="street_lamp"];node["man_made"];way["barrier"~"wall|fence"];way["waterway"];);
+out tags geom;

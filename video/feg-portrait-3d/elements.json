@@ -1,0 +1,133 @@
+{
+ "poly_haven": [
+  {
+   "type": "hdri",
+   "id": "drackenstein_quarry_puresky",
+   "resolution": "8k",
+   "plans": [
+    "p1"
+   ]
+  },
+  {
+   "type": "hdri",
+   "id": "photo_studio_loft_hall",
+   "resolution": "4k",
+   "plans": [
+    "p3"
+   ]
+  },
+  {
+   "type": "hdri",
+   "id": "syferfontein_0d_clear_puresky",
+   "resolution": "4k",
+   "plans": [
+    "p4"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "defense_wall",
+   "resolution": "4k",
+   "plans": [
+    "p1"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "floor_tiles_02",
+   "resolution": "2k",
+   "plans": [
+    "p2"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "marble_cliff_05",
+   "resolution": "4k",
+   "plans": [
+    "p1"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "medieval_blocks_03",
+   "resolution": "8k",
+   "plans": [
+    "p2"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "medieval_wood",
+   "resolution": "2k",
+   "plans": [
+    "p2"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "okoume_veneer",
+   "resolution": "4k",
+   "plans": [
+    "p3",
+    "p5"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rough_linen",
+   "resolution": "2k",
+   "plans": [
+    "p3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rust_coarse_01",
+   "resolution": "2k",
+   "plans": [
+    "p2"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "binder_notebook",
+   "resolution": "2k",
+   "plans": [
+    "p3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "brass_vase_03",
+   "resolution": "2k",
+   "plans": [
+    "p3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "carved_wooden_elephant",
+   "resolution": "2k",
+   "plans": [
+    "p3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "island_tree_01",
+   "resolution": "1k",
+   "plans": [
+    "p2"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "potted_plant_02",
+   "resolution": "1k",
+   "plans": [
+    "p5"
+   ]
+  }
+ ]
+}
