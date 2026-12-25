@@ -27,7 +27,7 @@ def fenetre(h, w):
 def vue(n, d):
     """vue n° n (201… ou 400 + f) : ciel, soleil (ou None), hauteur des points"""
     if n not in _v:
-        E = read_exr("%s/%04d.exr" % (d, n)); p = "%s/couches/%04d.exr" % (d, n); _v[n] = (E["rgb"].astype(np.float32), read_exr(p)["rgb"].astype(np.float32) if os.path.exists(p) else None, E["pos"][..., 2].clip(-.2, 20).astype(np.float32))
+        q = "%s/%04d.exr" % (d, n); E = read_exr(q if n < 400 or os.path.exists(q) else "%s/0207.exr" % d); p = "%s/couches/%04d.exr" % (d, n); _v[n] = (E["rgb"].astype(np.float32), read_exr(p)["rgb"].astype(np.float32) if os.path.exists(p) else None, E["pos"][..., 2].clip(-.2, 20).astype(np.float32))
         if n > 400:                                                                                         # fenêtre des gestes posée sur la dernière vue, bord fondu
             F_, m = vue(207, d), fenetre(*E["rgb"].shape[:2]); _v[n] = tuple(None if a is None else a * (1 - (m if a.ndim == 2 else m[..., None])) + b * (m if a.ndim == 2 else m[..., None]) for a, b in zip(F_, _v[n]))
         for q in [q for q in _v if q != n and (q > 400 or abs(q - n) > 1) and not (n > 400 and q == 207)]: del _v[q]
@@ -45,8 +45,8 @@ def recadrer(im, k, f, haut=.18):
 
 def une(f, d, o):
     t0 = time.time(); k = CH[f]; f0 = min(q for q in CH if CH[q] == k); n = K.VUES[k]; a = min(1., (f - f0 + 1) / FONDU) if k else 1.
-    if k == len(K.PALIERS) - 1 and f >= K.GESTES:                                                                # la dernière vue avec les gestes ; à l'essai, s'il en manque, la plus proche avant
-        V = [q for q in range(K.VIVES + K.GESTES, K.VIVES + f + 1) if os.path.exists("%s/%04d.exr" % (d, q))]
+    if k == len(K.PALIERS) - 1 and f >= K.GESTES:                                                                # la dernière vue avec les gestes ; à l'essai, s'il en manque, la plus proche avant ; couche du ciel absente : celle de la vue 207
+        V = [q for q in range(K.VIVES + K.GESTES, K.VIVES + f + 1) if os.path.exists("%s/couches/%04d.exr" % (d, q))]
         if V: n = V[-1]
         if n != K.VIVES + f: print("ATTENTION : vue %d absente, remplacée par %d" % (K.VIVES + f, n), flush=True)
     P = [(k, n, a)] + ([(k - 1, K.VUES[k - 1], 1 - a)] if a < 1 else []); L = [(q, [recadrer(x, i, f) if x is not None else None for x in vue(m, d)]) for i, m, q in P]

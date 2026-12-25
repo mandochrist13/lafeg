@@ -156,7 +156,7 @@ def public(rgb, P, o):
     N = normales(P); vers = o - P; N = np.where((N * vers).sum(-1, keepdims=True) < 0, -N, N); s, c = np.sin(a), np.cos(a); haut = np.clip(.92 * N[..., 2] + .30 * (N[..., 0] * s + N[..., 1] * c), 0, 1) ** 1.6
     g = 1 - table * (1 - E_("TABLES", .32)) - (h < .69) * dans * (1 - E_("FACADES", .72)); rgb = rgb * g[..., None]
     m = (gens * dans).astype(np.float32); q = rgb.shape[1] / 1600; b = rgb + (m * E_("MASSE", .008) * (1 - rampe(rgb @ LUM, .003, .018)))[..., None] * np.array([.80, .86, 1.0], np.float32); w = rampe(C.RF - R, 5, 9); M = sum(cv2.GaussianBlur(b * m[..., None], (0, 0), t * q) / (cv2.GaussianBlur(m, (0, 0), t * q)[..., None] + .02) * v[..., None] for t, v in ((4, 1 - w), (8, w)))
-    rgb = rgb + ((b + (M - b) * E_("RONDEUR", .60)) * (part * E_("GENS", 1.9))[..., None] + (part * haut * E_("LISERE", .034))[..., None] * np.array([.70, .82, 1.0], np.float32)) * m[..., None]      # des corps pleins et arrondis : visages et vestes sombres ne creusent plus d'anneaux
+    rgb = rgb + ((b + (M - b) * E_("RONDEUR", .60)) * (part * E_("GENS", 1.6))[..., None] + (part * haut * E_("LISERE", .034))[..., None] * np.array([.70, .82, 1.0], np.float32) + (part * rampe(h, 1.03, 1.12) * E_("TETES", .014))[..., None] * np.array([1.0, .74, .60], np.float32)) * m[..., None]      # des corps pleins et arrondis : visages et vestes sombres ne creusent plus d'anneaux
     L = rgb @ LUM; porte = (R > C.RF - .45) & (np.abs(a + C.ALLEE) * R < 1.3) & (z > C.ZF - .1) & (z < C.ZF + 2.4); rgb = rgb * (1 - porte * rampe(L, .25, .9) * (1 - E_("PORTE", .36)))[..., None]
     e = (a + C.ALLEE) * R; n = np.exp(-((e - .05) / .42) ** 2) * np.exp(-np.maximum(C.RF - R, 0) / 1.9) * (h < .45) * (np.clip(N[..., 2], 0, 1) + .35 * np.clip(-(N[..., 0] * s + N[..., 1] * c), 0, 1)); return rgb + (n * E_("NAPPE", .75))[..., None] * np.array([1, .66, .36], np.float32)
 
@@ -174,9 +174,9 @@ def veine(x, u):
 
 def plein(P, a):
     """positions sûres : chaque point du contour, ou hors de l'orateur, prend celle du point plein le plus proche (sur le contour, la position calculée est un mélange et trouait les masques)"""
-    m = cv2.erode((a > .995).astype(np.uint8), np.ones((3, 3), np.uint8)); fins = (a > .995) & (m == 0) & (cv2.dilate(m, np.ones((5, 5), np.uint8)) == 0); m = (m > 0) | fins
+    m = a > .996
     if not m.any(): return P
-    _, lab = cv2.distanceTransformWithLabels((~m).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); j, i = np.nonzero(m); T = np.zeros((lab.max() + 1, 3), np.float32); T[lab[j, i]] = P[j, i]; return np.where(m[..., None], P, T[lab])
+    d, lab = cv2.distanceTransformWithLabels((~m).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); j, i = np.nonzero(m); T = np.zeros((lab.max() + 1, 3), np.float32); T[lab[j, i]] = P[j, i]; return np.where((m | ((d > 2.4) & (a > .02)))[..., None], P, T[lab])      # une tige plus fine qu'un pixel garde sa propre position
 
 
 def segment(P, a, b):
@@ -196,7 +196,7 @@ def reprises(Q, Ph, a, W, g):
     v = np.where(bord, 1.0, veine(x - PX, u)) ** E_("VEINE", 3.4); Lb = E_("BOIS", .046) * (np.maximum(L, 1e-4) / .22) ** .62 * v; B = Lb[..., None] * np.array([1.80, .84, .43], np.float32) / 1.015; Q = Q * (1 - m[..., None]) + B * a[..., None] * m[..., None]
     doc = loin & (h > .0025) & (h < .045) & (u > 0) & (u < .20) & (x > PX - .28) & (x < PX + .24); Q = Q * (1 - doc * .84)[..., None]
     # --- lampe de lecture
-    d, _ = segment(Ph, LT, LT + (LT - LV) / np.linalg.norm(LT - LV) * .05); k = (loin & (d < .055)) * rampe(L, .35, 1.6); Q = Q * (1 - k[..., None] * (1 - E_("LAMPE", .40) * np.array([1.0, .84, .62], np.float32)))
+    d, _ = segment(Ph, LT, LT + (LT - LV) / np.linalg.norm(LT - LV) * .05); k = (loin & (d < .055)) * rampe(L, .35, 1.6); Q = Q * (1 - k[..., None] * (1 - E_("LAMPE", .28) * np.array([1.0, .84, .62], np.float32)))
     # --- mousse des micros
     M = []
     for A, D in BONNETTES: d, _ = segment(Ph, A, D); m = (loin & (d < .0225)).astype(np.float32); M.append(m); Q = Q * (1 - m * (1 - E_("MOUSSE", .42) / (1 + 1.6 * np.maximum(L, 0))))[..., None]
@@ -277,5 +277,5 @@ def fini(E, cam, f, d):
         g *= 1 + E_("ECLAT_SIEN", .45) * math.exp(-((f - C.F_MICRO - 1.6) / 1.7) ** 2)
         x, y, z = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); q = W / 1600; X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); R = np.hypot(X - x, Y - y) / q; co = 1.6 * np.exp(-(R / 5.5) ** 2); L = .30 * np.exp(-(R / 17) ** 2) + .34 / (1 + (R / 34) ** 2) ** 1.5 + .075 / (1 + (R / 110) ** 2) ** 1.5; b, b2 = bonnette if Ho is not None else [np.zeros((H, W), np.float32)] * 2; bb = cv2.GaussianBlur(b, (0, 0), 1.0 * q); lis = np.clip((1 - cv2.GaussianBlur(b, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb * .9
         lui = cv2.GaussianBlur(((~loin) * a[..., 0]).astype(np.float32), (0, 0), 1.2 * q) if Ho is not None else 0 * b
-        rgb = rgb + ((L * (1 - .72 * bb) * (1 - .78 * lui) * (1 - .55 * cv2.GaussianBlur(b2, (0, 0), 1.0 * q)) + co * (1 - .55 * bb) + lis) * g * E_("SIEN", 1.55))[..., None] * np.array([1, .60, .19], np.float32)
+        rgb = rgb + ((L * (1 - .88 * bb) * (1 - .78 * lui) * (1 - .55 * cv2.GaussianBlur(b2, (0, 0), 1.0 * q)) + co * (1 - .85 * bb) + lis) * g * E_("SIEN", 1.55))[..., None] * np.array([1, .53, .11], np.float32)
     rgb = bloom(rgb, .12, (3, 10, 34, 110)); return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))

@@ -49,7 +49,7 @@ bande noire du bas : ne pas la couper. À recopier aussi dans la description de 
 |---|---|---|
 %s
 
-Le visage du président n'est jamais recréé en 3D. L'homme vu de dos (`p2`, `n9a`) est un personnage de synthèse générique.
+Le visage du président n'est jamais recréé en 3D. L'homme vu de dos (`p2`, `n9a`, `n9c`, `n10b`) est un personnage de synthèse générique.
 
 ## Décors, matières et objets
 

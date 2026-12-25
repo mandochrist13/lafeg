@@ -47,7 +47,7 @@ BLANC = blanc()
 def inox(nom, axe):
     """acier inoxydable brossé dans le sens de la longueur (axe : 0 = x, 2 = z)."""
     m = material(nom, (.43, .525, .62), .25, 1.); nt, N, L, p = tree(m); q = node(nt, "ShaderNodeNewGeometry").outputs["Position"]; e = [1., 1., 1.]; e[axe] = .012; f = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: tuple(e)}).outputs[0], 2600., 2.); n1 = bruit(nt, q, 40., 5.); b = node(nt, "ShaderNodeAttribute", attribute_name="bord").outputs["Fac"]
-    L.new(mixc(nt, b, (.43, .525, .62), (.74, .83, .92)), p.inputs["Base Color"]); L.new(math_(nt, "ADD", ramp(nt, f, .3, .7, .19, .25), ramp(nt, n1, .4, .8, 0., .06)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .55
+    e2 = [1., 1., 1.]; e2[axe] = .05; f2 = bruit(nt, node(nt, "ShaderNodeMapping", {0: q, 3: tuple(e2)}).outputs[0], 150., 3.); L.new(mixc(nt, b, mixc(nt, ramp(nt, f2, .34, .66, 0., 1.), (.30, .415, .52), (.43, .55, .66)), (.70, .82, .93)), p.inputs["Base Color"]); L.new(math_(nt, "ADD", ramp(nt, f, .3, .7, .15, .21), ramp(nt, f2, .32, .68, .02, .19)), p.inputs["Roughness"]); p.inputs["Anisotropic"].default_value = .55
     L.new(node(nt, "ShaderNodeCombineXYZ", {2-axe: 1.}).outputs[0], p.inputs["Tangent"]); L.new(node(nt, "ShaderNodeBump", {"Height": f, "Distance": .000005, "Strength": .4}).outputs[0], p.inputs["Normal"]); return m
 INOX, INOX_H = inox("inox_v", 2), inox("inox_h", 0); VIS = material("vis_inox", (.66, .70, .76), .22, 1.)
 
@@ -206,8 +206,8 @@ mp.inputs["Rotation"].default_value[0] = math.radians(-E_("BASCULE", 13.)); lp =
 bg = node(nt, "ShaderNodeBackground", {0: cl, 1: math_(nt, "ADD", math_(nt, "MULTIPLY", gl, E_("REFLET", 1.15)-E_("CIEL", .62)), E_("CIEL", .62))}); nt.links.new(bg.outputs[0], o_.inputs[0])
 def lueur():
     """éclat de soleil renvoyé par une vitre qui passe dans la rue : vu seulement en reflet."""
-    m = bpy.data.materials.new("eclat"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); u = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); d = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", u.outputs[0], .5)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .86, .62, 1), "Strength": math_(nt, "MULTIPLY", math_(nt, "POWER", ramp(nt, d, .0, .5, 1., 0.), 2.), E_("ECLAT", 14.))}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
-GL = mesh("eclat", [(-.42, 0, -1.6), (.42, 0, -1.6), (.42, 0, 2.6), (-.42, 0, 2.6)], [(0, 1, 2, 3)], lueur()); GL.visible_camera = GL.visible_diffuse = GL.visible_shadow = GL.visible_transmission = False
+    m = bpy.data.materials.new("eclat"); nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); u = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Generated"]}); d = math_(nt, "ABSOLUTE", math_(nt, "SUBTRACT", u.outputs[0], .5)); e = node(nt, "ShaderNodeEmission", {"Color": (1., .86, .62, 1), "Strength": math_(nt, "MULTIPLY", math_(nt, "POWER", ramp(nt, d, .0, .5, 1., 0.), 2.), E_("ECLAT", 9.))}); nt.links.new(e.outputs[0], o.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+GL = mesh("eclat", [(-.29, 0, -1.6), (.29, 0, -1.6), (.29, 0, 2.6), (-.29, 0, 2.6)], [(0, 1, 2, 3)], lueur()); GL.visible_camera = GL.visible_diffuse = GL.visible_shadow = GL.visible_transmission = False
 
 # ---------------------------------------------------------------- mouvement
 C = camera(lens=C6.LENS, fstop=C6.FSTOP)

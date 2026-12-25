@@ -10,11 +10,12 @@
 - `n9a_tete.py` : cheveux ras (fibres posées sur la peau à chaque image) et coutures du veston.
 - `n9a_commun.py` : mesures de la salle, places, calendrier, groupes, taille et force des bulles, logo, caméra. Lu par la scène, la finition et le son : **ne pas le modifier entre le rendu et la finition**.
 - `n9a_pupitre.py` : le pupitre (okoumé sombre, laiton, deux micros, lampe, document relié).
-- `n9a_fini.py` : allume les places, met au point, dessine les bulles, le logo, l'air, la poursuite et l'ombre de l'orateur, la poussière, puis pose l'orateur.
+- `n9a_fini.py` : relève le public et éteint les plateaux des tables (`public`), allume les places, met au point, dessine les bulles, le logo, l'air, la poursuite et l'ombre de l'orateur, la poussière ; reprend le bois du pupitre, la lampe, la mousse des micros, le col et la manche (`reprises`), puis pose l'orateur, son filet et sa lueur dorée.
 - `n9a_gens.py`, `n9a_gens.sh` : ont servi une fois à fabriquer `lib/n9a/g_00…15.npz` (seize personnes assises, sans visage). `n9a_vue.py`, `n9a_vue_fini.py` : contrôle du public. Inutiles au rendu.
 
 ## Réglages de finition (sans recalcul, par variable d'environnement)
 `FLOU` (23 : flou de la salle), `FLOU_LOGO` (6), `LOGO` (éclat du logo), `ECLAT` (force des bulles), `HALO`, `LUEUR` (lumière des anneaux sur la salle), `SIEN` (lueur dorée), `CERNE` (filet autour de lui), `FAISCEAU`, `EXPO`.
+Ajoutés le 25/12 à 16 h : `TABLES` (0,32 : part gardée des plateaux), `GENS` (1,6), `LISERE`, `MASSE` et `TETES` (haut des corps, vestes sombres, têtes), `RONDEUR` (masses arrondies), `PORTE` (0,36), `NAPPE` (lumière de la porte sur les marches), `BOIS` et `VEINE` (plateau du pupitre), `LAMPE` (0,28 : part gardée de la lampe de lecture), `MOUSSE`, `COL` (0,52), `MANCHE`, `ECLAT_SIEN` (pointe aux images 95 à 98).
 
 ## Rendu final
 La salle est immobile, sans objet proche, et toujours floue : une image sur quatre suffit (28 images), les autres sont recalées par la position de chaque point, pour la salle comme pour la lueur des anneaux. L'orateur et son pupitre bougent : ils sont calculés à toutes les images (107), jamais recalés. Une seule commande calcule les trois passes, puis la finition :
@@ -28,7 +29,7 @@ Vérification avant la finition : `ls final/n9a/homme | wc -l` doit donner 107, 
 ## Temps et mémoire (machine partagée, 1600x670, 12 échantillons)
 - orateur : 12 à 13 s par image quand la machine est peu chargée, 16 à 30 s sinon (six images mesurées) ; lueur des anneaux : 12 à 19 s ; salle : 20 à 27 s ;
 - total : 107 × 13 + 28 × 15 + 28 × 23 s ≈ 41 min de calcul, soit 23 s par image du film ; 60 à 80 min si la machine est très partagée ;
-- finition : 4 à 5 s par image ; mémoire de Blender : 2,1 Go.
+- finition : 5 à 7 s par image ; mémoire de Blender : 2,1 Go.
 
 ## Repères pour le son (seconde du plan)
 | seconde | image | événement |
@@ -51,13 +52,21 @@ Instant exact de chaque micro : `n9a_commun.P_["f"]` (image), `P_["a"]` (gauche/
 - Caméra relevée de 2 à 3 degrés et arrivée 14 cm plus bas, pour que le logo entre dans le cadre sans perdre l'orateur ; trajet et rythme inchangés.
 - Veston : coutures (dos, épaule, emmanchure), tête de manche, surpiqûre du col. Pupitre plus sombre.
 
+## Reprise après la critique (25/12, 16 h) : tout à la finition, aucun calcul changé
+Les images déjà calculées avec `n9a.py` (3 passes) restent valables.
+- Salle pleine dès la première image : plateaux des tables divisés par trois, épaules et têtes relevées place par place, fauteuils vides laissés sombres ; même flou.
+- Le sien domine : lampe de lecture baissée des deux tiers, lueur dorée plus large et plus forte, pointe aux images 95 à 98, mousse noire bordée d'or.
+- Pupitre : bois brun veiné (138/88/50 environ au lieu de 214/194/192), vernis éteint.
+- Col baissé de moitié, ombré, à plis légers ; manche bleu nuit à bord doux, sans taches au coude.
+- Filet doré : seulement du côté du micro (joue, cou, épaule droite), largeur variable.
+- Bulles : bord doux, cœur plus blanc pour les plus fortes, écart de force plus grand. Porte baissée, marches éclairées dessous.
+
 ## Points faibles connus
 - La fente du veston reste hors cadre : l'image s'arrête au milieu du dos.
-- Les bulles vertes, le logo et le filet doré autour de l'orateur sont posés à la finition, pas calculés par la lumière de la scène.
-- De près (images 1 à 20), le tombant du col du veston est un peu large ; les plis du dos sont très discrets.
-- La texture des cheveux grouille un peu d'une image à l'autre dans le calcul brut (écart 0,023 pour un contraste de 0,027) ; la finition moyenne chaque image avec ses voisines recalées et divise cet écart par deux (0,011). Vérifié sur les images 40 à 42 seulement : à regarder en vitesse réelle sur le rendu final. Pour la couper : `APAISE=0`.
-- Le dessus du pupitre garde un reflet clair sous la poursuite.
-- Public : à peine deviné, c'est voulu ; ses micro-mouvements sont des déformations d'image.
+- Les bulles vertes, le logo, la lueur et le filet dorés, le relief du public et la couleur du bois sont posés à la finition, pas calculés par la lumière de la scène.
+- La texture des cheveux grouille un peu d'une image à l'autre dans le calcul brut ; la finition la moyenne avec les images voisines recalées (écart divisé par deux). À regarder en vitesse réelle sur le rendu final. Pour la couper : `APAISE=0`.
+- La porte entrouverte reste une bande verticale claire, plus discrète.
+- Public : des masses arrondies, sans visage, c'est voulu ; ses micro-mouvements sont des déformations d'image.
 
 ## Éléments empruntés
 | élément | auteur | licence | adresse |

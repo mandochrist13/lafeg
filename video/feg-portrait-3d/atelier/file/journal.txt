@@ -3,3 +3,5 @@
 14:38:56 début 02_n1
 15:42:31 fin 02_n1 (fait, code 0, 3815 s)
 15:42:31 début 02b_n5_finition
+15:55:38 fin 02b_n5_finition (fait, code 0, 787 s)
+15:55:38 début 02c_n9c

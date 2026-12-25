@@ -23,8 +23,11 @@ for n in sorted(os.listdir(B + "plans")):                                       
     if sauf.search(n) and re.match(r"n\d", n) and n.endswith(".py") and any(re.search(r"\b%s\b" % re.escape(n[:-3]), s) for s in T.values()): N.append(n); print("gardé car appelé :", n)
 for n in N: ecrire("plans/" + n, propre(B + "plans/" + n, 1), n.endswith(".sh"))
 # --------------------------------------------------------------- outils et scripts communs
-for n in ("inventaire", "credits", "revue_film"): ecrire("tools/%s.py" % n, propre(B + "tools/%s.py" % n, 1))
-os.makedirs(D + "tools/flux", exist_ok=True); ecrire("tools/flux/construire.js", re.sub(re.escape(BR) + "/?", "", lire("flux/construire.js")))
+for n in ("inventaire", "revue_film"): ecrire("tools/%s.py" % n, propre(B + "tools/%s.py" % n, 1))
+ecrire("tools/credits.py", propre(B + "tools/credits_complet.py", 1)); ecrire("tools/credits_plans.json", lire("tools/credits_plans.json"))
+os.makedirs(D + "tools/flux", exist_ok=True); [ecrire("tools/flux/" + n, re.sub(re.escape(BR) + "/?", "", lire("flux/" + n)).replace("/home/user/lafeg", "le dépôt")) for n in ("construire.js", "reprendre.js", "retoucher.js", "revue_film.js")]
+os.makedirs(D + "rendus", exist_ok=True)                                         # les commandes exactes de chaque rendu final, dans l'ordre où elles ont été lancées
+for p in sorted(glob.glob(B + "file/fait/*.sh")): ecrire("rendus/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace(BR, "."), True)
 for n in ("place.sh", "film_livrer.sh", "file.sh", "preparer_complet.sh", "finir_complet.sh"):
     if os.path.exists(B + n): ecrire(n, lire(n).replace(BR + "/", "").replace(BR, "."), True)
 for n in ("film.py", "planche_film.py"): ecrire(n, propre(B + n, 0))
@@ -52,7 +55,7 @@ for a, b in (("out/README-complet.md", "README.md"), ("out/REVIEW-complet.md", "
     if a.endswith(".md"): ecrire(b, lire(a))
     else: shutil.copy2(B + a, D + b)
 py = B + "venv/bin/python"
-subprocess.run([py, B + "tools/inventaire.py", D + "elements.json"], check=True, stdout=subprocess.DEVNULL); subprocess.run([py, B + "tools/credits.py", D + "CREDITS.md"], check=True)
+subprocess.run([py, B + "tools/inventaire.py", D + "elements.json"], check=True, stdout=subprocess.DEVNULL); subprocess.run([py, B + "tools/credits_complet.py", D + "CREDITS.md"], check=True)
 # --------------------------------------------------------------- contrôles
 mauvais = []
 for r, _, F in os.walk(D):

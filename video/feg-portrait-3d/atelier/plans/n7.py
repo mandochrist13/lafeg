@@ -50,7 +50,7 @@ for k, x, y, a in K.ENGINS: pose(MOD[k], x, y, a)
 for i, (c, x, y, a, b) in enumerate(K.CONTENEURS): pose(G.conteneur(M, c, rs, 6.06, bool(b), "conteneur%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.BUSES): pose(G.buses(M, rs, ((5, 4, 3), (4, 3), (3, 2))[i], nom="buses%d" % i), x, y, a)
 for i, (x, y, a) in enumerate(K.FERS): pose(G.fers(M, rs, (3, 2, 2)[i], (12., 9., 12.)[i], nom="fers%d" % i), x, y, a)
-_f = pose(G.fers(M, np.random.default_rng(5), 2, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3
+_f = pose(G.fers(M, np.random.default_rng(5), 5, 12., nom="fers_c"), *K.FERS_CENTRE[:3]); _f.scale = (K.FERS_CENTRE[3],) * 3
 for i, (k, x, y, R, H) in enumerate(K.TAS): o = G.tas("tas%d" % i, R, H, M[k], rs); o.location = (x, y, 0); o.rotation_euler[2] = rs.random() * 6
 dit("chantier"); dit("foret, %d arbres" % T.foret(K.lisiere, x1=60.))
 
@@ -111,7 +111,7 @@ def couche_soleil(out):
     A = parse(); cd = os.path.join(out, "couches"); os.makedirs(cd, exist_ok=True); a, b = (int(q) for q in A.frames.split("-")) if A.frames else (0, 0); fr = [int(q) for q in A.still.split(",")] if A.still else list(range(a, b + 1, A.step)); spp = S.cycles.samples; S.cycles.samples = max(4, int(round(spp * .67))); fc.default_value = 0.; SOL_.hide_render = False
     for f in fr:
         p = os.path.join(cd, "%04d.exr" % f)
-        if (f < F_SOLEIL or (K.VUES[0] <= f < K.VIVES and K.camera(f)[2] > K.SOLEIL_DES)) or (os.path.exists(p) and not A.force and not A.still): continue
+        if (f < F_SOLEIL or (K.VUES[0] <= f < K.VIVES and K.camera(f)[2] > K.SOLEIL_DES)) or (os.path.exists(p) and not A.force and (not A.still or "SOLEIL_FAIT" in os.environ)): continue
         S.frame_set(f); S.render.filepath = p[:-4] + "_part"
         with turn(): t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
         os.replace(p[:-4] + "_part.exr", p); print("IMAGE n7 %d, couche du soleil : %.1f s de calcul" % (f, t2 - t1), flush=True)

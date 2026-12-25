@@ -51,9 +51,9 @@ def lire(vol, p):
     return ((g(X0, Y0, Z0)*(1-a)+g(X1, Y0, Z0)*a)*(1-b)+(g(X0, Y1, Z0)*(1-a)+g(X1, Y1, Z0)*a)*b)*(1-c)+((g(X0, Y0, Z1)*(1-a)+g(X1, Y0, Z1)*a)*(1-b)+(g(X0, Y1, Z1)*(1-a)+g(X1, Y1, Z1)*a)*b)*c
 def densite(P, f, V, W_):
     """nappe au sol plus dense près du cylindre ; l'eau l'alimente à partir de 1,55 s, elle monte et s'étale"""
-    t = K.seconde(f); yc = K.y_axe(f); g = float(pas(t, 1.45, 2.05)); g2 = float(pas(t, 2.40, 3.0)); x, y, z = P[..., 0], P[..., 1], np.maximum(P[..., 2], 0); lat = pas(x, -3.2, -.7)*(1-pas(x, 1.3, 2.3)); con = np.exp(-((y-yc+.25)/(.42+.5*g+.5*g2))**2)*pas(x, K.X0-1.6-.6*g, K.X0-.8)*(1-pas(x, K.X0+.9, K.X0+1.7))
-    H = .07+.07*con+g*(.05+.17*con)+g2*.60; A = (.10+.30*lat)*(1+.5*g)+con*(1.6+6.*g)+g2*2.4
-    q = (P-A_(.10, -.32*(.5+.5*g), .16)*t*A_(1, 1, 1))*A_(1/2.3, 1/2.3, 1/1.15)*64; d = lire(W_, q*.45+7.)-.5; q = q+d[..., None]*A_(9, 7, 6); n = lire(V, q)+.30*(lire(W_, q*2.6+11.)-.5); return A*np.exp(-(z/H)**1.25)*pas(n, .44, .80)
+    t = K.seconde(f); yc = K.y_axe(f); g = float(pas(t, 1.45, 2.05)); g2 = float(pas(t, 2.40, 3.0)); x, y, z = P[..., 0], P[..., 1], np.maximum(P[..., 2], 0); lat = pas(x, -3.2, -.7)*(1-pas(x, 1.3, 2.3)); con = np.exp(-((y-yc+.25)/(.30+.22*g+.7*g2))**2)*pas(x, K.X0-1.6-.6*g, K.X0-.8)*(1-pas(x, K.X0+.9, K.X0+1.7))
+    H = .07+.07*con+g*(.03+.13*con)+g2*.60; A = (.10+.30*lat)*(1+.5*g)+con*(1.8+9.*g)+g2*2.4
+    q = (P-A_(.10, -.32*(.5+.5*g), .16)*t*A_(1, 1, 1))*A_(1/2.3, 1/2.3, 1/1.15)*64; d = lire(W_, q*.45+7.)-.5; q = q+d[..., None]*A_(9, 7, 6); n = lire(V, q)+.30*(lire(W_, q*2.6+11.)-.5); return A*np.exp(-(z/H)**1.25)*pas(n, .50, .74)
 def vapeur(cam, f, h, w, pas_=58, loin=11.):
     """deux résultats : ce qui est devant la machine et ce qui est devant le fond → (T, L) chacun, en petit"""
     R, o = cam_rays(cam, h, w); o = o.astype(f4); V, W_ = noise3(3), noise3(8); Sm = cv2.GaussianBlur(cv2.erode(np.minimum(profondeur(R, o, f), 12.), np.ones((3, 3), np.uint8)), (0, 0), 7*w/400); Sg = np.where(R[..., 2] < -1e-3, -o[2]/np.minimum(R[..., 2], -1e-3), 1e6); jit = cv2.GaussianBlur(np.random.default_rng(700+f).random((h, w), f4), (0, 0), .01); s0, k = .16, math.log(loin/.16); T = [np.ones((h, w), f4) for _ in "ab"]; L = [np.zeros((h, w, 3), f4) for _ in "ab"]; rho_ = e_("VAP", .62); hp, wp = h//2, w//2; Rp = cv2.resize(R, (wp, hp), interpolation=cv2.INTER_AREA); Lu = None; am = A_(*K.ciel_nuit(.25))*e_("VAMB", .38)
@@ -63,7 +63,7 @@ def vapeur(cam, f, h, w, pas_=58, loin=11.):
             sp = s0*math.exp(k*(i+1.5)/pas_); Pp = o+Rp*sp; c = np.zeros((hp, wp, 3), f4)
             for p, col, I in LAMPES:
                 v = np.asarray(p, f4)-Pp; d2 = (v*v).sum(-1); mu = (Rp*v).sum(-1)/np.sqrt(d2); ph = np.minimum((1-.55**2)/np.power(1+.55**2-1.1*mu, 1.5), 3.4); vis = sum(eclaire(Pp+A_(*j), np.asarray(p, f4), f) for j in ((0, 0, 0), (-.16, .1, .12), (.16, -.1, .22)))/3; c += (I/d2*ph*vis/(4*math.pi))[..., None]*np.asarray(col, f4)
-            c += A_(*K.C_CLE)*(e_("VRAMPE", .42)*np.exp(-((Pp[..., 1]-K.y_axe(f)+1.0)/.9)**2)*np.exp(-np.abs(Pp[..., 0]-K.X0)/1.6))[..., None]; Lu = cv2.resize(cv2.GaussianBlur(c, (0, 0), 1.6*w/400), (w, h), interpolation=cv2.INTER_LINEAR)
+            c += A_(1., .95, .88)*(e_("VFIN", 1.3)*float(pas(K.seconde(f), 2.35, 3.))*np.exp(-np.maximum(Pp[..., 2], 0)/1.2)+e_("VRAMPE", .60)*(1+2.4*float(pas(K.seconde(f), 1.5, 2.2)))*np.exp(-np.maximum(Pp[..., 2], 0)/.55)*np.exp(-((Pp[..., 1]-K.y_axe(f)+.8)/.7)**2)*np.exp(-np.abs(Pp[..., 0]-K.X0)/1.6))[..., None]; Lu = cv2.resize(cv2.GaussianBlur(c, (0, 0), 1.6*w/400), (w, h), interpolation=cv2.INTER_LINEAR)
         om = np.exp(-1.3*d/rho_*.35)[..., None]                                               # cœur des volutes plus sombre
         for q, lim in ((0, Sm), (1, 1e6)): al = 1-np.exp(-d*ds*np.clip((lim-s)/ds+.5, 0, 1)); L[q] += (T[q]*al)[..., None]*(Lu*om+am); T[q] = T[q]*(1-al)
     g = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5*w/400); return [(g(t), g(l)) for t, l in zip(T, L)]

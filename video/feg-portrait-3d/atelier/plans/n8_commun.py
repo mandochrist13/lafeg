@@ -42,7 +42,7 @@ def _avance(f, _t={}):
         x = 0.0
         for i in range(0, 371): _t[i] = x; x += _vit(70+i/10+.05)/10
     g = max(0.0, (f-70)*10); i = min(369, int(g)); u = min(1.0, g-i); return (_t[i]*(1-u)+_t[i+1]*u)/_t[370] if f > 70 else (f-70)*_vit(70)/_t[370]
-CAM = {"a": dict(vise=(.012, -.006, .002), cap=34, el=17.5, D=.50, foc=85, n=(11.0, 11.0), gliss=.030, net=(.006, .012, .003), bascule=(11, 22)),
+CAM = {"a": dict(vise=(.012, -.006, .002), cap=34, el=17.5, D=.50, foc=85, n=(11.0, 16.0), gliss=.030, net=(.006, .012, .003), bascule=(11, 22)),
        "b": dict(vise=(.004, .000, .004), cap=322, el=16.0, D=.56, foc=85, n=(11.0, 18.0), gliss=.034, net=(.003, -.008, .009), bascule=(47, 56))}
 DETAIL = dict(c=(-0.5592, 0.4674), cap=108.0)                                 # vue C, petite maquette de détail au 1/200 : coin avant droit du socle, cap de lecture ; hors du champ de l'image 107
 # plaques de laiton gravées : centre (m de maquette), cap de lecture, lignes, longueur, largeur (m), inclinaison (degrés), hauteur du pied

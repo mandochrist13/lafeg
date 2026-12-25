@@ -146,6 +146,8 @@ for sg in (-1, 1):
     b_ = link(bpy.data.objects.new("rampe_b", None)); lie(b_, ROUL, (sg*.93, -.445, 1.442), (math.radians(-38), 0, 0)); lie(box("corps_d", (.36, .045, .06), (0, 0, 0), SOMBRE, .010, 3), b_)
     for i in range(6): lie(cyl("diode_r", .0165, .006, LUEUR, "y", 0, 16), b_, (-.135+i*.054, -.0245, 0))
     lie(box("bride", (.05, .14, .012), (0, 0, 0), SOMBRE, .003), ROUL, (sg*.93, -.385, 1.470)); SP = spot((sg*.93, -.50, 1.41), (sg*.45, -2.6, 0), E_("DIODE", 70), 110, ROUL)
+# ---- deux petits feux sous la lèvre, tournés vers l'acier : lumière rasante qui fait briller l'eau
+for x in (-.62, .40): lie(cyl("feu_acier", .028, .05, SOMBRE, "z", .004, 20), ROUL, (x, -.62, 1.385), (math.radians(-28), 0, 0)); spot((x, -.635, 1.345), (x+.06, -.56, .30), E_("WEAU", 13), 80, ROUL, (1, .91, .78), .022)
 # ---- rampe d'arrosage et racleur
 lie(tube("rampe", [(-1.03, -.43, 1.395), (-.3, -.43, 1.392), (.3, -.43, 1.396), (1.03, -.43, 1.395)], .016, ACIERB), ROUL)
 for x in (-1.0, -.34, .33, 1.0): lie(box("patte", (.035, .20, .008), (0, 0, 0), SOMBRE, .002), ROUL, (x, -.345, 1.412), (math.radians(4), 0, 0))
@@ -314,7 +316,7 @@ def mat_(name, pos, cible, n, l, pied, force, ouvert=.30):
 CIBLE = (-.6, .5, 0.); mat_("mat_cle", K.CLE, CIBLE, 4, .42, float(z_dr(np.array(K.CLE[0]), np.array(K.CLE[1]))), 90.); mat_("mat_loin", K.LOIN, (-1.5, 4., 0), 4, .62, 0., 60.)
 lampe("cle", K.CLE, CIBLE, E_("WCLE", 19000), 105, K.C_CLE, .30); lampe("loin", K.LOIN, (-1.5, 4., 0), E_("WLOIN", 24000), 75, K.C_LOIN, .45)
 for q in K.PHARES: lampe("phare_c", q+np.array([.08, -.2, 0]), (-1., 2., .4), E_("WPH", 1300), 60, K.C_PHARES, .10)
-FR = area(tuple(K.FROID), (K.X0, 2.3, 1.75), 1.1, E_("WFROID", 270), K.C_FROID, "froid", 46); FR.visible_camera = False
+FR = area(tuple(K.FROID), (K.X0, 2.3, 1.75), 1.1, E_("WFROID", 185), K.C_FROID, "froid", 46); FR.visible_camera = False
 C = camera(lens=K.FOCALE, fstop=K.OUVERTURE, clip=(.004, 2000))
 def animate(f):
     (x, y, z), pit, yaw = K.camera(f); d = K.tremble(f); a, b = math.radians(pit)+d[2], math.radians(yaw)+d[3]; o = Vector((x+d[0], y, z+d[1])); v = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), math.sin(a)))

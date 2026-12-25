@@ -75,11 +75,23 @@ def resine(nom, amp=.00010, ech=60.0, rug=.035, col=(.0035, .0090, .0130)):
     """résine sombre coulée, à peine ondulée."""
     m, nt, p = neuf(nom); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = ma(nt, "ADD", bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 2: (0, 0, .5), 3: (1, .42, 1)}).outputs[0], ech, 2.0, .45, .4), ma(nt, "MULTIPLY", bruit(nt, q, ech*3.7, 1.5, .5), .16)); p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rug; p.inputs["IOR"].default_value = 1.50; nt.links.new(relief(nt, b, amp), p.inputs["Normal"]); return m
 M = {}
+def flocage(m):
+    """pelouse : le fil du bois à peine visible sous un flocage ras, irrégulier."""
+    nt = m.node_tree; p = principled(m); c, no = p.inputs["Base Color"].links[0].from_socket, p.inputs["Normal"].links[0].from_socket; q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; g, n, t = bruit(nt, q, 900.0, 3.0, .7), bruit(nt, q, 2600.0, 2.0, .6), bruit(nt, q, 55.0, 3.0, .6)
+    c = mel(nt, .62, c, (.155, .168, .086)); c = mel(nt, 1.0, c, mel(nt, rampe(nt, g, .32, .68), (.74, .76, .74), (1.20, 1.18, 1.10)), "MULTIPLY"); c = mel(nt, 1.0, c, mel(nt, rampe(nt, t, .34, .66), (.86, .90, .92), (1.12, 1.08, .98)), "MULTIPLY")
+    nt.links.new(c, p.inputs["Base Color"]); nt.links.new(relief(nt, ma(nt, "ADD", ma(nt, "MULTIPLY", g, .6), ma(nt, "MULTIPLY", n, .4)), .00030, no), p.inputs["Normal"]); return m
+def tourne(P):
+    """vues A et B : chaque plaque de sol et chaque pelouse a son propre sens de fil, comme des pièces découpées dans des chutes."""
+    r = np.random.default_rng(58)
+    for d in P:
+        if d["m"] == "vert": d.update(m="pelouse", fil=r.uniform(0, math.pi))
+        elif d["m"] in ("sol0", "sol1", "sol2", "nu"): d["fil"] = math.radians(r.choice((0, 24, -31, 90, 63))+r.normal(0, 7))
+    return P
 def matieres():
     sol = lambda n, t: fil(n, "ash_veneer", .44, t, (.46, .16), tranche="plis", pore=.75, grain=1.3, feuille=.19); rue = lambda n: fil(n, "ash_veneer", .50, (.78, .82, .88), (.48, .16), tranche="plis", pore=.7)
     M.update(socle=rue("socle"), marche=rue("marche"), quai=rue("quai"), sol0=sol("sol0", (1.06, 1.30, 1.40)), sol1=sol("sol1", (1.14, 1.39, 1.50)), sol2=sol("sol2", (1.21, 1.48, 1.59)),
              nu=fil("nu", "ash_veneer", .60, (.92, 1.11, 1.20), (.46, .16), tranche="plis", pore=.7, feuille=.21), blanc=fil("blanc", "white_maple_veneer", .45, (1.08, 1.14, 1.28), (.50, .18), tranche="lame", grain=.8, pore=.15),
-             erable=fil("erable", "white_maple_veneer", .45, (1.0, 1.0, 1.02), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .86, .76), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), vert=fil("vert", "ash_veneer", .40, (.40, .60, .44), (.55, .2), tranche="lame", pore=.6),
+             erable=fil("erable", "white_maple_veneer", .45, (1.0, 1.0, 1.02), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .86, .76), (.36, .18), vernis=.10, tranche="lame", grain=.8, pore=.26), vert=fil("vert", "ash_veneer", .40, (.40, .60, .44), (.55, .2), tranche="lame", pore=.6), pelouse=flocage(fil("pelouse", "ash_veneer", .40, (.40, .60, .44), (.60, .2), tranche="lame", pore=.15, grain=.5)),
              resine=resine("resine", .00006, 90.0), resine2=resine("resine2", .00016, 170.0, .04, (.006, .022, .030)), laiton=laiton("laiton"), laiton2=brosse("laiton2"), socle1=fil("socle1", "ash_veneer", .44, (1.06, 1.30, 1.40), (.46, .16), tranche="gros", pore=.75, grain=1.3), socle2=fil("socle2", "ash_veneer", .44, (1.14, 1.39, 1.50), (.46, .16), tranche="gros", pore=.75, grain=1.3), uni=fil("uni", "white_maple_veneer", .30, (1.02, 1.02, 1.06), (.42, .18), uv=True, grain=.8, pore=.20), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, 1.0, 1.0), (.36, .18), uv=True, vernis=.10, tranche="lame", grain=.8, pore=.26),
              b0=fil("b0", "white_maple_veneer", .42, (.86, .84, .82), uv=True, pore=.35), b2=fil("b2", "ash_veneer", .42, (1.22, 1.40, 1.46), uv=True, pore=.7), b4=fil("b4", "white_maple_veneer", .42, (.70, .60, .50), uv=True, pore=.5), b1=bout("b1", (.58, .47, .33), (.40, .30, .19)), b3=bout("b3", (.50, .39, .27), (.33, .235, .145)), b5=bout("b5", (.44, .31, .20), (.29, .185, .11)))
 def lichen(nom, a, b):
@@ -241,7 +253,7 @@ def charge(v): return json.load(open(DON+"/%s.json" % v)), np.load(DON+"/%s.npz"
 matieres(); FOND = monde()
 # ================================================================ A
 def vue_a():
-    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a", lambda T: np.where(T[:, 4] == 0, .52, .34)); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
+    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in tourne(d["plaques"])]; blocs(z, o); arbres(z, o, "a", lambda T: np.where(T[:, 4] == 0, .52, .34)); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
     cartouche("a"); fenetre("a", (1.27, .80, .80), (0, 0, 0), 1.5, 1.1, 8.0); plafond("a", 2.2, 1.0); lampe("a", (-.15, .20, .40), (.006, -.002, 0), 18.0, ouv=40, doux=1.0); eclat("a", 15, .80, .20, -.05)
 PILES = (17.5, 35.5, 57.5, 90.0, 122.5)                                     # dix rangées, de part et d'autre du milieu ; culées à 158 m
 PORTEE = PILES[0]                                                          # demi-longueur de la travée du milieu (m réels)
@@ -257,7 +269,7 @@ def passerelle(u, A, o):
         t = bmo("tour", M["rail"], ("b", (0, sg*31.4, (H+4.4)/2), (4.4, 4.4, H+4.4), .14)); poseuv(t, 1.0); v = bmo("vitrage", M["laiton"], ("b", (0, sg*31.4, H+4.5), (4.9, 4.9, .35), .05), *[("t", (x, sg*13.2, 0), (x, sg*13.2, H-.7), .28, 8) for x in (-1.0, 1.0)]); n = 16; e = bmo("escalier", M["rail"], *[("b", (3.4+i*.95, sg*29.6, (H-.3)*(1-(i+.5)/n)), (1.0, 2.4, .42), 0) for i in range(n)]); poseuv(e, 1.0)
         for ob in (t, v, e): ob.data.transform(Matrix.Diagonal((K, K, K, 1))); ob.location = (c[0]*K+o[0], c[1]*K+o[1], .6*K); ob.rotation_euler[2] = a; link(ob)
 def vue_b():
-    o = C.SITE["b"]; d, z = charge("b"); z = {k: z[k] for k in z.files}; A = np.load(DON+"/b_axe.npz"); u, axe, ex = A["u"], np.c_[A["axe"], A["z"]], A["ex"]; [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "b"); palmiers(np.load(DON+"/b_palmiers.npy"), o)
+    o = C.SITE["b"]; d, z = charge("b"); z = {k: z[k] for k in z.files}; A = np.load(DON+"/b_axe.npz"); u, axe, ex = A["u"], np.c_[A["axe"], A["z"]], A["ex"]; [plaque(p, o) for p in tourne(d["plaques"])]; blocs(z, o); arbres(z, o, "b"); palmiers(np.load(DON+"/b_palmiers.npy"), o)
     au = lambda q: (q[..., 0]*ex[0]+q[..., 1]*ex[1]); haut = lambda q: q[..., 2] > 4; q = z["autos"]; z["autos"] = q[~(haut(q) & (np.abs(au(q)) < PORTEE+3))]; q = z["mats"]; z["mats"] = q[~(haut(q) & (np.abs(au(q)) < PORTEE+1))]; autos(z, o, "b"); lampadaires(z, o, "b"); q = z["marques"]; c_ = q.mean(1); z["marques"] = q[~(haut(c_) & (np.abs(au(c_)) < PORTEE+1.8))]; marques(z, o); sciure(o, (20, -40), 170, 1100, .6)
     r = d["rubans"][0]; P = np.array(r["p"]); s = au(P[:, :2]); w, e = r["w"]/2, r["e"]; at = lambda x: np.array([np.interp(x, s, P[:, i]) for i in range(3)])
     ouvrage(np.vstack([P[s < -PORTEE-.01], at(-PORTEE)]), r, o); ouvrage(np.vstack([at(PORTEE), P[s > PORTEE+.01]]), r, o); piece(at(0), at(PORTEE)-at(-PORTEE), r, o)      # la travée du milieu manque : c'est elle qu'on vient poser
@@ -371,6 +383,14 @@ def pierres(n, graine, mat, sub=4):
             q = Vector(p*e); v.co = q+mathutils.noise.noise_vector(q*5+Vector((i*7, 0, 0)))*.030+mathutils.noise.noise_vector(q*17+Vector((0, i*5, 0)))*.010
         me = bpy.data.meshes.new("granit"); bm.to_mesh(me); bm.free(); me.materials.append(mat); O.append(bpy.data.objects.new("granit", me))
     return O
+def granit():
+    """granit : mouchetures noires et blanches, ton propre à chaque bloc, quelques cassures brillantes, pied sombre et mouillé au contact de la résine."""
+    m = pbr("granit", "rock_surface", 1.3, "Object", 1.3, tint=(1.6, 1.64, 1.68), blend=.3); nt = m.node_tree; p = principled(m); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; al = nd(nt, "ShaderNodeObjectInfo").outputs["Random"]; geo = nd(nt, "ShaderNodeNewGeometry"); c = p.inputs["Base Color"].links[0].from_socket
+    c = mel(nt, 1.0, c, mel(nt, rampe(nt, bruit(nt, q, 9.0, 2.0, .6), .36, .64), (.80, .80, .82), (1.24, 1.21, 1.16)), "MULTIPLY"); n1, n2 = bruit(nt, q, 27.0, 1.5, .6), bruit(nt, nd(nt, "ShaderNodeVectorMath", {0: q, 1: (3.1, 7.7, 5.3)}, operation="ADD").outputs[0], 31.0, 1.5, .6)
+    c = mel(nt, ma(nt, "MULTIPLY", rampe(nt, n1, .56, .62), .78), c, (.018, .018, .021)); c = mel(nt, ma(nt, "MULTIPLY", rampe(nt, n2, .57, .63), .70), c, (.50, .48, .45)); c = nd(nt, "ShaderNodeHueSaturation", {"Value": rampe(nt, al, 0, 1, .74, 1.22), "Color": c}).outputs[0]
+    f = nd(nt, "ShaderNodeVectorMath", {0: nd(nt, "ShaderNodeVectorMath", {0: geo.outputs["True Normal"], 1: (2.3, 2.3, 2.3)}, operation="MULTIPLY").outputs[0], 1: nd(nt, "ShaderNodeCombineXYZ", {0: ma(nt, "MULTIPLY", al, 17.0)}).outputs[0]}, operation="ADD").outputs[0]; k = rampe(nt, bruit(nt, f, 1.0, 0.0), .50, .60); ru = ma(nt, "SUBTRACT", .74, ma(nt, "MULTIPLY", k, .40)); z = nd(nt, "ShaderNodeSeparateXYZ", {0: geo.outputs["Position"]}).outputs[2]
+    eau = rampe(nt, ma(nt, "ADD", ma(nt, "MULTIPLY", z, 200.0), ma(nt, "MULTIPLY", ma(nt, "SUBTRACT", bruit(nt, q, 5.0, 2.0), .5), .5)), 2.45, 2.95, 1.0, 0.0); c = mel(nt, 1.0, c, mel(nt, eau, (1, 1, 1), (.26, .27, .29)), "MULTIPLY"); ru = ma(nt, "SUBTRACT", ru, ma(nt, "MULTIPLY", eau, ma(nt, "SUBTRACT", ru, .22)))
+    nt.links.new(c, p.inputs["Base Color"]); nt.links.new(ru, p.inputs["Roughness"]); return m
 def patine(mat, t):
     """la même matière, teinte par t."""
     m = mat.copy(); nt = m.node_tree; p = principled(m); l = p.inputs["Base Color"].links[0]; c = mel(nt, 1.0, l.from_socket, t, "MULTIPLY"); nt.links.new(c, p.inputs["Base Color"]); return m
@@ -385,7 +405,7 @@ def rivage(o):
     pl(ruban(.15, .42), 4.45, 4.86, "blanc", .04); pl(ruban(.42, 3.45), 4.45, 4.62, "blanc", .02); pl(ruban(3.45, 3.56), 4.45, 4.72, "laiton", .01); pl(ruban(3.6, 8.4), 4.45, 4.66, "vert", .03); pl([(x, riv(x)+8.6) for x in xs]+[(24.9, 19.9), (-24.9, 19.9)], 4.45, 4.58, "erable2", .02)
     J = [[(x-.03, riv(x)+.45, 4.632), (x+.03, riv(x)+.45, 4.632), (x+.03, riv(x)+3.42, 4.632), (x-.03, riv(x)+3.42, 4.632)] for x in np.arange(-24, 25, 1.5)]+[[(x-.05, 15.1, 4.592), (x+.05, 15.1, 4.592), (x+.05, 19.6, 4.592), (x-.05, 19.6, 4.592)] for x in np.arange(-22, 25, 2.7)]; ps(quads("joints", np.array(J), M["brulure"]))
     xe = 12.2; ye = float(riv(xe)); ps(bmo("contremarches", M["b4"], *[("b", (xe, ye+.25-.42*i, (4.52-.34*i+1.9)/2), (3.4, .43, 4.52-.34*i-1.9), .008) for i in range(7)]), True); ps(bmo("escalier", M["uni"], *[("b", (xe, ye+.20-.42*i, 4.565-.34*i), (3.4, .56, .11), .022) for i in range(7)], *[("b", (xe+a*1.85, ye-1.2, 3.1), (.28, 3.2, 2.4), .03) for a in (-1, 1)]), True); pl([(xe-3.4, ye-4.4), (xe+3.6, ye-4.2), (xe+3.0, ye-1.4), (xe-2.8, ye-1.2)], 2.2, 2.36, "erable2", .05)
-    pm = pbr("granit", "rock_surface", 1.3, "Object", 1.3, tint=(1.6, 1.64, 1.68), blend=.3); g = pierres(9, 5, pm); P, Z = [], []
+    pm = granit(); g = pierres(9, 5, pm); P, Z = [], []
     for ligne, (dy, z, t) in enumerate(((-3.7, 2.35, 1.35), (-2.75, 2.75, 1.7), (-1.85, 3.25, 1.8), (-1.0, 3.8, 1.75), (-.25, 4.25, 1.35))):
         for x in np.arange(-24.3, 24.6, t*.92):
             x += r.normal(0, .16)+ligne*.4; y = float(riv(x))+dy+r.normal(0, .16)
@@ -396,8 +416,14 @@ def rivage(o):
     n0 = len(bpy.context.scene.collection.objects); palmiers(PA, (0, 0)); [setattr(ob, "matrix_world", W @ Matrix.Scale(5.0, 4)) for ob in list(bpy.context.scene.collection.objects)[n0:]]
     for x in (-16, -8, 2.8, 8.2, 18.2): y = float(riv(x))+3.05; ps(bmo("banc", M["rail"], ("b", (x, y, 5.06), (1.9, .46, .09), .015), ("b", (x, y+.24, 5.36), (1.9, .07, .42), .015)), True); ps(bmo("pieds", M["laiton"], *[("b", (x+a, y, 4.82), (.08, .40, .42), .01) for a in (-.7, .7)]))
     x, y = 14.6, float(riv(14.6))+6.0; ps(bmo("jeu", M["laiton"], *[("t", (x+a, y+b, 4.6), (x+a, y, 7.0), .055, 8) for a in (-1.5, 1.5) for b in (-.8, .8)], ("t", (x-1.6, y, 7.0), (x+1.6, y, 7.0), .055, 8), *[("t", (x+a, y, 7.0), (x+a, y-.1, 5.25), .022, 5) for a in (-.95, -.45, .45, .95)])); ps(bmo("sieges", M["b4"], *[("b", (x+a, y-.1, 5.22), (.6, .26, .06), .01) for a in (-.7, .7)]), True)
-    for i, x in enumerate(np.arange(-20.65, 24, 2.7)):
-        if r.random() < .62: a = bmo("voiture", M["b4"] if i % 3 else M["laiton"], ("b", (0, 0, .58), (4.2, 1.74, .72), .16), ("b", (-.15, 0, 1.17), (2.35, 1.52, .56), .15, .74), *[("t", (u_, -.90, .33), (u_, .90, .33), .33, 14) for u_ in (-1.3, 1.35)]); poseuv(a, .2); a.matrix_world = S_ @ Matrix.Translation((x, 17.4+r.normal(0, .15), 4.58)) @ Matrix.Rotation(math.pi/2+r.normal(0, .03), 4, "Z"); link(a)
+    # quatre voitures dans le champ, jamais deux pareilles : (place, recul, cap, longueur, hauteur, pavillon : longueur et place, bois)
+    verre = material("vitrage", (.010, .012, .015), .10); pneu = material("pneu", (.020, .018, .016), .6)
+    for x, y, cap, lg, ht, lp, dp, bois in ((22.55, 17.5, 94, 4.25, 1.44, 2.30, -.20, M["b0"]), (17.45, 16.7, 4, 4.55, 1.40, 2.45, -.25, M["b4"]), (11.95, 17.2, 84, 3.70, 1.56, 2.35, -.35, M["laiton"]), (8.75, 17.6, 91, 4.70, 1.82, 3.10, -.55, M["b0"])):
+        q = S_ @ Matrix.Translation((x, y, 4.58)) @ Matrix.Rotation(math.radians(cap), 4, "Z"); hc = .84; hv = ht-hc-.07; ro = [-lg*.31, lg*.32]; lt = lp*.80
+        a = bmo("caisse", bois, ("b", (0, 0, .43), (lg, 1.76, .42), .12), ("b", (0, 0, .70), (lg*.97, 1.70, .30), .11, .93), ("b", (dp, 0, ht-.05), (lt, 1.34, .10), .045), ("b", (dp-.05, 0, hc+hv/2), (.10, 1.555, hv), 0, .80)); poseuv(a, .2)
+        b = bmo("vitres", verre, ("b", (dp, 0, hc+hv/2), (lp, 1.54, hv+.02), .03, .80), *[("b", (sg*(lg/2-.01), 0, .38), (.06, 1.34, .13), .02) for sg in (-1, 1)])
+        c = bmo("roues", pneu, *[("t", (u_, sg*.72, .33), (u_, sg*.90, .33), .33, 28) for u_ in ro for sg in (-1, 1)]); e = bmo("moyeux", M["laiton"], *[("t", (u_, sg*.89, .33), (u_, sg*.92, .33), .17, 20) for u_ in ro for sg in (-1, 1)], *[("s", (sg*(lg/2-.03), v_, .63), .10, .8) for sg in (-1, 1) for v_ in (-.62, .62)])
+        for ob in (a, b, c, e): ob.matrix_world = q; link(ob)
 def vue_c():
     a_ = math.radians(C.P4_CAP); o = C.SITE["c"]; d, z = charge("c"); P = json.load(open(DON+"/c_plus.json")); M0 = dict(M); M.update({k: patine(M[k], (.70, .58, .46)) for k in ("sol0", "sol1", "sol2", "quai", "marche", "b0", "b1", "b2", "b3", "b4", "b5", "erable")}); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "c", lambda T: np.where(np.hypot(T[:, 0]+790, T[:, 1]-470) < 700, .45, .8)); autos(z, o, "c"); lampadaires(z, o, "c"); [ossature(c, o) for c in P["chantiers"]]; [grue(g, o) for g in np.load(LIB+"/p4_donnees/semis.npz")["grues"]]; n0 = len(bpy.context.scene.collection.objects); palmiers(np.load(DON+"/c_palmiers.npy"), o); [setattr(ob, "visible_glossy", False) for ob in list(bpy.context.scene.collection.objects)[n0:]]; pirogue(*C.PIROGUE, o)
     mesh("mer", [tuple(Vector(C.P4_P0[:2]+(0,))+Vector((math.sin(a_), math.cos(a_), 0))*x+Vector((math.cos(a_), -math.sin(a_), 0))*y) for x, y in ((-1.5, -4), (-1.5, 4), (2.735, 4), (2.735, -4))], [(0, 1, 2, 3)], resine_mer(o)).location = (*o, 0)

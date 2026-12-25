@@ -69,3 +69,4 @@ Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont
 - `habit()` dans `n9c_fini.py` : lui, de dos, redevient l'homme de n9a (cheveux ras gris foncé, nuque brune, col moins blanc, bas de veste, pantalon et chaussures distincts).
 - `bois()` : fil, pores et micro-rayures du bois autour de la page de titre (images 1 à 34), calculés dans le repère de la table.
 - Mer : éclats éteints et vagues adoucies de moitié pendant la bascule, retour entre les images 57 et 64 ; ciel moins bleu pour aller vers n10b ; obturateur 0,42 pendant la traversée puis 0,27.
+- Côte : vue de 300 m au lieu de 430 (`n9c_cote.py`, variables LARGE, HAUT, LIGNE), sur la nouvelle image 4 de n10b ; forêt et plage plus hautes dans la porte, pour que l'échelle saute moins à la coupe ; plus aucun trou entre la cime et le rivage.

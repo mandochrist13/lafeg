@@ -28,7 +28,7 @@ def voile(X, Y, t):
 
 def expo(f):
     """le diaphragme : ouvert sous les nuages, il se referme un peu après le passage du soleil"""
-    t = (f - 1) / K.IPS; return E_("EXPO0", 1.62) + (E_("EXPO1", .86) - E_("EXPO0", 1.62)) * float(sstep((t - 2.64) / E_("FERME", 1.7)))
+    t = (f - 1) / K.IPS; return E_("EXPO0", 1.62) + (E_("EXPO1", .98) - E_("EXPO0", 1.62)) * float(sstep((t - 2.64) / E_("FERME", 1.7)))
 
 
 def flou_zoom(r, f):
@@ -48,7 +48,7 @@ def assembler(ciel, soleil, X, Y, Z, f, flou=True):
     if flou: r = flou_zoom(r, f)
     k = .034 * (1 - .5 * s); r = r * (1 - k) + k * (np.array([.30, .34, .40], np.float32) * (1 - s) + np.array([1.0, .72, .46], np.float32) * s)                             # air : voile gris sous les nuages, poussière dorée ensuite
     r = bloom(r, .04); r = aberration(vignette(r, .30), .3)
-    y = np.maximum(r @ LUM, 1e-4) * 2 ** expo(f); q = np.clip((np.log2(y) - np.log2(.18)) / 3.0 + .5, 0, 1)[..., None]; froid, chaud = np.array([.70, .98, 1.55], np.float32), np.array([1.05, 1., .90], np.float32); neutre = np.array([.97, 1., 1.05], np.float32)
+    y = np.maximum(r @ LUM, 1e-4) * 2 ** expo(f); q = np.clip((np.log2(y) - np.log2(.18)) / 3.0 + .5, 0, 1)[..., None]; froid, chaud = np.array([.60, .97, 1.80], np.float32), np.array([1.07, 1., .85], np.float32); neutre = np.array([.97, 1., 1.05], np.float32)
     g = (1 - q) * froid + q * chaud; r = r * (neutre * (1 - s) + g * s)
     im = to_display(r, "AgX - Medium High Contrast", exposure=expo(f)); g = (im @ LUM)[..., None]; return (g + (im - g) * (1.32 * (1 - s) + E_("SAT", 1.02) * s)).clip(0, 1)
 

@@ -91,7 +91,7 @@ pose(M, "fx", room(pan(fade(filt(son("objet-verre-bois_pret_1"), 200, 7000), .00
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .8), 40, 700), T("p3", 67), -17, .79 / .8)
 pose(M, "fx", room(pan(filt(pitch(son("metal-tintement-pierre_pret_1"), .62), 500, 6500), .25), 2.2, .55, 4200), T("p3", 106), -15, .05 / .62)
 # ---------------------------------------------------------------- n2 la montre : elle bat, s'arrête, repart à l'envers, se fige sur 1959
-K = commun("n2", T_ARRET=1.30, T_ENVERS=1.45, T_CLIC=3.85); ar, env, clic = N2 + K["T_ARRET"], N2 + K["T_ENVERS"], N2 + K["T_CLIC"]
+K = commun("n2", ARRET=1.20, RETOUR=1.36, CLIC=3.765); ar, env, clic = N2 + K["ARRET"], N2 + K["RETOUR"], N2 + K["CLIC"]
 tic = son("montre-tictac", repli="lampe-disjoncteur"); at = attaque(tic); un = fade(tic[int(max(0, at - .004) * SR):int((at + .12) * SR)], .001, .05)
 t = N2 + .15
 while t < ar - .05: pose(M, "fx", room(filt(un, 300, 9000), .5, .12, 5000), t, -14, .004); t += .25
@@ -103,9 +103,9 @@ pose(M, "fx", room(filt(son("montre-couvercle", repli="porte-serrure_pret_1"), 1
 pose(M, "fx", room(filt(pitch(son("metal-plaque-lourde_pret_4"), .60), 60, 1400), 2.2, .5, 1600), clic, -8, .05 / .60)
 for i, t in enumerate(commun("n2", T_REPART=(100 / 24, 108 / 24))["T_REPART"]): pose(M, "fx", room(filt(un, 300, 9000), .7, .16, 5200), N2 + t, 1 + 2 * i, .004)      # elle repart, dans le bon sens
 # ---------------------------------------------------------------- n3 le camion sur la piste
-K = commun("n3", T_DEPART=.25, T_GAZ=4.48); dep, L3 = K["T_DEPART"], N4 - N3
+K = commun("n3", DEPART=4.0, PASSAGE=41.0, T_GAZ=4.48); dep, vit, L3 = (K["DEPART"] - 1) / 24 + .04, (K["PASSAGE"] - 1) / 24, N4 - N3
 cam = son("camion-moteur-proche", repli="camion-moteur" if os.path.exists(AU + "/camion-moteur") else "camion-cote"); x = filt(seg(cam, N3 - .12, N4 + .12, .10, .12), 45, 6000)
-M.put("amb", suit(x, [(0, -14), (.12 + dep, -9), (dep + .6, -3), (2.0, -7), (4.8, -8), (5.9, -6)]), N3 - .12, 0)      # le moteur s'entend trois images avant la coupe, puis il monte quand la roue part
+M.put("amb", suit(x, [(0, -14), (.12 + dep, -9), (dep + .7, -3), (vit + .06, -2.5), (vit + .20, -10), (vit + .60, -6), (4.8, -8), (5.9, -6)]), N3 - .12, 0)      # le moteur s'entend trois images avant la coupe, puis il monte quand la roue part
 M.put("amb", suit(filt(seg(son("piste-pneus-gravier"), N3 + dep - .05, N4 + .08, .25, .08), 120, 7500), [(0, -14), (.8, -4), (1.6, -6), (4.0, -10)]), N3 + dep - .05, 0)
 M.put("amb", suit(filt(seg(son("camion-cahots-ferraille", repli="chaine-lourde_pret_1"), N3 + dep, N4 + .05, .2, .05), 180, 7000), [(0, -20), (2.4, -10), (5.4, -9)]), N3 + dep, 0)
 M.put("amb", filt(seg(son("foret-aube-atwea", 6), N3, N4, .2, .1), 500, 6000), N3, -9)
@@ -123,6 +123,7 @@ M.put("amb", suit(filt(seg(son("fleuve", repli="eau-port"), N5 + 1.2, N6 + .04, 
 M.put("amb", suit(filt(seg(son("oiseaux-fleuve", repli="foret-tutu"), N5 + .2, N6 + .04, .5, .04), 400, 9000), [(0, -8), (2.5, 0), (4.9, 1)]), N5 + .2, 0)
 # ---------------------------------------------------------------- n6 huit plaques, puis la neuvième : clac sur les demi-temps
 K = commun("n6", IMPACTS=[1.596, 1.915, 2.234, 2.553, 2.872, 3.191, 3.511, 3.830], IMPACT_ENTETE=4.468)
+if len(K["IMPACTS"]) > 8: K = dict(K, IMPACT_ENTETE=K["IMPACTS"][8], IMPACTS=K["IMPACTS"][:8])
 M.put("amb", filt(seg(son("bureau-calme", 8), N6, N7 + .02, .05, .02), 60, 3000), N6, 1); M.put("amb", filt(seg(son("foret-tutu", 5), N6, N7 + .02, .1, .02), 500, 5000), N6, -12)
 pl = [son("metal-plaque-lourde_pret_%d" % i, repli="metal-plaque-lourde") for i in (1, 2, 3, 4)]; ap_ = [attaque(x) for x in pl]
 for i, t in enumerate(K["IMPACTS"]):
@@ -190,11 +191,12 @@ if QN == "n10":
     dr = son("drapeau", repli="papier-pliage"); M.put("fx", suit(filt(seg(dr, N10 + .5, P5 + .12, .8, .12), 70, 6500), [(0, -22), (1.6, -12), (3.6, -10), (4.0, -3), (5.8, -4)]), N10 + .5, 0)
     dc = son("drapeau-coup", repli="papier-pliage"); pose(M, "fx", room(filt(dc, 45, 7000), 1.6, .18, 3200), ra + .12, -3, attaque(dc)); pose(M, "fx", filt(pitch(son("souffle-grave-6"), .85), 26, 900), ra + .15, -8, .881 / .85)
 else:                                                                        # n10b : on sort par la porte ; le vent, la forêt, puis l'océan qui prend toute la place quand les trois bandes se rangent
-    K = commun("n10b", T_BANDES=4.59); tb = K["T_BANDES"]
-    M.put("amb", suit(filt(seg(son("vent-altitude", 2, repli="vent-atacama"), N10, P5 + .10, .02, .10), 60, 4500), [(0, 0), (.5, -5), (2.0, -4), (3.6, -7), (6.4, -11)]), N10, 0)
-    M.put("amb", suit(filt(seg(son("foret-bobiri", 20), N10 + .15, P5 + .05, .3, .05), 350, 8000), [(0, -12), (.8, -6), (3.0, -11), (6, -13)]), N10 + .15, 0)
-    M.put("amb", suit(filt(seg(son("mer-nuit", 9), N10 + .3, P5 + .08, .8, .08), 70, 7500), [(0, -10), (1.6, 0), (tb - .3, 7), (6.1, 9)]), N10 + .3, 0)
-    M.put("amb", suit(filt(seg(son("oiseaux-fleuve", 4, repli="foret-tutu"), N10 + 1.0, P5 + .02, .5, .05), 600, 9000), [(0, -16), (3.4, -9), (5.3, -10)]), N10 + 1.0, 0)
+    K = commun("n10b", T_BANDES=4.59); tb = K["T_BANDES"]; VAGUE = 1.9                                                  # une vague entière de l'enregistrement monte de 2,1 à 2,9 s
+    M.put("amb", suit(filt(seg(son("vent-altitude", 2, repli="vent-atacama"), N10, P5 + .10, .02, .10), 60, 4500), [(0, -13), (.42, -11), (.58, -2), (2.0, 1), (3.5, -7), (4.1, -11), (6.4, -13)]), N10, 0)
+    M.put("amb", suit(filt(seg(son("foret-bobiri", 20), N10 + .15, P5 + .05, .3, .05), 350, 8000), [(0, -19), (.30, -17), (.45, -6), (1.6, -7), (3.0, -11), (6, -13)]), N10 + .15, 0)
+    M.put("amb", suit(filt(seg(son("mer-nuit", 9), N10, P5 + .08, .05, .08), 70, 7500), [(0, -19), (.42, -17), (.60, -8), (1.9, -1), (tb, 6), (6.1, 7)]), N10, 0)
+    VAG = son("mer-nuit"); M.put("amb", suit(fade(filt(VAG[int(VAGUE * SR):int((VAGUE + 2.6) * SR)], 90, 9000), .5, .5), [(0, -8), (.7, 4), (2.4, 0)]), N10 + 4.9 - .55, 0)      # la vague qui se brise au bord, à gauche
+    M.put("amb", suit(filt(seg(son("oiseaux-fleuve", 4, repli="foret-tutu"), N10 + 1.0, P5 + .02, .5, .05), 600, 9000), [(0, -22), (3.1, -16), (3.6, -8), (5.2, -9)]), N10 + 1.0, 0)
     pose(M, "fx", filt(pitch(son("souffle-grave-6"), .85), 26, 900), N10 + tb + .05, -8, .881 / .85)
 pose(M, "fx", pan(filt(son("souffle-grave-6"), 40, 3200), np.linspace(-.6, .9, len(son("souffle-grave-6")))), P5 - .03, -13, .881)
 # ---------------------------------------------------------------- p5 le nom : un déclic par lettre, le courant qui monte, le dernier A seul, puis le logo
