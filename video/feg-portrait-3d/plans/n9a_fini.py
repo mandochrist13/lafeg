@@ -40,7 +40,8 @@ def lire(d, nom, f):
 
 def passe_anneaux(E, d, f, cam):
     """lumière des anneaux, tous allumés ; pour une image sautée, recalée depuis ses deux voisines comme la salle"""
-    if "suite" not in E: A = lire(d, "anneaux", f); return None if A is None else A["rgb"].astype(np.float32)
+    T = E["rgb"].shape[:2]; taille = lambda A: A if A.shape[:2] == T else cv2.resize(A, (T[1], T[0]), interpolation=cv2.INTER_LINEAR)      # cette passe est calculée en demi-définition au réglage final
+    if "suite" not in E: A = lire(d, "anneaux", f); return None if A is None else taille(A["rgb"].astype(np.float32))
     have = sorted(int(x[:4]) for x in os.listdir(d + "/anneaux") if x[4:] == ".exr" and x[:4].isdigit()); cams = _it.setdefault("cams", json.load(open(d + "/cams.json")))
     def item(k):
         if k < 0 or k >= len(have): return None
@@ -54,8 +55,8 @@ def passe_anneaux(E, d, f, cam):
             for q in [q for q in _ac if abs(q - k) > 2]: del _ac[q]
         return _ac[k]
     a = max([k for k, x in enumerate(have) if x <= f], default=0); b = min([k for k, x in enumerate(have) if x >= f], default=len(have) - 1)
-    if a == b: return acc(a)["rgba"][..., :3]
-    X, Y = acc(a), acc(b); h, w = X["rgba"].shape[:2]; return np.maximum(RP.middle(X, Y, cam, h, w, (f - have[a]) / (have[b] - have[a]))["rgba"][..., :3], 0)
+    if a == b: return taille(acc(a)["rgba"][..., :3])
+    X, Y = acc(a), acc(b); h, w = X["rgba"].shape[:2]; return taille(np.maximum(RP.middle(X, Y, cam, h, w, (f - have[a]) / (have[b] - have[a]))["rgba"][..., :3], 0).astype(np.float32))
 
 
 # ------------------------------------------------------------------ anneaux
@@ -76,7 +77,7 @@ def anneaux(shape, cam, f, dist, foc):
         if vu <= .02: continue
         r0 = .0118 / d[k] * cam["fx"] * W; r = math.hypot(float(cercle(d[k], foc, W)) / 2, r0); n = int(math.ceil(r + 2)); X, Y = np.meshgrid(np.arange(int(x[k]) - n, int(x[k]) + n + 2), np.arange(int(y[k]) - n, int(y[k]) + n + 2)); g = np.hypot(X - x[k], Y - y[k]); m = np.clip(r + .5 - g, 0, 1)
         if r > 3: dx, dy = (W / 2 - x[k]) / (W / 2), (H / 2 - y[k]) / (W / 2); m = m * np.clip(1.18 * r + .5 - np.hypot(X - x[k] - dx * r * .55, Y - y[k] - dy * r * .55), 0, 1)
-        m = m * (.80 + .34 * np.clip(g / r, 0, 1) ** 4); E = E_("ECLAT", 1.0) * 150 * vu * (8 / d[k]) ** 1.7 * q * q / max(float(np.clip(r + .5 - g, 0, 1).sum()), 1e-6); E = e[k] * E / (1 + E / 5.0); ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); out[Y[ok], X[ok]] += (m[ok] * E)[:, None] * (AMBRE * (.94 + .12 * C.P_["alea"][k, 2]))
+        m = m * (.80 + .34 * np.clip(g / r, 0, 1) ** 4); E = E_("ECLAT", 2.2) * 150 * vu * (8 / d[k]) ** 1.7 * q * q / max(float(np.clip(r + .5 - g, 0, 1).sum()), 1e-6); E = e[k] * E / (1 + E / 5.0); ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); out[Y[ok], X[ok]] += (m[ok] * E)[:, None] * (AMBRE * (.94 + .12 * C.P_["alea"][k, 2]))
     return out
 
 
@@ -86,6 +87,18 @@ def halo(G, W):
     for r, a in ((4, .30), (11, .26), (30, .20), (85, .16)):
         s = max(1, int(r * q // 3)); b = cv2.GaussianBlur(cv2.resize(G, (G.shape[1] // s, G.shape[0] // s), interpolation=cv2.INTER_AREA), (0, 0), max(.6, r * q / s), borderType=cv2.BORDER_REPLICATE); out += a * cv2.resize(b, (G.shape[1], G.shape[0]), interpolation=cv2.INTER_LINEAR)
     return out * np.array([1, .80, .62], np.float32)
+
+
+def vie(rgb, cam, f, dist, foc):
+    """le public respire : chaque tête, chaque buste glisse d'un ou deux centimètres, à son rythme ; quelques-uns se redressent quand leur micro s'allume"""
+    H, W = rgb.shape[:2]; Q = C.P_; k = np.flatnonzero(~Q["vide"]); al = Q["alea"][k]; R = C.rayon(Q["rang"][k]) + C.TETE_R; T = C.monde(R, Q["a"][k], C.gradin(Q["rang"][k]) + 1.13); x, y, z = RP.project(T.astype(np.float32), cam, H, W); t = f / 24; e = C.allume(f, Q["f"][k])
+    dx = (.012 * np.sin(t * (1.1 + 1.3 * al[:, 0]) + 6.28 * al[:, 1]) + .008 * np.sin(t * (2.6 + 1.9 * al[:, 2]) + 6.28 * al[:, 3])) / z * cam["fx"] * W; dy = (-.010 * np.clip(e, 0, 1) * (al[:, 5] > .4) + .006 * np.sin(t * (1.5 + al[:, 4]) + 6.28 * al[:, 5])) / z * cam["fx"] * W; r = .21 / z * cam["fx"] * W; s = 4; h, w = H // s, W // s; F = np.zeros((h, w, 2), np.float32); S = np.full((h, w), .35, np.float32)
+    ok = (x > -80) & (x < W + 80) & (y > -80) & (y < H + 80)
+    for X, Y, a, b, q in zip(x[ok] / s, y[ok] / s, dx[ok], dy[ok], np.maximum(r[ok] / s, .8)):
+        n = int(math.ceil(2.4 * q)); x0, x1, y0, y1 = max(0, int(X) - n), min(w, int(X) + n + 1), max(0, int(Y) - n), min(h, int(Y) + n + 1)
+        if x1 <= x0 or y1 <= y0: continue
+        g = np.exp(-(((np.arange(x0, x1) - X) / q) ** 2)[None] - (((np.arange(y0, y1) - Y) / (1.5 * q)) ** 2)[:, None]).astype(np.float32); F[y0:y1, x0:x1] += g[..., None] * np.array([a, b], np.float32); S[y0:y1, x0:x1] += g
+    F /= np.maximum(S, 1)[..., None]; F = cv2.resize(F, (W, H), interpolation=cv2.INTER_LINEAR); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); return cv2.remap(rgb, X - F[..., 0], Y - F[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 # ------------------------------------------------------------------ air et poursuite
@@ -111,6 +124,16 @@ def poursuite(cam, dist, f, d, n=64, sc=4):
     L = L * ph; ld = np.log1p(D); L = joint_blur(L[..., None], ld, 4, .25); return cv2.resize(cv2.GaussianBlur(L, (0, 0), 1.0), (W, H), interpolation=cv2.INTER_CUBIC)
 
 
+def poussieres(shape, cam, f, dist, foc, n=420):
+    """grains de poussière qui dérivent dans le cône, entre l'orateur et le milieu de la salle : visibles seulement dans la lumière, en petites bulles pâles"""
+    H, W = shape; q = W / 1600; g = np.random.default_rng(77); t = L0 - .4 - 9.5 * g.random(n) ** .8; u = np.cross(AX, (0, 0, 1)); u /= np.linalg.norm(u); v = np.cross(u, AX); r, a = 1.25 * np.sqrt(g.random(n)), math.tau * g.random(n); P = A0 + t[:, None] * AX + (r * np.cos(a))[:, None] * u + (r * np.sin(a))[:, None] * v; s = f / 24; h1, h2, h3 = math.tau * g.random((3, n))
+    P = P + np.stack([.030 * s + .05 * np.sin(s * .7 + h1), -.022 * s + .04 * np.sin(s * .5 + h2), .016 * s + .04 * np.sin(s * .8 + h3)], 1) * (.5 + g.random(n))[:, None]; V = P - A0; t = V @ AX; rho = np.sqrt(np.maximum((V * V).sum(1) - t * t, 0)); k = doux((1 - rho / ((t + 1.9) * DEMI)) / .55) * (.25 + g.random(n) ** 3 * 1.6); x, y, z = RP.project(P.astype(np.float32), cam, H, W); G = np.zeros((H, W, 3), np.float32)
+    for i in np.flatnonzero((k > .02) & (z > .9) & (x > 0) & (x < W - 1) & (y > 0) & (y < H - 1)):
+        if dist[int(y[i]), int(x[i])] < z[i]: continue
+        R = min(math.hypot(float(cercle(z[i], foc, W)) / 2, 1.1 * q), 15 * q); m = int(math.ceil(R + 1.5)); X, Y = np.meshgrid(np.arange(int(x[i]) - m, int(x[i]) + m + 2), np.arange(int(y[i]) - m, int(y[i]) + m + 2)); c = np.clip(R + .5 - np.hypot(X - x[i], Y - y[i]), 0, 1); ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); G[Y[ok], X[ok]] += (c[ok] * min(k[i] * 20 * q * q / z[i] ** 2 / max(c.sum(), 1), .10))[:, None] * np.array([1, .84, .62], np.float32)
+    return G * E_("POUSSIERE", 1.0)
+
+
 def eclat(shape, cam, dist, foc):
     """la lentille du projecteur, vue de face : un disque chaud et sa diffusion dans l'objectif"""
     H, W = shape; q = W / 1600; x, y, z = (float(v[0]) for v in RP.project(A0[None], cam, H, W)); G = np.zeros((H, W, 3), np.float32)
@@ -124,15 +147,15 @@ def eclat(shape, cam, dist, foc):
 
 def fini(E, cam, f, d):
     rgb, P = E["rgb"].astype(np.float32), E["pos"].astype(np.float32); H, W = rgb.shape[:2]; M = np.asarray(cam["matrix"], np.float32); o = M[:3, 3]; dist = np.linalg.norm(P - o, axis=-1).astype(np.float32); prof = np.maximum(-((P - o) @ M[:3, :3])[..., 2], 1.0); foc = C.chemin(f)[2]
-    A = passe_anneaux(E, d, f, cam)
+    rgb = rgb * E_("SALLE", 1.0); A = passe_anneaux(E, d, f, cam)
     if A is not None: rgb = rgb + A * (allumage(P, f) * E_("LUEUR", 1.0))[..., None] * np.array([1, .88, .80], np.float32)
-    rgb = flou(rgb, cercle(prof, foc, W)); G = anneaux((H, W), cam, f, dist, foc); rgb = rgb + G * .85 + halo(G, W) * E_("HALO", 1.0)
+    rgb = flou(vie(rgb, cam, f, dist, foc), cercle(prof, foc, W)); G = anneaux((H, W), cam, f, dist, foc); rgb = rgb + G * .85 + halo(G, W) * E_("HALO", 1.0)
     k = 1 - np.exp(-prof * .0125); rgb = rgb * (1 - k[..., None]) + k[..., None] * np.array([.024, .040, .080], np.float32) * E_("AIR", 1.0)
-    F = poursuite(cam, dist, f, d) * E_("FAISCEAU", 1.0) * .020; F = F[..., None] if F.ndim == 2 else F; rgb = rgb + F * np.array([1, .80, .56], np.float32)
-    rgb = rgb + eclat((H, W), cam, dist, foc); Ho = lire(d, "homme", f)
+    F = poursuite(cam, dist, f, d) * E_("FAISCEAU", 1.0) * .014; F = F[..., None] if F.ndim == 2 else F; rgb = rgb + F * np.array([1, .77, .50], np.float32)
+    rgb = rgb + eclat((H, W), cam, dist, foc) + poussieres((H, W), cam, f, dist, foc); Ho = lire(d, "homme", f)
     if Ho is not None:
         a = np.clip(Ho["alpha"], 0, 1)[..., None]; q = np.concatenate([Ho["rgb"], a], -1).astype(np.float32); Ph = Ho["pos"] / np.maximum(a, 1e-3); loin = (Ph[..., 1] > .28) & (a[..., 0] > .02); zp, zh = max(.5, float(-((np.array([.25, .6, 1.4]) - o) @ M[:3, :3])[2])), max(.5, float(-((np.array([.03, .03, 1.6]) - o) @ M[:3, :3])[2]))
         for m, z in ((loin, zp), (~loin, zh)):                                # le pupitre et ses micros, puis l'homme devant
             c = float(cercle(z, foc, W)); x = q * m[..., None]; x = cv2.filter2D(x, -1, disque(c), borderType=cv2.BORDER_REPLICATE) if c > 1.05 else x; rgb = rgb * (1 - x[..., 3:]) + x[..., :3]
-        rgb = rgb + F * .16 * a * np.array([1, .80, .56], np.float32)
+        rgb = rgb + F * .16 * a * np.array([1, .77, .50], np.float32)
     rgb = bloom(rgb, .12, (3, 10, 34, 110)); return to_display(aberration(vignette(rgb, .25), .5), exposure=E_("EXPO", 1.0))

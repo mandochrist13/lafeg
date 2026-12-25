@@ -86,7 +86,7 @@ for p in K.PONTS if PAYS else (): pont(*p)
 # ---------------------------------------------------------------- feuillages
 def feuille(name, c1, c2, glow=.42, attr=False):
     """feuille mince, translucide ; teinte entre c1 et c2 selon l'arbre (hasard de l'instance) et la touffe"""
-    m = material(name, c1, .52, Specular_IOR_Level=.32); N, L = noeuds(m); p = principled(m); p.inputs["Thin Wall"].default_value = True; p.inputs["Subsurface Weight"].default_value = glow
+    m = material(name, c1, .60, Specular_IOR_Level=.20); N, L = noeuds(m); p = principled(m); p.inputs["Thin Wall"].default_value = True; p.inputs["Subsurface Weight"].default_value = glow
     if attr: a = N.new("ShaderNodeAttribute"); a.attribute_name = "teinte"; L.new(a.outputs["Color"], p.inputs["Base Color"]); return m
     oi, g, x, a, b = (N.new(k) for k in ("ShaderNodeObjectInfo", "ShaderNodeNewGeometry", "ShaderNodeMix", "ShaderNodeMath", "ShaderNodeMath")); x.data_type = "RGBA"; a.operation = "MULTIPLY"; a.inputs[1].default_value = .70; b.operation = "MULTIPLY_ADD"; b.inputs[1].default_value = .30
     L.new(oi.outputs["Random"], a.inputs[0]); L.new(g.outputs["Random Per Island"], b.inputs[0]); L.new(a.outputs[0], b.inputs[2]); L.new(b.outputs[0], x.inputs[0]); x.inputs[6].default_value = (*c1, 1); x.inputs[7].default_value = (*c2, 1); L.new(x.outputs[2], p.inputs["Base Color"]); return m
@@ -141,7 +141,7 @@ rng = np.random.default_rng(77)
 def crete():
     """points le long de la trajectoire : s (m) depuis le départ, u (m) vers la droite ; hauteur des cimes comptée depuis l'appareil"""
     s, u = np.meshgrid(np.arange(18, 240, 10.2), np.arange(-270, 271, 10.2)); s, u = (q.ravel()+rng.normal(0, 3.0, q.size) for q in (s, u)); ok = (np.abs(u) < 26+(s+30)*.72) & (s < 233-.0005*u*u+9*np.sin(u*.05)); s, u = s[ok], u[ok]
-    on = np.sin(s*.043+1.3)*np.cos(u*.031+.4)+.55*np.sin(s*.021-u*.047+2.1); h = 18.5-4.6*on-7.0*np.clip((np.abs(u-8)-26)/70, 0, 1.2)+9*np.clip((s-196)/36, 0, 1)**1.3+rng.normal(0, 1.9, len(s)); return s, u, h
+    on = np.sin(s*.043+1.3)*np.cos(u*.031+.4)+.55*np.sin(s*.021-u*.047+2.1); h = 12.5-4.4*on-7.5*np.clip((np.abs(u-6)-20)/50, 0, 1.25)+13*np.clip((s-176)/56, 0, 1)**1.2+rng.normal(0, 1.9, len(s)); return s, u, h
 def cimes():
     s_, u_, h_ = crete(); base = K.DEBUT+K.AV*s_[:, None]+K.DR*u_[:, None]; haut_ = lambda x: K.camera(1+(LAST-1)*np.interp(x, [K.avance(f) for f in range(1, LAST+1)], np.linspace(0, 1, LAST)))[0][2]; zc = np.array([haut_(x) for x in s_])
     NP = [arbre("n%d" % i, R, H, n, .155, VERT[g], p, l, v, b, 7) for i, (R, H, n, g, p, l, v, b) in enumerate([(7.6, 25, 105000, 0, .95, (12, 17), .05, BOIS), (9.4, 29, 125000, 1, .80, (16, 22), .07, CLAIR), (6.2, 23, 80000, 2, 1.10, (10, 14), .02, BOIS), (8.4, 27, 110000, 3, .90, (13, 19), .08, BOIS), (7.4, 25, 90000, 5, .85, (12, 16), .16, CLAIR)])]
@@ -149,8 +149,8 @@ def cimes():
     GE = [arbre("g%d" % i, R, H, 150000, .165, VERT[g], .50, (17, 24), .20, CLAIR, 8) for i, (R, H, g) in enumerate([(12.5, 40, 1), (10.8, 44, 0)])]; PN = [palmier("pn%d" % i, H, 26, 3, (4.6, 6.4)) for i, H in enumerate((24, 28))]
     for nom, objs, L_ in (("emergents", GE, EM), ("palmes", PN, PQ)): L_ = np.array(L_, float); b_ = K.DEBUT+K.AV*L_[:, :1]+K.DR*L_[:, 1:2]; zz = np.array([haut_(x) for x in L_[:, 0]]); scatter(nom, objs, np.c_[b_[:, :2], zz-L_[:, 2]-L_[:, 4]], None, None, L_[:, 3].astype(int))
     return len(s_)
-EM = [(66, -30, 3.0, 0, 40), (104, 26, 1.0, 1, 44), (150, -50, 3.0, 1, 44), (92, 78, -1.0, 0, 40), (182, 44, 8.0, 0, 40), (128, -98, -3.0, 0, 40), (214, -26, 13.0, 1, 44), (232, 62, 12.0, 0, 40)]      # émergents : s, u, cime sous l'appareil, modèle, hauteur
-PQ = [(58, 13, 11.0, 0, 26), (84, -12, 12.0, 1, 30), (118, -30, 7.0, 0, 26), (126, 10, 12.0, 1, 30), (142, 52, 5.0, 0, 26), (172, -10, 14.0, 0, 26), (206, 22, 15.0, 1, 30)]
+EM = [(62, -29, -1.5, 0, 40), (98, 27, -3.0, 1, 44), (146, -40, -2.0, 1, 44), (104, 74, -7.0, 0, 40), (176, 40, 3.0, 0, 40), (128, -92, -9.0, 0, 40), (204, -24, 8.0, 1, 44), (226, 58, 9.0, 0, 40)]      # émergents : s, u, cime sous l'appareil, modèle, hauteur
+PQ = [(56, 12, 7.0, 0, 26), (82, -11, 7.5, 1, 30), (116, -27, 2.0, 0, 26), (124, 9, 7.0, 1, 30), (140, 46, 0.0, 0, 26), (168, -9, 9.0, 0, 26), (196, 18, 11.0, 1, 30)]
 if CRETE: NB += cimes()
 # ---------------------------------------------------------------- lumière et caméra
 w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; N.clear(); e_, bg, o_ = (N.new(x) for x in ("ShaderNodeTexEnvironment", "ShaderNodeBackground", "ShaderNodeOutputWorld")); e_.image = bpy.data.images.load(D+"/ciel.hdr"); tc, mp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value[2] = math.radians(K.CIEL_ROT); L.new(tc.outputs["Generated"], mp.inputs[0]); L.new(mp.outputs[0], e_.inputs[0]); L.new(e_.outputs[0], bg.inputs[0]); L.new(bg.outputs[0], o_.inputs[0]); bg.inputs[1].default_value = 1.0
@@ -169,7 +169,7 @@ def before(out):
     """carte d'ombre de la crête (rayons dans la brume), puis, en épreuve, la couche des cimes des images demandées"""
     if not CRETE: return
     montrer(True, False); p = out+"/soleil"; m = K.DEBUT+K.AV*120
-    if not os.path.exists(p+".exr") or os.environ.get("SOLEIL"): sun_map(Vector(K.SUN), Vector((m[0], m[1], 335.0)), 215, p, 1500)
+    if not os.path.exists(p+".exr") or os.path.getmtime(p+".exr") < max(os.path.getmtime(ICI+"/"+x) for x in ("n5.py", "n5_commun.py")): sun_map(Vector(K.SUN), Vector((m[0], m[1], 335.0)), 215, p, 1500)
     if PASSE == "crete": return
     A = parse(); fr = [int(x) for x in A.still.split(",")] if A.still else list(range(*(int(x)+i for i, x in enumerate(A.frames.split("-"))), A.step)); os.makedirs(out+"/crete", exist_ok=True); r = S.render
     for f in fr:

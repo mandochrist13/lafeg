@@ -3,6 +3,7 @@
   tambour.png  (un tambour déroulé : 3,2 mm x circonférence ; chiffres 0 à 9) R : peinture ivoire ; V : creux de la gravure ; B : usure
   verre.png    (54 x 54 mm) R : voile et doigts ; V : poussières et fibres ; B : micro-rayures
   flinque.png  (15 x 15 mm) guillochage de la platine
+  usure.png    (48 x 48 mm, raccordable) R : patine à grandes taches ; V : rayures et petits chocs ; B : grain fin
 Police des chiffres : Gloock (Duong Tran, licence OFL). Traces : Fingerprints002 et Scratches005 (ambientCG, CC0). Aucune marque, aucun autre texte que I à XII et 0 à 9."""
 import os, sys, math
 import numpy as np, cv2
@@ -18,7 +19,7 @@ def bruit(n, s, graine, octaves=4):
     for k in range(octaves):
         q = max(4, int(n/(s/2**k))); a += w*cv2.resize(r.normal(size=(q, q)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC); w *= .5
     return (a-a.mean())/a.std()
-def ecrire(nom, c): cv2.imwrite(os.path.join(D, nom), (np.clip(np.stack(c[::-1], -1) if isinstance(c, (list, tuple)) else c, 0, 1)*255+.5).astype(np.uint8)); print("texture", nom, flush=True)
+def ecrire(nom, c, bits=8): q = 2**bits-1; cv2.imwrite(os.path.join(D, nom), (np.clip(np.stack(c[::-1], -1) if isinstance(c, (list, tuple)) else c, 0, 1)*q+.5).astype(np.uint8 if bits == 8 else np.uint16)); print("texture", nom, flush=True)
 
 
 # ---------------------------------------------------------------- cadran
@@ -63,17 +64,17 @@ def cadran(n=8192, L=52.0):
         for _ in range(int(lon/.35)): da = .86*da+r.normal(0, .035); a += da; x += .35*math.cos(a); y += .35*math.sin(a); p.append((x, y))
         q = (np.array([[m/2+u*km, m/2-v*km] for u, v in p])*16).round().astype(np.int32); t = np.zeros((m, m), np.uint8); cv2.polylines(t, [q], False, 255, max(1, int(round(e*km))), cv2.LINE_AA, 4); t = t.astype(np.float32)/255; np.maximum(fe, t*f, out=fe); return p
     for a0, da, lon, f in ((2.62, .15, 15, .9), (3.55, -.25, 11, .8), (5.4, .3, 19, .7), (.35, -.1, 13, .75), (1.25, .35, 9, .6), (4.45, .05, 7, .7)):
-        x, y = 25.6*math.sin(a0), 25.6*math.cos(a0); p = cheveu(x, y, math.atan2(-y, -x)+da, lon, .016, f)
-        for _ in range(2): u, v = p[int(r.integers(len(p)//4, len(p)-2))]; cheveu(u, v, r.uniform(0, 2*math.pi), r.uniform(2, 6), .012, f*.7)
-    for a0, lon in ((.6, 9), (2.3, 7), (3.7, 12), (5.6, 6)): cheveu(7.5*math.cos(a0), FY+7.5*math.sin(a0), a0+r.normal(0, .2), lon, .014, .75)
+        x, y = 25.6*math.sin(a0), 25.6*math.cos(a0); p = cheveu(x, y, math.atan2(-y, -x)+da, lon, .027, f)
+        for _ in range(2): u, v = p[int(r.integers(len(p)//4, len(p)-2))]; cheveu(u, v, r.uniform(0, 2*math.pi), r.uniform(2, 6), .020, f*.75)
+    for a0, lon in ((.6, 9), (2.3, 7), (3.7, 12), (5.6, 6)): cheveu(7.5*math.cos(a0), FY+7.5*math.sin(a0), a0+r.normal(0, .2), lon, .026, .9)
     pts = r.uniform(-26, 26, (2600, 2)); lab = np.zeros((m//2, m//2), np.int32); sub = cv2.Subdiv2D((0, 0, m//2, m//2))
     for u, v in pts: sub.insert((float(np.clip((u/L+.5)*m/2, 1, m//2-2)), float(np.clip((v/L+.5)*m/2, 1, m//2-2))))
     res = np.zeros((m, m), np.uint8)
     for c in sub.getVoronoiFacetList([])[0]: cv2.polylines(res, [(np.asarray(c)*2*16).round().astype(np.int32)], True, 255, 1, cv2.LINE_AA, 4)
     dx, dy = bruit(m, 60, 31)*3, bruit(m, 60, 32)*3; yy, xx = np.mgrid[0:m, 0:m].astype(np.float32); res = cv2.remap(res.astype(np.float32)/255, xx+dx, yy+dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    zone = np.clip((bruit(m, 900, 33, 3)-.35)*.9, 0, 1); fe = np.maximum(fe, res*zone*.34); fe = cv2.resize(fe, (n, n), interpolation=cv2.INTER_CUBIC)
+    zone = np.clip((bruit(m, 900, 33, 3)-.35)*.9, 0, 1); fe = np.maximum(fe, res*zone*.50); fe = cv2.resize(fe, (n, n), interpolation=cv2.INTER_CUBIC)
     # salissures : bord et pourtour de la fenêtre, points d'oxyde, voile
-    X, Y = (xx/m-.5)*L, (.5-yy/m)*L; rr = np.hypot(X, Y); rf = np.hypot(X, Y-FY); s = .55*np.clip((rr-23.6)/2.2, 0, 1)**1.6+.75*np.exp(-np.clip(rf-RO, 0, 9)/.55)*(rf > RI)+.25*np.exp(-np.clip(rr-2.4, 0, 9)/.9); s *= np.clip(.75+.35*bruit(m, 220, 41), .1, 1.4); s += .10*np.clip(bruit(m, 700, 42, 3), 0, 2)
+    X, Y = (xx/m-.5)*L, (.5-yy/m)*L; rr = np.hypot(X, Y); rf = np.hypot(X, Y-FY); s = .55*np.clip((rr-23.6)/2.2, 0, 1)**1.6+.80*np.exp(-np.clip(rf-RO+.05, 0, 9)/.80)*(rf > RI)+.25*np.exp(-np.clip(rr-2.4, 0, 9)/.9); s *= np.clip(.75+.35*bruit(m, 220, 41), .1, 1.4); s += .15*np.clip(bruit(m, 700, 42, 3), 0, 2)
     pt = np.zeros((m, m), np.float32)
     for _ in range(170): cv2.circle(pt, (int(r.integers(m)), int(r.integers(m))), int(r.choice([1, 1, 1, 2, 2, 3])), float(r.uniform(.35, 1)), -1, cv2.LINE_AA)
     s = np.clip(s+.8*g(pt, .7), 0, 1); ecrire("cadran.png", [enc, np.clip(fe, 0, 1), cv2.resize(s, (n, n), interpolation=cv2.INTER_LINEAR)])
@@ -110,11 +111,33 @@ def verre(n=2048):
     ecrire("verre.png", [np.clip(.75*do+.55*es, 0, 1), po, ra])
 
 
+# ---------------------------------------------------------------- usure des métaux et de l'émail
+def usure(n=2048, L=48.0):
+    """patine, rayures et grain, raccordables bord à bord : une seule lecture d'image remplace plusieurs bruits calculés"""
+    f = np.hypot(*np.meshgrid(np.fft.fftfreq(n)*n, np.fft.rfftfreq(n)*n, indexing="ij")); f[0, 0] = 1; r = np.random.default_rng(31)
+    def spectre(f0, f1, p): F = np.fft.rfft2(r.normal(size=(n, n)))*np.where(f < f0, 0, f**-p)*np.exp(-(f/f1)**2); q = np.fft.irfft2(F, s=(n, n)); return .5+.17*(q-q.mean())/q.std()
+    pat, grain = spectre(2, 400, 1.55), spectre(18, 900, 1.15); m = 2; im = np.zeros((n*m, n*m), np.float32); k = n*m/L
+    def trait(x, y, a, lg, w, v, courbe):
+        t = np.linspace(-.5, .5, 14); X = x+np.cos(a)*t*lg-np.sin(a)*courbe*(t*t-.25)*lg; Y = y+np.sin(a)*t*lg+np.cos(a)*courbe*(t*t-.25)*lg; Q = np.zeros_like(im[:1, :1])
+        for dx in (-L, 0, L):
+            for dy in (-L, 0, L):
+                P = np.stack([X+dx, Y+dy], -1)*k
+                if P.max(0).min() < 0 or P.min(0).max() > n*m: continue
+                if (P[:, 0].max() < 0) or (P[:, 1].max() < 0) or (P[:, 0].min() > n*m) or (P[:, 1].min() > n*m): continue
+                x0, y0 = np.maximum(np.floor(P.min(0)-4).astype(int), 0); x1, y1 = np.minimum(np.ceil(P.max(0)+4).astype(int), n*m)
+                if x1 <= x0 or y1 <= y0: continue
+                c = np.zeros((y1-y0, x1-x0), np.uint8); cv2.polylines(c, [np.round((P-[x0, y0])*16).astype(np.int32)], False, 255, max(1, int(round(w*k))), cv2.LINE_AA, 4); np.maximum(im[y0:y1, x0:x1], c*(v/255), out=im[y0:y1, x0:x1])
+    for i in range(2600): a = r.choice([.35, 1.2, 2.5])+r.normal(0, .35) if r.random() < .6 else r.uniform(0, math.pi); trait(*r.uniform(0, L, 2), a, r.lognormal(1.0, .7), .012, r.uniform(.08, .42)**1.3, r.normal(0, .12))
+    for i in range(70): trait(*r.uniform(0, L, 2), r.uniform(0, math.pi), r.lognormal(.9, .6), r.uniform(.024, .05), r.uniform(.5, 1.0), r.normal(0, .15))
+    for i in range(260): x, y = r.uniform(.2, L-.2, 2)*k; q = r.lognormal(-3.3, .55)*k; cv2.ellipse(im, (int(x), int(y)), (max(1, int(q)), max(1, int(q*r.uniform(.5, 1)))), r.uniform(0, 180), 0, 360, float(r.uniform(.35, 1)), -1, cv2.LINE_AA)
+    ray = cv2.resize(cv2.GaussianBlur(im, (0, 0), .9), (n, n), interpolation=cv2.INTER_AREA); ecrire("usure.png", (pat, ray, grain), 16)
+
+
 # ---------------------------------------------------------------- platine guillochée : rayons ondulés croisant des vagues concentriques, sous un émail bleu translucide
 def flinque(n=2048, L=15.0):
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); X, Y = ((xx+.5)/n-.5)*L, (.5-(yy+.5)/n)*L; r = np.hypot(X, Y)+1e-6; a = np.arctan2(Y, X); w = a+.10*np.sin(r*2*math.pi/1.55); h = .5+.5*np.cos(w*72); h = h**.8; h = h*(.62+.38*np.cos(r*2*math.pi/.775)); h = np.clip(h, 0, 1); h = h*np.clip((r-.3)/1.0, 0, 1)
     ecrire("flinque.png", g(h.astype(np.float32), .8))
 
 
-for nom, fn in (("cadran.png", cadran), ("tambour.png", tambour), ("verre.png", verre), ("flinque.png", flinque)):
+for nom, fn in (("cadran.png", cadran), ("tambour.png", tambour), ("verre.png", verre), ("flinque.png", flinque), ("usure.png", usure)):
     if REFAIRE or not os.path.exists(os.path.join(D, nom)): fn()

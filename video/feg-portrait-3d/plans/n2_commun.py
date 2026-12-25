@@ -15,9 +15,9 @@ HC = 3.4                        # hauteur d'un chiffre
 
 # ---------------------------------------------------------------- instants (secondes du plan)
 BATTEMENTS = [.0, .2, .4, .6, .8, 1.0, 1.2]     # tic-tac : 18 000 alternances à l'heure, 5 par seconde ; le dernier est l'arrêt
-ARRET, RETOUR, CLIC = 1.2, 1.36, 3.85          # la trotteuse s'arrête ; les aiguilles repartent à l'envers ; 1959 s'encliquette, tout s'arrête
-ANNEES = [(1.44, 2026), (1.62, 2025), (1.77, 2024), (1.90, 2023), (2.02, 2021.4), (2.20, 2016), (2.40, 2006.5), (2.60, 1995), (2.80, 1983.2),
-          (2.98, 1973), (3.10, 1967.2), (3.21, 1963), (3.35, 1962), (3.50, 1961), (3.67, 1960), (CLIC, 1959)]
+ARRET, RETOUR, CLIC = 1.2, 1.36, 3.765          # la trotteuse s'arrête ; les aiguilles repartent à l'envers ; 1959 s'encliquette, tout s'arrête
+ANNEES = [(1.44, 2026), (1.62, 2025), (1.77, 2024), (1.90, 2023), (2.02, 2021.4), (2.20, 2016), (2.39, 2006.5), (2.58, 1995), (2.76, 1983.2),
+          (2.92, 1973), (3.04, 1967.2), (3.15, 1963), (3.28, 1962), (3.42, 1961), (3.585, 1960), (CLIC, 1959)]
 
 
 def _pchip(P):
@@ -71,11 +71,13 @@ def aiguilles(t):
 # ---------------------------------------------------------------- la lumière : l'heure, comptée en jours, recule. u = partie fractionnaire : 0 lever, JOUR coucher, puis la nuit jusqu'à 1
 JOUR, NUITS = .62, 3
 U0, U1 = .475, .555             # heure au départ (après-midi, comme la fin de p3) ; à l'arrivée (juste avant un coucher : soleil bas et doré)
-_VL = [(1.36, 0.0), (1.60, .07), (1.90, .40), (2.20, 1.02), (2.52, 1.80), (2.85, 2.50), (3.12, 2.92), (3.40, 3.14), (3.70, 3.235), (4.05, 3.25)]
+_VL = [(1.36, 0.0), (1.60, .07), (1.90, .40), (2.20, 1.02), (2.52, 1.80), (2.85, 2.50), (3.10, 2.92), (3.36, 3.14), (3.62, 3.235), (3.83, 3.25)]
 _li = _pchip(_VL)
 def heure(t): return U0+NUITS-_li(t)*(NUITS+U0-U1)/_VL[-1][1]
 def ciel(t):
-    """état de la lumière à l'instant t : azimut du soleil (degrés, négatif = à gauche de la caméra), hauteur, force du soleil, jour (0 à 1), chaleur (0 blanc, 1 orange)"""
-    u = heure(t) % 1.0; x = u/JOUR; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))
-    az = 62-124*min(1.15, x) if x < 1.4 else 62-124*(u-1)/JOUR; so = lisse(x, .0, .10)*(1-lisse(x, .92, 1.0)); j = lisse(x, -.02, .20)*(1-lisse(x, .84, 1.06)) if x < 1.3 else 0.0
-    return {"u": u, "x": x, "az": az, "el": 15+27*b(x), "soleil": so, "jour": j, "chaud": 1-b(x)**.7 if x <= 1 else 1.0}
+    """état de la lumière à l'instant t : azimut de l'astre (degrés, négatif = à gauche de la caméra : il passe toujours de gauche à droite, donc la tache de lumière va de droite à gauche), hauteur, force du soleil,
+    force de la lune, jour (0 à 1), chaleur (0 blanc, 1 orange), course (0 à 1) de l'astre dans sa journée ou sa nuit à rebours"""
+    u = heure(t) % 1.0; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))
+    if u <= JOUR: x = u/JOUR; r = {"soleil": lisse(x, .0, .10)*(1-lisse(x, .92, 1.0)), "lune": 0.0, "jour": b(x)**.7, "el": 15+27*b(x), "chaud": 1-b(x)**.7}
+    else: x = (u-JOUR)/(1-JOUR); r = {"soleil": 0.0, "lune": b(x)**.8, "jour": 0.0, "el": 30+15*b(x), "chaud": 1.0}
+    return {"u": u, "nuit": u > JOUR, "x": x, "az": 62-124*x, "course": 1-x, **r}

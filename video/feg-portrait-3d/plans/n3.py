@@ -93,6 +93,12 @@ def touffe(nom, nb, h, larg, r0, mat, seg=5, ouvre=.55):
     for i in range(seg):
         ang = inc+cour*u[i]**1.6; Pn = P+(d*np.sin(ang)[:, None]+np.array([0, 0, 1.])*np.cos(ang)[:, None])*(H/seg)[:, None]; wa, wb = (w*(1-u[i]**2.2))[:, None]/2, (w*(1-min(.985, u[i+1])**2.2))[:, None]/2; V.append(np.stack([P-la*wa, P+la*wa, Pn+la*wb, Pn-la*wb], 1)); P = Pn
     return quads(nom, np.concatenate(V), mat)
+def colonne(nom, H, r0, nf, leaf, mat):
+    """lianes et grimpantes autour d'un tronc : manchon de feuilles irrégulier, quelques rideaux qui pendent."""
+    z = H*rng.random(nf)**.85; a = rng.random(nf)*6.283; k = .55+.9*np.array([fbm(np.cos(t)*1.3+7+q*.15, np.sin(t)*1.3+q*.45, 1., 77, 3) for t, q in zip(a, z)]); r = r0*(.55+.75*k)*(1-.45*z/H)*(.75+.35*rng.random(nf)); P = np.c_[r*np.cos(a), r*np.sin(a), z]
+    nr = nf//4; b = rng.integers(0, 9, nr); ab, rb, zb = rng.random(9)*6.283, r0*rng.uniform(1.0, 2.1, 9), H*rng.uniform(.5, .98, 9); lz = rng.random(nr)**1.2; P[:nr] = np.c_[rb[b]*np.cos(ab[b])+rng.normal(0, .10, nr), rb[b]*np.sin(ab[b])+rng.normal(0, .10, nr), zb[b]-lz*H*.42]
+    n = unit(np.c_[P[:, 0], P[:, 1], .55*np.hypot(P[:, 0], P[:, 1])]+rng.normal(0, .45*r0, (nf, 3))); t = unit(np.cross(n, rng.normal(0, .5, (nf, 3))+np.array([0, 0, .2]))); w = np.cross(n, t); s = leaf*(.55+.9*rng.random(nf))[:, None]; V = np.stack([P-t*s, P+w*s*.46-n*s*.10, P+t*s-n*s*.25, P-w*s*.46-n*s*.10], 1)
+    return joints([quads(nom, V, mat), bois(nom+"_b", [([(rb[i]*math.cos(ab[i]), rb[i]*math.sin(ab[i]), zb[i]), (rb[i]*math.cos(ab[i])*1.02, rb[i]*math.sin(ab[i])*1.02, zb[i]-.45*H)], (.016, .009)) for i in range(9)], 5)], nom)
 gl = lambda n, p: rng.uniform(-p, p, n)
 def graine(nom):
     global rng
@@ -104,7 +110,7 @@ def seme(nom, objs, q, y, ech0, ech1, enfonce=.05, incl=.05, pick=None):
 # --- trouée du soleil : ni tronc ni houppier devant lui sur les dernières images ; ombres de troncs choisies sur la roue et sur le nom
 AZ = math.tan(math.radians(K.SUN_AZ)); fin = [(1.95, float(avance(f))+2.0) for f in range(104, 139, 2)]
 def cache_soleil(x, y, marge): return np.min([np.where(y-cy > 1, np.abs(np.arctan2(x-cx, y-cy)-math.radians(K.SUN_AZ)), 9) for cx, cy in fin], 0) < math.radians(marge)
-FEN = [(-2.0, float(avance(36))+.6), (float(avance(50))-1.2, float(avance(86))+3.9)]                    # abscisses du flanc droit qui doivent rester au soleil : la roue, puis le nom
+FEN = [(-2.0, float(avance(36))+.6), (float(avance(50))-1.2, float(avance(86))+3.9), (float(avance(113))+2.0, float(avance(138))+5.4)]                    # abscisses du flanc droit qui doivent rester au soleil : la roue, puis le nom
 def fait_ombre(q, x, y, r, R=0., zb=99., zt=99.):
     """vrai si l'arbre (tronc de rayon r, houppier de rayon R entre zb et zt au-dessus du sol) met à l'ombre une zone à garder claire ; l'ombre rasante s'étire de 1/sin(17 degrés)."""
     o = y-(x-1.23)/AZ; h0 = .25+(q-1.23)/math.sin(math.radians(K.SUN_AZ))*math.tan(math.radians(K.SUN_EL)); z = sol(x, y); large = np.where((z+zb < h0+2.05) & (z+zt > h0), np.maximum(R, r), r)/math.sin(math.radians(K.SUN_AZ))+.25
@@ -120,6 +126,9 @@ fou = ph("fern_02", ("fern_02_b", "fern_02_c")); large = ph("anthurium_botany_01
 for o in fou+large: o.location = (0, 0, 0)
 FY = 230 if Q >= .5 else 120
 graine("foret_g"); q, y = champ(-60, -7.6, -30, FY, 4.6, .85); seme("foret_g", near, q[q > -30], y[q > -30], .72, 1.25, .3, .04); seme("foret_g2", mid, q[q <= -30], y[q <= -30], .8, 1.15, .5, .03)
+FOND = material("fond_foret", (.010, .020, .007), 1., Specular_IOR_Level=0.); nt, N, L, p = arbre(FOND); L.new(mixc(nt, ramp(nt, bruit(nt, obj(nt), .55, 7.), .35, .7), (.004, .008, .003), (.028, .050, .014)), p.inputs["Base Color"])
+yy = np.arange(-40, 236, 2.0); V = []; [V.extend([(axe(y)-58-3*math.sin(y*.31), y, -4), (axe(y)-58-3*math.sin(y*.31), y, 17+2.5*math.sin(y*.53)+1.5*math.sin(y*1.27))]) for y in yy]; mesh("fond_foret", V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(yy)-1)], FOND)      # rien ne laisse voir le ciel au ras du sol entre les troncs
+graine("lianes_g"); lian = [colonne("li%d" % i, H, r, int(9000*Q), .115/Q**.5, VERT[g]) for i, (H, r, g) in enumerate(((11., 1.0, 1), (8., 1.3, 0), (14., .8, 2)))]; q, y = champ(-13, -7.2, -20, 150, 3.1, .72); seme("lianes_g", lian, q, y, .75, 1.2, .1, .03)
 graine("fourre_g"); q, y = champ(-12, -5.6, -20, 150, 2.5, .8); seme("fourre_g", fourre, q, y, .45, 1.05, .15); q, y = champ(-7.2, -4.7, -14, 110, 1.15, .75); seme("buis_g", buis, q, y, .5, 1.25, .08)
 graine("palmes_g"); q, y = champ(-14, -6.0, -18, 160, 7.5, .7); seme("palmes_g", palm+bana, q, y, .75, 1.15, .1, .06); q, y = champ(-16, -7.5, -10, 200, 11, .8); seme("parasoliers_g", para, q, y, .8, 1.15, .1, .04)
 # lisière droite, clairsemée : le soleil passe sous les houppiers ; rien ne coupe la lumière sur la roue ni sur le nom, sauf quelques perches fines qui font battre la lumière
@@ -199,7 +208,7 @@ def before(out):
         for o, h_ in zip(cam, et_): o.hide_render = h_
 if os.environ.get("SANS_FORET"):
     for o in S.collection.all_objects:
-        if o.name in ("foret_g", "foret_g2", "fourre_g", "buis_g", "palmes_g", "parasoliers_g", "galerie_d", "perches", "buis_d", "palmes_d", "vallon", "coteau", "herbes_g", "herbes_d", "rase_g", "rase_d", "rase_milieu", "fougeres_g", "fougeres_d"): o.hide_render = True
+        if o.name in ("foret_g", "lianes_g", "foret_g2", "fourre_g", "buis_g", "palmes_g", "parasoliers_g", "galerie_d", "perches", "buis_d", "palmes_d", "vallon", "coteau", "herbes_g", "herbes_d", "rase_g", "rase_d", "rase_milieu", "fougeres_g", "fougeres_d"): o.hide_render = True
 info("prêt : vitesse %.1f → %.1f m/s, parcours %.1f m" % (K.vitesse(1), K.vitesse(LAST), avance(LAST)))
 if os.environ.get("N3_SEC"): animate(58); info("essai à sec, rien n'est calculé"); sys.exit(0)
-run("n3", LAST, animate, anim, blur=.5, before=before, bounces=(5, 2, 2, 3, 6), clamp_indirect=6.)
+run(os.environ.get("N3_NOM", "n3"), LAST, animate, anim, blur=.5, before=before, bounces=(5, 2, 2, 3, 6), clamp_indirect=6.)

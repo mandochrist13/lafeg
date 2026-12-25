@@ -173,18 +173,22 @@ for sg, ang in ((-1, (6, 38)), (1, (1.0, 0.6))):                              # 
     for cote, th in zip((-1, 1), ang):
         t = math.radians(th) * -cote; L = pave((-cote * (LARG_P / 2 - .004), 0, HAUT_P / 2), (LARG_P / 2 - .006, .022, HAUT_P / 2 - .006), 0, .004); M_ = Matrix.Translation(au_mur(a, cote * (LARG_P - .002), .05, 0)) @ Matrix.Rotation(-a - t, 4, "Z"); LO.append(place(L, M_)); HU.append(place(pave((-cote * (LARG_P - .11), -.045, 1.05), (.011, .011, .16), 0, .003), M_))
 v, f, u = fusion(LO); salle(maille("portes", v, f, BOIS_F, u)); v, f, u = fusion(HU); salle(maille("huisserie", v, f, NOIR))
-a = -ALLEE; FOYER = emission("foyer", (1, .70, .40), E_("FOYER", 2.2)); salle(maille("foyer", [au_mur(a, -1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, 2.7), au_mur(a, -1.6, 1.6, 2.7)], np.array([(0, 1, 2, 3)]), FOYER))
+a = -ALLEE; FOYER = emission("foyer", (1, .70, .40), E_("FOYER", .85)); salle(maille("foyer", [au_mur(a, -1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, -.1), au_mur(a, 1.6, 1.6, 2.7), au_mur(a, -1.6, 1.6, 2.7)], np.array([(0, 1, 2, 3)]), FOYER))
 salle(maille("plafond", *(lambda t: (t[0], t[1], MOQ, t[2]))(nappe([(-6, 9.4), (RF, 9.4)], a_))))
 
 # le projecteur de poursuite sur son pied, et son opérateur
 pj, ax = np.array(C.POURSUITE), np.array(C.VISE) - np.array(C.POURSUITE); ax /= np.linalg.norm(ax); v, f, u = fusion([tube([pj - ax * d for d in (1.05, 1.0, .62, .60, .10, .085, .0)], [.09, .115, .115, .135, .135, .15, .15], 20), tube([pj - ax * .55 + (0, 0, z) for z in (-.14, -1.78)], .022, 10), pave(tuple(pj - ax * .55 + (0, 0, -.15)), (.17, .05, .02), -C.A_PROJ, .004)]); salle(maille("projecteur", v, f, NOIR, None, True))
 o = bpy.data.objects.new("operateur", G_[5].data); link(o); o.location = au_mur(C.A_PROJ, .46, -.34, .46); o.rotation_euler[2] = -C.A_PROJ + math.radians(-28); salle(o)
 
+# une ouvreuse, debout sur le seuil, à contre-jour dans l'entrebâillement
+o = bpy.data.objects.new("ouvreuse", G_[11].data); link(o); o.location = au_mur(-ALLEE, -.055, -.30, .40); o.rotation_euler[2] = ALLEE + math.radians(16); salle(o)
+v, f, u = fusion([tube([(x, 0, 0), (x * .9, 0, .5), (x * .7, .01, 1.12)], [.055, .07, .10], 12) for x in (-.09, .09)]); o = maille("jambes", v, f, NOIR, None, True); o.location = au_mur(-ALLEE, -.055, -.30, 0); o.rotation_euler[2] = ALLEE; salle(o)
+
 # ================================================================ lumière de la salle
 LAMPES_S, LAMPES_A = [], []
 def lampe(o, L): L.append(o); return o
-lampe(area((0, YC + RF - 1.5, 8.3), (0, 9, 0), 16, E_("BLEU", 420), (.42, .60, 1.0), "contre_bleu", size_y=1.2), LAMPES_S)
-lampe(area((0, 6, 9.0), (0, 13, 0), 10, E_("BLEU2", 90), (.36, .52, 1.0), "plafond_bleu", size_y=8), LAMPES_S)
+lampe(area((0, YC + RF - 1.5, 8.3), (0, 9, 0), 16, E_("BLEU", 920), (.42, .60, 1.0), "contre_bleu", size_y=1.2), LAMPES_S)
+lampe(area((0, 6, 9.0), (0, 13, 0), 10, E_("BLEU2", 190), (.36, .52, 1.0), "plafond_bleu", size_y=8), LAMPES_S)
 lampe(area(au_mur(-ALLEE, .05, .70, 1.25), au_mur(-ALLEE, .10, -4, 0.2), .9, E_("PORTE", 60), (1, .70, .40), "porte", size_y=1.9), LAMPES_S)                         # le foyer éclaire l'allée par l'entrebâillement
 for a in np.radians((-52, -12, 12, 40)): lampe(area(C.monde(np.array(RF - .55), np.array(a), ZF + 6.6), C.monde(np.array(RF - .10), np.array(a), ZF + .5), 3.6, E_("MUR", 26), (1, .66, .36), "lave_mur", size_y=.12), LAMPES_S)
 l = bpy.data.lights.new("fuite", "POINT"); l.energy, l.color, l.shadow_soft_size = E_("FUITE", 9), (1, .74, .46), .05; o = bpy.data.objects.new("fuite", l); o.location = pj - ax * 1.16 + (0, 0, .10); lampe(link(o), LAMPES_S)   # la lanterne laisse fuir un peu de lumière sur le mur
@@ -223,13 +227,16 @@ hocher()
 from n9a_pupitre import pupitre
 PUP, LP_ = pupitre({"maille": maille, "fusion": fusion, "pave": pave, "tube": tube, "tour": tour}); HOMME += PUP; LAMPES_H += LP_
 HOMME.append(sans(maille("estrade", [(-9, -7, 0), (9, -7, 0), (9, 1.15, 0), (-9, 1.15, 0)], np.array([(0, 1, 2, 3)]), PARQ, [[(-9, -7), (9, -7), (9, 1), (-9, 1)]]), camera=False))
-l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 60000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
+l = bpy.data.lights.new("poursuite", "SPOT"); l.energy, l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = E_("POURSUITE", 36000), (1, .80, .56), math.radians(6.5), .35, .16; o = bpy.data.objects.new("poursuite", l); o.location = C.POURSUITE; o.rotation_euler = (Vector(C.VISE) - Vector(C.POURSUITE)).to_track_quat("-Z", "Y").to_euler(); lampe(link(o), LAMPES_H)
 lampe(area((-3.2, -3.5, 3.6), (0, 0, 1.4), 2.6, E_("DOS", 110), (.42, .60, 1.0), "dos_bleu"), LAMPES_H); lampe(area((0, 10, 6), (0, 0, 1.4), 8, E_("FACE", 160), (.46, .62, 1.0), "salle_bleue", size_y=3), LAMPES_H)
+
+RETOUR = lampe(area((0, 9.5, .7), (0, 0, 1.35), 13, 1, (1, .50, .15), "retour_ambre", size_y=2.2), LAMPES_H)                   # la salle allumée se reflète sur l'orateur
 
 # ================================================================ caméra et passes
 CAM = camera(lens=C.FOCALE, clip=(.05, 200))
 def animate(f):
     p, v, foc = C.chemin(f); aim(CAM, p, v, shake=.45, f=f); CAM.data.dof.focus_distance = foc
+    RETOUR.data.energy = .01 + E_("RETOUR", 110) * C.part_allumee(f); RETOUR.data.keyframe_insert("energy", frame=f)
     t = f / 24; HOM.rotation_euler = (math.radians(.35 * math.sin(t * 1.1 + 1)), math.radians(.30 * math.sin(t * .83)), math.radians(.9 * math.sin(t * .9 + 2.2))); HOM.location = (.004 * math.sin(t * .83 + .4), .003 * math.sin(t * 1.1), 0)
 def passe(nom):
     s_, a_, h_ = nom == "salle", nom == "anneaux", nom == "homme"
@@ -240,6 +247,7 @@ def passe(nom):
     for o in LAMPES_H: o.hide_render = not h_
     bg.inputs[1].default_value = .004 if s_ else 0. if a_ else .010; S.render.film_transparent = h_
     for m in GMAT: m.node_tree.nodes["PEAU"].outputs[0].default_value = .35 if a_ else 1.0                                    # sous la lueur des anneaux, les visages restent dans l'ombre
+GRAND = int(A_.res.split("x")[0]) >= 1200
 def before(out):
     """silhouette de l'orateur vue du projecteur (pour les rayons dans l'air), puis les deux passes supplémentaires, avant celle de la salle"""
     from mathutils.bvhtree import BVHTree
@@ -253,14 +261,14 @@ def before(out):
     np.savez(os.path.join(out, "homme_ombre.npz"), m=m_, p=p, x0=x0, z0=z0)
     fr = [int(x) for x in A_.still.split(",")] if A_.still else (lambda a, b: (list(range(a, b + 1, A_.step)), list(range(a, b + 1, 1 if A_.step <= 2 else A_.step))))(*(int(x) for x in A_.frames.split("-"))) if A_.frames else [1]
     for nom, L, spp in (("homme", fr[1] if isinstance(fr, tuple) else fr, 2), ("anneaux", fr[0] if isinstance(fr, tuple) else fr, 1)):
-        passe(nom); d = os.path.join(out, nom); os.makedirs(d, exist_ok=True); S.cycles.samples = int(A_.spp * spp)
+        passe(nom); d = os.path.join(out, nom); os.makedirs(d, exist_ok=True); S.cycles.samples = int(A_.spp * spp); S.render.resolution_percentage = 50 if nom == "anneaux" and GRAND else 100      # la salle est toujours dans le flou (disques de 10 pixels au moins) : la moitié de la définition suffit à la lueur
         for f in L:
             p = "%s/%04d.exr" % (d, f)
             if os.path.exists(p) and not A_.force and not A_.still: continue
             S.frame_set(f); S.render.filepath = p[:-4] + "_part"; t = time.time()
             with turn(): t1 = time.time(); bpy.ops.render.render(write_still=True); t2 = time.time()
             os.replace(p[:-4] + "_part.exr", p); print("IMAGE n9a/%s %d : %.1f s de calcul, %.1f s d'attente" % (nom, f, t2 - t1, t1 - t), flush=True)
-    passe("salle"); S.cycles.samples = A_.spp
+    passe("salle"); S.render.resolution_percentage = 100; S.cycles.samples = max(4, A_.spp * 2 // 3) if GRAND else A_.spp
 print("INFO sommets : %d k ; places : %d ; préparation %.1f s" % (sum(len(o.data.vertices) for o in S.objects if o.type == "MESH") // 1000, NP, time.time() - T0), flush=True)
 if os.environ.get("SANS_RENDU"): sys.exit(0)                               # vérifie seulement que la scène se construit
 run("n9a", LAST, animate, [CAM, HOM], bounces=(4, 2, 2, 2, 4), before=before)

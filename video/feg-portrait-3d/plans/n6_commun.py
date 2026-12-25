@@ -22,7 +22,7 @@ RAIL_INT, RAIL_EXT = .2905, .3075                                     # bord int
 PATTES = (.060, .318, .640, 1.00); PATTE_X = .3265                    # altitude et écartement des pattes vissées
 BUTEE = (.322, .028, .030)                                            # demi-largeur, hauteur, saillie
 COIN = .620                                                           # fin du mur à droite : ensuite, la porte vitrée
-JOINT = .0030; RANGS = [(-.815, -.395), (-.395, .025), (.025, .445), (.445, .865), (.865, 1.285)]
+JOINT = .0022; RANGS = [(-.815, -.395), (-.395, .025), (.025, .445), (.445, .865), (.865, 1.285)]
 COUPES = [(-2.0, -.95, .10, COIN), (-1.48, -.43, COIN), (-1.98, -.98, .09, COIN), (-1.52, -.50, COIN), (-2.0, -.95, .10, COIN)]
 PANNEAUX = [(a, b, z0, z1) for (z0, z1), c in zip(RANGS, COUPES) for a, b in zip(c, c[1:])]
 PIERRE = (-1.10, .63, -.42, .90)                                      # zone peinte (x0, x1, z0, z1)

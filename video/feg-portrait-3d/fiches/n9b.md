@@ -1,5 +1,7 @@
 # n9b « 258 » : 77 images (3,208 s ; dans le film de 63,167 à 66,375 s)
 
+**Mise à jour du 25/12, 10 h 30.** Votre défilé de pages de 10:07 passe pour vrai. Ce plan devient la solution de secours : terminez vite et simplement (bois moins rose, page moins blanche), un essai de mouvement, votre rapport, sans chercher la perfection.
+
 **Mise à jour du 25/12, 10 h 05 (elle remplace ce qui la contredit plus bas).** Les instants de la voix étaient décalés : ils viennent maintenant du son lui-même.
 1. La page 258 se pose à 0,95 s (image 23 ou 24), à la fin du mot « huit ». « 2026 » entre 1,93 et 2,75 s.
 2. Le bureau tire sur le rose et la page est un peu surexposée : bois d'okoumé brun-rouge plus neutre, papier à 0,75–0,82 au plus clair.

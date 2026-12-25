@@ -29,7 +29,7 @@ if "laiton" in quoi:
         vis = np.full((h, W), 99., np.float32)
         for sx in (-1, 1):
             for vz in ((-.045, .045) if k == 8 else (-.0132, .0132)): vis = np.minimum(vis, np.hypot(X-sx*(C6.T_LARG/2-.0165 if k == 8 else C6.LARG/2-.0215), Z-vz)*1000)
-        P = .075+.040*nuage+.014*fin
+        P = .070+.024*nuage+.008*fin
         P += .44*np.exp(-np.maximum(bord, 0)/1.25)*(1+.30*fin)+.10*np.exp(-bord/6.)*(1+.5*nuage)+.12*S((coin-7)/9)*(1+.3*fin)                                      # le chiffon ne va pas jusqu'au bord
         P += .48*np.exp(-dl/.42)*(1+.30*fin)+.075*np.exp(-dl/2.2)*(1+.5*fin)                                      # noir resté au pied des lettres
         P += .52*np.exp(-np.maximum(vis-3.6, 0)/.75)*(1+.3*fin)+.12*np.exp(-np.maximum(vis-3.6, 0)/3.2)*(1+.5*fin)
@@ -41,7 +41,7 @@ if "laiton" in quoi:
             a = r.uniform(.4, 1)**2; cv2.circle(mouche, (int(r.integers(0, W)*16), int(r.integers(0, h)*16)), int(16*(.7+r.exponential(.9))), float(a), -1, cv2.LINE_AA, 4)
         mouche = cv2.GaussianBlur(mouche, (0, 0), .8)*np.clip(.55+.5*bruit(h, W, 160, 60, g_+5), 0, 1.4); P += .26*mouche
         # ---- brossage horizontal : filets très longs ; on le lit surtout par l'étirement du reflet
-        br = .62*bruit(h, W, 520, .8, g_+7)+.50*bruit(h, W, 230, 1.7, g_+8)+.45*bruit(h, W, 900, 5., g_+9); br /= br.std(); T = np.zeros((h, W), np.float32)
+        br = .80*bruit(h, W, 520, .65, g_+7)+.42*bruit(h, W, 260, 1.2, g_+8)+.10*bruit(h, W, 900, 3.5, g_+9); br /= br.std(); T = np.zeros((h, W), np.float32)
         for _ in range(9 if k < 8 else 16):                                                                       # traces de doigts : surtout aux bouts et sur les bords, là où on a tenu la plaque
             q = int(r.integers(520, 900)); a, b = int(r.integers(0, 2048-q)), int(r.integers(0, 2048-q)); t = cv2.resize(doigts[a:a+q, b:b+q], None, fx=(e := r.uniform(.30, .46)), fy=e, interpolation=cv2.INTER_AREA); n = t.shape[0]
             u = r.uniform(.60, .97)*r.choice([-1, 1]) if r.random() < .72 else r.uniform(-.6, .6); cx, cy = int((u*l/2+WM/2)*R_), int(h*(r.uniform(-.1, .25) if r.random() < .5 else r.uniform(.6, 1.05))); yy, xx = np.mgrid[:n, :n]/n*2-1; t = t*S((1-np.hypot(xx, yy))/.45)*r.uniform(.5, 1.)
@@ -55,8 +55,8 @@ if "laiton" in quoi:
             a = r.normal(0, .22) if r.random() < .7 else r.uniform(-1.5, 1.5); lg = r.exponential(.011)*R_+12; cx, cy = r.uniform(0, W), r.uniform(0, h); d = np.array([math.cos(a), math.sin(a)])*lg/2; c = r.normal(0, .06)*lg; pts = np.array([[cx-d[0], cy-d[1]], [cx-d[1]*c/lg, cy+d[0]*c/lg], [cx+d[0], cy+d[1]]]); t = np.linspace(0, 1, 9)[:, None]; pts = (1-t)**2*pts[0]+2*t*(1-t)*pts[1]+t*t*pts[2]
             cv2.polylines(ray, [np.round(pts*16).astype(np.int32)], False, float(r.uniform(.15, 1.)**1.6), 1, cv2.LINE_AA, 4)
         ray = cv2.GaussianBlur(ray, (0, 0), .55)
-        V = .5+.040*br+.040*nuage+.020*fin+.34*T*(.8+.2*fin)+.045*arc+.16*mouche+.14*np.clip(P-.3, 0, 1)+.12*ray
-        D = .5+.10*br-.42*ray-.10*mouche+.05*bruit(h, W, 60, 40, g_+11)
+        V = .5+.036*br+.020*nuage+.010*fin+.24*T*(.8+.2*fin)+.045*arc+.16*mouche+.14*np.clip(P-.3, 0, 1)+.12*ray
+        D = .5+.10*br-.42*ray-.10*mouche
         im = np.stack([P, V, D], -1).clip(0, 1); im = cv2.copyMakeBorder(im, 6, 6, 0, 0, cv2.BORDER_REPLICATE); rangs.append(im); info.append([y+6, h]); y += h+12
     A = np.vstack(rangs); ecrit(L6+"/laiton.png", A); json.dump(dict(rangs=info, haut=A.shape[0], large=W, metre=R_, wm=WM), open(L6+"/laiton.json", "w"))
 # ================================================================ pierre

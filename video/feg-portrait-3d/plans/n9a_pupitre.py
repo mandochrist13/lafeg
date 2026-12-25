@@ -7,7 +7,7 @@ from b3d import LIB, link, principled, material, area
 
 X0, LARG, PROF = .045, .92, .50                         # axe, largeur, profondeur du plateau
 Y_PRES, Z_PRES, PENTE = .285, 1.085, math.radians(11)   # bord proche de l'orateur, et pente
-LAMPE = (.345, .690, 1.392)                             # centre de l'abat-jour (x compté depuis l'axe)
+PIED_LAMPE, TETE_LAMPE = (.392, .452, .0), (.352, .605, 1.468)   # pied (sur le plateau), centre de l'ouverture de la cloche (scène)
 
 
 def nd(t, typ, ent=None, **pr):
@@ -36,14 +36,6 @@ def mousse():
     m = material("mousse", (.013, .013, .014), .95, Sheen_Weight=.55, Sheen_Roughness=.45); t = m.node_tree; p = principled(m); g = nd(t, "ShaderNodeTexCoord").outputs["Object"]; v = nd(t, "ShaderNodeTexVoronoi", {"Vector": g, "Scale": 900.0}).outputs["Distance"]; t.links.new(nd(t, "ShaderNodeBump", {"Height": v, "Distance": .0012, "Strength": 1.0}).outputs[0], p.inputs["Normal"]); return m
 
 
-def feuille_m():
-    """papier blanc cassé, quelques lignes grises illisibles"""
-    m = material("papier_pupitre", (.80, .77, .70), .75); t = m.node_tree; p = principled(m); u = nd(t, "ShaderNodeSeparateXYZ", {0: nd(t, "ShaderNodeUVMap").outputs[0]}); x, y = u.outputs[0], u.outputs[1]
-    M = lambda op, a, b=0., c=0.: nd(t, "ShaderNodeMath", {0: a, 1: b, 2: c}, operation=op).outputs[0]
-    k = M("MULTIPLY", y, 30.); li = M("FRACT", k); num = M("FLOOR", k); rnd = nd(t, "ShaderNodeTexWhiteNoise", {"W": num}, noise_dimensions="1D").outputs["Value"]; trait = M("MULTIPLY", M("GREATER_THAN", li, .42), M("LESS_THAN", li, .72)); larg = M("MULTIPLY", M("GREATER_THAN", x, .13), M("LESS_THAN", x, M("MULTIPLY_ADD", rnd, .22, .66))); haut = M("MULTIPLY", M("GREATER_THAN", y, .10), M("LESS_THAN", y, .86)); mots = M("GREATER_THAN", nd(t, "ShaderNodeTexNoise", {"Vector": nd(t, "ShaderNodeCombineXYZ", {0: M("MULTIPLY", x, 26.), 1: num}).outputs[0], "Scale": 1., "Detail": 0.}).outputs[0], .40)
-    f = M("MULTIPLY", M("MULTIPLY", trait, larg), M("MULTIPLY", haut, mots)); c = nd(t, "ShaderNodeMix", {0: M("MULTIPLY", f, .55)}, data_type="RGBA"); c.inputs[6].default_value, c.inputs[7].default_value = (.80, .77, .70, 1), (.16, .16, .17, 1); t.links.new(c.outputs[2], p.inputs["Base Color"]); return m
-
-
 def plateau(x, y, z=0.0):
     """point du plateau : x depuis l'axe, y depuis le bord proche (le long de la pente), z au-dessus du bois"""
     c, s = math.cos(PENTE), math.sin(PENTE); return (X0 + x, Y_PRES + y * c - z * s, Z_PRES + y * s + z * c)
@@ -51,7 +43,7 @@ def plateau(x, y, z=0.0):
 
 def pupitre(O):
     """O : outils de n9a.py (maille, fusion, pave, tube, tour)"""
-    maille, fusion, pave, tube, tour = O["maille"], O["fusion"], O["pave"], O["tube"], O["tour"]; objs, lampes = [], []; BOIS, BOIS2, LAITON, NOIR = okoume(), okoume("okoume_caisse", 1.1, (.62, .48, .36)), laiton(), material("noir_pupitre", (.02, .02, .021), .34)
+    maille, fusion, pave, tube, tour = O["maille"], O["fusion"], O["pave"], O["tube"], O["tour"]; objs, lampes = [], []; BOIS, BOIS2, LAITON, NOIR = okoume(teinte=(.56, .42, .30)), okoume("okoume_caisse", 1.1, (.46, .34, .25)), laiton(), material("noir_pupitre", (.02, .02, .021), .34)
     MP = Matrix.Translation((X0, Y_PRES, Z_PRES)) @ Matrix.Rotation(PENTE, 4, "X")
     def pose(nom, L, mat, lisse=False, plan=True):
         v, f, u = fusion(L); o = maille(nom, v, f, mat, u, lisse); objs.append(o)
@@ -76,17 +68,20 @@ def pupitre(O):
         P = (1 - t_) ** 3 * b + 3 * t_ * (1 - t_) ** 2 * c1 + 3 * t_ ** 2 * (1 - t_) * c2 + t_ ** 3 * q; r = .0042 + .0004 * (np.arange(26) % 2); r[:6], r[-3:] = .0052, .0050; pose("col", [tube(P, r, 12)], COL, True, False)
         s = np.linspace(0, 1, 15); R = .0185 * np.sqrt(np.clip(1 - np.abs(2 * s - .92) ** 3.2 * .92, .02, 1)); R[0] = .0075; pose("bonnette", [tube(q + ax * (s[:, None] * .062), R, 22)], MOUSSE, True, False)
         v, f, u = tour([(.0, .010), (.012, .010), (.016, .007), (.017, .0), (.017, -.004)], 24); o = pose("embase", [(v, f, u)], NOIR, True); o.matrix_world = MP @ Matrix.Translation((bx, by, 0))
-    # lampe de lecture : pied, tige courbe, abat-jour en demi-cylindre
-    lx, ly, lz = LAMPE; b = np.array(plateau(.405, .452, .0)); s = np.array((X0 + lx, ly, lz + .021)); P = (1 - t_) ** 3 * b + 3 * t_ * (1 - t_) ** 2 * (b + (.010, .004, .16)) + 3 * t_ ** 2 * (1 - t_) * (s + (.060, .035, .060)) + t_ ** 3 * s; pose("tige_lampe", [tube(P, .0046, 14)], LAITON, True, False)
-    v, f, u = tour([(.0, .016), (.022, .015), (.030, .010), (.032, .0), (.032, -.004)], 32); o = pose("pied_lampe", [(v, f, u)], LAITON, True); o.matrix_world = MP @ Matrix.Translation((.405, .452, 0))
-    a = np.linspace(math.radians(-24), math.radians(204), 21); hl, rr = .094, .0235; pc = [(np.cos(q) * rr, np.sin(q) * rr) for q in a] + [(np.cos(q) * (rr - .0014), np.sin(q) * (rr - .0014)) for q in a[::-1]]; m = len(pc); V = np.array([[x, y, z] for x in (-hl, -hl + .003, hl - .003, hl) for y, z in pc]); V[:m, 1:] *= .93; V[-m:, 1:] *= .93; F = np.array([(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(3) for j in range(m)])
-    ha = 21; bouts = np.array([(k0 * m + 0, k0 * m + j, k0 * m + j + 1, k0 * m + j + 1) for k0 in (0, 3) for j in range(1, ha - 1)]); o = pose("abat_jour", [(V, F, np.zeros((len(F), 4, 2))), ], LAITON, True, False); MA = Matrix.Translation((X0 + lx, ly, lz)) @ Matrix.Rotation(math.radians(-7), 4, "Z") @ Matrix.Rotation(math.radians(16), 4, "X"); o.matrix_world = MA
-    J = [(V[bouts[bouts < 10 ** 9].reshape(-1, 4)][:, :, :].reshape(-1, 3), np.arange(4 * len(bouts)).reshape(-1, 4), np.zeros((len(bouts), 4, 2)))]; o = pose("joues", J, LAITON, False, False); o.matrix_world = MA
-    em = material("tube_lampe", (0, 0, 0)); q = principled(em); q.inputs["Emission Color"].default_value = (1, .70, .38, 1); q.inputs["Emission Strength"].default_value = 26; o = pose("tube_lampe", [tube([(-.080, 0, .004), (.080, 0, .004)], .0062, 12)], em, True, False); o.matrix_world = MA
-    A = area((X0 + lx, ly - .002, lz - .004), (X0 + lx - .02, ly - .10, lz - .30), .19, float(os.environ.get("LAMPE", 2.6)), (1, .70, .38), "lampe_pupitre", 150, .026); lampes.append(A)
-    # feuilles : une liasse sous les mains, deux feuilles à droite, un peu courbées
-    PAP = feuille_m(); rng = np.random.default_rng(12)
-    def feuille(cx, cy, rz, z0, courbe, coin):
-        nx, ny = 13, 17; X, Y = np.meshgrid(np.linspace(-.105, .105, nx), np.linspace(-.1485, .1485, ny), indexing="ij"); Z = z0 + courbe * (X / .105) ** 2 + coin * np.clip((X / .105 + Y / .1485) - .9, 0, 2) ** 2 + .0006 * np.sin(X * 40 + Y * 23 + rz * 9); c, s_ = math.cos(rz), math.sin(rz); V = np.stack([cx + X * c - Y * s_, cy + X * s_ + Y * c, Z], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing="ij"); i, j = i.ravel(), j.ravel(); F = np.stack([i * ny + j, (i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1], 1); uv = np.stack([np.stack([(F // ny) / (nx - 1), (F % ny) / (ny - 1)], -1)], 0)[0]; return V, F, uv
-    pose("liasse", [pave((-.02 + rng.normal(0, .0008), .235, .0009 + k * .0017), (.105, .1485, .0008), rng.normal(.02, .006), .0002) for k in range(7)], PAP); pose("feuilles", [feuille(-.02, .235, .024, .0135, .0012, .004), feuille(.262, .238, -.09, .0012, .0010, .006), feuille(.287, .246, .06, .0032, .0022, .012)], PAP, True)
+    # lampe de lecture : la même petite cloche de laiton que dans n9b, au bout d'un bras courbe ; elle éclaire le document
+    b = np.array(plateau(*PIED_LAMPE)); T = np.array(TETE_LAMPE); vise = np.array(plateau(.10, .10, .015)); dl = (T - vise) / np.linalg.norm(T - vise); C5 = np.array([b, b + (-.008, .004, .17), b + (-.004, .026, .36), T + (.012, .030, .115), T + dl * .052]); P = sum(math.comb(4, i) * (1 - t_) ** (4 - i) * t_ ** i * C5[i] for i in range(5)); pose("bras_lampe", [tube(P, .0043, 14)], LAITON, True, False)
+    v, f, u = tour([(.0, .012), (.017, .012), (.0225, .010), (.0245, .005), (.0245, -.002)], 40); o = pose("pied_lampe", [(v, f, u)], LAITON, True); o.matrix_world = MP @ Matrix.Translation((PIED_LAMPE[0], PIED_LAMPE[1], 0))
+    MA = Matrix.Translation(T) @ Vector(dl).to_track_quat("Z", "Y").to_matrix().to_4x4(); EMAIL = material("email_lampe", (.86, .84, .78), .35)
+    for nom, prof, mat in (("abat_jour", [(.0, .0605), (.004, .0605), (.016, .0585), (.027, .048), (.0372, .023), (.0452, .0), (.0445, -.0006)], LAITON), ("email", [(.0437, .0002), (.0354, .0222), (.0254, .0455), (.015, .0552), (.0, .0555)], EMAIL)): v, f, u = tour(prof, 40); o = pose(nom, [(v, f, u)], mat, True, False); o.matrix_world = MA
+    em = material("ampoule", (0, 0, 0)); q = principled(em); q.inputs["Emission Color"].default_value = (1, .78, .50, 1); q.inputs["Emission Strength"].default_value = 30; a_ = np.linspace(-math.pi / 2, math.pi / 2, 9); v, f, u = tour([(.0125 * math.cos(x), .024 + .0125 * math.sin(x)) for x in a_], 20); o = pose("ampoule", [(v, f, u)], em, True, False); o.matrix_world = MA; o.visible_shadow = False
+    A = area(tuple(T + dl * .012), tuple(vise), .034, float(os.environ.get("LAMPE", 1.5)), (1, .78, .52), "lampe_pupitre", 160); A.data.shape = "DISK"; lampes.append(A)
+    # le document relié : 258 feuilles à l'italienne, ouvert au tiers, couverture de toile verte, posé contre le rebord (même objet que dans n9b)
+    PAP = material("papier_document", (.80, .77, .70), .78); TR = material("tranche", (.72, .69, .62), .85); t = TR.node_tree; g_ = nd(t, "ShaderNodeTexCoord").outputs["Object"]; z_ = nd(t, "ShaderNodeMapping", {"Vector": g_, "Scale": (3., 3., 5200.)}).outputs[0]; n_ = nd(t, "ShaderNodeTexNoise", {"Vector": z_, "Scale": 1.0, "Detail": 2.0}).outputs[0]; cr = nd(t, "ShaderNodeMix", {0: nd(t, "ShaderNodeMapRange", {0: n_, 1: .35, 2: .65}).outputs[0]}, data_type="RGBA"); cr.inputs[6].default_value, cr.inputs[7].default_value = (.36, .33, .28, 1), (.78, .75, .68, 1); t.links.new(cr.outputs[2], principled(TR).inputs["Base Color"])
+    TOILE = material("toile_verte", (.010, .052, .036), .82, Sheen_Weight=.3); lp, hp, xg, y0 = .240, .160, -.02, .016
+    pose("couverture", [pave((xg, y0 + hp / 2, .0017), (lp + .006, hp / 2 + .005, .0015), 0, .0008)], TOILE); D_, T_ = [], []
+    for sg, ep in ((-1, .0099), (1, .0198)):
+        s_ = np.concatenate([np.linspace(0, .045, 14), np.linspace(.06, lp, 12)]); z = .0034 + ep * (1 - (1 - np.clip(s_ / .034, 0, 1)) ** 2.4) + .0042 * np.sin(np.pi * np.clip(s_ / lp, 0, 1)) ** 1.3 * np.exp(-s_ / .16); xh = xg + sg * s_; xb = xg + sg * np.minimum(s_, lp - .0015); m = len(s_)
+        V = np.concatenate([np.stack([x_, np.full(m, y), zz], 1) for y, zz, x_ in ((y0, z, xh), (y0 + hp, z, xh), (y0, np.full(m, .0034), xb), (y0 + hp, np.full(m, .0034), xb))]); i = np.arange(m - 1); q = lambda a, b, c, d: np.stack([a, b, c, d], 1)
+        haut = q(i, i + 1, m + i + 1, m + i); D_.append((V, haut if sg > 0 else haut[:, ::-1], np.zeros((m - 1, 4, 2)))); bords_ = np.concatenate([q(2 * m + i, 2 * m + i + 1, i + 1, i), q(m + i, m + i + 1, 3 * m + i + 1, 3 * m + i), np.array([(2 * m + m - 1, 3 * m + m - 1, m + m - 1, m - 1)])]); T_.append((V, bords_ if sg > 0 else bords_[:, ::-1], np.zeros((len(bords_), 4, 2))))
+    pose("pages", D_, PAP, True); pose("tranches", T_, TR)
     return objs, lampes

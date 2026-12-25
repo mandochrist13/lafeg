@@ -291,6 +291,7 @@ def fabriquer(i, sp):
     np.savez_compressed(OUT + "/gens_%02d.npz" % i, habit=hb, **d); print("INFO variante %d : %d sommets, %d faces, %.1f s" % (i, len(base), len(d["ls"]), time.time() - t0), flush=True)
 
 
-for i, sp in enumerate(V):
-    if ARGS is None or i in ARGS: fabriquer(i, sp)
-print("INFO GENS TERMINE")
+if "N7_MODULE" not in os.environ:
+    for i, sp in enumerate(V):
+        if ARGS is None or i in ARGS: fabriquer(i, sp)
+    print("INFO GENS TERMINE")

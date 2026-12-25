@@ -5,7 +5,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from b3d import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import n10_commun as K, n10_pierre as PI
 import numpy as np
-S = reset(); rng = np.random.default_rng(11); LAST = K.LAST; TOP, Z1 = K.TOP, K.Z1; VUE = os.environ.get("VUE"); PASSE = os.environ.get("PASSE", ""); N10 = LIB+"/n10/"; TISSU = os.environ.get("TISSU", "s8")
+S = reset(); rng = np.random.default_rng(11); LAST = K.LAST; TOP, Z1 = K.TOP, K.Z1; VUE = os.environ.get("VUE"); PASSE = os.environ.get("PASSE", ""); N10 = LIB+"/n10/"; TISSU = os.environ.get("TISSU", "s11")
 CHEMIN = np.array([K.camera(f)[0] for f in range(1, LAST+1, 4)])
 def pres(p): return float(np.linalg.norm(CHEMIN-np.asarray(p, float)[None], axis=1).min())
 

@@ -24,7 +24,7 @@ mesh("sol", [(-90, -60, 0), (90, -60, 0), (90, 60, 0), (-90, 60, 0)], [(0, 1, 2,
 
 
 def cailloux():
-    m = material("caillou", (.2, .1, .06), .85); n = Nd(m); a = n.alea(); c = n.mix(n.rampe(a, .1, .5), (.105, .040, .022), (.27, .115, .060)); c = n.mix(n.rampe(a, .80, .84), c, (.34, .27, .20)); c = n.mix(n.rampe(a, .95, .955), c, (.055, .045, .040)); n.L.new(c, n.p.inputs["Base Color"]); import bmesh; Q = []
+    m = material("caillou", (.2, .1, .06), .85); n = Nd(m); a = n.alea(); c = n.mix(n.rampe(a, .1, .5), (.105, .040, .022), (.27, .115, .060)); c = n.mix(n.rampe(a, .80, .84), c, (.34, .27, .20)); c = n.mix(n.rampe(a, .95, .955), c, (.120, .070, .050)); n.L.new(c, n.p.inputs["Base Color"]); import bmesh; Q = []
     for i in range(7):
         b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=1.); s = rng.uniform(.55, 1.1, 3) * [1, 1, .62]
         for v in b.verts: q = v.co.copy(); v.co = Vector([q[j] * s[j] * (1 + .55 * noise.noise(q * 1.1 + Vector((9.1 * i, 0, 0))) + .18 * noise.noise(q * 2.7 + Vector((0, 5.3 * i, 0)))) for j in range(3)])
@@ -92,4 +92,4 @@ _c = [0.]
 def _avant(*_): _c[0] = time.process_time()
 def _apres(*_): q = time.process_time() - _c[0]; import resource; print("INFO processeur %.1f s, soit %.1f s sur 4 coeurs libres ; memoire %.2f Go" % (q, q / 4, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576), flush=True)
 bpy.app.handlers.render_pre.append(_avant); bpy.app.handlers.render_post.append(_apres)
-dit("pret"); run("n7", K.LAST, animate, [C], bounces=(3, 2, 1, 0, 3), clamp_indirect=5.0)
+dit("pret"); run("n7", K.LAST, animate, [C], bounces=(2, 1, 1, 1, 3), clamp_indirect=5.0)

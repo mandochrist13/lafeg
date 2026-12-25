@@ -1,7 +1,7 @@
 """n9b_apercu.py : aperçu du mouvement sans Blender (feuilles, impression, caméra exactes ; lumière simplifiée) → epreuves/n9b/apercu.mp4 et planche. venv/bin/python plans/n9b_apercu.py 1-77 [pas]"""
 import sys, os, math, ctypes, numpy as np, cv2, subprocess
 H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_); import n9b_commun as K
-B = os.path.join(H_, ".."); D = B + "/lib/n9b"; so = ctypes.CDLL(D + "/apercu.so"); f4 = np.float32; W, H = 960, 402; M = np.load(D + "/maillage.npz"); EP = K.EP
+B = os.path.join(H_, ".."); D = os.environ.get("N9B_LIB", B + "/lib/n9b"); so = ctypes.CDLL(B + "/lib/n9b/apercu.so"); f4 = np.float32; W, H = 960, 402; M = np.load(D + "/maillage.npz"); EP = K.EP
 def pc2(p): a = np.fromfile(p, np.uint8); n, = np.frombuffer(a[16:20], "<i4"); t, = np.frombuffer(a[28:32], "<i4"); return np.memmap(p, "<f4", "r", 32, (t, n, 3))
 FE, DE = pc2(D + "/feuilles.pc2"), pc2(D + "/page258.pc2"); q, q2, R5, R2 = M["q"], M["q2"], M["R5"], M["R2"]; nq, nr = len(q), len(R5) + 2
 def grille(ni, nj, base=0): i, j = np.meshgrid(np.arange(ni - 1), np.arange(nj - 1), indexing="ij"); a = base + i * nj + j; return np.stack([a, a + 1, a + nj + 1, a + nj], -1).reshape(-1, 4)
@@ -20,9 +20,9 @@ def carre(x0, x1, y0, y1, z, c):
     FX.append(np.array([(x0, y0, z), (x1, y0, z), (x0, y1, z), (x1, y1, z)])); QF.append(np.array([[b, b + 1, b + 3, b + 2]])); UV.append(np.zeros((1, 4, 2))); TX.append(np.array([-1])); CO.append(np.array([c])); b += 4
 carre(-.28, .244, -.084, .084, -.0003, (.012, .06, .03)); carre(-.34, .33, -.19, .106, -.003, (.16, .07, .03)); FIX = np.concatenate(FX); QF, UV, TX, CO = np.concatenate(QF), np.concatenate(UV), np.concatenate(TX), np.concatenate(CO)
 TRI = np.concatenate([QF[:, [0, 1, 2]], QF[:, [0, 2, 3]]]).astype(np.int32); TUV = np.concatenate([UV[:, [0, 1, 2]], UV[:, [0, 2, 3]]]).astype(f4); TT = np.concatenate([TX, TX]).astype(np.int32); TC = np.concatenate([CO, CO]).astype(f4)
-TEX = [cv2.imread(D + "/planche_a.png", 0), cv2.imread(D + "/planche_b.png", 0), 255 - cv2.imread(D + "/page258.png", 0)]; TP = (ctypes.c_void_p * 3)(*[t.ctypes.data for t in TEX]); TW = (ctypes.c_int * 3)(*[t.shape[1] for t in TEX]); TH = (ctypes.c_int * 3)(*[t.shape[0] for t in TEX]); LP = np.array([.30, .13, .36])
+TEX = [cv2.imread(B + "/lib/n9b/planche_a.png", 0), cv2.imread(B + "/lib/n9b/planche_b.png", 0), 255 - cv2.imread(B + "/lib/n9b/page258.png", 0)]; TP = (ctypes.c_void_p * 3)(*[t.ctypes.data for t in TEX]); TW = (ctypes.c_int * 3)(*[t.shape[1] for t in TEX]); TH = (ctypes.c_int * 3)(*[t.shape[0] for t in TEX]); LP = np.array([.30, .13, .30])
 def cam(f):
-    t = (f - 1) / (K.LAST - 1); e = K.smooth(.16 + .84 * t) if t < 1 else 1.; e = (e - K.smooth(.16)) / (1 - K.smooth(.16)); L = lambda a, b: a + (b - a) * e; d, az, el, c, ro = L(.925, .845), math.radians(L(10.5, 8.)), math.radians(L(45., 46.)), np.array([L(.060, .076), L(.012, .013), 0]), math.radians(L(-3.6, -3.)); p = c + d * np.array([math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)]); fw = (c - p) / d; r = np.cross(fw, (0, 0, 1)); r /= np.linalg.norm(r); u = np.cross(r, fw); return p, r * math.cos(ro) + u * math.sin(ro), u * math.cos(ro) - r * math.sin(ro), fw
+    p, c, ro, e = K.vue(f); p, c, ro = np.array(p), np.array(c), math.radians(ro); fw = c - p; fw /= np.linalg.norm(fw); r = np.cross(fw, (0, 0, 1)); r /= np.linalg.norm(r); u = np.cross(r, fw); return p, r * math.cos(ro) + u * math.sin(ro), u * math.cos(ro) - r * math.sin(ro), fw
 def image(f, ns=6, ob=.5):
     acc = np.zeros((H, W, 3)); p, r, u, fw = cam(f)
     for s in (np.arange(ns) + .5) / ns * ob - ob / 2:

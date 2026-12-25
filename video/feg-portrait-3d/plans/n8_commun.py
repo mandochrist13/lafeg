@@ -3,23 +3,30 @@ Trois vues coupées sur les mots, même glissé de gauche à droite. Unités : m
 import math
 LAST = 107
 VUES = {"a": (1, 30), "b": (31, 69), "c": (70, 107)}
-# ---------------------------------------------------------------- instants (images du plan ; seconde du plan = (image - 1) / 24) : lus par le mixage
-F_LAMPE = {"a": 5, "b": 33, "c": 72}                                      # déclic : première image où la lampe éclaire
-MONTEE = (.10, .48, .84, 1.0)                                             # l'ampoule chauffe en quatre images
+# ---------------------------------------------------------------- instants (seconde du plan ; image = seconde x 24 + 1) : lus par le mixage
+T_COUPES = (30/24, 69/24)                                                 # coupes : images 31 et 70
+T_PINCE = 2.33                                                            # la dernière pièce de l'échangeur touche ses appuis, sur « Gaulle »
+T_OUVRE, T_SORT = 2.42, 2.85                                              # la pince s'ouvre ; elle est sortie du cadre
+F_POSE = 57                                                               # image du contact
 F_FLOU = 92                                                               # la caméra finit de descendre au ras de l'eau, la mise au point se perd
 K = .001                                                                  # échelle 1/1000
 SITE = {"a": (0.0, 0.0), "b": (6.0, 0.0), "c": (12.0, 0.0)}             # place de chaque maquette dans la scène
 def vue(f): return "a" if f <= 30 else "b" if f <= 69 else "c"
 def pas(x, a, b): t = min(1, max(0, (x-a)/(b-a))); return t*t*(3-2*t)
 def doux(t): t = min(1, max(0, t)); return t*t*t*(t*(6*t-15)+10)
-def lampe(f):
-    """intensité de la lampe de la vue en cours, 0 à 1."""
-    v = vue(f); i = int(math.floor(f-F_LAMPE[v])); return 0.0 if i < 0 else MONTEE[i] if i < len(MONTEE) else 1.0
+PINCE_ANGLE = 27.0                                                        # inclinaison de la pince sur la verticale (degrés), le long du tablier, vers la caméra
+def pince(f):
+    """geste de la vue B : (pièce, pince), chacun (le long du tablier, en travers, hauteur en mm, lacet, tangage en degrés), et l'ouverture des pointes (mm, de chaque côté)."""
+    t = min(1.0, max(0.0, (f-28)/(F_POSE-28))); r = (1-t)**2.3; v = 1-pas(f, 47, F_POSE-.5); tr = lambda k, a: a*v*(math.sin(f*1.9+k)+.6*math.sin(f*3.1+2*k))      # approche qui ralentit, main qui tremble un peu
+    pc = (13.0*r+tr(1, .10), -5.0*r+tr(2, .09), 46.0*(1-t)**1.6+tr(3, .07)*min(1, 40*r), 7.0*r+tr(4, .25), 3.5*r+.5*pas(f, 50, 54)*(1-pas(f, 55.5, F_POSE)))
+    if f <= F_POSE: return pc, pc, 0.0
+    m = max(0.0, f-59.6)/9.4; h = 92.0*m**1.75; return (0, 0, 0, 0, 0), (9.0*m**1.5, -2.0*m, h, 0, 0), .50*pas(f, 57.6, 59.8)+2.6*pas(f, 60.6, 65)
 # ---------------------------------------------------------------- caméras : position, cible, focale, ouverture, point de netteté (mètres de maquette, repère du site)
 PIROGUE = ((-622.3, 352.0), -108.0, 11.5)                                # position (m réels), cap, longueur : celle du plan 4 à sa première image
 P4_P0, P4_CAP, P4_FOC, P4_HORIZON = (-.790, .470, .011), 118.0, 50.0, .60
-def camera(f):
-    v = vue(f); a, b = VUES[v]; t = (f-a)/(b-a)
+def camera(f, v=None):
+    """v : vue imposée (hors de ses images, son mouvement se prolonge : le flou de mouvement reste juste aux coupes)."""
+    v = v or vue(f); a, b = VUES[v]; t = (f-a)/(b-a)
     if v in "ab":
         c = CAM[v]; cap, el, D = math.radians(c["cap"]), math.radians(c["el"]), c["D"]; av = (math.sin(cap), math.cos(cap)); dr = (math.cos(cap), -math.sin(cap)); g = c["gliss"]*(t-.5); m = c.get("suit", .55)*g      # la cible suit en partie : la caméra glisse et pivote à peine
         C = c["vise"]; p = (C[0]-av[0]*D*math.cos(el)+dr[0]*g, C[1]-av[1]*D*math.cos(el)+dr[1]*g, C[2]+D*math.sin(el)); q = (C[0]+dr[0]*m, C[1]+dr[1]*m, C[2])
@@ -36,11 +43,14 @@ def _avance(f, _t={}):
         for i in range(0, 371): _t[i] = x; x += _vit(70+i/10+.05)/10
     g = max(0.0, (f-70)*10); i = min(369, int(g)); u = min(1.0, g-i); return (_t[i]*(1-u)+_t[i+1]*u)/_t[370] if f > 70 else (f-70)*_vit(70)/_t[370]
 CAM = {"a": dict(vise=(.010, -.024, .002), cap=34, el=34, D=.52, foc=85, n=16.0, gliss=.030, net=(.000, -.040, .003)),
-       "b": dict(vise=(.014, -.012, .005), cap=322, el=21, D=.70, foc=85, n=20.0, gliss=.036, net=(.026, -.040, .006))}
+       "b": dict(vise=(.018, -.019, .005), cap=322, el=21, D=.66, foc=85, n=20.0, gliss=.036, net=(.026, -.040, .006))}
 # plaques de laiton gravées : centre (m de maquette), cap de lecture, lignes, longueur, largeur (m), inclinaison (degrés), hauteur du pied
 PLAQUES = {"a": dict(c=(-.034, -.069), cap=34, txt=("CARREFOUR ACAÉ",), L=.066, l=.0135, inc=24),
-           "b": dict(c=(.080, -.112), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "PROJET"), L=.104, l=.0200, inc=26),
-           "c": dict(c=(-.5425, .4562), cap=116.4, txt=("FRONT DE MER",), L=.054, l=.0130, inc=30)}
+           "b": dict(c=(.080, -.112), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "PROJET"), L=.100, l=.0195, inc=26),
+           "c": dict(c=(-.5378, .4650), cap=116.4, txt=("FRONT DE MER",), L=.054, l=.0130, inc=30)}
+def lueur(f):
+    """vue C : part de la lampe restée loin à gauche ; elle s'éteint pendant la descente."""
+    return 1-pas(f, 86, 100)
 def fondu(f):
-    """part de la première image du plan 4 (la vraie ville) dans les dernières images : 0 jusqu'à 98, 1 à la 107e."""
-    return pas(f, 98, 107.0) if vue(f) == "c" else 0.0
+    """part de la première image du plan 4 (la vraie ville) dans les dernières images : 0 jusqu'à 97, presque tout à la 107e (le plan 4 continue le mouvement)."""
+    return pas(f, 97, 108.0) if vue(f) == "c" else 0.0

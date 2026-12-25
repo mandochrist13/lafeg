@@ -37,7 +37,7 @@ def page(e, n, rng, final=False):
 if __name__ == "__main__":
     os.makedirs(LIB, exist_ok=True); rng = np.random.default_rng(258)
     # ---- page 258, 16 pixels par millimètre : encre et petit logo en couleurs
-    e = 16; m, base = page(e, K.NB, rng, True); encre = np.array([.021, .018, .015]) ** (1 / 2.2) * 255; a = m[..., None].astype(np.float32) / 255; rgb = 255 * (1 - a) + encre * a
+    e = 16; m, base = page(e, K.NB, rng, True); encre = np.array([.015, .0128, .0105]) ** (1 / 2.2) * 255; a = m[..., None].astype(np.float32) / 255; rgb = 255 * (1 - a) + encre * a
     lg = Image.open(LOGO).convert("RGBA"); lg = lg.crop((0, 0, lg.width, 752)); wl = int(17.2 * e); hl = int(round(wl * lg.height / lg.width)); lg = np.asarray(lg.resize((wl, hl), Image.LANCZOS), np.float32); y0, x0 = int((base + 26.4 + 17.6) * e) - int(hl * 739 / 752), int(X1 * e) - wl; al = lg[..., 3:4] / 255; q = rgb[y0:y0 + hl, x0:x0 + wl]; rgb[y0:y0 + hl, x0:x0 + wl] = q * (1 - al) + lg[..., :3] * al
     Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).save(os.path.join(LIB, "page258.png")); print("page 258", rgb.shape, "base des chiffres à %.1f mm, bas du logo à %.1f mm" % (base, (y0 + hl) / e))
     # ---- planche A : 12 dernières feuilles à 6,4 px/mm ; planche B : les autres à 2,7 px/mm

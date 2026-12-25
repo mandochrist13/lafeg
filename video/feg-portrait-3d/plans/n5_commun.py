@@ -7,7 +7,7 @@ LAST = 122; EAU = 21.0
 # ---------------------------------------------------------------- instants (images du plan ; image = seconde x 24 + 1), lus aussi par le mixage
 F_LAMBARENE = 41.6                                                      # 1,69 s : la brume se déchire
 F_DECOUVRE = 72.8                                                       # 2,99 s : tout est visible
-F_CRETE, F_PAYSAGE = 64, 34                                              # couche des cimes : images 1 à 64 ; paysage : à partir de l'image 34 (caché par la brume avant)
+F_CRETE, F_PAYSAGE = 72, 26                                              # couche des cimes : images 1 à 72 ; paysage : à partir de l'image 26 (caché par la brume avant)
 # ---------------------------------------------------------------- repère
 LON0, LAT0 = 10.2316, -.6859
 KX, KY = 111319.5*math.cos(math.radians(LAT0)), 110574.0
@@ -49,3 +49,12 @@ BATEAUX = [("pirogue", (815.0, 672.0), 226.0, 5.0), ("pirogue", (420.0, 590.0), 
 def bateaux(f):
     """→ genre, x, y, cap (radians), vitesse"""
     return [(g, x+math.sin(math.radians(c))*v*(f-73)/24, y+math.cos(math.radians(c))*v*(f-73)/24, math.radians(c), v) for g, (x, y), c, v in BATEAUX]
+# ---------------------------------------------------------------- vol d'aigrettes au-dessus du fleuve, 230 m devant l'appareil (dessiné à la finition)
+VOL = dict(depart=60, dist=262.0, droite=-66.0, bas=-86.0, cap=330.0, v=16.5, n=13)
+def aigrettes(f):
+    """→ positions (n, 3), cap (radians), battements (n) : angle des ailes ; vide avant le départ"""
+    V = VOL
+    if f < V["depart"]: return None
+    r = np.random.default_rng(12); n = V["n"]; c = math.radians(V["cap"]); av, dr = np.array([math.sin(c), math.cos(c), 0]), np.array([math.cos(c), -math.sin(c), 0]); p0 = FIN+AV*V["dist"]+DR*V["droite"]+np.array([0, 0, V["bas"]]); i = np.arange(n); sg = np.where(i % 3 == 0, 1, -1); k = (i+1)//2
+    of = -av*(k*2.5+r.normal(0, .5, n))[:, None]+dr*(sg*k*2.1+r.normal(0, .6, n))[:, None]+np.array([0, 0, 1.0])*r.normal(0, .5, n)[:, None]; t = (f-90)/24; w = r.uniform(2.3, 2.9, n); ph = r.uniform(0, 6.28, n); flot = np.sin(t*w[:, None]*1.1+ph[:, None]+np.array([0, 2.0, 4.0]))*np.array([.35, .35, .18])
+    return p0+av*V["v"]*t+of+flot, c, .12+.62*np.sin(2*math.pi*w*t+ph)

@@ -146,11 +146,12 @@ def sauver(nom, M, pas, k=1.0):
     Z = M.Z; q = int(round(pas / Z.p)); nx, nz = Z.W // q + 1, Z.H // q + 1
     pad = cv2.copyMakeBorder(cv2.GaussianBlur(M.h, (0, 0), .42 * q) if q > 1 else M.h, q, q, q, q, cv2.BORDER_REPLICATE)
     gx, gz = np.meshgrid(np.arange(nx) * q - .5 + q, np.arange(nz) * q - .5 + q); h = cv2.remap(pad, gx.astype(f32), gz.astype(f32), cv2.INTER_LINEAR)                                        # sommets aux coins des cases
-    np.save("%s/%s_h.npy" % (L, nom), h.astype(f32)); up = cv2.remap(h, *(m.astype(f32) for m in np.meshgrid((np.arange(Z.W) + .5) / q, (np.arange(Z.H) + .5) / q)), cv2.INTER_LINEAR); res = cv2.GaussianBlur(M.h - up, (0, 0), .7)
+    ecrire = lambda suf, im: (cv2.imwrite("%s/%s_%s_.png" % (L, nom, suf), im), os.replace("%s/%s_%s_.png" % (L, nom, suf), "%s/%s_%s.png" % (L, nom, suf)))
+    np.save("%s/%s_h_.npy" % (L, nom), h.astype(f32)); os.replace("%s/%s_h_.npy" % (L, nom), "%s/%s_h.npy" % (L, nom)); up = cv2.remap(h, *(m.astype(f32) for m in np.meshgrid((np.arange(Z.W) + .5) / q, (np.arange(Z.H) + .5) / q)), cv2.INTER_LINEAR); res = cv2.GaussianBlur(M.h - up, (0, 0), .7)
     dx = cv2.Sobel(res, cv2.CV_32F, 1, 0, scale=1 / 8) / Z.p; dz = -cv2.Sobel(res, cv2.CV_32F, 0, 1, scale=1 / 8) / Z.p; s = max(1.0, .9 * q); f = lambda a: a - cv2.GaussianBlur(a, (0, 0), s * 1.6)
     N = np.stack([-dx * .8 + f(M.n[..., 0]) * k, -dz * .8 + f(M.n[..., 1]) * k], -1); N = np.clip(N, -.9, .9)
-    cv2.imwrite("%s/%s_nor.png" % (L, nom), np.dstack([(np.sqrt(np.clip(1 - (N ** 2).sum(-1), .02, 1)) * 127 + 128).astype(np.uint8), (N[..., 1] * 127 + 128).astype(np.uint8), (N[..., 0] * 127 + 128).astype(np.uint8)]))
-    cv2.imwrite("%s/%s_coul.png" % (L, nom), (np.clip(M.c, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)[..., ::-1])
+    ecrire("nor", np.dstack([(np.sqrt(np.clip(1 - (N ** 2).sum(-1), .02, 1)) * 127 + 128).astype(np.uint8), (N[..., 1] * 127 + 128).astype(np.uint8), (N[..., 0] * 127 + 128).astype(np.uint8)]))
+    ecrire("coul", (np.clip(M.c, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)[..., ::-1])
     json.dump(dict(x0=Z.x0, x1=Z.x1, z0=Z.z0, z1=Z.z1, pas=pas, nx=nx, nz=nz), open("%s/%s.json" % (L, nom), "w")); print(nom, "image", Z.W, Z.H, "maillage", nx, nz, "hauteur %.3f..%.3f" % (h.min(), h.max()), "couleur", np.round(M.c.reshape(-1, 3)[::97].mean(0), 3), flush=True)
 
 
@@ -226,8 +227,8 @@ def dalle(p=.0015, pas=.0045):
     json.dump(dict(lettres=infos, joint=xj), open(L + "/inscription.json", "w"))
     # --- la pierre elle-même : photo recousue par plaques aux contours irréguliers
     P = photo("C"); q = P.rects[0]; e = 1.22; cw, chh = (q[2] - q[0]) * P.larg * e, (q[3] - q[1]) * P.larg * e; col = np.zeros((Z.H, Z.W, 3), f32); hau = np.zeros((Z.H, Z.W), f32); nor = np.zeros((Z.H, Z.W, 2), f32); poids = np.full((Z.H, Z.W), -9.0, f32); k = 0; bq = bruit(Z, .22, .22, 300, 3)
-    for cx in np.arange(DX0 - .1, DX1 + .5, .62):
-        for cz in np.arange(DZ0 + .1, DZ1 + .3, .46):
+    for cx in np.arange(DX0 - .1, DX1 + .5, .52):
+        for cz in np.arange(DZ0 + .05, DZ1 + .3, .37):
             k += 1; ox, oz = cx + r.uniform(-.12, .12), cz + r.uniform(-.1, .1); fx, fz = r.random() < .5, r.random() < .5; ton = 1 + r.normal(0, .05); i0, i1 = max(0, int((ox - cw / 2 - Z.x0) / p)), min(Z.W, int((ox + cw / 2 - Z.x0) / p)); j0, j1 = max(0, int((Z.z1 - oz - chh / 2) / p)), min(Z.H, int((Z.z1 - oz + chh / 2) / p))
             if i1 - i0 < 4 or j1 - j0 < 4: continue
             F_ = (slice(j0, j1), slice(i0, i1)); Xf, Yf = X[F_], Y[F_]; m = np.maximum(np.abs(Xf - ox) / (cw / 2), np.abs(Yf - oz) / (chh / 2)); w = 1 - m - 1.6 * lisse(m, .72, .985) + (np.roll(bq, (k * 97 % 700, k * 211 % 3000), (0, 1))[F_] - .5) * .8; a, b = (Xf - ox) / cw + .5, .5 - (Yf - oz) / chh; a = 1 - a if fx else a; b = 1 - b if fz else b
@@ -259,7 +260,7 @@ def dalle(p=.0015, pas=.0045):
     fond = lisse(V, .004, .030); M.c *= (1 - fond * (.46 + .22 * n2))[..., None] * (1 - fond[..., None] * (1 - np.array([1.0, .97, .90], f32))); ins = (D > .004).astype(f32); dr = np.zeros_like(ins); a = np.zeros(Z.W, f32); de = math.exp(-p / .16); bas = np.clip(ins - np.roll(ins, -1, 0), 0, 1)
     for j in range(Z.H): a = np.maximum(a * de, bas[j]); dr[j] = a
     f1 = bruit(Z, .035, 1.2, 89, 3, .6); f0 = bruit(Z, .16, 1.6, 90, 2); dr = cv2.GaussianBlur(dr, (0, 0), 2.0) * lisse(.6 * f1 + .4 * f0, .47, .66) * (1 - ins); M.c *= 1 - np.clip(dr * .62, 0, .62)[..., None] * (1 - np.array([.30, .27, .23], f32))
-    M.fond = fond; vieillir(M, 1, False, [(DZ1 + .03, .62, .85)], mousse=.55, coul=.95, lichen=.75, patine=.85)
+    M.fond = fond; vieillir(M, 1, False, [(DZ1 + .03, .78, .95)], mousse=.55, coul=1.0, lichen=.75, patine=1.0)
     mv = lisse(bruit(Z, .10, .08, 91, 4) + .30 * lisse(V, .012, .034), .70, .84) * lisse(V, .006, .02) * (lisse(bruit(Z, 1.1, .5, 92, 2), .35, .62)); M.c += (np.array([.052, .066, .020], f32) * (.6 + .8 * n1)[..., None] - M.c) * (mv * .75)[..., None]; M.h += (mv * .003).astype(f32)
     sauver("dalle", M, pas, k=1.0)
 
@@ -281,6 +282,7 @@ def passage():
 
 if __name__ == "__main__":
     quoi = (sys.argv[1] if len(sys.argv) > 1 else "dalle,pres,loin,contrefort,passage").split(",")
+    json.dump(dict(rangs=RANGS, pierres=pierres(RANGS, -16.2, 16.2, (.72, 1.60), graine=21)), open(L + "/joints.json", "w"))
     if "dalle" in quoi: dalle()
     if "pres" in quoi: zone_mur("pres", -7.2, 7.2, 6.24, 12.60, .0025, .0075)
     if "loin" in quoi: zone_mur("loin", -14.4, 14.4, 0.0, 12.6, .005, .015)

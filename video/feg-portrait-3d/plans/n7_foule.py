@@ -48,17 +48,22 @@ def poussiere(n, col, rp, haut=.42, fort=.55, dessus=.08):
     col = n.mix(bas, col, TERRE); up = n.xyz(n.N.new("ShaderNodeNewGeometry").outputs["Normal"])[2]; return n.mix(n.math("MULTIPLY", n.rampe(up, .35, .95), n.rampe(b, .40, .66, 0., dessus * 2)), col, TERRE)
 
 
+def froisse(n, rp, r, etire, ech=8.):
+    """plis de toile : creux fins et nets le long des lignes de niveau d'un bruit étiré, plus une ondulation douce → hauteur 0..1"""
+    mp = n.N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = etire; mp.inputs["Rotation"].default_value = (.35, .5, .3); n.L.new(rp, mp.inputs["Vector"]); q = n.bruit(mp.outputs[0], ech, 2., .55, r); creux = n.rampe(n.math("ABSOLUTE", n.math("SUBTRACT", q, .5)), .0, .085); return n.math("ADD", n.math("MULTIPLY", creux, .42), n.math("MULTIPLY", q, .58))
+
+
 def m_tissu(nom, habit, canal):
     m = material(nom, (.2, .2, .2), .88, Sheen_Weight=.12, Specular_IOR_Level=.25); n = Nd(m); rp = n.attr("rp").outputs["Vector"]; uv = n.N.new("ShaderNodeTexCoord").outputs["UV"]
     c = n.attr(canal, True).outputs["Color"]; r = n.math("MULTIPLY", n.alea(), 60.); ao = n.img("%s/tex/%s_ao.jpg" % (N7, habit), uv).outputs[0]; v = n.bruit(rp, 3.2, 3., .6, r); f = n.bruit(rp, 46., 1., .6, r)
-    c = n.mix(1., c, n.mix(n.rampe(v, .30, .72), (.70, .72, .76), (1.16, 1.12, 1.06)), "MULTIPLY"); c = n.mix(1., c, n.mix(f, (.86, .86, .86), (1.12, 1.12, 1.12)), "MULTIPLY"); c = n.mix(.75, c, ao, "MULTIPLY")
+    c = n.mix(1., c, n.mix(n.rampe(v, .30, .72), (.70, .72, .76), (1.16, 1.12, 1.06)), "MULTIPLY"); c = n.mix(1., c, n.mix(f, (.86, .86, .86), (1.12, 1.12, 1.12)), "MULTIPLY"); c = n.mix(.9, c, ao, "MULTIPLY")
     if canal == "c_haut":                                                            # chemises rayées ou à carreaux, dos mouillé de sueur
         a = n.alea(); a2 = n.math("FRACT", n.math("MULTIPLY", a, 17.3)); ux, uy, _ = n.xyz(uv); on = lambda q: n.rampe(n.math("SINE", n.math("MULTIPLY", q, 34 * math.tau)), .15, .45); fx, fy = on(ux), on(uy); motif = n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", fx, .5), n.math("MULTIPLY", fy, n.math("MULTIPLY", n.math("GREATER_THAN", a2, .91), .5))), n.math("GREATER_THAN", a2, .80))
         c = n.mix(n.math("MULTIPLY", motif, .62), c, n.mix(1., c, (.30, .34, .42), "MULTIPLY")); x, y, z = n.xyz(rp); dos = n.math("MULTIPLY", n.math("MULTIPLY", n.rampe(n.math("ABSOLUTE", x), .15, .03), n.rampe(y, -.02, .05)), n.math("MULTIPLY", n.rampe(z, 1.02, 1.22), n.rampe(z, 1.52, 1.40))); a3 = n.math("FRACT", n.math("MULTIPLY", a, 31.7))
         c = n.mix(n.math("MULTIPLY", n.rampe(n.math("MULTIPLY", dos, n.math("ADD", v, .45)), .42, .60), n.math("MULTIPLY", n.math("GREATER_THAN", a3, .52), .42)), c, n.mix(1., c, (.45, .45, .48), "MULTIPLY"))
     c = poussiere(n, c, rp, .46 if canal == "c_bas" else .10); n.L.new(c, n.p.inputs["Base Color"])
-    nm = n.N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.25; n.L.new(n.img("%s/tex/%s_nor.jpg" % (N7, habit), uv).outputs[0], nm.inputs["Color"])
-    n.L.new(n.bosse(n.bruit(rp, 13., 2., .5, r), .010, .55, nm.outputs[0]), n.p.inputs["Normal"]); return m
+    nm = n.N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 2.0; n.L.new(n.img("%s/tex/%s_nor.jpg" % (N7, habit), uv).outputs[0], nm.inputs["Color"])
+    n.L.new(n.bosse(froisse(n, rp, r, (.55, .55, 1.5) if canal == "c_bas" else (1.15, 1., .5)), .011, .9, nm.outputs[0]), n.p.inputs["Normal"]); return m
 
 
 def m_gilet():
@@ -69,7 +74,7 @@ def m_gilet():
     c = n.attr("c_gilet", True).outputs["Color"]; v = n.bruit(rp, 4.5, 3., .6, r); c = n.mix(1., c, n.mix(n.rampe(v, .28, .74), (.66, .66, .68), (1.10, 1.08, 1.05)), "MULTIPLY"); c = n.mix(n.math("MULTIPLY", lis, .55), c, (.16, .16, .15))
     zip_ = n.math("MULTIPLY", n.rampe(ax, .007, .004), n.rampe(y, -.02, -.05)); c = n.mix(n.math("MULTIPLY", zip_, .8), c, (.03, .03, .03)); c = n.mix(b, c, n.mix(v, (.27, .28, .28), (.50, .51, .50)))
     n.L.new(poussiere(n, c, rp, .1, .8, .14), n.p.inputs["Base Color"]); n.L.new(n.rampe(b, 0., 1., .74, .34), n.p.inputs["Roughness"])
-    pli = n.bruit(rp, 7.5, 3., .42, r); n.L.new(n.bosse(pli, .030, .75), n.p.inputs["Normal"]); return m
+    n.L.new(n.bosse(froisse(n, rp, r, (.7, .7, 1.25), 6.5), .022, .85), n.p.inputs["Normal"]); return m
 
 
 def m_casque():
@@ -85,7 +90,7 @@ def m_peau():
 
 
 def matieres():
-    H = {}; mats = {"gilet": m_gilet(), "casque": m_casque(), "peau": m_peau(), "cheveux": material("cheveux", (.012, .009, .008), .55, Specular_IOR_Level=.4), "papier": material("papier", (.70, .68, .62), .8), "noir": material("noir", (.03, .028, .026), .5)}
+    H = {}; mats = {"gilet": m_gilet(), "casque": m_casque(), "peau": m_peau(), "cheveux": material("cheveux", (.012, .009, .008), .55, Specular_IOR_Level=.4), "papier": material("papier", (.52, .50, .45), .8), "noir": material("noir", (.03, .028, .026), .5)}
     s = material("soulier", (.020, .015, .012), .55); n = Nd(s); n.L.new(poussiere(n, n.mix(n.rampe(n.alea(), .55, .60), (.018, .015, .013), (.060, .032, .016)), n.attr("rp").outputs["Vector"], .20, .62, .16), n.p.inputs["Base Color"]); mats["soulier"] = s
     def tissu(h, c):
         if (h, c) not in H: H[h, c] = m_tissu("%s_%s" % (h, c), h, c)

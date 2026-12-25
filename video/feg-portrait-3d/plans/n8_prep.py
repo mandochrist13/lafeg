@@ -20,7 +20,7 @@ SR = srtm()
 def altitude(lon, lat):
     n = 2**13; r = np.radians(lat); px, py = ((lon+180)/360*n-4305)*256-.5, ((1-np.arcsinh(np.tan(r))/math.pi)/2*n-4081)*256-.5; return cv2.remap(SR, px.astype(np.float32), py.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 class Site:
-    def __init__(s, nom, lat0, lon0, R, carte): s.nom, s.la, s.lo, s.R = nom, lat0, lon0, R; s.kx, s.ky = 111319.5*math.cos(math.radians(lat0)), 110574.0; s.E = [e for e in json.load(open(carte))["elements"] if "geometry" in e] if carte else []; s.P = []; s.B = []; s.rub = []; s.arb = []; s.aut = []; s.mat = []
+    def __init__(s, nom, lat0, lon0, R, carte): s.nom, s.la, s.lo, s.R = nom, lat0, lon0, R; s.kx, s.ky = 111319.5*math.cos(math.radians(lat0)), 110574.0; s.E = [e for e in json.load(open(carte))["elements"] if "geometry" in e] if carte else []; s.P = []; s.B = []; s.rub = []; s.arb = []; s.aut = []; s.mat = []; s.mrq = []
     def geo(s, e): g = e["geometry"]; return np.array([((q["lon"]-s.lo)*s.kx, (q["lat"]-s.la)*s.ky) for q in g])
     def plaque(s, G, z0, z1, m, b=.18, fil=0.0):
         """pièce plate découpée : polygone (trous compris), bas, haut, matière, chanfrein (mm), angle du fil."""
@@ -28,7 +28,7 @@ class Site:
             if p.geom_type != "Polygon" or p.area < 1.2: continue
             p = p.simplify(.06); s.P.append(dict(a=[np.round(np.array(r.coords)[:-1], 3).tolist() for r in [p.exterior, *p.interiors] if len(r.coords) > 3], z0=round(z0, 3), z1=round(z1, 3), m=m, b=b, fil=round(fil, 4)))
     def ecrit(s):
-        json.dump(dict(plaques=s.P, rubans=s.rub), open(DON+"/%s.json" % s.nom, "w")); M = maille_blocs(s.B); np.savez(DON+"/%s.npz" % s.nom, arbres=np.array(s.arb, np.float32).reshape(-1, 5), autos=np.array(s.aut, np.float32).reshape(-1, 5), mats=np.array(s.mat, np.float32).reshape(-1, 6), **M)
+        json.dump(dict(plaques=s.P, rubans=s.rub), open(DON+"/%s.json" % s.nom, "w")); M = maille_blocs(s.B); np.savez(DON+"/%s.npz" % s.nom, arbres=np.array(s.arb, np.float32).reshape(-1, 5), autos=np.array(s.aut, np.float32).reshape(-1, 5), mats=np.array(s.mat, np.float32).reshape(-1, 6), marques=np.array(s.mrq, np.float32).reshape(-1, 4, 3), **M)
         dit(s.nom, "plaques", len(s.P), "blocs", len(s.B), "rubans", len(s.rub), "arbres", len(s.arb), "autos", len(s.aut), "sommets", len(M["V"]))
 def polys(G): return [p for p in (G.geoms if hasattr(G, "geoms") else [G]) if p.geom_type == "Polygon"]
 def conge(G, r): return G.buffer(r).buffer(-2*r).buffer(r) if r else G      # arrondit les angles
@@ -83,6 +83,7 @@ def empreintes(s, R, sauf=None, tol=.5, mini=16):
         if "building" not in t or t["building"] in ("roof", "toilets"): continue
         P = s.geo(e)[:-1]
         if len(P) < 3 or np.abs(P.mean(0)).max() > R: continue
+        if any(Q_.distance(Point(P.mean(0))) < 6 for Q_ in RESERVE.get(s.nom, ())): continue                      # services de l'État et de sécurité : terrain laissé vide
         Q = cv2.approxPolyDP(P[:, None].astype(np.float32), tol, True)[:, 0].astype(float)
         if len(Q) < 3 or abs(aire(Q)) < mini: continue
         Q = Q if aire(Q) > 0 else Q[::-1]; g = Polygon(Q)
@@ -132,6 +133,14 @@ def semis(zone, pas, n, vu=(), graine=0):
         p = (r.uniform(x0, x1), r.uniform(y0, y1))
         if Z.contains(Point(p)) and all((p[0]-q[0])**2+(p[1]-q[1])**2 > pas*pas for q in O[-900:]): O.append(p)
     return O[k0:]
+def tirets(P, z, plein=3.0, vide=5.0, w=.085, sauf=None):
+    """marquage au sol brûlé au laser : tirets le long d'une ligne ; z : hauteur ou fonction de l'abscisse."""
+    P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; O = []; t = 1.0; at = lambda x: np.array([np.interp(x, s, P[:, k]) for k in range(P.shape[1])])
+    while t+plein < s[-1]:
+        a, b = at(t), at(t+plein); d = b[:2]-a[:2]; d /= max(1e-6, np.hypot(*d)); n = np.array([-d[1], d[0]])*w; za, zb = (a[2], b[2]) if P.shape[1] > 2 else (z, z)
+        if sauf is None or not sauf(.5*(a+b)): O.append([(*(a[:2]-n), za+.012), (*(b[:2]-n), zb+.012), (*(b[:2]+n), zb+.012), (*(a[:2]+n), za+.012)])
+        t += plein+vide
+    return O
 def voies(L, dec, pas, r, z, vides=.35, sens=1, var=.35):
     """voitures le long d'une ligne, décalées dans leur file."""
     P, u = regulier(np.asarray(L, float), 1.0); O = []; s = r.uniform(2, pas)
@@ -140,6 +149,7 @@ def voies(L, dec, pas, r, z, vides=.35, sens=1, var=.35):
         if r.random() > vides: O.append((P[i][0]+n[0]*dec+r.normal(0, .15), P[i][1]+n[1]*dec+r.normal(0, .15), z if np.isscalar(z) else z(P[i]), math.atan2(d[1], d[0])+(0 if sens > 0 else math.pi)+r.normal(0, .02), r.integers(0, 3)))
         s += pas*r.uniform(1-var, 1+var*1.6)
     return O
+RESERVE = {"a": [Point(249, -183).buffer(45), Point(293, -317).buffer(25)]}      # Cour des comptes, société de sécurité (hors champ de toute façon)
 # ================================================================ A : carrefour Acaé
 def site_a():
     s = Site("a", .3509, 9.4739, 330, LIB+"/n8_osm/acae.json"); r = np.random.default_rng(3); W = {e["id"]: s.geo(e) for e in s.E if "highway" in e["tags"]}; cl = {e["id"]: e["tags"]["highway"] for e in s.E if "highway" in e["tags"]}
@@ -177,6 +187,7 @@ def site_a():
     for L, dc in ((bA, 1.9), (bA, -1.9), (bB, 1.9), (bB, -1.9)): s.aut += voies(L, dc, 21, r, z, .42)
     t = np.linspace(0, math.tau, 80); s.aut += voies(np.c_[C[0]+RA*np.cos(t), C[1]+RA*np.sin(t)], .2, 19, r, z, .30); s.aut += voies(ng, -1.7, 20, r, z, .4)+voies(ng[::-1], -1.7, 23, r, z, .45)
     for b in bret[:3]: s.aut += voies(b, 0, 22, r, z, .35)
+    dans = prep(cercle(C, RA+6)); hors = lambda p: dans.contains(Point(p[:2])); [s.mrq.extend(tirets(L, z, sauf=hors)) for L in (bA, bB)]; s.mrq += tirets(np.c_[C[0]+RA*np.cos(t), C[1]+RA*np.sin(t)], z, 2.0, 2.0)+tirets(ng[3:], z, 1.6, 2.2)
     # arbres du projet : alignements et bosquets
     for L, dc, pas in ((bA, 7.0, 9.5), (bB, -7.0, 9.5)):
         P, u = regulier(L, 1.0)
@@ -240,7 +251,8 @@ def site_b():
     for dc in (1.9, -1.9): s.aut += voies(NS if dc < 0 else NS[::-1], -abs(dc), 24, r, PEAU+.12, .42)
     ii = np.arange(6, len(axe)-6, 14)
     for i in ii: s.mat.append((*axe[i], zz[i]-.1, 9.0, math.atan2(n[i][1], n[i][0]), 2))
-    s.ecrit(); np.savez(DON+"/b_axe.npz", axe=axe, z=zz)
+    for dec in (5.6, -5.6): s.mrq += tirets(tab(dec), None)
+    s.mrq += tirets(NS, PEAU+.12, 1.8, 2.4, sauf=lambda p: min(np.hypot(*(p[:2]-c)) for c in CJ) < 19); s.ecrit(); np.savez(DON+"/b_axe.npz", axe=axe, z=zz)
 # ================================================================ C : front de mer, la même ville que le plan 4
 def site_c():
     import p4_prep as p4, p4_commun as K

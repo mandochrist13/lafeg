@@ -33,41 +33,43 @@ def carte(A, g, x, y):
 # ---------------------------------------------------------------- lumière de l'air et des brumes
 EXT = v3(1/13500, 1/11200, 1/8600)
 def couleur_air(mu): return v3(.235, .330, .455)+v3(1.00, .70, .385)*(.072*phase(mu, .76)+.050*phase(mu, .38))[..., None]
-AMB, SOB = v3(.33, .42, .54), v3(1.34, .95, .555)
+AMB, SOB = v3(.33, .42, .54), v3(1.34, .95, .555)      # vallée
+AMB_C, SOB_C = v3(.235, .315, .425), v3(1.46, 1.12, .745)     # crête : plus blanche, ombres plus froides
 # ---------------------------------------------------------------- brume basse de la vallée ; nuages
 def colonne(z): return np.where(z < 8, z, 8+26*(1-np.exp(-np.maximum(z-8, 0)/26)))
 def vallee(qa, qb, f):
     """densité relative moyenne de la brume basse entre deux points d'un rayon (profil vertical intégré exactement : aucun grain) ; z compté depuis le fleuve"""
     q = (qa+qb)/2; za, zb = qa[..., 2]-K.EAU, qb[..., 2]-K.EAU; dz = zb-za; pr = np.where(np.abs(dz) > .5, (colonne(zb)-colonne(za))/np.where(np.abs(dz) > .5, dz, 1), np.exp(-np.maximum((za+zb)/2-8, 0)/26)); z = np.clip((za+zb)/2, 0, 200)
-    a = carte(don("brume.npy"), "loin", q[..., 0], q[..., 1]); n = bruit3(np.stack([q[..., 0]+.5*f, q[..., 1]+.3*f, .35*z], -1).astype(f4), 1100, 3, 2.6, 1.85, .16); a = np.clip(a+.40*n-.10*np.maximum(z-30, 0)/40, 0, 1.6); return (a*a*np.maximum(pr, 0)).astype(f4)
+    a = carte(don("brume.npy"), "loin", q[..., 0], q[..., 1]); u, w = q[..., 0]*.80+q[..., 1]*.60+.6*f, -q[..., 0]*.60+q[..., 1]*.80; e = np.stack([u, w, np.full_like(u, 77.0)], -1).astype(f4); u = u+130*bruit3(e, 1700, 7, 1.0, 2.2, .10); w = w+110*bruit3(e+v3(500, 900, 300), 1500, 7, 1.0, 2.2, .10)      # nappes étirées par la brise, bords tordus
+    n = bruit3(np.stack([u/3.0, w, .35*z], -1).astype(f4), 1000, 3, 2.6, 1.85, .16); a = np.clip(a+.40*n-.10*np.maximum(z-30, 0)/40, 0, 1.6); return (a*a*np.maximum(pr, 0)).astype(f4)
 def nuages(x, y, f):
     """part du soleil laissée par les nuages (0,35 à 1) : la ville et la nappe d'or restent au soleil"""
     q = np.stack([x+1.2*f, y+.6*f, np.full_like(x, 210.0)], -1); n = bruit3(q, 9000, 11, 1.0, 2.3); cl = np.exp(-(((x+600)/1500)**2+((y+300)/1300)**2)**2); return .38+.62*pas_(n+1.5*cl, -.55, .55)
-# ---------------------------------------------------------------- banc de brume de la crête : l'appareil le traverse, il se déchire à partir de l'image 38
+# ---------------------------------------------------------------- banc de brume de la crête : l'appareil le traverse, il se déchire à l'image 41
 BMAX = .032
-def ouverture(f): return -.14+1.5*pas_(f, 36, 76)**1.2                                       # rayon de la déchirure (radians), autour de la nappe d'or
+def ouverture(f): return -.14+1.6*pas_(f, 26, 63)**1.15                                       # rayon de la déchirure (radians), autour de la nappe d'or
 def banc(q, f, cam_o, axe):
     s, v = (q-DEB)@AV, q[..., 2]-352.0; sc = K.avance(f)
     n = .72*bruit3(q+v3(.10*f, .06*f, 0), 300, 3, 1.5, 1.85, .16)+.42*bruit3(q+v3(.2*f, 0, .05*f), 84, 5, 1.3, 1.85, .11)
-    haut = np.clip(-(v+12-8*n)/16, 0, 1)                                                        # mer de brume : dense sous les cimes, effilochée à leur hauteur
+    haut = np.clip(-(v+17-8*n)/15, 0, 1)                                                        # mer de brume : dense sous les cimes, effilochée à leur hauteur
     voile = .075*np.exp(-np.maximum(v-4, 0)/34)*np.clip(.8+.9*n, 0, 2.4)                         # brume claire à la hauteur de l'appareil
-    mur = .62*pas_(s-sc, 85, 230)*np.exp(-np.maximum(v-10, 0)/30)*np.clip(.95+.35*n, .3, 2)*(1-pas_(f, 40, 60))      # au loin, la vallée reste cachée
+    mur = .62*pas_(s-sc, 85, 230)*np.exp(-np.maximum(v-10, 0)/30)*np.clip(.95+.35*n, .3, 2)*(1-pas_(f, 30, 51))      # au loin, la vallée reste cachée
     bouf = .75*np.exp(-((s-2)/18)**2)*np.clip(.9+.5*n, 0, 2)*np.exp(-((v+2)/34)**2)+.80*np.exp(-((s-150)/26)**2)*pas_(n, -.9, .6)*np.exp(-((v+4)/40)**2)       # deux bouffées : à l'entrée, puis à la déchirure
-    fin = 1-pas_(s, 200+22*n, 270+30*n)*pas_(f, 30, 44); r = (haut+voile+bouf)*fin+mur
-    d = q-cam_o; d = d/np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-3); an = np.arccos((d@axe).clip(-1, 1)); R = ouverture(f); return (BMAX*r*pas_(an+.17*n, R-.12, R+.16)*(1-.95*pas_(f, 60, 80))).astype(f4)
+    fin = 1-pas_(s, 200+22*n, 270+30*n)*pas_(f, 26, 40); r = (haut+voile+bouf)*fin+mur
+    d = q-cam_o; d = d/np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-3); an = np.arccos((d@axe).clip(-1, 1)); R = ouverture(f); return (BMAX*r*pas_(an+.17*n, R-.12, R+.16)*(1-.95*pas_(f, 50, 72))).astype(f4)
 # ---------------------------------------------------------------- volume : lumière ajoutée et part transmise, cumulées le long de chaque rayon, par tranches de distance
 class Volume:
     PRES, NP, NL = 520.0, 52, 46
     def __init__(s, cam, H, W, f, S):
-        w = 400; h = int(round(w*H/W)); s.h, s.w, s.H, s.W = h, w, H, W; ra, o = cam_rays(cam, h, w); mu = (ra @ SOL).clip(-1, 1); el = np.degrees(np.arcsin(ra[..., 2].clip(-1, 1))); fa = np.exp(-np.maximum(el, 0)/2.8)[..., None]; ca = couleur_air(mu); ph = (.66*phase(mu, .66)+.34*phase(mu, .12))[..., None]
+        w = 400; h = int(round(w*H/W)); s.h, s.w, s.H, s.W = h, w, H, W; ra, o = cam_rays(cam, h, w); mu = (ra @ SOL).clip(-1, 1); el = np.degrees(np.arcsin(ra[..., 2].clip(-1, 1))); fa = np.exp(-np.maximum(el, 0)/2.8)[..., None]; ca = couleur_air(mu); ph = (.66*phase(mu, .66)+.34*phase(mu, .12))[..., None]; phc = (.24*phase(mu, .86)+.42*phase(mu, .60)+.34*phase(mu, .10))[..., None]
         s.t = np.r_[0, s.PRES*(np.arange(1, s.NP+1)/s.NP)**1.55, s.PRES*(LOIN/s.PRES)**(np.arange(1, s.NL+1)/s.NL)]; n = len(s.t); jit = np.random.default_rng(4000).random((h, w), dtype=f4); T, L = np.ones((h, w, 3), f4), np.zeros((h, w, 3), f4); C = np.zeros((n, h, w, 3), f4); Q = np.ones((n, h, w, 3), f4)
-        axe = np.asarray(K.vers(K.CAP+5.0, -9.5), f4); KB = .0036*(1+2.2*(1-pas_(f, 44, 84)))
+        axe = np.asarray(K.vers(K.CAP+5.0, -9.5), f4); KB = .0036*(1+1.6*(1-pas_(f, 40, 78)))
         for i in range(n-1):
             a, b = s.t[i], s.t[i+1]; q = o+ra*((a+b)/2); lg = b-a; ex = EXT*fa*(1+1.4*pas_(b, 6000, 16000)); num, den = ex*ca, ex
             if b <= s.PRES+1:
                 if f < 82:
                     rho = banc(q, f, o, axe)
-                    if rho.max() > 1e-6: om = banc(q+SOL*14, f, o, axe)*28+banc(q+SOL*46, f, o, axe)*50; so = np.exp(-.75*om)[..., None]*(.45+.55*S(o+ra*(a+lg*((jit+i*.618) % 1))[..., None])[..., None]); num = num+rho[..., None]*(AMB*(1.0+.16*np.clip((q[..., 2:]-332)/30, -1.6, 1))+SOB*.62*ph*so); den = den+rho[..., None]
+                    if rho.max() > 1e-6: om = banc(q+SOL*12, f, o, axe)*24+banc(q+SOL*42, f, o, axe)*52; so = np.exp(-1.05*om)[..., None]*(.30+.70*S(o+ra*(a+lg*((jit+i*.618) % 1))[..., None])[..., None]); num = num+rho[..., None]*(AMB_C*(1.0+.22*np.clip((q[..., 2:]-334)/26, -1.8, 1.2))+SOB_C*.60*phc*so); den = den+rho[..., None]
             elif (q[..., 2].min() < 190):
                 qa, qb = o+ra*a, o+ra*b; rho = KB*vallee(qa, qb, f)
                 if rho.max() > 1e-7: om = KB*vallee(qa+SOL*90, qb+SOL*90, f)*110+rho*50; num = num+rho[..., None]*(AMB+SOB*.50*ph*np.exp(-om)[..., None]); den = den+rho[..., None]
@@ -107,7 +109,7 @@ def fleuve(r, eau, rays, o, f):
     G = garde("courant", lambda: cv2.imread(K.DON+"/courant.png")[..., ::-1].astype(f4)/255); g = carte(G, "fleuve", X, Y)
     def rides(L, k): u = np.stack([X+.35*f, Y+.2*f, np.full_like(X, L*(.13*k)+f*L*.012)], -1); at = np.clip(1.6-px*70/L, 0, 1); return bruit3(u, L, 21+k, 1.0, 1.3)*at, bruit3(u+v3(37*L, 11*L, 0), L, 21+k, 1.0, 1.3)*at
     a1, b1 = rides(900, 0); a2, b2 = rides(170, 1); a3, b3 = rides(38, 2); wx, wy, calme, ecume = sillages(X, Y, f, t); sx, sy = .010*a1+.018*a2+.030*a3+wx, .010*b1+.018*b2+.030*b3+wy
-    vent = pas_(g[..., 1]*.6+g[..., 2]*.4, .26, .74); sg = (.046+.058*vent+.00002*t)*(1-.35*calme); dx, dy = hx-sx, hy-sy; e = np.exp(-(dx*dx+dy*dy)/(2*sg*sg))/(2*math.pi*sg*sg); co = np.clip(-ra[..., 2], .05, 1); F = .02+.98*(1-np.clip((h*SOL).sum(-1), 0, 1))**5; I = F*e/(4*co)*9.0*nuages(X, Y, f); ea = eau[y0:y1, x0:x1]
+    ri = bruit3(np.stack([X+1.5*f, Y+.8*f, np.full_like(X, 90.0)], -1), 1500, 31, 1.0, 1.7); vent = pas_(g[..., 1]*.45+g[..., 2]*.55+.085*ri, .34, .66); sg = (.034+.078*vent+.000018*t)*(1-.35*calme); dx, dy = hx-sx, hy-sy; e = np.exp(-(dx*dx+dy*dy)/(2*sg*sg))/(2*math.pi*sg*sg); co = np.clip(-ra[..., 2], .05, 1); F = .02+.98*(1-np.clip((h*SOL).sum(-1), 0, 1))**5; I = F*e/(4*co)*9.0*nuages(X, Y, f); ea = eau[y0:y1, x0:x1]
     # le ciel dans l'eau : une face penchée vers l'horizon clair s'allume, l'autre s'éteint ; stries du courant ; écume
     hz = ra[..., :2]/np.maximum(np.linalg.norm(ra[..., :2], axis=-1, keepdims=True), 1e-4); pente = sx*hz[..., 0]+sy*hz[..., 1]; k = np.clip(1-2.4*pente, .5, 1.7)*(1+.20*(.45*g[..., 0]+.55*g[..., 1]-.5)*2-.10*(vent-.5)); r = r.copy(); z = r[y0:y1, x0:x1]; z = z*(1+ea[..., None]*(k[..., None]-1))+(ea*ecume*.42)[..., None]*v3(.95, .95, .92)
     I = OR*(I/(I+7.0))+.022*np.minimum(I, 60); k = pas_(I, 1.4, OR*1.05)[..., None]; r[y0:y1, x0:x1] = z+(ea*I)[..., None]*(v3(1.0, .64, .25)*(1-k)+v3(1.0, .79, .46)*k); return r
@@ -140,6 +142,18 @@ def bateaux(r, cam, rays, o, f, a_eau):
         for j in np.argsort(-d): cv2.fillConvexPoly(im, pts(px[j], py[j]), (*(float(z) for z in col[j]), 1.0))
         im = cv2.resize(im, (x1-x0, y1-y0), interpolation=cv2.INTER_AREA); z = r[y0:y1, x0:x1]; r[y0:y1, x0:x1] = z*(1-im[..., 3:])+im[..., :3]*np.where(im[..., 3:] > 0, 1, 0)
     return r
+def aigrettes(r, cam, f):
+    """petit vol d'oiseaux blancs, ailes à contre-jour"""
+    A = K.aigrettes(f)
+    if A is None: return r
+    P, c, bat = A; H, W = r.shape[:2]; N = 6; av, dr, z = v3(math.sin(c), math.cos(c), 0), v3(math.cos(c), -math.sin(c), 0), v3(0, 0, 1); r = r.copy()
+    for p, b in zip(P.astype(f4), bat):
+        Q = [[p+av*.42, p+dr*.09, p-av*.48, p-dr*.09]]
+        for s_ in (-1, 1): e1 = p+s_*dr*.36*math.cos(b)+z*.36*math.sin(b); b2 = b*.55-.10; e2 = e1+s_*dr*.44*math.cos(b2)+z*.44*math.sin(b2)-av*.10; Q += [[p+av*.17, e1+av*.13, e1-av*.15, p-av*.13], [e1+av*.13, e2+av*.02, e2-av*.05, e1-av*.15]]
+        px, py, d = RP.project(np.array(Q, f4), cam, H, W); x0, x1, y0, y1 = int(px.min())-2, int(px.max())+3, int(py.min())-2, int(py.max())+3
+        if x0 < 1 or y0 < 1 or x1 > W-2 or y1 > H-2: continue
+        m = np.zeros(((y1-y0)*N, (x1-x0)*N), f4); [cv2.fillConvexPoly(m, np.round(np.stack([(qx-x0+.5)*N, (qy-y0+.5)*N], -1)).astype(np.int32), k_) for qx, qy, k_ in zip(px, py, (.62, 1.0, .92, 1.0, .92))]; m = cv2.resize(m, (x1-x0, y1-y0), interpolation=cv2.INTER_AREA)[..., None]; r[y0:y1, x0:x1] = r[y0:y1, x0:x1]*(1-np.minimum(m*1.05, 1))+m*v3(1.02, .93, .78)
+    return r
 # ---------------------------------------------------------------- assemblage
 def flou(r, P, f, W): return RP.motion_blur(r, P, K.cam(f-1), K.cam(f+1), .5, 11, 80*W/1600)
 def surface(P, a, rays, o, W):
@@ -161,15 +175,16 @@ def fini(E, cam, f, d):
         nu = nuages(P[..., 0], P[..., 1], f)*(1-eau)+eau; C = C*(nu[..., None]*(1-(1-nu[..., None])*v3(.10, .04, -.08))); C = C*(1+.95*(1-eau))[..., None]; C = fleuve(C, eau, rays, o, f); C = bateaux(C, cam, rays, o, f, eau)
     L, T = V.lire(D); r = C*T+a[..., None]*L
     if (a < .999).any():
-        L, T = V.lire(np.full((H, W), LOIN, f4)); an = np.degrees(np.arccos(mu)); disc = (14.0*(1-pas_(an, .24, .36))+1.1*np.exp(-an/.8))[..., None]*v3(1, .84, .62); r = r+(1-a[..., None])*(garde_ciel(cam, H, W)*T+disc*T**.55+L)
-    r = flou(r, np.where((a > .04)[..., None], P, far), f, W)
+        L, T = V.lire(np.full((H, W), LOIN, f4)); an = np.degrees(np.arccos(mu)); disc = (60.0*(1-pas_(an, .22, .34))+3.0*np.exp(-an/.7)+.8*np.exp(-an/2.4))[..., None]*v3(1, .86, .64); r = r+(1-a[..., None])*(garde_ciel(cam, H, W)*T+disc*T**.55+L)
+    r = aigrettes(flou(r, np.where((a > .04)[..., None], P, far), f, W), cam, f)
     # cimes de la crête
     p = dossier_cimes(d)+"/%04d.exr" % f
     if f <= K.F_CRETE and os.path.exists(p):
         X = read_exr(p); ac = np.clip(X["alpha"], 0, 1)[..., None]
-        if ac.max() > .01: Pc, _ = RP.fill_pos(X, cam); L, T = V.lire(np.linalg.norm(Pc-o, axis=-1).astype(f4)); q = flou(np.concatenate([X["rgb"]*T+ac*L, ac], -1).astype(f4), Pc, f, W); r = q[..., :3]+(1-q[..., 3:])*r
-    r = bloom(r, .10, (3, 10, 32, 110)); r = aberration(vignette(r, .20), .4*W/1600); return etal(r, f)
+        if ac.max() > .01: Pc, _ = RP.fill_pos(X, cam); L, T = V.lire(np.linalg.norm(Pc-o, axis=-1).astype(f4)); Y_ = X["rgb"]*1.35; Y_ = Y_/(1+.45*(Y_@LUM))[..., None]; q = flou(np.concatenate([Y_*T+ac*L, ac], -1).astype(f4), Pc, f, W); r = q[..., :3]+(1-q[..., 3:])*r
+    r = bloom(r, .10, (3, 10, 32, 110)); r = aberration(vignette(r, .20), .4*W/1600); return etal(r, f, eau)
 def garde_ciel(cam, H, W): return RP.sky(cam, H, W, K.DON+"/ciel.hdr", K.CIEL_ROT)
-def etal(r, f):
-    """étalonnage : ombres froides, lumières dorées, contraste de cinéma"""
-    y = np.log2(r@LUM+1e-4); t = pas_(y, -4.2, 1.0)[..., None]; r = r*((1-t)*v3(.88, 1., 1.16)+t*v3(1.07, 1., .88)); r = r*(2.0**(.34*np.tanh((y-math.log2(.24))/1.6)))[..., None]; im = to_display(r, "AgX - Medium High Contrast", exposure=float(os.environ.get("EXPO", "-.55"))); g = (im@LUM)[..., None]; im = g+(im-g)*1.24; h = (pas_(g, .52, .92)*pas_(im[..., :1]-im[..., 2:], .015, .16)); im = im*(1-h*v3(.0, .030, .135)); g = np.maximum(im@LUM, 1e-4)[..., None]; e = np.where(g > .76, .76+.165*(1-np.exp(-(g-.76)/.165)), g); return (im*e/g).clip(0, 1)      # l'or reste doré, les blancs gardent de la matière
+def etal(r, f, eau=None):
+    """étalonnage : ombres froides, lumières dorées, contraste de cinéma ; l'or reste doré, les blancs gardent de la matière"""
+    y = np.log2(r@LUM+1e-4); t = pas_(y, -4.2, 1.0)[..., None]; k = float(pas_(f, 30, 72)); r = r*((1-t)*v3(.88, 1., 1.16)+t*(v3(1.02, 1., .965)*(1-k)+v3(1.07, 1., .88)*k)); r = r*(2.0**(.34*np.tanh((y-math.log2(.24))/1.6)))[..., None]; im = to_display(r, "AgX - Medium High Contrast", exposure=float(os.environ.get("EXPO", "0"))-.95+.40*k+.38*(1-float(pas_(f, 1, 13)))); g = (im@LUM)[..., None]; im = g+(im-g)*(1.12+.12*k)
+    m = .45*k if eau is None else (.40+.60*cv2.GaussianBlur(eau, (0, 0), 2))[..., None]*k; h = m*pas_(g, .52, .92)*pas_(im[..., :1]-im[..., 2:], .015, .16); im = im*(1-h*v3(.0, .030, .135)-(1-k)*pas_(g, .55, .95)*v3(-.004, .010, .060)); g = np.maximum(im@LUM, 1e-4)[..., None]; e = np.where(g > .78, .78+.15*(1-np.exp(-(g-.78)/.15)), g); return (im*e/g).clip(0, 1)

@@ -49,4 +49,4 @@ def diaphragme(f): return pchip([(1.05, 1.3), (1.75, 2.2), (2.6, 2.8)], seconde(
 def tremble(f):
     """vibration du compacteur, plus forte à l'approche : décalages (x, z) en mètres et rotations en radians"""
     r = np.random.default_rng(400+f); d = max(.25, y_axe(f)-camera(f)[0][1]); a = min(1., .42/d)
-    return r.normal(0, 1, 5)*a*np.array([.0012, .0004, .0016, .0011, .0009])
+    return r.normal(0, 1, 5)*a*np.array([.0020, .0008, .0034, .0024, .0018])

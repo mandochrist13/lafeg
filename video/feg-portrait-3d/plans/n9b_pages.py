@@ -3,7 +3,7 @@ Toutes les feuilles suivent ce même vol, chacune à son tour : l'avance de l'un
 Usage : venv/bin/python plans/n9b_pages.py [clé=valeur …] → lib/n9b/coupe.npz et epreuves/n9b/coupe.png"""
 import sys, os, ctypes as C, subprocess, time, numpy as np, cv2
 H0 = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H0); import n9b_commun as K
-LIB = os.path.join(H0, "..", "lib", "n9b"); os.makedirs(LIB, exist_ok=True); A = dict(a.split("=") for a in sys.argv[1:]); k_ = lambda n, d: type(d)(A.get(n, d))
+LIB = os.environ.get("N9B_LIB", os.path.join(H0, "..", "lib", "n9b")); os.makedirs(LIB, exist_ok=True); A = dict(a.split("=") for a in sys.argv[1:]); k_ = lambda n, d: type(d)(A.get(n, d))
 so, src = os.path.join(LIB, "vol.so"), os.path.join(H0, "n9b_vol.c")
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src): subprocess.check_call(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", "-o", so, src, "-lm"])
 lib = C.CDLL(so); N0, SUB, OUT = 48, 640, 16; L, t = K.W, K.EP; s = np.linspace(0, L, N0 + 1); sm = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
@@ -55,9 +55,9 @@ if __name__ == "__main__":
             if abs(P - Q).max() > 1e-3: e = ecart(P.astype(float), Q.astype(float)); pire = min(pire, (e, k, g))
         vis = [k for k in range(K.K0, K.NB) if TL[k] <= g]; print("image %d : feuilles parties %d, en vol %d" % (g, len(vis), sum(1 for k in vis if horloge(g) - horloge(TL[k]) < 11.5)))
     print("écart minimal entre deux voisines : %.3f mm (feuille %d, image %d)" % (pire[0] * 1e3, *pire[1:])); cv2.imwrite(os.path.join(H0, "..", "epreuves", "n9b", "coupe.png"), np.vstack([np.hstack(D[i:i + 6]) for i in range(0, len(D), 6)]))
-    # ---- export : maillages et caches de points (.pc2, 8 positions par image, de l'image 0 à l'image 36)
+    # ---- export : maillages et caches de points (.pc2, 8 positions par image, de l'image 0 à l'image 40)
     import struct
-    PAS, FA, FB = 8, 0, 36; temps = np.arange(FA * PAS, FB * PAS + 1) / PAS
+    PAS, FA, FB = 8, 0, 40; temps = np.arange(FA * PAS, FB * PAS + 1) / PAS
     def onde(S_, Y): u = S_ / L; y = Y / K.H; return u ** 1.2 * (3.4e-4 * np.sin(2 * np.pi * (1.35 * u + .55 * y) + .7) + 2.4e-4 * np.sin(2 * np.pi * (2.3 * u - .8 * y) + 2.1) + 1.8e-4 * np.sin(2 * np.pi * (.6 * u + 1.7 * y) + 4.0))      # papier un peu gondolé, comme toute feuille qui a vécu ; même onde pour toutes : elles ne se croisent pas
     def nappe(fn, ns, rangs, lame=False):
         """positions (temps, rangs, points, 3) ; chaque rang de la page a son petit retard : le bas (vers l'orateur) part le premier, la feuille se vrille un peu"""
@@ -71,6 +71,6 @@ if __name__ == "__main__":
     for k in range(K.K0, K.NB): P, q = nappe(lambda f: feuille_a(k, f), NS, R5, True); P[..., 1] += K.DECAL[k]; L_.append(P.reshape(len(temps), -1, 3))
     B = np.concatenate(L_, 1); pc2(os.path.join(LIB, "feuilles.pc2"), B); R2 = np.linspace(-K.H / 2, K.H / 2, 25); NF2 = 72; P, q2 = nappe(page258, NF2, R2); F_ = K.F_POSE
     # après la pose : le bord libre frémit et se calme en six ou sept images ; il garde une légère cornure en bas à droite
-    u = np.clip((q2 / L - .35) / .65, 0, 1)[None, None, :]; v = (.5 - R2 / K.H)[None, :, None]; tt = temps[:, None, None]; env = np.vectorize(K.smooth)((tt - F_ + .4) / 1.6) * np.exp(-np.maximum(tt - F_, 0) / 2.4); P[..., 2] += 3.4e-3 * env * u ** 2 * (.35 + .65 * v) * (.55 + .45 * np.cos(2 * np.pi * (tt - F_ - 1.2) / 3.6 + 1.3 * v)) + 1.1e-3 * np.clip((u + .75 * v - 1.25) / .5, 0, 1) ** 2 + 2.2e-4 * u
+    u = np.clip((q2 / L - .35) / .65, 0, 1)[None, None, :]; v = (.5 - R2 / K.H)[None, :, None]; tt = temps[:, None, None]; env = np.vectorize(K.smooth)((tt - F_ + .4) / 1.6) * np.exp(-np.maximum(tt - F_, 0) / 2.4); P[..., 2] += 3.4e-3 * env * u ** 2 * (.35 + .65 * v) * (.55 + .45 * np.cos(2 * np.pi * (tt - F_ - 1.2) / 3.6 + 1.3 * v)) + 2.6e-3 * np.clip((u + .75 * v - 1.25) / .5, 0, 1) ** 2 + 9e-4 * np.clip((u + .75 * (1 - v) - 1.32) / .43, 0, 1) ** 2 + 4.2e-4 * u * (1 + np.sin(2 * np.pi * (1.55 * u + .75 * v) + 1.1)) + 3.0e-4 * u * (1 + np.sin(2 * np.pi * (.8 * u - 1.6 * v) + 4.2)) + 2.2e-4 * u
     P[..., 1] += K.DECAL[K.NB]; P[..., 2] = np.maximum(P[..., 2], 6e-5); pc2(os.path.join(LIB, "page258.pc2"), P.reshape(len(temps), -1, 3)); fixes = np.stack([np.concatenate([(lambda Q, nn: np.stack([Q, Q + nn * t], 0))(*(lambda X: (X, (lambda d: np.stack([-d[:, 1], d[:, 0]], -1) / np.linalg.norm(d, axis=1)[:, None])(np.gradient(X, axis=0))))(np.stack([np.interp(q, s, lamine(k * t, (k - K.NB) * t, -1)[:, c]) for c in (0, 1)], -1)))]) for k in range(1, K.K0)])
     np.savez_compressed(os.path.join(LIB, "maillage.npz"), q=q, q2=q2, R5=R5, R2=R2, fixes=fixes, A=B[0], B=P[0].reshape(-1, 3), pas=PAS, fa=FA, fb=FB); print("export %.0f s : feuilles %s, page 258 %s, %.0f Mo" % (time.time() - t0, B.shape, P.shape, os.path.getsize(os.path.join(LIB, "feuilles.pc2")) / 1e6))

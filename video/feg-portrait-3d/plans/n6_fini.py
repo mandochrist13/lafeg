@@ -28,11 +28,11 @@ def poussiere(rgb, cam, f, force):
     xa, ya, za = project(A[on].astype(np.float32), cam, h, w); xb, yb, _ = project(B[on].astype(np.float32), cam, h, w); fo = np.maximum(fa, fb)[on]*SEMIS[on, 9]; ta = SEMIS[on, 8]
     for x0, y0, x1, y1, a, s_ in zip(xa, ya, xb, yb, fo, ta):
         if not (-9 < x0 < w+9 and -9 < y0 < h+9): continue
-        n = int(min(24, max(1, math.hypot(x1-x0, y1-y0)/(.8*k)))); sg = max(.75, s_*1.05*k); R = int(3*sg+1.5)                        # traînée du temps de pose, énergie conservée
+        n = int(min(24, max(1, math.hypot(x1-x0, y1-y0)/(.8*k)))); sg = max(.95*k, .75, s_*1.15*k); R = int(3*sg+1.5)                        # traînée du temps de pose, énergie conservée
         for j in range(n):
             u = (j+.5)/n; cx, cy = x0+(x1-x0)*u, y0+(y1-y0)*u; ix, iy = int(cx), int(cy); X0, X1, Y0, Y1 = max(0, ix-R), min(w, ix+R+1), max(0, iy-R), min(h, iy+R+1)
             if X0 < X1 and Y0 < Y1: gx = np.exp(-(np.arange(X0, X1)-cx)**2/(2*sg*sg)); gy = np.exp(-(np.arange(Y0, Y1)-cy)**2/(2*sg*sg)); out[Y0:Y1, X0:X1] += (a/n*gy[:, None]*gx[None]).astype(np.float32)
     voile = cv2.GaussianBlur(out, (0, 0), 16*k); return rgb+force*(out+5.5*voile)[..., None]*np.float32([1., .86, .66])               # grains, et le nuage fin qui les accompagne
 def fini(E, cam, f, d):
-    r = poussiere(E["rgb"], cam, f, E_("POUSSIERE", .34)); r = bloom(r, .055); r = aberration(vignette(r, .20), .5)
-    return to_display(r, exposure=E_("EXPO", -.15))
+    r = poussiere(E["rgb"], cam, f, E_("POUSSIERE", .15)); r = bloom(r, .055); r = aberration(vignette(r, .27), .5)
+    return to_display(r, exposure=E_("EXPO", -.80))

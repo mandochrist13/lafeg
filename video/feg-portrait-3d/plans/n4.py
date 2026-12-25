@@ -59,7 +59,7 @@ def acier():
     """acier du cylindre : poli par la route, rayures dans le sens du roulement (reflet étiré en travers), film de bitume, eau"""
     m = material("acier", (.60, .585, .56), .22, 1.0); nt, L, p = arbre_(m); uv = coord(nt, "UV"); d = node(nt, "ShaderNodeSeparateColor", {0: image(nt, N4+"/tambour.png", uv)}); film, rug, eau = d.outputs[0], d.outputs[1], d.outputs[2]
     base = mixc(nt, ramp(nt, film, .10, .9), mixc(nt, eau, (.66, .635, .60), (.56, .55, .535)), (.030, .021, .015)); L.new(base, p.inputs["Base Color"]); L.new(ramp(nt, film, .35, .85, 1., .15), p.inputs["Metallic"]); L.new(M_(nt, "MULTIPLY", rug, E_("RUGT", 1.)), p.inputs["Roughness"])
-    p.inputs["Anisotropic"].default_value = .72; L.new(node(nt, "ShaderNodeCombineXYZ", {0: 1.}).outputs[0], p.inputs["Tangent"]); h = image(nt, N4+"/tambour_h.png", uv, interp="Cubic"); n = relief(nt, h, .0040, E_("RELT", .8)); onde = relief(nt, bruit(nt, coord(nt), 4., 1.), .0016, 1., n); L.new(onde, p.inputs["Normal"])
+    p.inputs["Anisotropic"].default_value = .72; L.new(node(nt, "ShaderNodeCombineXYZ", {0: 1.}).outputs[0], p.inputs["Tangent"]); h = image(nt, N4+"/tambour_h.png", uv); n = relief(nt, h, .0040, E_("RELT", .8)); onde = relief(nt, bruit(nt, coord(nt), 4., 1.), .0016, 1., n); L.new(onde, p.inputs["Normal"])
     L.new(M_(nt, "MULTIPLY", eau, .9), p.inputs["Coat Weight"]); p.inputs["Coat IOR"].default_value = 1.33; p.inputs["Coat Roughness"].default_value = .03; L.new(onde, p.inputs["Coat Normal"]); return m
 
 # ================================================================ volumes
@@ -126,7 +126,7 @@ for sg in (-1, 1):                                                     # ouïes 
     for i in range(5): lie(box("ouie", (.21, .010, .011), (0, 0, 0), CAOUT, .003), PLAQ, (sg*.955, -.0135, -.205+i*.026))
     lie(box("loquet", (.030, .018, .085), (0, 0, 0), ACIERB, .005), PLAQ, (sg*.735, -.020, -.215))
 # ---- phares : boîtier, parabole, verre strié, diodes
-LUEUR = bpy.data.materials.new("diode"); LUEUR.use_nodes = True; nt = LUEUR.node_tree; nt.nodes.clear(); e = node(nt, "ShaderNodeEmission", {"Color": (1, .86, .66, 1), "Strength": E_("PHARE", 26)}); nt.links.new(e.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0])
+LUEUR = bpy.data.materials.new("diode"); LUEUR.cycles.emission_sampling = "NONE"; LUEUR.use_nodes = True; nt = LUEUR.node_tree; nt.nodes.clear(); e = node(nt, "ShaderNodeEmission", {"Color": (1, .86, .66, 1), "Strength": E_("PHARE", 26)}); nt.links.new(e.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0])
 for sg in (-1, 1):
     ph = link(bpy.data.objects.new("phare", None)); lie(ph, PLAQ, (sg*.955, -.02, .02)); lie(box("boitier", (.27, .075, .165), (0, 0, 0), SOMBRE, .018, 4), ph, (0, -.02, 0)); lie(box("cadre", (.235, .02, .130), (0, 0, 0), CAOUT, .010, 3), ph, (0, -.056, 0))
     for x in (-.056, .056):
@@ -154,7 +154,7 @@ for x in (-.74, .74):
     for y, d in ((-.12, .10), (1.42, 0)): lie(prisme("montant", [(x-.045, 1.95), (x+.045, 1.95), (x+.040, 2.98), (x-.040, 2.98)], y-.045, y+.045, "y", SOMBRE, .012), CAB)
 lie(box("pare_brise", (1.40, .008, 1.0), (0, 0, 0), VERRE, 0), CAB, (0, -.12, 2.46)); lie(box("tableau", (1.1, .35, .35), (0, 0, 0), SOMBRE, .03), CAB, (0, .15, 2.05))
 for x in (-.55, -.27, .27, .55): lie(box("projecteur", (.15, .08, .10), (0, 0, 0), SOMBRE, .012), CAB, (x, -.290, 3.045), (math.radians(8), 0, 0)); lie(box("glace_p", (.125, .006, .075), (0, 0, 0), CHROME, .004), CAB, (x, -.332, 3.039), (math.radians(8), 0, 0))
-GYRO = bpy.data.materials.new("gyro"); GYRO.use_nodes = True; nt = GYRO.node_tree; nt.nodes.clear(); GY = node(nt, "ShaderNodeEmission", {"Color": (1, .27, .012, 1), "Strength": 2.}); nt.links.new(GY.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); lie(cyl("gyrophare", .055, .13, GYRO, "z", .02, 24, .045), CAB, (-.62, .1, 3.16)); lie(cyl("gyro_pied", .062, .05, CAOUT, "z", .006, 24), CAB, (-.62, .1, 3.09))
+GYRO = bpy.data.materials.new("gyro"); GYRO.cycles.emission_sampling = "NONE"; GYRO.use_nodes = True; nt = GYRO.node_tree; nt.nodes.clear(); GY = node(nt, "ShaderNodeEmission", {"Color": (1, .27, .012, 1), "Strength": 2.}); nt.links.new(GY.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); lie(cyl("gyrophare", .055, .13, GYRO, "z", .02, 24, .045), CAB, (-.62, .1, 3.16)); lie(cyl("gyro_pied", .062, .05, CAOUT, "z", .006, 24), CAB, (-.62, .1, 3.09))
 for sg in (-1, 1): lie(tube("bras_retro", [(sg*.78, -.16, 2.90), (sg*.95, -.24, 2.93), (sg*1.10, -.30, 2.90), (sg*1.12, -.30, 2.70)], .012, SOMBRE, 8), CAB); lie(box("retro", (.19, .05, .33), (0, 0, 0), CAOUT, .02, 4), CAB, (sg*1.12, -.31, 2.62), (0, 0, math.radians(sg*-14)))
 # ---- arrière simplifié, dans l'ombre : châssis, second cylindre
 lie(box("chassis", (1.7, 2.6, .55), (0, 0, 0), SOMBRE, .03), ROUL, (0, 2.0, 1.45)); lie(cyl("tambour_ar", .70, 2.10, SOMBRE, "x", .012, 96), ROUL, (0, 3.45, .70))
@@ -185,10 +185,10 @@ def bitume():
     L.new(mixc(nt, ramp(nt, r, .955, .985), mixc(nt, r, (.0075, .0068, .0064), (.017, .0145, .0125)), (.070, .058, .046)), p.inputs["Base Color"]); L.new(M_(nt, "ADD", ramp(nt, g, .32, .68, .12, .28), M_(nt, "MULTIPLY", r, .10)), p.inputs["Roughness"]); L.new(relief(nt, n, .0007, .8), p.inputs["Normal"]); return m
 BITUME = reflet_vapeur(bitume())
 def mastic():
-    m = material("mastic", (.0075, .0070, .0066), .45); nt, L, p = arbre_(m); o = monde(nt); n = node(nt, "ShaderNodeTexVoronoi", {"Vector": o, "Scale": 330.}, feature="SMOOTH_F1").outputs[0]; n2 = bruit(nt, o, 700., 3.); L.new(relief(nt, M_(nt, "MULTIPLY_ADD", n2, .5, M_(nt, "SUBTRACT", 1., n)), .0028, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .16, .36), p.inputs["Roughness"]); return m
+    m = material("mastic", (.0060, .0056, .0054), .45, Specular_IOR_Level=.22); nt, L, p = arbre_(m); o = monde(nt); n = bruit(nt, o, 270., 2., 0, .65); L.new(relief(nt, n, .0045, .9), p.inputs["Normal"]); L.new(ramp(nt, bruit(nt, o, 9., 4.), .3, .7, .22, .42), p.inputs["Roughness"]); return m
 def compacte():
     """voie déjà compactée : fermée, fine, humide par plaques"""
-    m = material("compacte", (.016, .0155, .015), .4); nt, L, p = arbre_(m); o = monde(nt); F = tex_files("asphalt_02"); uv = etire(nt, o, (1/1.6,)*3); d = image(nt, F["disp"], uv); c = image(nt, F["diff"], uv, False); v = node(nt, "ShaderNodeTexVoronoi", {"Vector": o, "Scale": 150.}, feature="SMOOTH_F1").outputs[0]
+    m = material("compacte", (.016, .0155, .015), .4); nt, L, p = arbre_(m); o = monde(nt); F = tex_files("asphalt_02"); uv = etire(nt, o, (1/1.6,)*3); d = image(nt, F["disp"], uv); c = image(nt, F["diff"], uv, False); v = bruit(nt, o, 150., 1.)
     eau = ramp(nt, M_(nt, "ADD", bruit(nt, etire(nt, o, (1.6, .35, 1.)), 1., 5.), M_(nt, "MULTIPLY", bruit(nt, o, 14., 3.), .16)), E_("EAU0", .50), E_("EAU1", .70)); L.new(mixc(nt, 1., mixc(nt, .35, (.03, .029, .028), c), (.42, .41, .40), "MULTIPLY"), p.inputs["Base Color"]); L.new(ramp(nt, eau, 0, 1, .40, .075), p.inputs["Roughness"])
     L.new(relief(nt, M_(nt, "MULTIPLY_ADD", d, .3, v), .0030, ramp(nt, eau, 0, 1, .55, .10), relief(nt, bruit(nt, o, 2.6, 2.), .004, 1.)), p.inputs["Normal"]); return m
 MAST = reflet_vapeur(mastic()); xs = np.linspace(XG-.03, XD+.12, int(460*Q)); ys = np.r_[progr(-.9, .1, .010, .0040), progr(.1, 3.2, .0042, .012)[1:], progr(3.2, 9., .012, .09)[1:], progr(9., 70, .10, 2.)[1:]]; grille("tapis", xs, ys, z_tapis, MAST); grille("tapis_av", np.linspace(XG-.03, XD+.12, 40), np.linspace(-2.6, -.89, 60), lambda X, Y: z_tapis(X, Y, False), MAST)
@@ -211,7 +211,7 @@ def semer(name, n, y0, y1, dmin, dmax, enf, x0=None, x1=None, mat=BITUME, zf=z_t
     """grains semés dans le champ de l'appareil ; dmin, dmax : diamètres (m) ; enf : enfoncement moyen, en rayons"""
     x = rng.uniform(XG+.004 if x0 is None else x0, XD+.075 if x1 is None else x1, n); y = np.sqrt(rng.random(n)*((y1+.5)**2-(y0+.5)**2)+(y0+.5)**2)-.5 if champ else rng.uniform(y0, y1, n); ok = np.abs(x) < (y+.62)*1.12+.12; x, y = x[ok], y[ok]; n = len(x)
     d = dmin*(dmax/dmin)**(rng.random(n)**1.5); r = d/2; z = zf(x, y)+r*(.35-enf+.45*rng.normal(0, .55, n)).clip(-.75, 1.0); scatter(name, [pierre(name+"p%d" % i, mat, int(rng.integers(11, 17))) for i in range(types)], np.stack([x, y, z], 1), rng.uniform(0, math.tau, (n, 3)), np.stack([r*rng.uniform(.85, 1.2, n), r*rng.uniform(.85, 1.2, n), r*rng.uniform(.7, 1.05, n)], 1)); return n
-ng = semer("grain_a", int(52000*Q), -.30, 1.5, .0035, .0135, .45)+semer("grain_b", int(56000*Q), 1.4, 3.4, .0055, .0145, .45)+semer("grain_c", int(17000*Q), 3.3, 7.5, .010, .019, .5)
+ng = semer("grain_a", int(66000*Q), -.42, 1.5, .0042, .0145, .42)+semer("grain_b", int(56000*Q), 1.4, 3.4, .0055, .0145, .45)+semer("grain_c", int(17000*Q), 3.3, 7.5, .010, .019, .5)
 ng += semer("grain_libre", int(900*Q), -.25, 3.5, .006, .0165, -.55)                                                        # grains posés dessus, que le cylindre va écraser
 ng += semer("grain_voie", int(1500*Q), .4, 6., .003, .011, -.35, XG-.45, XG+.01, zf=lambda x, y: x*0, champ=True)+semer("grain_voie2", int(260*Q), .8, 9., .003, .010, -.35, -4.5, XG-.3, zf=lambda x, y: x*0)
 CAIL = material("caillou", (.20, .095, .055), .85); nt, L, p = arbre_(CAIL); L.new(mixc(nt, node(nt, "ShaderNodeObjectInfo").outputs["Random"], (.13, .050, .028), (.34, .20, .13)), p.inputs["Base Color"])
@@ -234,9 +234,9 @@ def arbre(name, R, H, n, s, mat, plat=.8, lobes=(10, 15), vide=.05):
 def palmier(name, H, n=26):
     haut = np.array([rng.normal(0, .06*H), rng.normal(0, .06*H), H]); T = [(np.array([0, 0, -1.]), .26), (haut*[.2, .2, .4], .19), (haut*[.55, .55, .75], .17), (haut, .15)]; B = [barre(a[0], b[0], a[1], b[1], 8) for a, b in zip(T[:-1], T[1:])]; F = []
     for k in range(n):
-        a = k*2.39996+rng.normal(0, .12); el = rng.uniform(-.55, 1.25); Lg = rng.uniform(3.6, 5.0); h = np.array([math.cos(a), math.sin(a), 0]); m = 34; t = np.linspace(.04, 1, m); P = haut+h*(t*Lg*math.cos(el*.7))[:, None]*.95+np.array([0, 0, 1.])*(math.sin(el)*t*Lg*.9-(1.7+1.0*rng.random())*t**2*Lg*.42)[:, None]; D = unit(np.gradient(P, axis=0)); c = unit(np.cross(D, [0, 0, 1.])); B += [barre(P[i], P[i+3], .022*(1-t[i])+.006, .022*(1-t[i+3])+.006, 3) for i in range(0, m-3, 3)]
-        w = .78*np.sin(math.pi*np.minimum(1, .14+.86*t))**.6
-        for sg in (-1, 1): q = P+c*sg*(w*.62)[:, None]+D*(w*.50)[:, None]-np.array([0, 0, 1.])*(w*rng.uniform(.25, .75, m))[:, None]; mi = (P+q)/2+np.array([0, 0, .05]); e = D*.024; F += [np.stack([P-e, P+e, mi+e*1.1, mi-e*1.1], 1), np.stack([mi-e*1.1, mi+e*1.1, q+e*.25, q-e*.25], 1)]
+        a = k*2.39996+rng.normal(0, .12); el = rng.uniform(-.55, 1.25); Lg = rng.uniform(3.6, 5.0); h = np.array([math.cos(a), math.sin(a), 0]); m = 46; t = np.linspace(.04, 1, m); P = haut+h*(t*Lg*math.cos(el*.7))[:, None]*.95+np.array([0, 0, 1.])*(math.sin(el)*t*Lg*.9-(1.7+1.0*rng.random())*t**2*Lg*.42)[:, None]; D = unit(np.gradient(P, axis=0)); c = unit(np.cross(D, [0, 0, 1.])); B += [barre(P[i], P[i+3], .022*(1-t[i])+.006, .022*(1-t[i+3])+.006, 3) for i in range(0, m-3, 3)]
+        w = .92*np.sin(math.pi*np.minimum(1, .14+.86*t))**.6
+        for sg in (-1, 1): q = P+c*sg*(w*.62)[:, None]+D*(w*.50)[:, None]-np.array([0, 0, 1.])*(w*rng.uniform(.25, .75, m))[:, None]; mi = (P+q)/2+np.array([0, 0, .05]); e = D*.040; F += [np.stack([P-e, P+e, mi+e*1.1, mi-e*1.1], 1), np.stack([mi-e*1.1, mi+e*1.1, q+e*.25, q-e*.25], 1)]
     return melange(name, np.concatenate(F), VERT[1], np.concatenate(B))
 GR = [arbre("ar%d" % i, R, H, int(n*Q), s/Q**.5, VERT[g], p, l, v) for i, (R, H, n, s, g, p, l, v) in enumerate([(6.4, 15, 52000, .15, 0, .95, (12, 17), .04), (7.8, 18, 62000, .16, 2, .8, (14, 20), .06), (5.2, 12.5, 42000, .13, 1, 1.1, (10, 14), .03), (7.0, 16, 52000, .15, 3, .85, (12, 17), .08), (8.6, 21, 64000, .17, 0, .7, (16, 22), .07)])]
 BU = [arbre("bu%d" % i, 1.7, 2.7, int(9000*Q), .085/Q**.5, VERT[g], .95, (6, 9), .0) for i, g in enumerate((0, 1, 2, 3))]; PA = [palmier("pa%d" % i, h) for i, h in enumerate((9.5, 12., 7.5))]
@@ -314,4 +314,4 @@ def avant(out):
     for o in L_: o.hide_render = True
     sun_map(K.SOLEIL, (0, 26, 2), 62, p, 2400)
     for o in L_: o.hide_render = False
-run("n4", K.LAST, animate, [C, ROUL, TAMB, CACHE], blur=.5, before=None if VUE else avant, bounces=(5, 2, 3, 3, 6), clamp_indirect=6.)
+run("n4", K.LAST, animate, [C, ROUL, TAMB, CACHE], blur=.5, before=None if VUE else avant, bounces=(3, 1, 2, 2, 4), clamp_indirect=6.)

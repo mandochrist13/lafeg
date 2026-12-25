@@ -5,7 +5,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 from b3d import *
 import bmesh, numpy as np, n8_commun as C
 K, DON = C.K, LIB+"/n8_donnees"
-A = parse(); FR = [int(x) for x in A.still.split(",")] if A.still else list(range(int(A.frames.split("-")[0]), int(A.frames.split("-")[1])+1)) if A.frames else [1]; VU = sorted({C.vue(f) for f in FR})
+A = parse(); FR = [int(x) for x in A.still.split(",")] if A.still else list(range(int(A.frames.split("-")[0]), int(A.frames.split("-")[1])+1)) if A.frames else [1]; VU = sorted(os.environ["N8_VUES"]) if os.environ.get("N8_VUES") else sorted({C.vue(f) for f in FR})
 S = reset(); rng = np.random.default_rng(80)
 # ================================================================ petits outils de nœuds
 def nd(nt, typ, ent=None, **pr):
@@ -72,7 +72,7 @@ def matieres():
     M.update(socle=fil("socle", "black_walnut_veneer_01", .55, (.40, .33, .28), (.45, .2), tranche="plis", feuille=.19), sol0=fil("sol0", "okoume_veneer", .56, (.60, .47, .40), (.36, .2), tranche="plis", pore=.6, feuille=.163), sol1=fil("sol1", "okoume_veneer", .52, (.68, .55, .46), (.36, .2), tranche="plis", pore=.6), sol2=fil("sol2", "okoume_veneer", .60, (.76, .62, .52), (.36, .2), tranche="plis", pore=.6), marche=fil("marche", "okoume_veneer", .56, (.55, .42, .35), tranche="plis"),
              nu=fil("nu", "ash_veneer", .60, (.74, .66, .58), (.40, .2), tranche="plis", pore=.7, feuille=.21), quai=fil("quai", "okoume_veneer", .56, (.5, .4, .33), tranche="plis"),
              erable=fil("erable", "white_maple_veneer", .45, (1.0, .97, .92), (.33, .18), vernis=.10, tranche="lame", grain=.6, pore=.16), erable2=fil("erable2", "white_maple_veneer", .40, (.93, .84, .72), (.33, .18), vernis=.10, tranche="lame", grain=.6, pore=.16), vert=fil("vert", "ash_veneer", .40, (.26, .37, .20), (.48, .2), tranche="lame", pore=.6),
-             laiton=laiton("laiton"), laiton2=brosse("laiton2"), rail=fil("rail", "white_maple_veneer", .45, (1.0, .97, .92), (.33, .18), uv=True, vernis=.10, tranche="lame", grain=.6, pore=.16),
+             resine=resine("resine", .00006, 90.0), laiton=laiton("laiton"), laiton2=brosse("laiton2"), brulure=material("brulure", (.085, .045, .022), .7), rail=fil("rail", "white_maple_veneer", .45, (1.0, .97, .92), (.33, .18), uv=True, vernis=.10, tranche="lame", grain=.6, pore=.16),
              b0=fil("b0", "white_maple_veneer", .42, (.80, .68, .55), uv=True, pore=.2), b2=fil("b2", "okoume_veneer", .42, (.86, .74, .64), uv=True, pore=.6), b4=fil("b4", "cherry_veneer", .42, (.74, .58, .45), uv=True, pore=.3), b1=bout("b1", (.40, .29, .19), (.24, .155, .09)), b3=bout("b3", (.33, .185, .11), (.18, .092, .052)), b5=bout("b5", (.34, .175, .092), (.18, .080, .040)))
 def perle(nom, clair, sombre, rug=.45):
     """bille tournée : cernes autour de l'axe."""
@@ -162,6 +162,10 @@ def lampadaires(z, o, nom):
         pc = [("t", (0, 0, -.5), (0, 0, 1.0), .0165, 8), ("t", (0, 0, -.02), (0, 0, .035), .042, 10)]
         for sg in ((1, -1) if t == 2 else (1,)): pc += [("t", (0, 0, .995), (sg*.21, 0, 1.03), .0125, 6), ("b", (sg*.235, 0, 1.028), (.085, .036, .016), .004)]
         ob = bmo("mat", M["laiton"], *pc); r = np.random.default_rng(4); scatter("mats%s%d" % (nom, t), [ob], np.c_[m[:, 0]*K+o[0], m[:, 1]*K+o[1], m[:, 2]*K], np.c_[r.normal(0, .02, (len(m), 2)), m[:, 4]], m[:, 3]*K)
+def marques(z, o):
+    """marquage au sol brûlé au laser."""
+    V = z["marques"].astype(np.float64)
+    if len(V): V = V*K; V[..., 0] += o[0]; V[..., 1] += o[1]; link(quads("marques", V, M["brulure"]))
 def sciure(o, c, R, n, z0, haut=None):
     """sciure et poussière : miettes de bois clair, fibres."""
     r = np.random.default_rng(17); P = np.c_[c[0]+r.normal(0, R*.5, n), c[1]+r.normal(0, R*.5, n)]; z = np.array([z0(*p) if callable(z0) else z0 for p in P]); L = .10*np.exp(r.normal(0, .55, n)); W = L*r.uniform(.25, .9, n); a = r.random(n)*6.28; t = r.normal(0, .35, (n, 2)); V = np.zeros((n, 4, 3))
@@ -195,36 +199,66 @@ def cartouche(v):
     for t in T: t.parent = pl; t.matrix_parent_inverse = Matrix(); t.matrix_basis = Matrix()
     for sx in (-1, 1): s_ = bmo("clou", M["laiton"], ("s", (sx*(L/2-.0016), 0, e/2), .00052, .42), lisse=True); s_.matrix_world = P; link(s_)
 # ================================================================ lumière : la fenêtre au crépuscule, puis la lampe
-LAMPES = {}
-def lampe(v, loc, cible, E, ray=.026, ouv=95, doux=.75, coul=(1.0, .72, .45)):
-    l = bpy.data.lights.new("lampe_"+v, "SPOT"); l.color = coul; l.shadow_soft_size = ray; l.spot_size = math.radians(ouv); l.spot_blend = doux; l.energy = 0; o = link(bpy.data.objects.new("lampe_"+v, l)); x, y = C.SITE[v]; loc = Vector((loc[0]+x, loc[1]+y, loc[2])); o.location = loc; o.rotation_euler = (Vector((cible[0]+x, cible[1]+y, cible[2]))-loc).to_track_quat("-Z", "Y").to_euler(); LAMPES[v] = (o, E); return o
+def lampe(v, loc, cible, E, ray=.026, ouv=95, doux=.75, coul=(1.0, .76, .52)):
+    l = bpy.data.lights.new("lampe_"+v, "SPOT"); l.color = coul; l.shadow_soft_size = ray; l.spot_size = math.radians(ouv); l.spot_blend = doux; l.energy = E; o = link(bpy.data.objects.new("lampe_"+v, l)); x, y = C.SITE[v]; loc = Vector((loc[0]+x, loc[1]+y, loc[2])); o.location = loc; o.rotation_euler = (Vector((cible[0]+x, cible[1]+y, cible[2]))-loc).to_track_quat("-Z", "Y").to_euler(); return o
 def fenetre(v, loc, cible, w, h, E, coul=(.26, .46, 1.0)):
     x, y = C.SITE[v]; o = area((loc[0]+x, loc[1]+y, loc[2]), (cible[0]+x, cible[1]+y, cible[2]), w, E, coul, "fenetre_"+v, size_y=h); return o
 def plafond(v, E0, E1):
-    """rebond du plafond clair de l'atelier : bleu le soir, chaud dès que la lampe est allumée."""
-    x, y = C.SITE[v]; area((x, y, 1.9), (x, y, 0), 2.4, E0, (.30, .48, 1.0), "plafond_"+v); LAMPES[v+"+"] = (area((x+.02, y, 1.88), (x, y, 0), 2.4, 0, (1.0, .74, .50), "rebond_"+v), E1)
+    """rebonds du plafond clair de l'atelier : bleu de la fenêtre, chaud de la lampe."""
+    x, y = C.SITE[v]; area((x, y, 1.9), (x, y, 0), 2.4, E0, (.30, .48, 1.0), "plafond_"+v)
+    if E1: area((x-.3, y-.2, 1.88), (x, y, 0), 1.6, E1, (1.0, .76, .54), "rebond_"+v)
 def monde():
     w = bpy.data.worlds.new("ciel"); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); e = nd(nt, "ShaderNodeTexEnvironment", {0: nd(nt, "ShaderNodeTexCoord").outputs["Generated"]}); e.image = bpy.data.images.load(DON+"/ciel.hdr"); bg = nd(nt, "ShaderNodeBackground", {0: e.outputs[0], 1: 1.0}); nd(nt, "ShaderNodeOutputWorld", {0: bg.outputs[0]}); return bg
 def charge(v): return json.load(open(DON+"/%s.json" % v)), np.load(DON+"/%s.npz" % v)
 matieres(); FOND = monde()
 # ================================================================ A
 def vue_a():
-    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a"); autos(z, o, "a"); lampadaires(z, o, "a"); sciure(o, (10, -15), 120, 900, .6)
-    fenetre("a", (-1.15, .95, .80), (0, 0, 0), 1.5, 1.1, 16.0); cartouche("a"); plafond("a", 3.0, 7.0); lampe("a", (.27, .19, .36), (.016, -.014, 0), 15.0)
+    o = C.SITE["a"]; d, z = charge("a"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "a"); autos(z, o, "a"); lampadaires(z, o, "a"); marques(z, o); sciure(o, (10, -15), 120, 900, .6)
+    cartouche("a"); fenetre("a", (.95, 1.15, .80), (0, 0, 0), 1.6, 1.1, 20.0); plafond("a", 6.0, 8.0); lampe("a", (-.15, .20, .40), (.012, -.018, 0), 21.0, ouv=74, doux=.85)
+PORTEE = 20.0                                                              # demi-longueur de la dernière travée (m réels)
+PROFIL = lambda w, e, c=.10: [(-w+c, -e), (w-c, -e), (w, -e+c), (w, -c), (w-c, 0), (-w+c, 0), (-w, -c), (-w, -e+c)]
+def garde(w): return [[(a-.16, -.25), (a+.16, -.25), (a+.16, .85), (a+.11, .90), (a-.11, .90), (a-.16, .85)] for a in (-(w-.02), w-.02)]
+def ouvrage(P, r, o):
+    w, e = r["w"]/2, r["e"]; balaye("tablier", P, PROFIL(w, e), M["rail"], o); [balaye("parapet", P, g, M["laiton"], o) for g in garde(w)]
 def vue_b():
-    o = C.SITE["b"]; d, z = charge("b"); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "b"); autos(z, o, "b"); lampadaires(z, o, "b"); sciure(o, (0, -20), 160, 900, .6)
-    for r in d["rubans"]:
-        P, w, e = np.array(r["p"]), r["w"]/2, r["e"]; c = .10; balaye("tablier", P, [(-w+c, -e), (w-c, -e), (w, -e+c), (w, -c), (w-c, 0), (-w+c, 0), (-w, -c), (-w, -e+c)][::1], M["rail"], o)
-        for sg in (-1, 1): a = sg*(w-.02); balaye("parapet", P, [(a-.16, -.25), (a+.16, -.25), (a+.16, .85), (a+.11, .90), (a-.11, .90), (a-.16, .85)], M["laiton"], o)
-        bas = P[:, 2]-e < (3.0 if r["pil"] == 1 else 2.2); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]                      # culées pleines là où l'ouvrage est bas
+    o = C.SITE["b"]; d, z = charge("b"); z = {k: z[k] for k in z.files}; ax = np.load(DON+"/b_axe.npz"); axe = np.c_[ax["axe"], ax["z"]]; s0 = np.r_[0, np.cumsum(np.hypot(*np.diff(axe[:, :2], axis=0).T))]; u0 = s0[int(np.argmin(np.hypot(*axe[:, :2].T)))]; [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "b")
+    P1 = np.array(d["rubans"][1]["p"]); c0 = P1[int(np.argmin(np.hypot(*(P1[:, :2]-axe[int(np.argmin(np.hypot(*axe[:, :2].T))), :2]).T)))]; q = z["autos"]; z["autos"] = q[~((q[:, 2] > 5) & (np.hypot(q[:, 0]-c0[0], q[:, 1]-c0[1]) < PORTEE+4))]; q = z["mats"]; z["mats"] = q[np.hypot(q[:, 0], q[:, 1]) > 12]; autos(z, o, "b"); lampadaires(z, o, "b"); q = z["marques"]; c_ = q.mean(1); z["marques"] = q[~((c_[:, 2] > 5) & (np.hypot(c_[:, 0]-c0[0], c_[:, 1]-c0[1]) < PORTEE+1.6))]; marques(z, o); sciure(o, (20, -40), 170, 1100, .6)
+    balaye("terre-plein", axe, PROFIL(.24, .7, .05), M["laiton"], o, bouts=False)
+    for k, r in enumerate(d["rubans"]):
+        P, w, e = np.array(r["p"]), r["w"]/2, r["e"]; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+        if k == 1:                                                          # la travée du milieu manque : c'est elle qu'on vient poser
+            sc = s[int(np.argmin(np.hypot(P[:, 0]-c0[0], P[:, 1]-c0[1])))]; a, b = sc-PORTEE, sc+PORTEE; at = lambda x: np.array([np.interp(x, s, P[:, i]) for i in range(3)]); ouvrage(np.vstack([P[s < a-.01], at(a)]), r, o); ouvrage(np.vstack([at(b), P[s > b+.01]]), r, o); piece(at(sc), at(b)-at(a), r, o); t0 = a
+        else: ouvrage(P, r, o); t0 = s[int(np.argmin(np.hypot(P[:, 0]-c0[0], P[:, 1]-c0[1])))]-PORTEE if k == 0 else 10.5
+        bas = P[:, 2]-e < (3.0 if r["pil"] == 1 else 2.2)                   # culées pleines là où l'ouvrage est bas
         for seg in np.split(np.arange(len(P)), np.where(np.diff(bas.astype(int)) != 0)[0]+1):
-            if bas[seg[0]] and len(seg) > 2: Q = P[seg]; hmin = .3; V = Q.copy(); V[:, 2] = Q[:, 2]-e+.02; mur(V, w-.55, o)
-        pas = 27.0 if r["pil"] == 1 else 21.0; t = pas*.5
+            if bas[seg[0]] and len(seg) > 2: V = P[seg].copy(); V[:, 2] += .02-e; mur(V, w-.55, o)
+        pas = PORTEE if r["pil"] == 1 else 21.0; t = t0 % pas
         while t < s[-1]:
-            i = int(np.searchsorted(s, t)); i = min(i, len(P)-2); p = P[i]; h = p[2]-e
+            i = min(int(np.searchsorted(s, t)), len(P)-2); p = np.array([np.interp(t, s, P[:, m]) for m in range(3)]); h = p[2]-e
             if not bas[i] and abs(p[0]+4) > 7.5: pile(p, P[i+1]-P[i], h, w, r["pil"], o)
             t += pas
-    fenetre("b", (.2, 1.6, .75), (0, 0, 0), 1.7, 1.1, 18.0); reglet(o, (-70, -78), (-262, -132), .7); crayon(o, (-58, -58), (-226, -96), .6); cartouche("b"); plafond("b", 3.0, 7.0); lampe("b", (-.28, .14, .35), (-.010, -.004, 0), 16.0)
+    crayon(o, (-58, -58), (-226, -96), .6); reglet(o, (-70, -78), (-262, -132), .7); cartouche("b"); brucelles()
+    fenetre("b", (.75, 1.5, .85), (0, 0, 0), 1.7, 1.1, 24.0); plafond("b", 7.0, 5.0); lampe("b", (-.37, -.20, .33), (-.085, -.055, 0), 34.0, ouv=58, doux=1.0)
+GESTE = {}
+def piece(p, d, r, o):
+    """la dernière travée : tablier d'érable, garde-corps de laiton ; repère : milieu de la chaussée, x le long de l'ouvrage."""
+    a = math.atan2(d[1], d[0]); L = PORTEE-.22; X = np.array([(x, 0, 0) for x in np.linspace(-L, L, 9)]); w, e = r["w"]/2, r["e"]; t = balaye("travee", X, PROFIL(w, e), M["rail"], (0, 0))
+    for g in garde(w): q = balaye("parapet_travee", X, g, M["laiton"], (0, 0)); q.parent = t
+    q = quads("marques_travee", np.array([[(x, -.085, .012), (x+3, -.085, .012), (x+3, .085, .012), (x, .085, .012)] for x in (-17.5, -9.5, -1.5, 6.5, 14.5)])*K, M["brulure"]); link(q); q.parent = t
+    t.rotation_mode = "QUATERNION"; GESTE.update(piece=t, base=Matrix.Translation((p[0]*K+o[0], p[1]*K+o[1], p[2]*K)) @ Matrix.Rotation(a, 4, "Z"), w=w)
+def brucelles():
+    """pince brucelles d'acier, 160 mm : deux branches, pivot au talon. Repère : x = écartement, z = vers le talon."""
+    m, nt, p = neuf("inox"); q = nd(nt, "ShaderNodeTexCoord").outputs["Object"]; b = bruit(nt, nd(nt, "ShaderNodeMapping", {0: q, 3: (4200, 4200, 34)}).outputs[0], 1.0, 3.0, .6); t = bruit(nt, q, 90.0, 4.0, .6); nt.links.new(mel(nt, rampe(nt, t, .35, .75), (.60, .61, .63), (.44, .45, .47)), p.inputs["Base Color"]); p.inputs["Metallic"].default_value = 1.0; nt.links.new(ma(nt, "ADD", rampe(nt, b, .3, .7, .17, .30), rampe(nt, t, .45, .8, 0, .12)), p.inputs["Roughness"]); nt.links.new(relief(nt, b, .000008), p.inputs["Normal"])
+    w0 = GESTE["w"]+.17; T = np.r_[np.arange(0, 12, .4), np.arange(12, 158, .55), 158.0]; f = lambda k: np.interp(T, *zip(*k)); lis = lambda y: np.convolve(np.pad(y, 9, "edge"), np.ones(19)/19, "valid"); X0, W, E = lis(f([(0, w0), (5, w0+.02), (30, w0+1.9), (72, w0+3.0), (110, w0+1.4), (146, .35), (158, .02)])), lis(f([(0, .42), (4, .55), (26, 1.7), (58, 4.1), (80, 4.6), (112, 4.5), (150, 4.0), (158, 3.4)])), lis(f([(0, .42), (10, .62), (40, 1.0), (80, 1.25), (158, 1.3)])); X0[:6] = w0; g = np.where((T > 62) & (T < 97), .20*(np.abs(((T-62)/2.4) % 1-.5)*2-.5), 0); GESTE["bras"] = []
+    for sg in (-1, 1):
+        V = []; c = np.minimum(.22, W*.35)
+        for x0, w, e, z, cc, gg in zip(X0, W, E, T, c, g): a, b = x0, x0+e+gg; ce = min(cc, e*.3); V += [(sg*x, y, z-158) for x, y in ((a, -w+cc), (a+ce, -w), (b-ce, -w), (b, -w+cc), (b, w-cc), (b-ce, w), (a+ce, w), (a, w-cc))]
+        n = len(T); F = [(i*8+j, i*8+(j+1) % 8, (i+1)*8+(j+1) % 8, (i+1)*8+j) for i in range(n-1) for j in range(8)]+[tuple(range(8)), tuple((n-1)*8+j for j in range(8))]; ob = mesh("branche", [(x*K, y*K, z*K) for x, y, z in V], [q[::-1] if sg < 0 else q for q in F], m); ob.rotation_mode = "QUATERNION"; GESTE["bras"].append((sg, ob))
+def geste(f):
+    if not GESTE: return
+    pc, to, ouv = C.pince(f); rep = lambda q: GESTE["base"] @ Matrix.Translation((q[0]*K, q[1]*K, q[2]*K)) @ Matrix.Rotation(math.radians(q[3]), 4, "Z") @ Matrix.Rotation(math.radians(q[4]), 4, "Y"); W = rep(pc); t = GESTE["piece"]; t.location, t.rotation_quaternion = W.to_translation(), W.to_quaternion()
+    i = math.radians(C.PINCE_ANGLE); ez = Vector((math.sin(i), 0, math.cos(i))); ex = Vector((0, 1, 0)); ey = ez.cross(ex); R = Matrix((ex, ey, ez)).transposed().to_4x4(); T = rep(to) @ Matrix.Translation((0, 0, -.55*K)) @ R @ Matrix.Translation((0, 0, 158*K))
+    for sg, ob in GESTE["bras"]: Q = T @ Matrix.Rotation(-sg*ouv/158.0, 4, "Y"); ob.location, ob.rotation_quaternion = Q.to_translation(), Q.to_quaternion()
 def mur(V, w, o):
     """culée : prisme plein du sol au tablier."""
     n = len(V); d = np.gradient(V[:, :2], axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]; q = np.stack([-d[:, 1], d[:, 0]], -1); G, D = V.copy(), V.copy(); G[:, :2] += q*w; D[:, :2] -= q*w; g0, d0 = G.copy(), D.copy(); g0[:, 2] = d0[:, 2] = .3; X = np.concatenate([G, g0, D, d0]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(V[:, :2], axis=0).T))]; F, U = [], []
@@ -289,21 +323,28 @@ def pirogue(p, cap, lg, o):
     for q in (ob, b, fe): q.location = (p[0]*K+o[0], p[1]*K+o[1], 0); q.rotation_euler[2] = math.radians(cap); 
     link(b); link(fe)
 def vue_c():
-    o = C.SITE["c"]; d, z = charge("c"); P = json.load(open(DON+"/c_plus.json")); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "c"); autos(z, o, "c"); lampadaires(z, o, "c"); [ossature(c, o) for c in P["chantiers"]]; [grue(g, o) for g in np.load(LIB+"/p4_donnees/semis.npz")["grues"]]; palmiers(np.load(DON+"/c_palmiers.npy"), o); pirogue(*C.PIROGUE, o)
-    mesh("mer", [(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [(0, 1, 2, 3)], resine_mer(o)).location = (*o, 0)
+    a_ = math.radians(C.P4_CAP); o = C.SITE["c"]; d, z = charge("c"); P = json.load(open(DON+"/c_plus.json")); [plaque(p, o) for p in d["plaques"]]; blocs(z, o); arbres(z, o, "c"); autos(z, o, "c"); lampadaires(z, o, "c"); [ossature(c, o) for c in P["chantiers"]]; [grue(g, o) for g in np.load(LIB+"/p4_donnees/semis.npz")["grues"]]; palmiers(np.load(DON+"/c_palmiers.npy"), o); pirogue(*C.PIROGUE, o)
+    mesh("mer", [tuple(Vector(C.P4_P0[:2]+(0,))+Vector((math.sin(a_), math.cos(a_), 0))*x+Vector((math.cos(a_), -math.sin(a_), 0))*y) for x, y in ((-1.5, -4), (-1.5, 4), (2.735, 4), (2.735, -4))], [(0, 1, 2, 3)], resine_mer(o)).location = (*o, 0)
     R = np.load(DON+"/c_rochers.npy"); r = np.random.default_rng(9); g = []; pm = pbr("pierre", "rock_surface", .02, "Object", .6, tint=(.62, .58, .54))
     for i in range(6):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.5)
         for v in bm.verts: k = v.co.normalized(); v.co *= 1+.22*math.sin(7*k.x+i*2.1)*math.cos(5*k.y+i)+.16*math.sin(9*k.z+3*i); v.co.z *= .72
         me = bpy.data.meshes.new("pierre"); bm.to_mesh(me); bm.free(); me.materials.append(pm); g.append(bpy.data.objects.new("pierre", me))
     n = len(R); scatter("rochers", g, np.c_[R[:, 0]*K+o[0], R[:, 1]*K+o[1], R[:, 2]*K], r.random((n, 3))*6.28, R[:, 3]*K*r.uniform(.8, 1.3, n))
-    fenetre("c", (-1.3, .1, .9), (-.2, .3, 0), 1.6, 1.0, 1.5); cartouche("c"); plafond("c", 1.0, 5.0); lampe("c", (-.06, .50, .33), (-.31, .39, 0), 15.0)
+    cartouche("c"); fenetre_c(o); fenetre("c", (.55, -.45, .75), (-.25, .25, 0), 1.5, .9, 16.0, (.34, .52, 1.0)); plafond("c", 16.0, 0); LUEUR.append((lampe("c", (-.06, .50, .33), (-.31, .39, 0), 7.5), 7.5))
+LUEUR = []                                                                 # la lampe restée loin à gauche : elle s'éteint d'elle-même pendant la descente
+def fenetre_c(o):
+    """au bout de la table : baguette de noyer, puis les montants de la fenêtre (très flous), devant le ciel du plan 4."""
+    a = math.radians(C.P4_CAP); av, dr = Vector((math.sin(a), math.cos(a), 0)), Vector((math.cos(a), -math.sin(a), 0)); p0 = Vector((C.P4_P0[0]+o[0], C.P4_P0[1]+o[1], 0)); rz = math.atan2(dr.y, dr.x); m = material("montant", (.020, .021, .024), .5)
+    for d, l, L, h, z in ((2.74, .03, 7.0, .0108, .0054), (2.95, .06, 7.0, .05, -.035)): b = box("baguette", (L, l, h), tuple(p0+av*d+Vector((0, 0, z))), M["socle"], .002); b.rotation_euler[2] = rz
+    for x in (-1.17, 1.21): b = box("montant", (.050, .045, 3.0), tuple(p0+av*3.0+dr*x+Vector((0, 0, 1.45))), m, .003); b.rotation_euler[2] = rz
 for v in VU: globals()["vue_"+v]()
 # ================================================================ caméra et image
-cam = camera(85, 8.0, clip=(.004, 60)); S.render.film_transparent = True
+cam = camera(85, 8.0, clip=(.004, 60))                                      # le ciel de la fenêtre est calculé par Cycles : les silhouettes floues restent propres
 def animate(f):
-    c = C.camera(f); v = C.vue(f); x, y = C.SITE[v]; p = (c["p"][0]+x, c["p"][1]+y, c["p"][2]); q = (c["q"][0]+x, c["q"][1]+y, c["q"][2]); n = c["net"]; n = n if isinstance(n, float) else (n[0]+x, n[1]+y, n[2]); aim(cam, p, q, c["foc"], n, c["roulis"], .35 if v != "c" else .35*max(0, min(1, (104-f)/20)), f)
+    v = VU[0] if len(VU) == 1 else C.vue(f); c = C.camera(f, v); x, y = C.SITE[v]; p = (c["p"][0]+x, c["p"][1]+y, c["p"][2]); q = (c["q"][0]+x, c["q"][1]+y, c["q"][2]); n = c["net"]; n = n if isinstance(n, float) else (n[0]+x, n[1]+y, n[2]); aim(cam, p, q, c["foc"], n, c["roulis"], .35 if v != "c" else .35*max(0, min(1, (104-f)/20)), f)
     cam.data.dof.aperture_fstop = c["n"]; cam.data.dof.keyframe_insert("aperture_fstop", frame=f)
-    for w, (o, E) in LAMPES.items(): o.data.energy = E*C.lampe(f) if w[0] == v else 0.0
-    FOND.inputs[1].default_value = 1.0 if v == "c" else .22; FOND.inputs[1].keyframe_insert("default_value", frame=f)
-run("n8", C.LAST, animate, [cam]+[o for o, _ in LAMPES.values()], bounces=(5, 3, 3, 1, 4), clamp_indirect=4.0)
+    geste(f)
+    for l, E in LUEUR: l.data.energy = E*C.lueur(f); l.data.keyframe_insert("energy", frame=f)
+    FOND.inputs[1].default_value = 1.0 if v == "c" else .25; FOND.inputs[1].keyframe_insert("default_value", frame=f)
+run("n8", C.LAST, animate, [cam]+([GESTE["piece"]]+[ob for _, ob in GESTE["bras"]] if GESTE else []), blur=.5 if len(VU) == 1 else 0.0, bounces=(5, 3, 3, 1, 4), clamp_indirect=4.0)

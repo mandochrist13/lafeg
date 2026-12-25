@@ -255,8 +255,8 @@ def motif(t, u, w):
 ST_.links.new(math_(ST_, "MULTIPLY", motif(ST_, _u, _w), K_FORCE), EM_.inputs["Strength"])
 
 # ================================================================ mouvement
-C = camera(lens=100, fstop=4, clip=(.01, 50)); D0, D1 = .575, .1225
-AVANCE = [(0.0, 0.0), (1.3, .055), (2.0, .33), (2.7, .74), (3.3, .945), (3.85, .990), (4.70, 1.0)]
+C = camera(lens=100, fstop=4, clip=(.01, 50)); D0, D1 = .575, 2*RO*1e-3/.858/(.36*670/1600)+.00115      # à la fin, la bague fait 0,858 fois la hauteur du cadre : la roue de n3 prend sa place
+AVANCE = [(0.0, 0.0), (1.3, .055), (2.0, .33), (2.7, .74), (3.25, .945), (3.77, .988), (sec(LAST), 1.0)]
 def _roulis():
     """roulis qui aligne le haut de l'image sur le XII de la montre, caméra à l'aplomb"""
     q = (-NORM).to_track_quat("-Z", "Y"); X, Y = q @ Vector((1, 0, 0)), q @ Vector((0, 1, 0)); h = MONTRE.matrix_world.to_3x3() @ Vector((0, 1, 0)); return math.atan2(-h.dot(X), h.dot(Y))
@@ -267,12 +267,12 @@ def animate(f):
     y = K.annee(t); u = y % 10; T = math.floor(y/10+1e-9)+max(0.0, u-9); c2 = max(0.0, T % 10-9) if u > 9 else 0.0; Hn = math.floor(y/100+1e-9)+c2; c3 = max(0.0, Hn % 10-9) if c2 > 0 else 0.0; Mi = math.floor(y/1000+1e-9)+c3
     for o, p in zip(G["tambours"], (Mi, Hn, T, y)): o.rotation_euler = (TAU*p/10, 0, 0)
     # caméra : d'une vue basse où la fenêtre luit derrière la montre, jusqu'à l'aplomb de la petite fenêtre
-    e = spline(AVANCE, t); D = math.exp(lerp(math.log(D0), math.log(D1), e)); q = smooth(clamp(e/.97)); az, el = math.radians(lerp(11, .4, q)), math.radians(lerp(5.5, 90-math.degrees(INCL)-.6, q)); cible = Vector((.0290, .0, .0372)).lerp(FEN, smooth(clamp(e/.90))); d = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
-    loc = cible+d*D; net = CADRAN.lerp(FEN, clamp(e*1.4)); dist = (net-loc).dot(-d); k = K.lisse(f, 1, 10); inv = lerp(1/.36, 1/dist, k); aim(C, loc, cible, focus=1/inv, roll=lerp(0, ROULIS, q), shake=.10*(1-.6*q), f=f)
+    e = spline(AVANCE, t); D = math.exp(lerp(math.log(D0), math.log(D1), e)); q = smooth(clamp(e/.97)); az, el = math.radians(lerp(11, 0, q)), math.radians(lerp(5.5, 90-math.degrees(INCL), q)); cible = Vector((.0290, .0, .0372)).lerp(FEN, smooth(clamp(e/.90))); d = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
+    loc = cible+d*D; net = CADRAN.lerp(FEN, clamp(e*1.4)); dist = (net-loc).dot(-d); k = K.lisse(f, 1, 10); inv = lerp(1/.36, 1/dist, k); aim(C, loc, cible, focus=1/inv, roll=lerp(0, ROULIS, q), shake=.10*(1-q)+.02*(1-K.lisse(t, 4.0, sec(LAST))), f=f)
     C.data.dof.aperture_fstop = lerp(lerp(2.0, 4.0, k), 12.0, smooth(clamp(e/.95))); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
     # ciel
     c = K.ciel(t); a_, e_ = math.radians(c["az"]), math.radians(c["el"]); ds = Vector((math.sin(a_)*math.cos(e_), -math.cos(a_)*math.cos(e_), math.sin(e_))); SOL.location = CADRAN+ds*SOL_D; SOL.rotation_quaternion = ds.to_track_quat("Z", "Y"); key(K_JOUR, c["jour"], f); key(K_CHAUD, c["chaud"], f); key(K_FORCE, c["soleil"], f); key(K_CEN, -.0046*c["az"], f); av, ap = K.ciel(sec(f-.5))["az"], K.ciel(sec(f+.5))["az"]; key(K_FILE, -.0046*(ap-av if abs(ap-av) < 40 else 0)*.5, f)
-    ux = Vector((math.cos(a_), math.sin(a_), 0)); uf = (FEN-CADRAN).dot(ux); ouv = K.lisse(t, 1.40, 1.80)*(1-K.lisse(t, 3.36, 3.46)); fin = K.lisse5(t, 3.42, 3.92)      # nappe serrée sur la montre, qui s'ouvre quand le temps file ; à la fin une seule lame de soleil glisse de droite à gauche et s'arrête sur 1959
+    ux = Vector((math.cos(a_), math.sin(a_), 0)); uf = (FEN-CADRAN).dot(ux); ouv = K.lisse(t, 1.40, 1.80)*(1-K.lisse(t, 3.36, 3.46)); fin = K.lisse5(t, 3.38, 3.84)      # nappe serrée sur la montre, qui s'ouvre quand le temps file ; à la fin une seule lame de soleil glisse de droite à gauche et s'arrête sur 1959
     if t < 2.5: key(K_NAPPE, .002, f); key(K_DEMI, lerp(.043, .60, ouv), f); key(K_DOUX, lerp(.009, .05, ouv), f)
     else: key(K_NAPPE, lerp(uf+(.040*(1-fin)-.0010)*math.cos(a_), .0, ouv), f); key(K_DEMI, lerp(.0135*math.cos(a_), .60, ouv), f); key(K_DOUX, lerp(.0062*math.cos(a_), .05, ouv), f)
     cc = c["chaud"]; col = [lerp(a, b, cc**.8) for a, b in zip((1.0, .87, .70), (1.0, .50, .20))]; key(K_COUL.outputs[0], (*col, 1), f); SOL.data.energy = E_("SOL", 9000)
