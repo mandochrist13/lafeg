@@ -426,6 +426,10 @@ def cycles(spp=16, bounces=(6, 3, 3, 4, 8), clamp_indirect=8.0, blur=0.0, denois
     c.seed = 0
     c.use_animated_seed = True
     r.use_persistent_data = True
+    if os.environ.get("BVH_FIN"):  # arbre de recherche soigné : plus long à construire, plus rapide à parcourir (image identique)
+        c.debug_use_spatial_splits = True
+    if os.environ.get("SANS_ARBRE_LUMIERES"):  # scènes à une ou deux sources : tirage direct
+        c.use_light_tree = False
     r.threads_mode, r.threads = "FIXED", 4
     r.use_motion_blur = blur > 0
     r.motion_blur_shutter = blur or 0.5

@@ -7,3 +7,5 @@
 15:55:38 début 02c_n9c
 16:36:25 fin 02c_n9c (echec, code 143, 2447 s)
 16:36:25 début 02d_n6
+17:43:06 fin 02d_n6 (fait, code 0, 4001 s)
+17:43:06 début 02d2_n9c
