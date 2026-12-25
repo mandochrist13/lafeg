@@ -203,9 +203,6 @@ for a, l, q in ((-1.35, 2.3, .034), (-1.95, 1.7, .026), (-.75, 1.3, .020), (-2.6
 V, F = solide(PR); maille("racines", V, F, ECORCE)
 semer("figuier", ARB, [(FIG[0] + dx, YW - .01, FIG[1] + .02, h, tourne(p, s, c), i) for i, (dx, h, p, s, c) in enumerate(((0, .95, .55, 1.0, .15), (.05, .75, .85, 2.6, -.45), (-.05, .70, .75, 4.0, .55), (.02, .50, 1.15, 5.0, 0)))])
 
-z = ZP + 1.30; b = min((q for q in JO["pierres"] if q[2] < z + .12 < q[3]), key=lambda q: abs((q[0] + q[1]) / 2 - 3.6)); x = (b[0] + b[1]) / 2 + .05; y = YW - float(relief(np.array([x]), np.array([z + .12]))[0]) - .004      # anneau de fer pour les chevaux : la seule mesure humaine
-V, F = solide([boite((x, y - .006, z + .125), (.052, .010, .070), .004), tore((x, y - .018, z + .125), .034, .0105, (0, -1, 0), (1, 0, 0), 20, 8), tore((x + .004, y - .046, z), .112, .0118, (math.cos(.16), -math.sin(.16), 0), (.02, .06, 1), 40, 10)] + [clou((x + a, y - .016, z + .125 + c), .010) for a in (-.036, .036) for c in (-.052, .052)]); maille("anneau", V, F, FER); print("INFO anneau", round(x, 2), round(y, 3), round(z, 2), flush=True)
-
 FEU = [material("feuille", (.16, .075, .030), .62, Thin_Wall=True, Subsurface_Weight=.45, Subsurface_Radius=(1.0, .55, .25)), material("feuille2", (.21, .125, .045), .60, Thin_Wall=True, Subsurface_Weight=.45, Subsurface_Radius=(1.0, .6, .3))]; parts = [[], []]
 for i in range(130):                                                                                                      # feuilles mortes poussées contre la marche, le mur et la porte
     k = i % 5; x, y, z = (r_.uniform(-12, 12), G.YP - .05 - abs(r_.normal(0, .12)), .0) if k < 2 else (r_.uniform(-6, 6), r_.uniform(-2.6, -.10), ZP) if k < 3 else (r_.normal(0, 5), r_.uniform(-15, -4), .0) if k < 4 else (r_.normal(0, 1.0), -.10 - abs(r_.normal(0, .12)), ZP)

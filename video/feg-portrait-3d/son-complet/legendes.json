@@ -1,0 +1,126 @@
+{
+ "A": {
+  "plan": "n5",
+  "de": 1959,
+  "a": 2009,
+  "chiffres_arrivent": 32.05,
+  "roulement": 32.42,
+  "crans": [
+   32.489,
+   32.53,
+   32.555,
+   32.572,
+   32.587,
+   32.6,
+   32.613,
+   32.625,
+   32.636,
+   32.646,
+   32.656,
+   32.665,
+   32.673,
+   32.681,
+   32.688,
+   32.696,
+   32.703,
+   32.711,
+   32.718,
+   32.725,
+   32.733,
+   32.74,
+   32.748,
+   32.755,
+   32.762,
+   32.769,
+   32.776,
+   32.783,
+   32.79,
+   32.797,
+   32.804,
+   32.811,
+   32.819,
+   32.827,
+   32.834,
+   32.842,
+   32.85,
+   32.858,
+   32.867,
+   32.875,
+   32.885,
+   32.895,
+   32.907,
+   32.919,
+   32.933,
+   32.948,
+   32.971,
+   33.01,
+   33.062,
+   33.12
+  ],
+  "declic": 33.12,
+  "lignes": [
+   {
+    "texte": "Lambaréné, fêtes tournantes de l’indépendance",
+    "debut": 33.1,
+    "pose": 33.36
+   },
+   {
+    "texte": "une série de marchés publics",
+    "debut": 33.27,
+    "pose": 33.54
+   }
+  ],
+  "disparition": 36.7,
+  "parti": 36.94
+ },
+ "B": {
+  "plan": "n6",
+  "de": 2009,
+  "a": 2012,
+  "chiffres_arrivent": 37.02,
+  "roulement": 37.3,
+  "crans": [
+   37.53,
+   37.74,
+   37.95
+  ],
+  "declic": 37.95,
+  "lignes": [],
+  "disparition": 39.04,
+  "parti": 39.36
+ },
+ "C": {
+  "plan": "n10b",
+  "de": 2012,
+  "a": 2026,
+  "chiffres_arrivent": 66.55,
+  "roulement": 66.75,
+  "crans": [
+   66.829,
+   66.872,
+   66.901,
+   66.927,
+   66.953,
+   66.975,
+   66.996,
+   67.017,
+   67.04,
+   67.066,
+   67.094,
+   67.129,
+   67.18,
+   67.25
+  ],
+  "declic": 67.25,
+  "lignes": [
+   {
+    "texte": "La Holding ACK prend le contrôle de Colas Gabon",
+    "debut": 67.1,
+    "pose": 67.36
+   }
+  ],
+  "disparition": 69.25,
+  "parti": 69.5
+ },
+ "_": "Écrit par legendes.py. Secondes du film. crans : passage de chaque année (au-delà d'un cran par image, un roulement continu suffit) ; declic : le plus net, léger dépassement éteint 0,15 s après."
+}

@@ -11,4 +11,4 @@ Style: V,Inter,21,&H00A8A8A8,&H00A8A8A8,&H00000000,&H00000000,0,0,0,0,100,100,0.
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:01:15.60,0:01:18.50,V,,0,0,0,,{\pos(1888,1010)\fad(300,0)}Cartes : © les contributeurs d’OpenStreetMap\Nopenstreetmap.org/copyright
+Dialogue: 0,0:00:49.90,0:00:54.15,V,,0,0,0,,{\pos(1888,69)\fad(300,300)}Cartes : © les contributeurs d’OpenStreetMap, openstreetmap.org/copyright

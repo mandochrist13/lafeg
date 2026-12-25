@@ -374,20 +374,13 @@ for s in (-1, 1):
         z += BAS; P += [cylindre((s * AXE[0], AXE[1], z - .20), (s * AXE[0], AXE[1], z + .13), .026), boite((s * (AXE[0] + .12), AXE[1] + .01, z - .13), (.13, .024, .030), .005), boite((s * (AXE[0] + .24), AXE[1] + .06, z - .13), (.026, .07, .030), .005)]
 V, F = solide(P); maille("gonds", V, F, FER, None, True)
 
-# ================================================================ détails : barre de la porte, chaîne, anneau, gravats, feuilles mortes
+# ================================================================ détails : barre de la porte, gravats, feuilles mortes
 def poser(o, loc, rot=(0, 0, 0)): o.location, o.rotation_euler = loc, rot; return o
 
 
 CHENE = pbr("chene", "medieval_wood", 1.3, coords="Object", normal=0, bump=.8, rough=(.05, .95), tint=(.62, .50, .40), blend=.25)
 V, F = solide([boite((0, 0, 2.42), (.115, .10, 2.42), .012, (2, 2, 30))]); V += (bruit(V * 3.1, 41, 3)[:, None] - .5) * .016 * np.array([1, 1, 0]); V[:, 0] += .02 * np.sin(V[:, 2] * 1.1)
 poser(maille("barre", V, F, CHENE), (3.42, -1.02, Z0 + .01), (math.atan2(-.80, 4.7), math.radians(2.6), .10)); V, F = solide([boite((0, 0, z), (.123, .108, .028), .005) for z in (.30, 4.52)]); poser(maille("frettes", V, F, FER, None, True), (3.42, -1.02, Z0 + .01), (math.atan2(-.80, 4.7), math.radians(2.6), .10))
-P = [boite((0, 0, 0), (.075, .012, .075), .005), cylindre((0, -.01, .02), (0, -.075, .02), .016), tore((0, -.062, -.085), .092, .013, (1, 0, 0), (0, .12, 1))] + [clou((a, -.012, b), .012) for a in (-.052, .052) for b in (-.052, .052)]          # anneau d'attache scellé dans un pilier
-V, F = solide(P); ANN = maille("anneau", V, F, FER, None, True); poser(ANN, (PIL_X - .22, PIL_Y[2] - PIL_C / 2 - .004, 1.62)); o = ANN.copy(); link(o); poser(o, (-PIL_X + .1, PIL_Y[1] - PIL_C / 2 - .004, 1.60))
-P = []; z = 0.0; k = 0                                                                                                    # chaîne : maillons croisés, crochet au bout
-while z > -9.0: P.append(tore((0, 0, z), .021, .0075, *(((1, 0, 0), (0, 0, 1)) if k % 2 else ((0, 1, 0), (0, 0, 1))), n=14, m=6, etire=.052)); z -= .078; k += 1
-P += [cylindre((0, 0, z + .02), (0, 0, z - .12), .011), boite((0, 0, z - .13), (.022, .022, .022), .008)]; q = np.linspace(-.5, 3.7, 12)
-for a, b in zip(q, q[1:]): P.append(cylindre((.055 * math.sin(a), 0, z - .205 + .055 * math.cos(a)), (.055 * math.sin(b), 0, z - .205 + .055 * math.cos(b)), .0115 - .0022 * a / 3.7))
-V, F = solide(P); CHAINE = poser(maille("chaine", V, F, FER, None, True), (-2.32, -13.35, HAUT))
 
 def cailloux(name, n, graine, tirage, t=(.006, .032)):
     r = np.random.default_rng(graine); C = np.array([tirage(r) for _ in range(n)]); h = np.exp(r.uniform(np.log(t[0]), np.log(t[1]), n))[:, None] * r.uniform(.55, 1.2, (n, 3)); a = r.uniform(0, 6.28, n); c, s_ = np.cos(a), np.sin(a); rot = np.zeros((n, 3, 3)); rot[:, 0, 0] = c; rot[:, 0, 1] = -s_; rot[:, 1, 0] = s_; rot[:, 1, 1] = c; rot[:, 2, 2] = 1
@@ -474,7 +467,7 @@ C_ = camera(lens=G.FOCALE, clip=(.05, 400))
 def animate(f):
     p, v = G.chemin(f); aim(C_, p, v, shake=.35, f=f); a, b = G.angles(f)
     VD.rotation_euler = (0, 0, a); VG.rotation_euler = (0, 0, -b)
-    souffle(f); g = max(0, f - 16) / 24; CHAINE.rotation_euler = (math.radians(.10 * math.sin(f / 24 * 1.02 + .5) - .55 * (1 - math.exp(-g)) * math.sin(g * 1.02)), math.radians(.12 * math.sin(f / 24 * 1.02)), .3)
+    souffle(f)
     r = math.sin(f / 24 * math.tau * .24 + .6); HOM.scale = (1 + .0016 * r, 1 + .0022 * r, 1 + .0006 * r) if len(HOM_O) < 4 else (1, 1, 1)
 
 
@@ -495,4 +488,4 @@ def before(out):
 
 S.render.film_transparent = True; S.cycles.sample_clamp_direct = 6.0                                    # reflets du soleil dans l'eau : blancs, mais sans escaliers
 print("sommets : %d k, polygones : %d k" % (sum(len(o.data.vertices) for o in S.objects if o.type == "MESH") // 1000, sum(len(o.data.polygons) for o in S.objects if o.type == "MESH") // 1000))
-run("p2", LAST, animate, [C_, VD, VG, HOM, CHAINE] + [k[0] for k in VOL], bounces=(5, 3, 3, 2, 6), before=before)
+run("p2", LAST, animate, [C_, VD, VG, HOM] + [k[0] for k in VOL], bounces=(5, 3, 3, 2, 6), before=before)

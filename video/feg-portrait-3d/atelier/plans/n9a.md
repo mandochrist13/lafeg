@@ -14,8 +14,9 @@
 - `n9a_gens.py`, `n9a_gens.sh` : ont servi une fois à fabriquer `lib/n9a/g_00…15.npz` (seize personnes assises, sans visage). `n9a_vue.py`, `n9a_vue_fini.py` : contrôle du public. Inutiles au rendu.
 
 ## Réglages de finition (sans recalcul, par variable d'environnement)
-`FLOU` (23 : flou de la salle), `FLOU_LOGO` (6), `LOGO` (éclat du logo), `ECLAT` (force des bulles), `HALO`, `LUEUR` (lumière des anneaux sur la salle), `SIEN` (lueur dorée), `CERNE` (filet autour de lui), `FAISCEAU`, `EXPO`.
-Ajoutés le 25/12 à 16 h : `TABLES` (0,32 : part gardée des plateaux), `GENS` (1,6), `LISERE`, `MASSE` et `TETES` (haut des corps, vestes sombres, têtes), `RONDEUR` (masses arrondies), `PORTE` (0,36), `NAPPE` (lumière de la porte sur les marches), `BOIS` et `VEINE` (plateau du pupitre), `LAMPE` (0,28 : part gardée de la lampe de lecture), `MOUSSE`, `COL` (0,52), `MANCHE`, `ECLAT_SIEN` (pointe aux images 95 à 98).
+`FLOU` (23 : flou de la salle), `FLOU_LOGO` (6), `LOGO` (éclat du logo), `ECLAT` (force des bulles), `HALO`, `LUEUR` (lumière des anneaux sur la salle), `SIEN` (1,8 : lueur dorée), `CERNE` (2,4 : filet autour de lui), `FAISCEAU`, `EXPO`.
+Ajoutés le 25/12 à 16 h : `TABLES` (0,32 : part gardée des plateaux), `GENS` (1,6), `LISERE`, `MASSE` et `TETES` (haut des corps, vestes sombres, têtes), `RONDEUR` (masses arrondies), `PORTE` (0,26), `NAPPE` (lumière de la porte sur les marches), `BOIS` et `VEINE` (plateau du pupitre), `LAMPE` (0,28 : part gardée de la lampe de lecture), `MOUSSE`, `COL` (0,52), `MANCHE`, `ECLAT_SIEN` (pointe aux images 95 à 98).
+Ajoutés aux dernières retouches : `ANNEAU` (5 : éclat du croissant au col de la première bonnette), `NOIR_MOUSSE` (0,45), `NOIRS` (0,006 : pied de courbe des noirs, images 66 à 95 puis tenu), `GRAIN_CHEVEUX` (0,24).
 
 ## Rendu final
 La salle est immobile, sans objet proche, et toujours floue : une image sur huit suffit (15 images : 1, 9, … 105, plus 107), les autres sont recalées par la position de chaque point, pour la salle comme pour la lueur des anneaux (essai du 25/12 à 16 h 20 : écart moyen de 0,7 niveau sur 255 avec une image sur quatre, invisible). L'orateur et son pupitre bougent : ils sont calculés à toutes les images (107), jamais recalés. Une seule commande calcule les trois passes, puis la finition :
@@ -61,11 +62,19 @@ Les images déjà calculées avec `n9a.py` (3 passes) restent valables.
 - Filet doré : seulement du côté du micro (joue, cou, épaule droite), largeur variable.
 - Bulles : bord doux, cœur plus blanc pour les plus fortes, écart de force plus grand. Porte baissée, marches éclairées dessous.
 
+## Dernières retouches (25/12, 16 h 30) : finition seule, `n9a_fini.py`
+Aucun fichier de la scène n'a changé ; les images brutes et les commandes du rendu final restent valables. Copie de l'état précédent : `out/n9a_avant_retouche/`.
+- Son micro : l'anneau calculé, que la finition éteignait avec la mousse, est rendu visible : un croissant net et presque blanc au col de la première bonnette. La lueur part de lui. Les deux mousses restent noires (62/42/10 et 45/31/12 à l’image 107, au lieu de 140/100/38 et 154/115/59), avec un bord doré plus fort du côté de l'anneau.
+- Noirs : 5e centile de luminance à 0,054 à l'image 107 (il était à 0,079) et 0,048 à l'image 80 (0,061) ; image 6 inchangée (0,040). `LUEUR` passe à 0,75 et `HALO` à 0,80 ; le reste vient de `NOIRS`.
+- Contour doré : filet plus doux (1,4 pixel) et moins fort (2,4). La limite entre la manche et le bois, franche au pixel près dans la passe, est lissée (`couches`) : plus de marches.
+- Porte du fond : plus sombre, dégradée du linteau vers le sol ; sa nappe sur les marches est gardée. Elle ne s'éclaire plus avec l'onde, son éclat est le même du début à la fin.
+- Cheveux : grain fin accroché au crâne, sur la seule bande claire et seulement quand la caméra s'éloigne (rien à l'image 6).
+- Contrôle : la finition en suite (`tools/suite.py`) a tourné sur six images d'allumage (94 à 99), imitées à partir de l'image 107, sans erreur. Les images brutes de l'essai de mouvement ayant été effacées après l'essai, le mouvement est à regarder sur le rendu final : cheveux, croissant de l'anneau, bord de la manche.
+
 ## Points faibles connus
 - La fente du veston reste hors cadre : l'image s'arrête au milieu du dos.
 - Les bulles vertes, le logo, la lueur et le filet dorés, le relief du public et la couleur du bois sont posés à la finition, pas calculés par la lumière de la scène.
 - La texture des cheveux grouille un peu d'une image à l'autre dans le calcul brut ; la finition la moyenne avec les images voisines recalées (écart divisé par deux). À regarder en vitesse réelle sur le rendu final. Pour la couper : `APAISE=0`.
-- La porte entrouverte reste une bande verticale claire, plus discrète.
 - Public : des masses arrondies, sans visage, c'est voulu ; ses micro-mouvements sont des déformations d'image.
 
 ## Éléments empruntés

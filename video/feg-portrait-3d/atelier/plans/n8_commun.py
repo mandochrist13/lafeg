@@ -45,10 +45,11 @@ def _avance(f, _t={}):
 CAM = {"a": dict(vise=(.012, -.006, .002), cap=34, el=17.5, D=.50, foc=85, n=(11.0, 16.0), gliss=.030, net=(.006, .012, .003), bascule=(11, 22)),
        "b": dict(vise=(.004, .000, .004), cap=322, el=16.0, D=.56, foc=85, n=(11.0, 18.0), gliss=.034, net=(.003, -.008, .009), bascule=(47, 56))}
 DETAIL = dict(c=(-0.5592, 0.4674), cap=108.0)                                 # vue C, petite maquette de détail au 1/200 : coin avant droit du socle, cap de lecture ; hors du champ de l'image 107
-# plaques de laiton gravées : centre (m de maquette), cap de lecture, lignes, longueur, largeur (m), inclinaison (degrés), hauteur du pied
-PLAQUES = {"a": dict(c=(-.0500, -.0800), cap=34, txt=("CARREFOUR ACAÉ",), L=.060, l=.0128, inc=42),
-           "b": dict(c=(.0662, -.1000), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "PROJET"), L=.081, l=.0172, inc=42),
-           "c": dict(c=(-0.5521, 0.5029), cap=108.0, txt=("FRONT DE MER",), L=.054, l=.0130, inc=56)}
+# plaques de laiton gravées : centre (m de maquette), cap de lecture, nom puis ligne d'état, longueur, largeur (m), inclinaison (degrés)
+PLAQUES = {"a": dict(c=(-.0500, -.0800), cap=34, txt=("CARREFOUR ACAÉ", "LIVRÉ"), L=.060, l=.0128, inc=42),
+           "b": dict(c=(.0662, -.1000), cap=322, txt=("ÉCHANGEUR DU CAMP DE GAULLE", "EN CHANTIER"), L=.081, l=.0172, inc=42),
+           "c": dict(c=(-0.5521, 0.5029), cap=108.0, txt=("FRONT DE MER", "EN CHANTIER"), L=.054, l=.0130, inc=56)}
+GRAVURE = dict(cap=.00290, etat=.80, espace=(1.10, 1.28), blanc=.16)          # même modèle pour les trois : hauteur des capitales du nom (m), taille de la ligne d'état par rapport au nom, écart entre les lettres (nom, état), blanc entre les deux lignes (part de la largeur de la plaque)
 def lueur(f):
     """vue C : part de la lampe restée loin à gauche ; elle s'éteint pendant la descente."""
     return 1-pas(f, 86, 100)

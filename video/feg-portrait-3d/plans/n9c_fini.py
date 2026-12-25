@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *
 import n9c_commun as K, reproj as RP
 f4 = np.float32; V_ = lambda k, d: float(os.environ.get(k, d)); GRAIN = V_("GRAIN", .009); LUM = np.array([.2126, .7152, .0722], f4); DN = os.path.join(HERE, "..", "lib", "n9c")
-SOL = np.array([1., .83, .63], f4); AIR = np.array([1., .88, .72], f4); ESOL = 11.; DENS = V_("DENS", .0012); AMB = np.array([.30, .265, .22], f4) * V_("AMB", 1.6); EXPO = V_("EXPO", .75)
+SOL = np.array([1., .83, .63], f4); AIR = np.array([1., .88, .72], f4); ESOL = 11.; DENS = V_("DENS", .0012); AMB = np.array([.30, .265, .22], f4) * V_("AMB", 1.6); EXPO = V_("EXPO", .92)
 def clef(f, *k): return K.P2.pchip(k, f)
 def pas(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
@@ -57,7 +57,8 @@ def cote(C, u, v, f):
     t = np.maximum(a, (v < z["LIGNE"] + .004)[..., None]); return C * (1 - t) + (R_ * V_("COTE", 1.0) * (1 - k) + BRUME * k) * t
 
 
-def fond(E, cam, f, d):
+def fond(E, cam, f, d): return _fond(E, cam, f - K.DEC, d)                 # f : image du film ; tout le reste du fichier parle en instants internes (n9c_commun.py)
+def _fond(E, cam, f, d):
     """image de Cycles (fond transparent) posée sur le dehors ; au ras des silhouettes le ciel est plafonné, le bord reste lisse"""
     r = E["rgb"].astype(f4); H, W = r.shape[:2]; t = 1 - np.clip(E.get("alpha", np.ones((H, W), f4)), 0, 1)
     if t.max() < .01: return r
@@ -155,11 +156,12 @@ def bois(rgb, pos, cam, f):
 
 
 def fini(E, cam, f, d):
-    if "suite" not in E: E = {**E, "rgb": fond(E, cam, f, d), "pos": RP.clean_pos(E, cam)[0]}
+    f = f - K.DEC; el = K.elan(f)[1]                                       # el : élan final vers la porte (0..1)
+    if "suite" not in E: E = {**E, "rgb": _fond(E, cam, f, d), "pos": RP.clean_pos(E, cam)[0]}
     P = E["pos"]; o = np.asarray(cam["matrix"], f4)[:3, 3]; hit = np.linalg.norm(P - o, axis=-1) < 600; W = P.shape[1]
-    r = air(bois(E["rgb"], P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (57, .27), (77, .27)))), maxlen=110 * W / 1600, taps=25)
-    r = bloom(r, V_("HALO", .035), (3, 10, 32, 110)); r = aberration(vignette(r, .24), .15)
-    t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); r = to_display(r, exposure=EXPO); al = E.get("alpha")
+    r = air(bois(E["rgb"], P, cam, f), P, hit, cam, f, d, E.get("alpha")); r = poussiere(r, P, hit, cam, f, d, E.get("alpha")); r = RP.motion_blur(r, P, K.cam(f - 1), K.cam(f + 1), shutter=V_("OBTUR", float(clef(f, (1, .30), (26, .30), (34, .42), (50, .42), (56, .32), (60, .34), (67, .46), (77, .46)))), maxlen=110 * W / 1600, taps=25)
+    r = bloom(r, V_("HALO", .035) + V_("HALOEL", .030) * el, (3, 10, 32, 110)); r = aberration(vignette(r, .24), .15)
+    t = np.clip((np.log2(np.maximum(r @ LUM, 0) + 1e-4) - np.log2(.18)) / 3.4 + .5, 0, 1)[..., None]; r = r * ((1 - t) * np.array([1.00, 1., 1.03], f4) + t * np.array([1.03, 1., .95], f4)); r = to_display(r, exposure=EXPO + V_("EXPOEL", .15) * el); al = E.get("alpha")
     if al is None or al.min() > .5: return r
     k = max(3, int(round(3 * W / 1600)) * 2 + 1); m = cv2.GaussianBlur(cv2.dilate((al < .98).astype(f4), np.ones((k, k), np.uint8)), (0, 0), .8 * W / 1600)[..., None]; return r * (1 - m) + lisse_bords(r) * m      # contours sur le ciel seulement : ailleurs, le lissage traçait un liseré clair le long des jambes
 
@@ -168,7 +170,7 @@ def fini(E, cam, f, d):
 _proj, _ys = RP.project, {}
 def _image(cam):
     if not _ys:
-        for q in range(0, 2 * K.LAST + 4): _ys[q / 2] = K.etat(q / 2)[0][1]
+        for q in range(-2 * K.DEC, 2 * K.LAST + 4): _ys[q / 2] = K.etat(q / 2)[0][1]
     y = cam["matrix"][1][3]; return min(_ys, key=lambda q: abs(_ys[q] - y))
 def _suivre(P, fa, fb):
     if abs(fa - fb) < .25: return P

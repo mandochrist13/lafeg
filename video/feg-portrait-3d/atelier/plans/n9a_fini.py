@@ -209,7 +209,7 @@ def reprises(Q, Ph, a, W, g, f):
     # --- lampe de lecture
     d, _ = segment(Ph, LT, LT + (LT - LV) / np.linalg.norm(LT - LV) * .05); k = (loin & (d < .055)) * rampe(L, .35, 1.6); Q = Q * (1 - k[..., None] * (1 - E_("LAMPE", .28) * np.array([1.0, .84, .62], np.float32)))
     # --- mousse des micros
-    M = []; ax = (BONNETTES[0][1] - BONNETTES[0][0]); ax = ax / np.linalg.norm(ax); v_ = Ph - np.array(C.MICRO); t_ = -(v_ @ ax); rr = np.linalg.norm(v_ + t_[..., None] * ax, axis=-1); an = (loin & (np.abs(t_) < .0046) & (rr > .0092) & (rr < .0175)).astype(np.float32)      # l'anneau calculé, au col de la première bonnette : un croissant net que la mousse ne doit pas éteindre
+    M = []; ax = (BONNETTES[0][1] - BONNETTES[0][0]); ax = ax / np.linalg.norm(ax); v_ = Ph - np.array(C.MICRO); t_ = -(v_ @ ax); rr = np.linalg.norm(v_ + t_[..., None] * ax, axis=-1); an = (loin & (np.abs(t_) < .0046) & (rr > .0092) & (rr < .0175)).astype(np.float32); an = cv2.GaussianBlur(an, (0, 0), .7 * q)      # l'anneau calculé, au col de la première bonnette : un croissant net que la mousse ne doit pas éteindre
     for A, D in BONNETTES: d, _ = segment(Ph, A, D); m = (loin & (d < .0225)).astype(np.float32); M.append(m); Q = Q * (1 - m * (1 - E_("MOUSSE", .42) / (1 + 1.6 * np.maximum(L, 0)) * (1 - .62 * min(g, 1))))[..., None]      # sa mousse reste noire quand il s'allume
     Q = Q * (1 - an * min(g, 1))[..., None] + (an * np.clip(a, 0, 1) * g * E_("ANNEAU", 5.0))[..., None] * np.array([1, .80, .50], np.float32)
     # --- col de chemise
@@ -297,7 +297,7 @@ def fini(E, cam, f, d):
         g *= 1 + E_("ECLAT_SIEN", .45) * math.exp(-((f - C.F_MICRO - 1.6) / 1.7) ** 2)
         x, y, z = (float(v[0]) for v in RP.project(np.array([C.MICRO], np.float32), cam, H, W)); q = W / 1600; X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); R = np.hypot(X - x, Y - y) / q; co = .95 * np.exp(-(R / 5.5) ** 2); L = .42 * np.exp(-(R / 15) ** 2) + .30 / (1 + (R / 30) ** 2) ** 1.5 + .055 / (1 + (R / 110) ** 2) ** 1.5; b, b2, anneau = bonnette if Ho is not None else [np.zeros((H, W), np.float32)] * 3; bb = cv2.GaussianBlur(b, (0, 0), 1.0 * q); lis = np.clip((1 - cv2.GaussianBlur(b, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb * (.22 + 1.0 / (1 + (R / 13) ** 2)); bb2 = cv2.GaussianBlur(b2, (0, 0), 1.0 * q); lis += np.clip((1 - cv2.GaussianBlur(b2, (0, 0), 2.2 * q)) * 2, 0, 1) ** 1.5 * bb2 * .8 / (1 + (R / 26) ** 2) ** 1.5
         lui = cv2.GaussianBlur(((~loin) * a[..., 0]).astype(np.float32), (0, 0), 1.2 * q) if Ho is not None else 0 * b
-        rgb = rgb + ((L * (1 - .95 * bb) * (1 - .78 * lui) * (1 - .90 * bb2) + co * (1 - .97 * bb) + lis) * g * E_("SIEN", 1.55))[..., None] * np.array([1, .53, .11], np.float32)
+        rgb = rgb + ((L * (1 - .95 * bb) * (1 - .78 * lui) * (1 - .90 * bb2) + co * (1 - .97 * bb) + lis) * g * E_("SIEN", 1.8))[..., None] * np.array([1, .53, .11], np.float32)
     rgb = bloom(rgb, .12, (3, 10, 34, 110))
     if g > .002 and Ho is not None: rgb = rgb * (1 - min(g, 1) * E_("NOIR_MOUSSE", .45) * cv2.GaussianBlur(np.clip(cv2.erode(np.maximum(b, b2), np.ones((3, 3), np.uint8)) - anneau, 0, 1), (0, 0), 1.0 * W / 1600))[..., None]      # le cœur des deux mousses reste noir sous la diffusion de l'objectif
     v = E_("NOIRS", .006) * float(rampe(f, 66, 95))                             # la salle allumée ne voile pas les noirs : pied de courbe qui suit l'onde, sans effet sur les bulles, le logo ni le doré

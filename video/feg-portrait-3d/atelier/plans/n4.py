@@ -110,13 +110,14 @@ def pose(src, parent, loc, rot=None): o = link(bpy.data.objects.new(src.name+"_i
 for sg in (-1, 1):
     for i in range(10): a = i*math.tau/10; pose(RIV, TAMB, (sg*(K.L/2-.095), .30*math.cos(a), .30*math.sin(a)))
 # ---- bras du portique : caisson de 11 cm, large au moyeu, boulonné sous le capot
-def bras(sg):
-    arc = [(.235*math.cos(q), .70+.235*math.sin(q)) for q in np.radians(np.linspace(-205, 25, 16))]; C = [(-.30, 1.50), (-.30, 1.30)]+arc+[(.30, 1.30), (.30, 1.50)]; x0 = K.L/2+.048; lie(prisme("bras", C[::-1], sg*x0, sg*(x0+.115), "x", JAUNE_B, .010, 4), ROUL)
-    lie(cyl("moyeu", .185, .10, FLANC, "x", .012, 48), ROUL, (sg*(x0+.155), 0, .70)); lie(cyl("chapeau", .085, .035, FLANC, "x", .008, 40), ROUL, (sg*(x0+.215), 0, .70)); lie(cyl("graisseur", .009, .03, LAITON, "x", .002, 6), ROUL, (sg*(x0+.240), .012, .715))
-    for i in range(8): q_ = (i+.5)*math.tau/8; lie(cyl("vis", .0125, .016, ACIERB, "x", .0015, 6), ROUL, (sg*(x0+.211), .135*math.cos(q_), .70+.135*math.sin(q_)))
-    lie(cyl("moyeu_int", .15, .06, ACIERB, "x", .004, 40), ROUL, (sg*(x0-.02), 0, .70)); lie(box("platine", (.16, .70, .035), (0, 0, 0), JAUNE, .005), ROUL, (sg*(x0+.058), 0, 1.462))
-    for y in (-.31, -.18): lie(pose(BOUL, ROUL, (0, 0, 0)), ROUL, (sg*(x0+.058)+(.045 if y < -.2 else -.045), -.303, 1.43-(.0 if y < -.2 else .0)))
-    for k, (dx, b) in enumerate(((.012, .11), (.052, .07))): h = tube("flexible", [(sg*(x0+.03+dx), -.24, 1.46), (sg*(x0+.03+dx), -.33-b*.3, 1.40), (sg*(x0+.04+dx), -.345-b*.3, 1.20), (sg*(x0+.03+dx), -.31-b*.3, 1.00), (sg*(x0+.05+dx), -.27, .84), (sg*(x0+.10), -.20, .74)], .0125, CAOUT); lie(h, ROUL); lie(cyl("raccord", .017, .05, LAITON, "z", .002, 6), ROUL, (sg*(x0+.03+dx), -.262, 1.452))
+def bras(sg, P=None):
+    P = P or ROUL
+    arc = [(.235*math.cos(q), .70+.235*math.sin(q)) for q in np.radians(np.linspace(-205, 25, 16))]; C = [(-.30, 1.50), (-.30, 1.30)]+arc+[(.30, 1.30), (.30, 1.50)]; x0 = K.L/2+.048; lie(prisme("bras", C[::-1], sg*x0, sg*(x0+.115), "x", JAUNE_B, .010, 4), P)
+    lie(cyl("moyeu", .185, .10, FLANC, "x", .012, 48), P, (sg*(x0+.155), 0, .70)); lie(cyl("chapeau", .085, .035, FLANC, "x", .008, 40), P, (sg*(x0+.215), 0, .70)); lie(cyl("graisseur", .009, .03, LAITON, "x", .002, 6), P, (sg*(x0+.240), .012, .715))
+    for i in range(8): q_ = (i+.5)*math.tau/8; lie(cyl("vis", .0125, .016, ACIERB, "x", .0015, 6), P, (sg*(x0+.211), .135*math.cos(q_), .70+.135*math.sin(q_)))
+    lie(cyl("moyeu_int", .15, .06, ACIERB, "x", .004, 40), P, (sg*(x0-.02), 0, .70)); lie(box("platine", (.16, .70, .035), (0, 0, 0), JAUNE, .005), P, (sg*(x0+.058), 0, 1.462))
+    for y in (-.31, -.18): lie(pose(BOUL, P, (0, 0, 0)), P, (sg*(x0+.058)+(.045 if y < -.2 else -.045), -.303, 1.43-(.0 if y < -.2 else .0)))
+    for k, (dx, b) in enumerate(((.012, .11), (.052, .07))): h = tube("flexible", [(sg*(x0+.03+dx), -.24, 1.46), (sg*(x0+.03+dx), -.33-b*.3, 1.40), (sg*(x0+.04+dx), -.345-b*.3, 1.20), (sg*(x0+.03+dx), -.31-b*.3, 1.00), (sg*(x0+.05+dx), -.27, .84), (sg*(x0+.10), -.20, .74)], .0125, CAOUT); lie(h, P); lie(cyl("raccord", .017, .05, LAITON, "z", .002, 6), P, (sg*(x0+.03+dx), -.262, 1.452))
 for sg in (-1, 1): bras(sg)
 # ---- capot : caisse jaune, face avant inclinée de 5 degrés qui porte le nom
 prof = [(-.225, 1.47), (.95, 1.47), (.95, 2.115), (-.10, 2.115), (-.155, 2.095)]; lie(prisme("capot", prof, -1.215, 1.215, "x", JAUNE, .022, 5), ROUL)
@@ -167,7 +168,15 @@ for x in (-.55, -.27, .27, .55): lie(box("projecteur", (.15, .08, .10), (0, 0, 0
 GYRO = bpy.data.materials.new("gyro"); GYRO.cycles.emission_sampling = "NONE"; GYRO.use_nodes = True; nt = GYRO.node_tree; nt.nodes.clear(); GY = node(nt, "ShaderNodeEmission", {"Color": (1, .27, .012, 1), "Strength": 2.}); nt.links.new(GY.outputs[0], node(nt, "ShaderNodeOutputMaterial").inputs[0]); lie(cyl("gyrophare", .055, .13, GYRO, "z", .02, 24, .045), CAB, (-.62, .1, 3.16)); lie(cyl("gyro_pied", .062, .05, CAOUT, "z", .006, 24), CAB, (-.62, .1, 3.09))
 for sg in (-1, 1): lie(tube("bras_retro", [(sg*.78, -.16, 2.90), (sg*.95, -.24, 2.93), (sg*1.10, -.30, 2.90), (sg*1.12, -.30, 2.70)], .012, SOMBRE, 8), CAB); lie(box("retro", (.19, .05, .33), (0, 0, 0), CAOUT, .02, 4), CAB, (sg*1.12, -.31, 2.62), (0, 0, math.radians(sg*-14)))
 # ---- arrière simplifié, dans l'ombre : châssis, second cylindre
-lie(box("chassis", (1.7, 2.6, .55), (0, 0, 0), FLANC, .03), ROUL, (0, 2.0, 1.45)); lie(cyl("tambour_ar", .70, 2.10, FLANC, "x", .012, 96), ROUL, (0, 3.45, .70))
+lie(box("chassis", (1.7, 2.6, .55), (0, 0, 0), FLANC, .03), ROUL, (0, 2.0, 1.45)); 
+# second cylindre : le même que le premier (virole, voile en retrait, écrous, acier), avec ses bras et le capot arrière
+AR = link(bpy.data.objects.new("ARRIERE", None)); lie(AR, ROUL, (0, 3.45, 0), (0, 0, math.pi)); TAMB2 = lie(link(bpy.data.objects.new("tambour2", TAMB.data)), ROUL, (0, 3.45, K.R))
+for sg in (-1, 1):
+    bras(sg, AR)
+    for i in range(10): a = i*math.tau/10; pose(RIV, TAMB2, (sg*(K.L/2-.095), .30*math.cos(a), .30*math.sin(a)))
+lie(box("capot_ar", (2.40, 1.25, .62), (0, 0, 0), JAUNE, .03), ROUL, (0, 3.55, 1.79)); lie(box("levre_ar", (2.44, 1.30, .08), (0, 0, 0), SOMBRE, .01), ROUL, (0, 3.55, 1.45))
+# ---- feux de bord : les vrais rouleaux en portent un de chaque côté pour que le conducteur voie l'arête du cylindre ; ils éclairent le flanc, plein, boulonné, taché de bitume
+for sg in (-1, 1): lie(box("feu_bord", (.075, .11, .075), (0, 0, 0), SOMBRE, .012, 3), ROUL, (sg*1.29, -.36, 1.50), (math.radians(-20), 0, 0)); spot((sg*1.31, -.40, 1.44), (sg*.95, -.02, .30), E_("WBORD", 16), 75, ROUL, (1, .90, .74), .025)
 BOUL.location = RIV.location = (0, 0, -30)
 
 # ================================================================ sol
@@ -224,6 +233,7 @@ def semer(name, n, y0, y1, dmin, dmax, enf, x0=None, x1=None, mat=BITUME, zf=z_t
 ng = semer("grain_a", int(66000*Q), -.42, 1.5, .0042, .0145, .42)+semer("grain_b", int(56000*Q), 1.4, 3.4, .0055, .0145, .45)+semer("grain_c", int(17000*Q), 3.3, 7.5, .010, .019, .5)
 ng += semer("grain_joint", int(16000*Q), -.42, 6., .004, .013, .25, XG-.030, XG+.045)
 ng += semer("grain_libre", int(900*Q), -.25, 3.5, .006, .0165, -.55)                                                        # grains posés dessus, que le cylindre va écraser
+st_ = rng.bit_generator.state; ng += semer("grain_libre2", int(5200*Q), .15, 6.5, .007, .0165, -.55); rng.bit_generator.state = st_           # et davantage de grains qui dépassent : ils mordent la ligne de contact des cylindres
 ng += semer("grain_voie", int(1500*Q), .4, 6., .003, .011, -.35, XG-.45, XG+.01, zf=lambda x, y: x*0, champ=True)+semer("grain_voie2", int(50*Q), .8, 9., .003, .010, -.35, -4.5, XG-.3, zf=lambda x, y: x*0)
 CAIL = material("caillou", (.20, .095, .055), .85); nt, L, p = arbre_(CAIL); L.new(mixc(nt, node(nt, "ShaderNodeObjectInfo").outputs["Random"], (.13, .050, .028), (.34, .20, .13)), p.inputs["Base Color"])
 ng += semer("cailloux", int(5200*Q), .6, 9., .006, .030, -.1, XD+.09, 5.5, CAIL, z_dr)+semer("bitume_tombe", int(900*Q), .5, 6., .005, .014, -.3, XD+.05, XD+.55, BITUME, z_dr)+semer("cailloux_g", int(2600*Q), 4., 16., .010, .045, -.1, -9, -4.7, CAIL, z_ga)
@@ -299,7 +309,7 @@ def ouvrier(name, tenue, gilet, casque):
     for o in D: bpy.data.objects.remove(o)
     bpy.data.collections.remove(tmp); return link(bpy.data.objects.new(name, me))
 if not os.environ.get("SANS_GENS"):
-    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-5.0, 12.6, 0); A1.rotation_euler[2] = math.radians(35); A2 = ouvrier("ouvrier2", (.045, .06, .09), (.55, .62, .03), (.85, .42, .01)); A2.location = (-7.4, 16.6, -.05); A2.rotation_euler[2] = math.radians(-60)
+    A1 = ouvrier("ouvrier1", (.030, .055, .12), (.75, .16, .010), (.80, .78, .72)); A1.location = (-5.0, 12.6, 0); A1.rotation_euler[2] = math.radians(35)
     lie(tube("manche", [(0, 0, 0), (0, .05, .8), (.02, .1, 1.62)], .016, BOIS), None, (-4.62, 12.35, .02), (math.radians(-6), math.radians(7), 0)); lie(box("rateau", (.75, .03, .09), (0, 0, 0), ACIERB, .005), None, (-4.62, 12.33, .03), (0, 0, .5))
 
 # ================================================================ lumière : nuit de chantier. Ciel bleu nuit, projecteur à quatre têtes derrière la machine, second mât au bout de la route, projecteur froid à gauche derrière nous
@@ -320,7 +330,7 @@ FR = area(tuple(K.FROID), (K.X0, 2.3, 1.75), 1.1, E_("WFROID", 185), K.C_FROID, 
 C = camera(lens=K.FOCALE, fstop=K.OUVERTURE, clip=(.004, 2000))
 def animate(f):
     (x, y, z), pit, yaw = K.camera(f); d = K.tremble(f); a, b = math.radians(pit)+d[2], math.radians(yaw)+d[3]; o = Vector((x+d[0], y, z+d[1])); v = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), math.sin(a)))
-    aim(C, o, o+v*10, focus=K.point(f), roll=d[4]+.004); ROUL.location = (K.X0, K.y_axe(f), .0006*math.sin(f*2.4)); TAMB.rotation_euler = (K.angle(f), 0, 0)
+    aim(C, o, o+v*10, focus=K.point(f), roll=d[4]+.004); ROUL.location = (K.X0, K.y_axe(f), .0006*math.sin(f*2.4)); TAMB.rotation_euler = TAMB2.rotation_euler = (K.angle(f), 0, 0)
 for f in range(1, K.LAST+1): S.render.motion_blur_shutter = K.obturateur(f); S.render.keyframe_insert("motion_blur_shutter", frame=f); C.data.dof.aperture_fstop = K.diaphragme(f); C.data.dof.keyframe_insert("aperture_fstop", frame=f)
 # gyrophare : un éclat tournant, lent
 for f in range(1, K.LAST+1): GY.inputs["Strength"].default_value = K.gyro(f); GY.inputs["Strength"].keyframe_insert("default_value", frame=f)
@@ -340,7 +350,15 @@ def silhouette(out):
             o = o.parent
         return False
     for o in bpy.data.objects:
-        if o.type not in ("MESH", "CURVE") or not dans(o) or o.data.name.startswith("pare_brise"): continue
+        if o.type not in ("MESH", "CURVE") or not dans(o) or o.data.name.startswith("pare_brise") or o == TAMB2: continue
         e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); v = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", v); M = I@np.array(o.matrix_world); v = v.reshape(-1, 3)@M[:3, :3].T+M[:3, 3]; t = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get("vertices", t); T.append(v[t].reshape(-1, 3, 3).astype(f4)); e.to_mesh_clear()
-    T = np.concatenate(T); np.savez_compressed(p, T=T); print("INFO silhouette", T.shape)
-run("n4", K.LAST, animate, [C, ROUL, TAMB], blur=.5, before=silhouette, bounces=(3, 1, 2, 2, 4), clamp_indirect=4.)
+    a = np.arange(97)*math.tau/96; c = np.stack([3.45+K.R*np.cos(a), K.R+K.R*np.sin(a)], 1); g = lambda x, q: np.c_[np.full(96, x), q]; O = np.tile([[3.45, K.R]], (96, 1)); x = K.L/2; A, B = c[:-1], c[1:]        # second cylindre : forme simple, le contour est le même
+    U = np.concatenate([np.stack([g(-x, A), g(x, A), g(x, B)], 1), np.stack([g(-x, A), g(x, B), g(-x, B)], 1), np.stack([g(-x, O), g(-x, A), g(-x, B)], 1), np.stack([g(x, O), g(x, B), g(x, A)], 1)]); T.append(U.astype(f4))
+    T = np.concatenate(T); np.savez_compressed(p, T=T); G = []
+    for o in bpy.data.objects:                                          # ouvrier et camion, en place : la finition leur donne leur vraie distance dans la brume
+        r = o
+        while r.parent is not None: r = r.parent
+        if o.type != "MESH" or not (r == CAM or o.name.startswith(("ouvrier", "manche", "rateau"))): continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); v = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", v); M = np.array(o.matrix_world); v = v.reshape(-1, 3)@M[:3, :3].T+M[:3, 3]; t = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get("vertices", t); G.append((v[t].reshape(-1, 3, 3).astype(f4), r == CAM)); e.to_mesh_clear()
+    np.savez_compressed(os.path.join(N4, "decor.npz"), gens=np.concatenate([a for a, k in G if not k]), camion=np.concatenate([a for a, k in G if k])); print("INFO silhouette", T.shape)
+run("n4", K.LAST, animate, [C, ROUL, TAMB, TAMB2], blur=.5, before=silhouette, bounces=(3, 1, 2, 2, 4), clamp_indirect=4.)

@@ -77,11 +77,27 @@ U0, U1 = .475, .555             # heure au départ (après-midi, comme la fin de
 _VL = [(1.36, 0.0), (1.60, .07), (1.90, .40), (2.20, 1.02), (2.52, 1.80), (2.85, 2.50), (3.10, 2.92), (3.36, 3.14), (3.62, 3.235), (3.83, 3.25)]
 _li = _pchip(_VL)
 def heure(t): return U0+NUITS-_li(t)*(NUITS+U0-U1)/_VL[-1][1]
-def ciel(t):
-    """état de la lumière à l'instant t : azimut du soleil (degrés, négatif = à gauche de la caméra), hauteur, force du soleil, jour (0 à 1), chaleur (0 blanc, 1 orange)"""
+def ciel_brut(t):
+    """les heures telles que les compte l'horloge, sans adoucissement ; état de la lumière à l'instant t : azimut du soleil (degrés, négatif = à gauche de la caméra), hauteur, force du soleil, jour (0 à 1), chaleur (0 blanc, 1 orange)"""
     u = heure(t) % 1.0; x = u/JOUR; b = lambda a: math.sin(math.pi*min(1.0, max(0.0, a)))
     az = 62-124*min(1.15, x) if x < 1.4 else 62-124*(u-1)/JOUR; so = lisse(x, .0, .10)*(1-lisse(x, .92, 1.0)); j = lisse(x, -.02, .20)*(1-lisse(x, .84, 1.06)) if x < 1.3 else 0.0
     return {"u": u, "x": x, "az": az, "el": 15+27*b(x), "soleil": so, "jour": j, "chaud": 1-b(x)**.7 if x <= 1 else 1.0}
+# Le défilé des jours berce au lieu de clignoter. DEFILE vaut 0 jusqu'à l'image 43, 1 des images 49 à 82, 0 à partir de l'image 88 : hors de là, la lumière est exactement celle de ciel_brut.
+FONDU = 3.2                     # demi-durée (images) de la moyenne qui étale levers et couchers
+CRETE = .42                     # force du soleil au plus fort des jours qui filent (1 hors du défilé)
+def defile(t): f = img(t); return lisse(f, 43, 49)*(1-lisse(f, 82, 88))
+def ciel(t):
+    """lumière du plan : ciel_brut, dont le défilé étale les levers et les couchers et abaisse les pointes. « lune » (0 à 1) : part de la nuit claire. « cen » et « file » : place et parcours pendant la pose de l'ombre de la fenêtre (m) ;
+    dans le défilé, elle glisse sur un seul vantail, sans que le montant ni le bord de la fenêtre ne coupent le soleil d'une image à l'autre"""
+    p, c = defile(t), ciel_brut(t); av, ap = ciel_brut(t-.5/IPS)["az"], ciel_brut(t+.5/IPS)["az"]; d = (ap-av if abs(ap-av) < 40 else 0)*.5; c["lune"], c["cen"], c["file"] = p, -.0046*c["az"], -.0046*d
+    if p > 0:
+        n, s, w = 12, dict.fromkeys(("soleil", "jour", "chaud"), 0.0), 0.0
+        for i in range(-n+1, n):
+            q = math.cos(math.pi*i/(2*n))**2; b = ciel_brut(t+i/n*FONDU*p/IPS); w += q
+            for k in s: s[k] += q*b[k]
+        c.update({k: v/w for k, v in s.items()}); c["soleil"] *= 1+(CRETE-1)*p
+        cote = -.155 if img(t) < 51 else .155; c["cen"] += (cote-.0016*c["az"]-c["cen"])*p; c["file"] += (-.0016*d-c["file"])*p
+    return c
 def ciel_b(t):
     """état de la lumière à l'instant t : azimut de l'astre (degrés, négatif = à gauche de la caméra : il passe toujours de gauche à droite, donc la tache de lumière va de droite à gauche), hauteur, force du soleil,
     force de la lune, jour (0 à 1), chaleur (0 blanc, 1 orange), course (0 à 1) de l'astre dans sa journée ou sa nuit à rebours"""

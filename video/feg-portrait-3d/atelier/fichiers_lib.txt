@@ -458,7 +458,8 @@
 6809014 ./n4/capot_data.png
 4769381 ./n4/capot_jaune.png
 5325579 ./n4/capot_marine.png
-705703 ./n4/rouleau.npz
+1980149 ./n4/decor.npz
+785462 ./n4/rouleau.npz
 108621981 ./n4/soleil.exr
 74340482 ./n4/tambour.png
 59691426 ./n4/tambour_h.png
@@ -871,6 +872,7 @@
 170313 ./n9c/numeros.png
 3286532 ./n9c/page.pc2
 154471 ./n9c/page.png
+183509 ./n9c/page2.png
 2753693 ./n9c/papier.png
 943101 ./n9c/pays.npz
 743500 ./p2_foret/rideau_1.png

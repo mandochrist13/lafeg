@@ -173,6 +173,12 @@ def mot(y, foret, eau, k):
     """au moment du mot (de 3,8 à 4,5 s) la lumière monte d'un rien sur le pays : tons moyens de la forêt et francs du vert et du bleu ; les ombres sous les arbres, l'écume et les oiseaux ne bougent pas"""
     if k <= 0: return y
     q = oklab(y.astype(f4)); L, a, b = q[..., 0], q[..., 1], q[..., 2]; g = foret*pas_(L, .10, .32)*(1-pas_(L, .60, .90)); bleu = eau*pas_(-b, .015, .05); lu = 1+k*(VERT[0]*g+.05*bleu*(1-pas_(L, .55, .80))); ch = lu*(1+k*VERT[1]*foret)*(1+k*BLEU*bleu); return np.clip(srgb(np.stack([L*lu, a*ch, b*ch], -1).astype(f4)), 0, 1)
+OR = tuple(float(x) for x in os.environ.get("OR", ".34,7,.0").split(","))      # sable : saturation, glissement de teinte vers le jaune (degrés), clarté
+def dore(y, foret, eau, k):
+    """quand les trois bandes se mettent en place, le soleil dore le sable : la bande du milieu devient la bande jaune du drapeau, sans quitter la couleur d'un vrai sable ; l'écume, la pirogue et les ombres ne bougent pas"""
+    if k <= 0: return y
+    q = oklab(y.astype(f4)); L, a, b = q[..., 0], q[..., 1], q[..., 2]; m = k*(1-foret)*(1-eau)*pas_(b, .025, .060)*pas_(L, .50, .70); t_ = np.radians(OR[1])*m; c, s = np.cos(t_), np.sin(t_); a, b = a*c-b*s, a*s+b*c
+    return np.clip(srgb(np.stack([L*(1+OR[2]*m), a*(1+OR[0]*m), b*(1+OR[0]*m)], -1).astype(f4)), 0, 1)
 VERT, BLEU = (.15, .10), .11                                          # forêt : clarté des tons moyens, saturation ; mer : saturation (et 5 % de clarté)
 def lisse_porte(c, a, P=None):
     """la porte et lui sont flous : la couverture, seule passe non débruitée, est lissée (médiane puis gaussienne) ; la couleur du bord est celle de la pierre prise une dizaine de pixels à l'intérieur, étendue sans jamais tomber à zéro : ni pointillé, ni liseré clair, ni frange sombre"""
@@ -236,7 +242,7 @@ def fini(E, cam, f, d_, brut=False):
     if p and f <= K.F_PORTE: X_ = read_exr(p); ap, g_ = lisse_porte(X_["rgb"], X_["alpha"], X_["pos"]); (ap, g_) = (ap, g_) if ap.shape[0] == h else (cv2.resize(ap, (w, h))[..., None], cv2.resize(g_, (w, h))); g_ = raccord(X_, ap, g_, h, w); im = g_*PORTE_K*2**(x_p*.35)+im*(1-ap); franc = 1-pas_(4*ap[..., 0]*(1-ap[..., 0]), .05, .6)*.9
     fl = 1-pas_(t, .45, 1.0); im = bloom(im, .045+.17*fl, (3, 10, 34, 120), 40); im = vignette(im, .15+.10*fl)
     if brut: return im
-    y = reglage(to_display(aberration(im, .5*w/1600), exposure=EXPO), franc); return mot(y, fo*al, pas_(-v, .5, 5.0), pas_(t, 3.8, 4.5))
+    y = reglage(to_display(aberration(im, .5*w/1600), exposure=EXPO), franc); return dore(mot(y, fo*al, pas_(-v, .5, 5.0), pas_(t, 3.8, 4.5)), fo*al, pas_(-v, -1.0, 3.0), pas_(t, 3.05, 4.25))
 PORTE_K, EXPO = .55, -.35
 HORIZON, CIEL_K, AIR = np.array((2.10, 2.06, 1.96), f4), np.array((1.62, 1.62, 1.66), f4), np.array((7600, 6700, 5500), f4)      # air du matin : clair, à peine bleuté au loin
 H_BR, K_BR = 26.0, .0013                                              # brume basse : épaisseur (m), densité

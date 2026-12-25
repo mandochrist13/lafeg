@@ -62,7 +62,7 @@ def ciel():
 FORCE_CIEL = float(os.environ.get("CIEL", 1.)); fc = ciel(); fc.default_value = FORCE_CIEL; SOL_ = sun(Vector(K.SUN), 9., K.SOLEIL, .55); SOL_.hide_render = True; C = camera(lens=60)
 
 # ------------------------------------------------------------------ caméra et vie : tout est immobile jusqu'à l'image K.GESTES - 1, puis chacun respire et l'enfant fait signe
-GO = K.GESTES; T0 = (GO - 2) / K.IPS
+GO = K.GESTES; T0 = (GO - 2) / K.IPS; T_PETIT = 122 / K.IPS          # le petit perché part un peu après le bras de l'enfant ; à la coupe, ses bras sont grands ouverts
 def signe(t):
     """poids des poses du salut : le bras se lève en K.LEVE secondes, puis l'avant-bras bat"""
     V = dict.fromkeys(("s1", "s2", "s3", "s4", "s5", "s6"), 0.); u = (t - K.T_SIGNE) / K.LEVE
@@ -79,7 +79,7 @@ def vie(f, cle=True):
     for i, o in enumerate(GENS):
         kb = o.data.shape_keys.key_blocks; r = np.random.default_rng(1000 + i); a = r.uniform(0, 6.28, 5); s = lambda k, per: math.sin((t - T0) * math.tau / per + a[k]) - math.sin(a[k]); V = dict(tete_g=max(0., .30 * e * s(0, 2.9)), tete_d=max(0., -.30 * e * s(0, 2.9)), tete_b=.16 * e * s(1, 2.3), poids=.55 * e * s(2, 2.6), souffle=.50 * e * s(3, 2.6))
         if "s1" in kb: V.update(signe(t))
-        if "petit_b" in kb: u = (t - T0) * math.tau; V["petit_b"] = e * (.5 - .5 * math.cos(u / .62)); V["petit_p"] = e * .75 * math.sin(u / 1.24)                 # le petit perché balance les bras et se penche
+        if "petit_b" in kb: tp = max(0., t - T_PETIT); u = tp * math.tau; ep = K.doux(tp / .55); V["petit_b"] = ep * (.5 - .5 * math.cos(u / .62)); V["petit_p"] = ep * .75 * math.sin(u / 1.24)                 # le petit perché balance les bras et se penche
         for c, v in V.items():
             kb[c].value = v
             if cle and (f >= GO - 2 or f <= 0): kb[c].keyframe_insert("value", frame=f)

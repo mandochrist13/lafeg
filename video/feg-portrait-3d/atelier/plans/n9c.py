@@ -35,7 +35,7 @@ BLANC = ((.770, .745, .680), (.835, .815, .760))
 def papier(nom, page=False):
     m = material(nom, (.80, .77, .70), .62 if page else .85, Specular_IOR_Level=.30 if page else .07, Diffuse_Roughness=.4); t = m.node_tree; p = principled(m); uv = nd(t, "ShaderNodeUVMap", uv_map="UVMap").outputs[0]
     if page:                                                           # vue de tout près : épair, grain, encre
-        g = nd(t, "ShaderNodeSeparateColor", {0: image(t, "papier.png", nd(t, "ShaderNodeVectorMath", {0: nd(t, "ShaderNodeUVMap", uv_map="papier").outputs[0], 1: (1 / .12,) * 3}, operation="MULTIPLY").outputs[0], ext="REPEAT")}).outputs; im = image(t, "page.png", uv, False, "Cubic"); c = mixc(t, 1., mixc(t, rampe(t, g[0], .2, .8), *BLANC), im, "MULTIPLY")
+        g = nd(t, "ShaderNodeSeparateColor", {0: image(t, "papier.png", nd(t, "ShaderNodeVectorMath", {0: nd(t, "ShaderNodeUVMap", uv_map="papier").outputs[0], 1: (1 / .12,) * 3}, operation="MULTIPLY").outputs[0], ext="REPEAT")}).outputs; im = image(t, "page2.png", uv, False, "Cubic"); c = mixc(t, 1., mixc(t, rampe(t, g[0], .2, .8), *BLANC), im, "MULTIPLY")
         b = nd(t, "ShaderNodeBump", {"Height": g[1], "Distance": E_("GRAINP", 9e-5), "Strength": 1.}).outputs[0]; t.links.new(b, p.inputs["Normal"]); tr = mixc(t, 1., TR_[1], im, "MULTIPLY")
         noir = calc(t, "SUBTRACT", 1., nd(t, "ShaderNodeRGBToBW", {0: im}).outputs[0]); t.links.new(calc(t, "MULTIPLY_ADD", noir, .20, .70), p.inputs["Roughness"]); t.links.new(calc(t, "MULTIPLY_ADD", noir, -.29, .30), p.inputs["Specular IOR Level"])                       # encre mate : à contre-jour elle reste noire
     else:                                                              # lignes grises et numéro ; ton propre à chaque feuille
@@ -86,7 +86,7 @@ ft = grille(K.TU, K.TV); uu, vv = np.meshgrid(np.linspace(0, 1, K.TU), np.linspa
 
 def maj(sc, dg=None):
     """les feuilles à l'image courante"""
-    f = sc.frame_current + sc.frame_subframe
+    f = sc.frame_current + sc.frame_subframe - K.DEC
     for o, P in ((FEUILLES, K.feuilles(f)), (TITRE, K.titre(f))): o.data.vertices.foreach_set("co", P.astype(np.float32).ravel()); o.data.update()
 
 
@@ -173,7 +173,7 @@ t.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = E_("REFLET
 # ================================================================ mouvement
 C_ = camera(lens=K.FOCALE, fstop=K.OUV, clip=(.03, 400))
 def animate(f):
-    p, v = K.chemin(f); aim(C_, p, v, focus=K.foyer(f), shake=.35, f=f); g = f / 24; CHAINE.rotation_euler = (math.radians(.10 * math.sin(g * 1.02 + .5)), math.radians(.12 * math.sin(g * 1.02)), .3)
+    f = f - K.DEC; p, v = K.chemin(f); aim(C_, p, v, focus=K.foyer(f), shake=.35, f=f); g = f / 24                 # f : image du film, puis instant interne
     HOM.location = (HX, HY, HOM_Z); HOM.rotation_euler = (math.radians(.12 * math.sin(g * 1.3)), math.radians(.30 * math.sin(g * .95 + 1.)), math.radians(E_("CAP", 0.)))
 
 
@@ -197,4 +197,4 @@ def _avant(*a): _c["t"] = _t.process_time()
 def _apres(*a): print("INFO processeur %.0f s, soit %.1f s à 4 fils seuls ; mémoire %.2f Go" % (_t.process_time() - _c["t"], (_t.process_time() - _c["t"]) / 4, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6), flush=True)
 bpy.app.handlers.render_pre.append(_avant); bpy.app.handlers.render_post.append(_apres)
 S.render.film_transparent = True; S.cycles.sample_clamp_direct = 8.0
-if not os.environ.get("SANS_CALCUL"): run("n9c", LAST, animate, [C_, HOM, CHAINE], before=before, bounces=tuple(int(x) for x in os.environ.get("REB", "4,2,2,3,6").split(",")))
+if not os.environ.get("SANS_CALCUL"): run("n9c", LAST, animate, [C_, HOM], before=before, bounces=tuple(int(x) for x in os.environ.get("REB", "4,2,2,3,6").split(",")))

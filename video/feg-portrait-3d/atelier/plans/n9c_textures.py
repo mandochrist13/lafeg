@@ -13,7 +13,7 @@ def ligne(d, x, base, txt, f, espace=0., encre=255):
     return x - espace
 
 
-def page(e=9, W=297., H=210., LARG=204., HAUT=29.):
+def page(e=9, W=297., H=210., LARG=204., HAUT=29., origine=False):
     """W x H en mm ; LARG : largeur commune du nombre et du mot ; HAUT : haut des chiffres"""
     X0 = (W - LARG) / 2; X1 = X0 + LARG; im = Image.new("L", (int(W * e), int(H * e)), 0); d = ImageDraw.Draw(im)
     f0 = police("Bold", 2000); g0 = f0.getbbox("2", anchor="ls")[0]; k = LARG / (2 * f0.getlength("0") + f0.getbbox("8", anchor="ls")[2] - g0); f = police("Bold", int(round(2000 * k * e))); pas = f0.getlength("0") * k * e; x = X0 * e - g0 * k * e; base = HAUT * e - f0.getbbox("2", anchor="ls")[1] * k * e
@@ -22,6 +22,10 @@ def page(e=9, W=297., H=210., LARG=204., HAUT=29.):
     y = base + 24.6 * r; d.rectangle([X0 * e, y * e, X1 * e, (y + .5) * e], fill=205); f = police("Regular", int(round(14.4 * r * e))); ligne(d, X0 * e - f.getbbox("2", anchor="ls")[0], (y + 16.6 * r) * e, "2026", f, .03 * 14 * r * e)
     a = np.asarray(im, np.float32)[..., None] / 255; encre = np.array([.021, .018, .015]) ** (1 / 2.2) * 255; rgb = 255 * (1 - a) + encre * a
     lg = Image.open(LOGO).convert("RGBA"); lg = lg.crop((0, 0, lg.width, 752)); wl = int(17.2 * r * e); hl = int(round(wl * lg.height / lg.width)); lg = np.asarray(lg.resize((wl, hl), Image.LANCZOS), np.float32); y0, x0 = int((y + 16.6 * r) * e) - int(hl * 739 / 752), int(X1 * e) - wl; al = lg[..., 3:4] / 255; q = rgb[y0:y0 + hl, x0:x0 + wl]; rgb[y0:y0 + hl, x0:x0 + wl] = q * (1 - al) + lg[..., :3] * al
+    if origine:                                                        # d'où viennent les 258 : deux lignes, chiffres alignés à droite sous « 2026 »
+        im = Image.new("L", (int(W * e), int(H * e)), 0); d = ImageDraw.Draw(im); fg, fr = police("Bold", int(round(8.6 * e))), police("Regular", int(round(8.6 * e))); xc = X0 * e + fg.getlength("218"); yb = y + 16.6 * r + 15.
+        for n_, t_ in (("218", "Haut Conseil pour l’Investissement"), ("40", "Gabon Economic Forum")): d.text((xc, yb * e), n_, font=fg, fill=255, anchor="rs"); d.text((xc + 4.6 * e, yb * e), t_, font=fr, fill=235, anchor="ls"); yb += 11.4
+        a = np.asarray(im, np.float32)[..., None] / 255; rgb = rgb * (1 - a) + encre * a; print("lignes d'origine : dernière base à %.0f mm" % (yb - 11.4))
     print("page", rgb.shape, "bas du bloc à %.0f mm sur %.0f" % (y + 16.6 * r, H)); return rgb.clip(0, 255).astype(np.uint8)
 
 
@@ -68,7 +72,7 @@ def numeros(n=258):
 
 
 if __name__ == "__main__":
-    rng = np.random.default_rng(43); Image.fromarray(page()).save(D + "/page.png")
+    rng = np.random.default_rng(43); Image.fromarray(page()).save(D + "/page.png"); Image.fromarray(page(HAUT=22., origine=True)).save(D + "/page2.png")      # page2 : celle du film
     A = [lignes(rng) for _ in range(6)]; P = np.vstack([np.hstack(A[:3]), np.hstack(A[3:])]); cv2.imwrite(D + "/lignes.png", (P.clip(0, 1) * 255).astype(np.uint8)); print("lignes", P.shape, "part d'encre %.3f" % P.mean())
     N = numeros(); cv2.imwrite(D + "/numeros.png", N); print("numéros", N.shape)
     im = cv2.imread(os.path.join(H0, "..", "lib", "n9b", "papier.png")); cv2.imwrite(D + "/papier.png", cv2.resize(im, (1024, 1024), interpolation=cv2.INTER_AREA))

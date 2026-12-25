@@ -8,7 +8,7 @@ PENTE, PENTE_C = .50, .53                                                # renve
 BORD, VISIERE, LARGE = .020, .012, .97                                  # bord et visière en plus (m) ; casque : taille au premier plan (la foule lointaine le demande plus large, voir n7.py)
 OUVRE = 21.; PETIT = 1.20                                                             # tête de l'enfant perché, agrandie
 VUS = {"escalier_pere": 60, "signe_pere": 58, "couple_lui": -58, "parents_pere": 62, "ensemble_lui": -60, "canne_mere": 56}      # les ouvriers dont l'ombre se voit le mieux : le casque est tourné de côté (degrés, vers les proches), la visière se lit de profil
-PENTE_V, S_VU, VIS_V, BORD_V, COU_FIN = .475, .66, .050, -.012, .85                    # pour eux : bord moins couché (plus épais dans l'ombre), calotte plus ronde, visière plus longue (m), cou affiné
+PENTE_V, S_VU, VIS_V, BORD_V, COU_FIN = .435, .68, .068, -.004, .82                    # pour eux : bord moins couché (plus épais dans l'ombre), calotte plus ronde, visière plus longue (m), cou affiné
 COU, COU_C = .035, .050                                                  # la tête remonte d'autant (m) : le cou se lit entre le menton et les épaules
 
 

@@ -8,6 +8,7 @@ import p2_commun as P2
 from p2_commun import Z0, YM, RV, RP, ZS, EP, CHAN, JEU, AXE, LARG, BAS, Y1, doux, arc, plan_vantail
 
 LAST, FPS = 77, 24
+DEC = 10                                                             # la feuille reste 10 images de plus : image du film f = instant interne g + DEC. Toutes les fonctions de ce fichier parlent en instants internes g ; n9c.py et n9c_fini.py convertissent à l'entrée
 SEC = lambda f: (f - 1) / FPS
 _e = lambda k, d: float(os.environ.get(k, d))
 def smooth(t): t = np.clip(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10)
@@ -16,7 +17,7 @@ def smooth(t): t = np.clip(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10)
 # ------------------------------------------------------------------ calendrier (images)
 F_REGARD, F_POSE = 18.0, 60.0                                        # la caméra se relève ; le cadre se pose
 F_SOUFFLE, V_SOUFFLE = 36.0, .72                                     # l'air entre par la porte (y = 0) ; il court à 0,72 m par image vers nous
-T_REGARD, T_SOUFFLE = SEC(F_REGARD), SEC(F_SOUFFLE)
+T_REGARD, T_SOUFFLE = SEC(F_REGARD + DEC), SEC(F_SOUFFLE + DEC)          # secondes du plan
 
 # ------------------------------------------------------------------ la table, et le compte : une page de titre, puis 6 feuilles de front x 43 rangs = 258
 NX, NY = 6, 43
@@ -80,7 +81,7 @@ def titre(f):
     return np.stack([.002 + x * math.cos(a) - y * math.sin(a), Y_TITRE + x * math.sin(a) + y * math.cos(a), ZT + z], -1)
 
 
-T_PASSAGE = SEC(F_SOUFFLE + 15.6 / V_SOUFFLE)
+T_PASSAGE = SEC(F_SOUFFLE + DEC + 15.6 / V_SOUFFLE)
 
 # ------------------------------------------------------------------ l'homme : debout sur le seuil, de dos
 HOMME = (_e("HX", .0), _e("HY", -.10))
@@ -120,10 +121,19 @@ def plateau(f, a0, a1, b0, b1, p0, p1, v0=0., v1=0.):
     A = lambda q: (a1 - a0) * _rampe((q - a0) / (a1 - a0)); B = lambda q: (b1 - b0) * _rampe((q - b0) / (b1 - b0)); v = (p1 - p0 - v0 * (b1 - a0 - A(b1)) - v1 * B(b1)) / (A(b1) - B(b1)); return float(p0 + v0 * (f - a0 - A(f)) + v * (A(f) - B(f)) + v1 * B(f))
 
 
+F_ELAN, V_ELAN = 56.0, _e("ELAN", .25)                               # l'appareil repart vers la porte : vitesse (m par image) atteinte à la coupe, celle du début de n10b
+T_ELAN = SEC(F_ELAN + DEC)
+_n10b = np.array([.72 - X_FIN, -2.2 - Y_FIN, 2.26 - Z_FIN]); U_ELAN = _n10b / np.linalg.norm(_n10b)      # direction : la place où n10b commence
+def elan(f):
+    """chemin parcouru en plus (m) et part de l'élan (0..1)"""
+    t = np.clip((f - F_ELAN) / (LAST - DEC - F_ELAN), 0, None); n = LAST - DEC - F_ELAN; return float(V_ELAN * n * (_rampe(t) if t <= 1 else .5 + (t - 1))), float(np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)))
+
+
 def etat(f):
-    """position, assiette et cap (degrés) à l'image f"""
+    """position, assiette et cap (degrés) à l'instant f"""
     y = plateau(f, 17, 31, 48, 66, _y0 + .021, Y_FIN, .0014, .15 / FPS); z = plateau(f, 16, 31, 46, 64, _z0 - .0105, Z_FIN, -.0006, .0004)
-    x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = plateau(f, 16, 28, 48, 65, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0); return (x, y, z), p, c
+    x = quint(f, F_REGARD, F_POSE, .012, X_FIN, .0004, -.0003); p = plateau(f, 16, 28, 48, 65, P_PAGE + .3, P_FIN, .015, .004); c = quint(f, F_REGARD, F_POSE, -1.0, _e("CF", .35), .01, .0)
+    d, s = elan(f); return (x + d * U_ELAN[0], y + d * U_ELAN[1], z + d * U_ELAN[2]), p - _e("PIQUE", .9) * s, c
 
 
 def chemin(f):
@@ -153,5 +163,5 @@ if __name__ == "__main__":
     print("feuilles : %d x %d = %d ; rangs de y = %.2f à %.2f (table de %.2f à %.2f)" % (NX, NY, NB, rang_y(0) - LO / 2, rang_y(NY - 1) + LO / 2, TY0, TY1)); V = feuilles(1); print("sommets", V.shape, "coin le plus haut %.1f mm" % ((V[..., 2].max() - ZT) * 1e3))
     b = np.array([[V[k, :, i].min() for i in (0, 1)] + [V[k, :, i].max() for i in (0, 1)] for k in range(NB)]); ch = [(i, j) for i in range(NB) for j in range(i + 1, min(NB, i + 8)) if b[i, 0] < b[j, 2] and b[j, 0] < b[i, 2] and b[i, 1] < b[j, 3] and b[j, 1] < b[i, 3]]; print("feuilles qui se touchent :", ch)
     vmax = 0
-    for f in (1, 12, 22, 30, 36, 40, 44, 48, 52, 56, 60, 66, 70, 77): (x, y, z), p, c = etat(f); v = np.linalg.norm(np.subtract(etat(f + .5)[0], etat(f - .5)[0])) * 24; print("image %2d : x %.3f y %.3f z %.3f assiette %6.1f  %.2f m/s  %.0f deg/s foyer %.2f  levé max %.0f mm (%d feuilles)" % (f, x, y, z, p, v, (etat(f + .5)[1] - etat(f - .5)[1]) * 24, foyer(f), leve(f).max() * 1e3, (leve(f) > .003).sum()))
-    print("T_REGARD %.3f s, T_SOUFFLE %.3f s, T_PASSAGE %.3f s" % (T_REGARD, T_SOUFFLE, T_PASSAGE))
+    for f in (-9, 1, 12, 22, 30, 36, 40, 44, 48, 52, 54, 56, 58, 60, 62, 64, 66, 67): (x, y, z), p, c = etat(f); v = np.linalg.norm(np.subtract(etat(f + .5)[0], etat(f - .5)[0])) * 24; print("image %2d : x %.3f y %.3f z %.3f assiette %6.1f  %.2f m/s  %.0f deg/s foyer %.2f  levé max %.0f mm (%d feuilles)" % (f, x, y, z, p, v, (etat(f + .5)[1] - etat(f - .5)[1]) * 24, foyer(f), leve(f).max() * 1e3, (leve(f) > .003).sum()))
+    print("T_REGARD %.3f s, T_SOUFFLE %.3f s, T_PASSAGE %.3f s, T_ELAN %.3f s" % (T_REGARD, T_SOUFFLE, T_PASSAGE, T_ELAN))

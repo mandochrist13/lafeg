@@ -1,5 +1,5 @@
 """soustitres.py : sous-titres du film complet, calés sur les mots prononcés (phrases.json + minutage des mots), et mention de la carte.
-Écrit soustitres.ass, soustitres.srt et mention.ass, posés dans la bande noire du bas (138 px)."""
+Écrit soustitres.ass et soustitres.srt, posés dans la bande noire du bas (138 px), et mention.ass, dans la bande noire du haut, pendant n8 (son2/CORRECTIONS.md, points 3, 5, 6 et 7)."""
 import os, json
 from PIL import ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"
@@ -24,16 +24,25 @@ L = [("p1", "C01", 0, 8, "Il y a des forteresses que l’on croit imprenables.")
      ("n5", "C06", 0, 5, "En 2009, à Lambaréné,"), ("n5", "C06", 6, 10, "le pays découvre son savoir-faire."),
      ("n6", "C07", 0, 7, "Trois ans plus tard, il réunit ses sociétés"), ("n6", "C07", 8, 14, "sous une seule bannière : la Holding ACK."),
      ("n7", "N06", 0, 3, "Près de mille salariés."), ("n7", "N06", 4, 11, "Et, derrière eux, des milliers de familles gabonaises."),
-     ("n8", "C08", 0, 6, "Carrefour Acaé, échangeur du Camp de Gaulle,"), ("n8", "C08", 7, 9, "front de mer :"),
+     ("n8", "C08", 0, 1, "Carrefour Acaé,"), ("n8", "C08", 2, 6, "échangeur du Camp de Gaulle,"), ("n8", "C08", 7, 9, "front de mer :"),
      ("p4", "L23", 1, 2, "chantier après chantier,"), ("p4", "L23", 3, 10, "le nouveau visage de la capitale se dessine."),
      ("n9a", "C09", 0, 9, "À la tête de la Fédération des Entreprises du Gabon,"), ("n9a", "C09", 10, 15, "il porte la voix des entreprises :"), ("n9a", "C09", 16, 23, "258 recommandations en 2026."),
      ("n10", "N10", 0, 1, "Colas Gabon."), ("n10", "N10", 2, 6, "Bien plus qu’une opération financière :"), ("n10", "N10", 7, 11, "un acte de souveraineté économique."),
      ("p5", "C10", 0, 1, "Alain-Claude Kouakoua."), ("p5", "N12", 0, 6, "Un nom qui se suffit à lui-même.")]
 PH = json.load(open(H+"/phrases.json")); COUPES = [i for i in DEB.values()]
+AVANCE = .333                                                              # point 3 : « un acte de souveraineté économique » est dit 8 images plus tôt
 def temps(plan, fic, a, b):
-    w = META[fic]["words"]; g = lambda i, k: w[i].get(k, w[i].get(k[0]))
-    q = next(q for q in PH if q["plan"] == plan and q["fichier"] == fic+".wav" and q["coupe"][0]-.05 <= g(b, "end")-.02 and g(a, "start") < q["coupe"][1])
-    d = q["pose"]-q["coupe"][0]; return max(d+g(a, "start"), q["debut"]), min(d+g(b, "end"), q["fin"])
+    """instants réels d'un groupe de mots. N10 est coupé en deux dans phrases.json : chaque moitié y a sa place ; tant que ce n'est pas fait, l'avance est appliquée ici."""
+    w = META[fic]["words"]; g = lambda i, k: w[i].get(k, w[i].get(k[0])); u, v = g(a, "start"), g(b, "end")
+    N = [q for q in PH if q["plan"] in (plan, plan+"b") and q["fichier"].startswith(fic)]
+    q = next((q for q in N if q["fichier"] == fic+".wav" and q["coupe"][0]-.05 <= v-.02 and u < q["coupe"][1]-.05 and min(v, q["coupe"][1])-max(u, q["coupe"][0]) > .5*(v-u)), None)
+    if q is None:                                                          # moitié enregistrée dans un fichier à part : calée sur le début du texte
+        q = next(q for q in N if any(m["text"].strip(".,: ").lower() in q["texte"].lower() for m in w[b:b+1])); d = q["debut"]-next(m["start"] for m in w if q["texte"].lower().startswith(m["text"].strip(".,: ").lower()))
+    else: d = q["pose"]-q["coupe"][0]
+    if fic == "N10" and a >= 7 and len(N) == 1: return d+u-AVANCE, d+v-AVANCE
+    fin = min(d+v, q["fin"])
+    if fic == "N10" and b < 7 and len(N) == 1: fin = min(fin, d+g(7, "start")-AVANCE)
+    return max(d+u, q["debut"]), fin
 S = [[*temps(p, f, a, b), x] for p, f, a, b, x in L]
 R = []
 for i, (a, b, x) in enumerate(S):
@@ -49,6 +58,13 @@ def fixe(debut_texte, a=None, b=None):
     if b is not None: R[i][1] = round(b, 2)
 fixe("chantier après", DEB["p4"]+.08, DEB["p4"]+1.57); fixe("le nouveau visage", DEB["p4"]+1.61, DEB["p4"]+4.30)
 fixe("258 recommandations", DEB["n9b"]+.01); R[next(i for i, r in enumerate(R) if r[2].startswith("il porte"))][1] = round(DEB["n9b"]-.03, 2)
+# point 6 : à ces coupes, le sous-titre du plan qui finit s'éteint avec la dernière image de ce plan (fondu compris)
+for c in (9.000, 18.250, 66.375, 72.750):
+    for r in R:
+        if r[0] < c-.2 and r[1] > c: r[1] = int(c*100)/100
+# lisibilité : un groupe trop court prend sur le blanc qui suit, sans passer une de ces coupes
+for i in range(len(R)-1):
+    m = max(.80, len(R[i][2])/17); lim = min([R[i+1][0]-.04]+[int(c*100)/100 for c in (9.000, 18.250, 66.375, 72.750) if c > R[i][0]+.2]); R[i][1] = round(max(R[i][1], min(R[i][0]+m, lim)), 2)
 police = next(os.path.join(r, n) for r, _, N in os.walk(H+"/../son/police/") for n in N if "Medium" in n and n.lower().endswith((".ttf", ".otf"))) if os.path.isdir(H+"/../son/police") else None
 T = 74; ft = ImageFont.truetype(police, 1000) if police else None
 t = lambda s, k: "%d:%02d:%05.2f" % (s//3600, s//60 % 60, s % 60) if k == "ass" else ("%02d:%02d:%06.3f" % (s//3600, s//60 % 60, s % 60)).replace(".", ",")
@@ -70,7 +86,8 @@ if __name__ == "__main__":
     open(H+"/soustitres.ass", "w").write(A + "".join("Dialogue: 0,%s,%s,V,,0,0,0,,{\\pos(960,1010)\\fad(120,120)}%s\n" % (t(a, "ass"), t(b, "ass"), x) for a, b, x in R))
     open(H+"/soustitres.srt", "w").write("".join("%d\n%s --> %s\n%s\n\n" % (i+1, t(a, "srt"), t(b, "srt"), x) for i, (a, b, x) in enumerate(R)))
     M = A.replace("Style: V,Hyundai Sans Head Office Medium,74,&H00F2F4F6,&H00F2F4F6", "Style: V,Inter,21,&H00A8A8A8,&H00A8A8A8").replace(",5,60,60,0,1", ",6,60,60,0,1")
-    open(H+"/mention.ass", "w").write(M + "Dialogue: 0,%s,%s,V,,0,0,0,,{\\pos(1888,1010)\\fad(300,0)}Cartes : © les contributeurs d’OpenStreetMap\\Nopenstreetmap.org/copyright\n" % (t(DEB["p5"]+2.85, "ass"), t(DUR, "ass")))
+    open(H+"/mention.ass", "w").write(M + "Dialogue: 0,%s,%s,V,,0,0,0,,{\\pos(1888,69)\\fad(300,300)}Cartes : © les contributeurs d’OpenStreetMap, openstreetmap.org/copyright\n" % (t(DEB["n8"]+.15, "ass"), t(54.15, "ass")))
+    for (a, b, x), (c, d, y) in zip(R, R[1:]): assert b < c, "sous-titres qui se chevauchent : %s / %s" % (x, y)
     for a, b, x in R:
         l = ft.getlength(x)*T/1000*.74 if ft else 0                        # la taille des sous-titres compte toute la hauteur de la police (rapport mesuré plus bas)
         print("%6.2f → %6.2f  %4.1f s  %4.1f car/s  %5.0f px  %s%s" % (a, b, b-a, len(x)/(b-a), l, x, "   ← RAPIDE" if len(x)/(b-a) > 20 else ""))

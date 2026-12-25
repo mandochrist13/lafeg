@@ -28,7 +28,12 @@ def voile(X, Y, t):
 
 def expo(f):
     """le diaphragme : ouvert sous les nuages, il se referme un peu après le passage du soleil"""
-    t = (f - 1) / K.IPS; return E_("EXPO0", 1.62) + (E_("EXPO1", .98) - E_("EXPO0", 1.62)) * float(sstep((t - 2.64) / E_("FERME", 1.7)))
+    t = (f - 1) / K.IPS; return E_("EXPO0", 1.62) + (E_("EXPO1", .90) - E_("EXPO0", 1.62)) * float(sstep((t - 2.64) / E_("FERME", 1.7)))
+
+
+def soir(f):
+    """les vingt dernières images : la lumière baisse et se réchauffe, les bords s'assombrissent ; le plan suivant est une maquette sous une lampe"""
+    return float(sstep((f - 133) / 19.)) * E_("SOIR", 1.)
 
 
 def flou_zoom(r, f):
@@ -43,12 +48,13 @@ def flou_zoom(r, f):
 def assembler(ciel, soleil, X, Y, Z, f, flou=True):
     """couches linéaires (ciel couvert ; soleil seul ou None) et position au sol de chaque pixel → image d'affichage à l'instant f"""
     t = (f - 1) / K.IPS; s = float(sstep((t - K.T_SOLEIL) / (K.T_PLEIN - K.T_SOLEIL)))
-    v = bruit(X, Y, 34., 5.3) * .6 + bruit(X, Y, 13., 11.) * .4 - .5; r = ciel * (E_("KC", 1.) * (1 + .26 * v))[..., None]                                      # nuages : la lumière plate n'est jamais tout à fait égale
+    v = bruit(X, Y, 34., 5.3) * .6 + bruit(X, Y, 13., 11.) * .4 - .5; r = ciel * (E_("KC", 1.) * (1 + (E_("KCS", 1.45) - 1) * s) * (1 + .26 * v))[..., None]                                      # nuages : la lumière plate n'est jamais tout à fait égale
     if soleil is not None: r = r + soleil * (E_("KS", 1.) * masque(X, Y, Z, f) * voile(X, Y, t))[..., None]
     if flou: r = flou_zoom(r, f)
     k = .034 * (1 - .5 * s); r = r * (1 - k) + k * (np.array([.30, .34, .40], np.float32) * (1 - s) + np.array([1.0, .72, .46], np.float32) * s)                             # air : voile gris sous les nuages, poussière dorée ensuite
-    r = bloom(r, .04); r = aberration(vignette(r, .30), .3)
-    y = np.maximum(r @ LUM, 1e-4) * 2 ** expo(f); q = np.clip((np.log2(y) - np.log2(.18)) / 3.0 + .5, 0, 1)[..., None]; froid, chaud = np.array([.60, .97, 1.80], np.float32), np.array([1.07, 1., .85], np.float32); neutre = np.array([.97, 1., 1.05], np.float32)
+    so_ = soir(f); r = bloom(r, .04); r = aberration(vignette(r, .30 + .24 * so_), .3); r = r * (np.array([1.05, 1., .88], np.float32) ** so_) * (1 - .22 * so_)
+    # FROID, KCS : ombres à peine bleutées et claires, on doit y voir la terre
+    y = np.maximum(r @ LUM, 1e-4) * 2 ** expo(f); q = np.clip((np.log2(y) - np.log2(.18)) / 3.0 + .5, 0, 1)[..., None]; froid, chaud = np.array([.60, .97, 1.80], np.float32) ** E_("FROID", .45), np.array([1.07, 1., .85], np.float32); neutre = np.array([.97, 1., 1.05], np.float32)
     g = (1 - q) * froid + q * chaud; r = r * (neutre * (1 - s) + g * s)
     im = to_display(r, "AgX - Medium High Contrast", exposure=expo(f)); g = (im @ LUM)[..., None]; return (g + (im - g) * (1.32 * (1 - s) + E_("SAT", 1.02) * s)).clip(0, 1)
 
