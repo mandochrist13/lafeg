@@ -36,7 +36,7 @@ for f in glob.glob(D + "fiches/*"): os.remove(f)
 for p in sorted(glob.glob(B + "fiches/*.md")): ecrire("fiches/" + os.path.basename(p), open(p, encoding="utf8").read().replace(BR + "/", "").replace("/home/user/lafeg/", ""))
 ecrire("SPEC-complet.md", lire("SPEC3D-complet.md").replace(BR + "/", "").replace("/home/user/lafeg/", ""))
 # --------------------------------------------------------------- son
-for n in "mix.py voix.py soustitres.py musique.py montage.json phrases.json soustitres.ass soustitres.srt mention.ass legendes.json".split():
+for n in "mix.py sons_neufs.py voix.py soustitres.py musique.py montage.json phrases.json soustitres.ass soustitres.srt mention.ass legendes.json".split():
     if os.path.exists(B + "son2/" + n): ecrire("son-complet/" + n, propre(B + "son2/" + n, 1).replace("son2/", "son-complet/"))
 for d, src in (("voix", "voix2/assets/voice/"), ("voix", "voix3/assets/voice/")):
     os.makedirs(D + "son-complet/" + d, exist_ok=True)
@@ -44,9 +44,11 @@ for d, src in (("voix", "voix2/assets/voice/"), ("voix", "voix3/assets/voice/"))
         if os.path.basename(f)[:3] in ("N06", "N10", "N12"): shutil.copy2(f, D + "son-complet/" + d)
 os.makedirs(D + "son-complet/pistes", exist_ok=True)
 for n in "voix ambiances bruitages musique mixage".split():
-    p = B + "son2/pistes/%s.flac" % n
-    if os.path.exists(p): shutil.copy2(p, D + "son-complet/pistes/%s.flac" % n)
+    p = B + ("son2/mix.wav" if n == "mixage" else "son2/pistes/%s.wav" % n)      # encodées depuis le dernier mixage, sans perte
+    if os.path.exists(p): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-c:a", "flac", D + "son-complet/pistes/%s.flac" % n], check=True)
     else: print("absent pour l'instant : son-complet/pistes/%s.flac" % n)
+for a, b in (("audio/index.json", "donnees/sons.json"), ("audio/index-complet.json", "donnees/sons-complet.json")):      # d'où vient chaque son et comment il a été découpé
+    if os.path.exists(B + a): os.makedirs(D + "donnees", exist_ok=True); ecrire(b, lire(a).replace(BR + "/", "").replace(BR, "."))
 # --------------------------------------------------------------- vidéos, revue, crédits
 for n in ("FEG-portrait-Kouakoua-3D-complet.mp4", "FEG-portrait-Kouakoua-3D-complet-sous-titres.mp4", "FEG-portrait-Kouakoua-3D-complet-whatsapp.mp4"):
     if os.path.exists(B + "out/livraison-complet/" + n): shutil.copy2(B + "out/livraison-complet/" + n, D + "renders/" + n)

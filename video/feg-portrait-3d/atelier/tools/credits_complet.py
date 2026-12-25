@@ -35,8 +35,8 @@ Les plans sont nommés comme dans le projet : `p1` à `p5` viennent de l'extrait
 
 ## À afficher ou à reprendre en publication
 
-La mention « Cartes : © les contributeurs d'OpenStreetMap, openstreetmap.org/copyright » s'affiche à la fin du film, dans la
-bande noire du bas : ne pas la couper. À recopier aussi dans la description de la vidéo :
+La mention « Cartes : © les contributeurs d'OpenStreetMap, openstreetmap.org/copyright » s'affiche pendant le plan de la
+maquette (de 50 à 54 s), dans la bande noire du haut : ne pas la couper. À recopier aussi dans la description de la vidéo :
 
 > Cartes : © les contributeurs d'OpenStreetMap, licence ODbL, openstreetmap.org/copyright. Relief : GMTED2010 et SRTM,
 > U.S. Geological Survey. Images et voix de synthèse.

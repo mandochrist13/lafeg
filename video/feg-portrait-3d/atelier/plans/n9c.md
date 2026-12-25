@@ -74,3 +74,9 @@ Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont
 - `bois()` : fil, pores et micro-rayures du bois autour de la page de titre (images 1 à 34), calculés dans le repère de la table.
 - Mer : éclats éteints et vagues adoucies de moitié pendant la bascule, retour entre les images 57 et 64 ; ciel moins bleu pour aller vers n10b ; obturateur 0,42 pendant la traversée puis 0,27.
 - Côte : vue de 300 m au lieu de 430 (`n9c_cote.py`, variables LARGE, HAUT, LIGNE), sur la nouvelle image 4 de n10b ; forêt et plage plus hautes dans la porte, pour que l'échelle saute moins à la coupe ; plus aucun trou entre la cime et le rivage.
+
+## Son posé dans le film (25/12, 17 h)
+`son2/mix.py` importe `n9c_commun.py` et y lit `T_REGARD`, `T_SOUFFLE`, `T_PASSAGE`, `T_ELAN` et la forme de la page (`titre`) ; aucun instant du plan n'y est recopié. Aujourd'hui, en secondes du film : 64,292, 65,042, 65,944 et 65,875.
+- Le bruit du coin de page suit sa vitesse calculée : il dure tant que la page est à l'image (63,2 à 64,6 s).
+- Le murmure de l'assemblée de n9a continue très bas et s'éteint à 65,6 s.
+- Un souffle d'air et de mer part à 66,01 s, culmine à 66,373 s, sur la coupe, et disparaît à 66,65 s, dans n10b.

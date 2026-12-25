@@ -1,12 +1,13 @@
 """greffe.py : pose dans des EXR déjà calculés les fenêtres refaites par greffe_fenetres.py. N'écrit jamais dans le dossier d'origine.
   venv/bin/python plans/greffe.py exr   <dossier d'origine> <dossier des fenêtres> <fenetres.json> <sortie> [--jobs 2]
+      Si <dossier des fenêtres>/<nom>_masque/%04d.png existe, la greffe est limitée à ce masque (déjà fondu).
       → <sortie>/%04d.exr : couleur (bord fondu sur 12 pixels), transparence et position ; images sans fenêtre et cams.json : liens durs.
         La couche « Noisy Image » (avant débruitage, jamais lue par la finition) n'est pas recopiée dans les images greffées : moitié moins de disque.
   venv/bin/python plans/greffe.py suite <dossier d'origine> <dossier des fenêtres> <fenetres.json> -- <arguments de tools/suite.py>
       → lance la finition en posant les fenêtres à la lecture, sans écrire d'EXR (dossier d'origine : celui que reçoit suite.py)."""
 import os, sys, json, runpy
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "tools"))
-import numpy as np, OpenEXR
+import numpy as np, cv2, OpenEXR
 BORD, RENTRE = 12, 4
 
 
@@ -29,7 +30,9 @@ def fenetres(J, f, sous=""):
 def poser(C, P, dep, J, f, sous=""):
     """C : couleur et transparence (h, w, 4) ; P : position, liste de trois plans ; modifiés sur place"""
     for nom, q in fenetres(J, f, sous):
-        N = parts("%s/%s/%04d.exr" % (dep, nom, f))[1]; w = poids(q, *C.shape[:2]); d = w > 0; k = w[d][:, None]; C[d] = C[d] * (1 - k) + N["Combined"][d] * k
+        N = parts("%s/%s/%04d.exr" % (dep, nom, f))[1]; w = poids(q, *C.shape[:2]); g = "%s/%s_masque/%04d.png" % (dep, nom.split("/")[0], f)
+        if os.path.exists(g): w = w * (cv2.imread(g, 0).astype(np.float32) / 255)                       # greffe plus serrée que la fenêtre calculée
+        d = w > 0; k = w[d][:, None]; C[d] = C[d] * (1 - k) + N["Combined"][d] * k
         for i, c in enumerate("XYZ"): P[i][d] = N["Position." + c][d]                                   # une position ne se mélange pas ; hors des objets retirés, l'ancienne et la nouvelle sont égales
 
 

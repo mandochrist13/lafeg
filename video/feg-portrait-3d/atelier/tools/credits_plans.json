@@ -31,7 +31,7 @@
  "polices": [
   [
    "Hyundai Sans Head Office",
-   "Nom en laiton (`p5`), tableau des sociétés (`n6`), page de titre (`n9c`), sous-titres",
+   "Nom en laiton (`p5`), tableau des sociétés (`n6`), page de titre (`n9c`), lignes des légendes datées, sous-titres",
    "Fournie par la FEG (`public/Police Feg/`). Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG**."
   ],
   [
@@ -41,7 +41,7 @@
   ],
   [
    "Gloock, Duarte Pinto",
-   "Année dans le guichet de la montre (`n2`)",
+   "Année dans le guichet de la montre (`n2`), chiffres des légendes datées (`n5`, `n6`, `n10b`)",
    "Libre (SIL Open Font License 1.1)"
   ],
   [
@@ -51,7 +51,7 @@
   ],
   [
    "Inter Display et Inter, Rasmus Andersson",
-   "Plaques de la maquette (`n8`), mention des cartes (fin du film)",
+   "Plaques de la maquette (`n8`), mention des cartes (bande noire du haut, pendant `n8`)",
    "Libre (SIL Open Font License 1.1)"
   ],
   [

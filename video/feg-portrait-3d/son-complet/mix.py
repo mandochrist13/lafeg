@@ -63,6 +63,24 @@ PH = json.load(open(H + "/phrases.json")); phrase = lambda debut: next(q for q i
 def balaye(x, pts, bas, haut):
     """coupe-haut mobile : le son s'ouvre de `bas` à `haut` Hz ; pts = [(seconde, ouverture 0..1)]"""
     k = np.interp(np.arange(len(x)) / SR, [p[0] for p in pts], [p[1] for p in pts])[:, None]; a, b = filt(x, None, bas), filt(x, None, haut); return a * (1 - k) + b * k
+BANDES = ((300, 900, 8.0), (900, 2500, 6.5), (2500, 5200, 4.0))                # Hz, Hz, écart voulu entre la voix et les sons (dB)
+def bande(x, a, b): return signal.sosfiltfilt(signal.butter(2, [a, b], "bp", fs=SR, output="sos"), x, axis=0)
+def gains_voix(x, tout, cle, maxi, avance, attaque_, relache=.24, pas=480):
+    """dans chaque bande de la parole, de combien baisser `x` pour que la voix `cle` garde l'écart voulu sur la somme `tout` : juste ce qu'il faut, au plus `maxi` dB, seulement quand elle parle"""
+    niv = lambda y, d: 10 * np.log10(signal.fftconvolve((y ** 2).mean(1), np.ones(int(d * SR)) / int(d * SR), "same").clip(0)[::pas] + 1e-12); parle = (niv(cle, .06) > -42).astype(float); la = int(avance * SR / pas); out = []
+    parle = np.maximum.reduce([np.roll(parle, -k) for k in range(la + 1)]); a, r = 1 - np.exp(-pas / SR / attaque_), 1 - np.exp(-pas / SR / relache)
+    for lo, hi, ecart in BANDES:
+        q = np.clip(ecart - (niv(bande(cle, lo, hi), .40) - niv(bande(tout, lo, hi), .12)), 0, maxi) * parle; v, g = 0.0, np.zeros_like(q)
+        for i, k in enumerate(q): v += (k - v) * (a if k > v else r); g[i] = v
+        out.append(np.interp(np.arange(len(x)), np.arange(len(g)) * pas, g))
+    return out
+def creuse(x, debut, a, b, lo, hi, baisse, fondu=.15):
+    """baisse la bande lo..hi de `baisse` dB entre les secondes a et b du film ; `debut` = instant du premier échantillon de x"""
+    t = np.arange(len(x)) / SR + debut; k = np.interp(t, [a - fondu, a, b, b + fondu], [0, 1, 1, 0])[:, None]; return x + (db(-baisse) - 1) * k * bande(x, lo, hi)
+def degage(x, gains):
+    y = x.copy()
+    for (lo, hi, _), g in zip(BANDES, gains): y += bande(x, lo, hi) * (db(-g) - 1)[:, None]
+    return y
 class MixE(Mix):
     """le même mélangeur, qui garde à part les effets étiquetés quand on veut les mesurer"""
     etq = None
@@ -79,7 +97,7 @@ pose(M, "fx", filt(pitch(son("souffle-grave-6"), .72), 24, 900), .10, -8, .881 /
 M.put("amb", suit(filt(seg(son("foret-aube-atwea", 14), N1, P2 + .02, .3, .02), 300, 6000), [(0, -6), (4, -8)]), N1, 0)
 pose(M, "fx", filt(pitch(son("souffle-grave-6"), .62), 22, 700), N1 + .05, -9, .881 / .62)                 # la muraille : une masse
 pose(M, "fx", room(filt(pitch(son("metal-tintement-pierre_pret_1"), .5), 90, 1500), 3.0, .6, 1200), N1 + .30, -24, .05 / .5)      # le soleil accroche les lettres
-# ---------------------------------------------------------------- p2 la porte : choc de nef, serrure, bois et gonds, chaîne, puis le vent et le dehors
+# ---------------------------------------------------------------- p2 la porte : choc de nef, serrure, bois et gonds, puis le vent et le dehors
 import p2_commun as K2
 cede = T("p2", 20); touche = T("p2", 40); RF = P3 + 1.55
 pose(M, "fx", filt(room(pitch(son("porte-choc-nef_pret_2"), .80), 3.0, .45, 1800), 28, 2600), P2 + .02, -8, .06 / .80)
@@ -88,7 +106,6 @@ pose(M, "fx", room(fade(son("porte-serrure_pret_1", .55), .035, .01), 2.4, .35, 
 pose(M, "fx", room(filt(son("porte-choc-battant"), 40, 1500), 2.6, .4, 1500), cede, -9, .06)
 g = fade(son("porte-grincement-grave_pret_2_grave", 1.9, 3.9), .05, .5); M.put("fx", room(suit(g, [(0, -4), (1.4, 1), (2.6, -2), (3.9, -12)]), 2.6, .30, 2600), cede + .02, -5)
 g = fade(filt(son("porte-chateau-entiere", .5, 3.7), 45, 1700), .08, .6); M.put("fx", room(suit(g, [(0, -3), (2.0, -3), (3.7, -14)]), 2.6, .30, 1800), cede + .05, -15)
-c = fade(son("chaine-lourde_pret_1", 0, 3.2), .02, .5); M.put("fx", room(pan(c, -.55), 2.4, .35, 3200), cede + .25, -21)
 def eloigne(x, t0):
     y = filt(x, 180, 850); t = t0 + np.arange(len(x)) / SR; k = np.clip((t - P3 - .1) / 1.1, 0, 1)[:, None]; k = k * k * (3 - 2 * k); return x * np.sqrt(1 - k) + y * np.sqrt(k) * .8
 M.put("amb", suit(eloigne(filt(seg(son("vent-atacama", 14), cede, RF, .2, .5), 90, 5200), cede), [(0, -30), (1.2, -14), (2.4, -8), (3.3, -4), (4.8, -14)]), cede, 0)
@@ -125,6 +142,7 @@ M.etq = None
 # ---------------------------------------------------------------- n3 le camion sur la piste
 K = commun("n3", DEPART=4.0, PASSAGE=41.0, T_GAZ=4.48); dep, vit, L3 = (K["DEPART"] - 1) / 24 + .04, (K["PASSAGE"] - 1) / 24, N4 - N3
 cam = son("camion-moteur-proche", repli="camion-moteur" if os.path.exists(AU + "/camion-moteur") else "camion-cote"); x = filt(seg(cam, N3 - .12, N4 + .12, .10, .12), 45, 6000)
+q_ = phrase("il débute"); x = creuse(x, N3 - .12, q_["debut"], q_["fin"], 700, 5200, 6)              # le moteur garde son grave et laisse les consonnes à la voix
 M.put("amb", suit(x, [(0, -14), (.12 + dep, -9), (dep + .7, -3), (vit + .06, -2.5), (vit + .20, -10), (vit + .60, -6), (4.8, -8), (5.9, -6)]), N3 - .12, 0)      # le moteur s'entend trois images avant la coupe, puis il monte quand la roue part
 M.put("amb", suit(filt(seg(son("piste-pneus-gravier"), N3 + dep - .05, N4 + .08, .25, .08), 120, 7500), [(0, -14), (.8, -4), (1.6, -6), (4.0, -10)]), N3 + dep - .05, 0)
 M.put("amb", suit(filt(seg(son("camion-cahots-ferraille", repli="chaine-lourde_pret_1"), N3 + dep, N4 + .05, .2, .05), 180, 7000), [(0, -20), (2.4, -10), (5.4, -9)]), N3 + dep, 0)
@@ -143,10 +161,10 @@ M.put("amb", suit(filt(seg(son("vent-altitude", repli="vent-atacama"), N5, N6 + 
 M.put("amb", suit(filt(seg(son("fleuve", repli="eau-port"), N5 + 1.2, N6 + .04, .9, .04), 150, 5000), [(0, -12), (1.8, 3), (3.9, 4)]), N5 + 1.2, 0)
 M.put("amb", suit(filt(seg(son("oiseaux-fleuve", repli="foret-tutu"), N5 + .2, N6 + .04, .5, .04), 400, 9000), [(0, -8), (2.5, 0), (4.9, 1)]), N5 + .2, 0)
 # la fête, très loin, quand la brume s'ouvre (fanfare de rue et marché, trois demi-tons plus haut pour s'accorder avec la musique) : le vent la porte par bouffées
-M.etq = "fanfare"; FETE = N5 + 1.783; x = filt(son("fanfare-rue", .87, 3.5), 420, 2300, 2); x = x + .22 * filt(son("fanfare-rue", .87, 3.5), 90, 180); x = np.pad(fade(x, .6, .10), ((0, int(.4 * SR)), (0, 0)))
+M.etq = "fanfare"; FETE = N5 + 1.783; x = filt(son("fanfare-rue", .87, 3.5), 420, 2300, 2); x = x + .22 * filt(son("fanfare-rue", .87, 3.5), 90, 180); x = np.pad(fade(x, .25, .10), ((0, int(.4 * SR)), (0, 0)))
 x = room(pan(x, -.18), 2.6, .62, 1900, .05)[:int((N6 + .04 - FETE) * SR)]; b_ = np.arange(len(x)) / SR; x = fade(x, .02, .05) * db(1.8 * np.sin(2 * np.pi * .55 * b_ - 1.2) + 1.0 * np.sin(2 * np.pi * 1.3 * b_))[:, None]
-M.put("amb", suit(x, [(0, -11), (1.0, -3), (2.4, 1.5), (3.3, 1.5)]), FETE, 0)
-M.etq = "foule_fete"; M.put("amb", suit(room(filt(seg(son("foule-dehors", 2), FETE, N6 + .04, .8, .04), 320, 1900), 2.4, .5, 1900)[:int((N6 + .04 - FETE) * SR)], [(0, -16), (1.4, -8), (3.3, -5)]), FETE, 0)
+M.put("amb", suit(x, [(0, -9), (.30, 2), (.80, 2), (1.0, -3), (2.35, 1), (2.65, 6), (3.30, 6), (3.34, -40)]), FETE, 0)
+M.etq = "foule_fete"; M.put("amb", suit(room(filt(seg(son("foule-dehors", 2), FETE, N6 + .04, .8, .04), 320, 1900), 2.4, .5, 1900)[:int((N6 + .04 - FETE) * SR)], [(0, -16), (1.4, -8), (2.35, -7), (2.7, -3), (3.30, -3), (3.34, -40)]), FETE, 0)
 M.etq = None
 # ---------------------------------------------------------------- n6 huit plaques, puis la neuvième : clac sur les demi-temps
 K = commun("n6", IMPACTS=[1.596, 1.915, 2.234, 2.553, 2.872, 3.191, 3.511, 3.830], IMPACT_ENTETE=4.468)
@@ -164,10 +182,10 @@ M.put("amb", suit(filt(seg(son("vent-altitude", 5, repli="vent-atacama"), N7, N7
 fo = son("foule-dehors", repli="foret-tutu"); M.put("amb", suit(filt(seg(fo, N7, N8 + .02, .02, .05), 140, 7000), [(0, -12), (1.8, -6), (3.4, 1), (5.2, 1), (6.4, -2)]), N7, 0)
 en = son("enfants", repli="foule-dehors"); M.put("amb", suit(filt(seg(en, sol + .2, N8 + .05, .7, .1), 300, 8000), [(0, -10), (1.6, -2), (2.6, 6), (3.6, 4)]), sol + .2, 0)
 VIE = N7 + 2.825                                                             # 46,2 s : des enfants au loin, partout autour ; des rires quand la voix se tait ; l'enfant qui fait signe appelle
-M.etq = "enfants_cour"; M.put("amb", suit(room(filt(seg(son("ecole-cour", 1.5), VIE, N8 + .05, .6, .10), 260, 3600), 1.4, .30, 3000)[:int((N8 + .05 - VIE) * SR)], [(0, -5), (1.0, 1), (2.3, 3), (3.5, 3)]), VIE, 0)
+M.etq = "enfants_cour"; M.put("amb", suit(room(filt(seg(son("ecole-cour", 1.5), VIE, N8 + .05, .6, .10), 260, 3600), 1.4, .30, 3000)[:int((N8 + .05 - VIE) * SR)], [(0, -6), (1.0, -5), (2.4, -4), (2.9, 3), (3.53, 3), (3.60, -40)]), VIE, 0)
 M.etq = "rires"; ri = son("enfants-rires"); M.put("amb", room(pan(filt(fade(ri[int(1.55 * SR):int(3.10 * SR)], .02, .15), 320, 3800), -.42), 1.8, .42, 3000), VIE + .28, -3)
 M.put("amb", room(pan(filt(fade(ri[int(4.05 * SR):int(4.80 * SR)], .02, .15), 320, 3800), .38), 1.8, .42, 3000)[:int((N8 + .04 - 48.79) * SR)] if N8 > 48.9 else np.zeros((480, 2)), phrase("Près de mille")["fin"] + .06, -6)
-M.etq = "appel"; ae = son("enfant-appel"); pose(M, "fx", room(pan(filt(ae, 380, 4200), -.05), 1.6, .30, 3400), N7 + K["T_SIGNE"], -9, attaque(ae))
+M.etq = "appel"; ae = son("enfant-appel"); pose(M, "fx", room(pan(filt(ae, 380, 4200), -.05), 1.6, .30, 3400), N7 + K["T_SIGNE"], -10, attaque(ae))
 M.etq = None; pose(M, "fx", filt(pitch(son("souffle-grave-1"), .85), 35, 1800), sol + .45, -12, .79 / .85)               # la lumière balaie le sol
 # ---------------------------------------------------------------- n8 la maquette : l'atelier au calme, une lampe qui ronronne ; la pince pose la dernière pièce ; la mer arrive avant l'image
 K = commun("n8", T_PINCE=2.33); L8 = P4 - N8
@@ -258,7 +276,8 @@ for k, f in enumerate(np.linspace(K5.LOGO_ON[0], K5.LOGO_ON[1], 5)): pose(M, "fx
 v, sr = sf.read(H + "/voix.wav"); v = np.stack([v, v], 1)[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
 v = suit(v, [(0, 0), (P4 + 3.22, 0), (P4 + 3.30, 3), (P4 + 3.68, 3), (P4 + 3.78, 0), (DUR, 0)])          # « se dessine » : la voix baisse, la musique non
 v = filt(v, 75); w = room(v, 1.1, .06, 3800)[:M.n]; mt = pyln.Meter(SR); w *= db(-17.0 - mt.integrated_loudness(w))
-amb, fx = duck(M.bus["amb"], w, 5.0), duck(M.bus["fx"], w, 5.0)
+amb, fx = duck(M.bus["amb"], w, 5.0), duck(M.bus["fx"], w, 5.0); GA, GF = gains_voix(amb, amb + fx, w, 10.0, .08, .05), gains_voix(fx, amb + fx, w, 8.0, 0, .07)      # les bruitages gardent leur attaque, seule leur queue s'efface
+print("place faite à la voix, dB au plus par plan :", {k_: [round(float(max(G_[b_][int(D[k_] * SR):int(FINP[k_] * SR)].max() for G_ in (GA, GF))), 1) for b_ in range(3)] for k_, _ in F}); amb, fx = degage(amb, GA), degage(fx, GF)
 amb = suit(amb, [(0, 0), (P4 - .1, 0), (P4 + .3, -4), (P4 + 3.8, -4), (P4 + 4.4, 0), (DUR, 0)])
 if A.sans_musique: mu = np.zeros((M.n, 2))
 else:
@@ -288,4 +307,4 @@ for k_, c_ in F + [["fin", 24]]:
 json.dump(sorted(UTIL), open(H + "/sons_utilises.json", "w"), ensure_ascii=False, indent=1)
 if A.mesures:
     os.makedirs(A.mesures, exist_ok=True)
-    for e_ in sorted({k.split("|")[0] for k in M.bus if "|" in k}): sf.write("%s/%s.wav" % (A.mesures, e_), sum(duck(x, w, 5.0) for k, x in M.bus.items() if k.startswith(e_ + "|")) * db(g), SR, subtype="PCM_24")
+    for e_ in sorted({k.split("|")[0] for k in M.bus if "|" in k}): sf.write("%s/%s.wav" % (A.mesures, e_), sum(degage(duck(x, w, 5.0), GF if k.endswith("|fx") else GA) for k, x in M.bus.items() if k.startswith(e_ + "|")) * db(g), SR, subtype="PCM_24")

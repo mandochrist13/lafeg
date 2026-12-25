@@ -51,15 +51,21 @@ if __name__ == "__main__":
     else:
         av, ap, T, src, dst = sys.argv[2:7]; os.makedirs(dst, exist_ok=True); assert os.path.realpath(src) != os.path.realpath(dst); M, N = carte(av, T + "/carte_avant.exr"), carte(ap, T + "/carte_apres.exr"); R = json.load(open(T + "/pose.json"))
         d = np.abs(flou(np.log2(M.mean(-1) + .004), 2) - flou(np.log2(N.mean(-1) + .004), 2)); z = (d > .06).astype(np.uint8); z = cv2.morphologyEx(z, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); z[:, 319 + 520:] = 0; z = flou(cv2.dilate(z, np.ones((9, 9), np.uint8)).astype(f32), 2.5)      # seulement là où la chaîne, l'anneau et leurs ombres ont disparu
-        cv2.imwrite(T + "/zone.png", (z * 255).astype(np.uint8)); P = N * z[..., None] + M * (1 - z[..., None]); J = {}
+        cv2.imwrite(T + "/zone.png", (z * 255).astype(np.uint8)); J = {}
         for x in sorted(os.listdir(src)):
             f = int(x[5:9]); r = R.get(str(f)); o = "%s/%s" % (dst, x)
+            if os.path.exists(o): continue
             if r is None: shutil.copyfile("%s/%s" % (src, x), o); continue
             I = cv2.imread("%s/%s" % (src, x)); D = I[HB:1080 - HB, :, ::-1].astype(f32) / 255; E = np.zeros_like(D)
-            for W, s, x0, x1 in [(np.array(r["W"], f32), r["flou"], r.get("x0", 0), 1920)] + ([(np.array(r["Wg"], f32), r["floug"], 0, r["x0"])] if "Wg" in r else []):
-                m = pose(z, W, s) > .004; m[:, :x0] = False; m[:, x1:] = False
+            W, s = np.array(r["W"], f32), r["flou"]
+            # la chaîne et l'anneau, au contour net (cachés par la monture dès l'image 34) ; puis l'ombre de la chaîne sur le premier pilier, large et douce (elle passe dans le noir de la monture de 16 à 26)
+            for x0, x1, S, k in ((319 + 240, 2238, 8, min(1, max(0, (34 - f) / 2))), (0, 319 + 240, 26, min(1, max(0, (26 - f) / 10)))):
+                if k <= 0: continue
+                q = z.copy(); q[:, :x0] = 0; q[:, x1:] = 0; m = pose(q, W, s) > .004
                 if not m.any(): continue
-                bb = bb_(m, 90); X, Y = pose(M, W, 0)[bb], pose(P, W, 0)[bb]; X, Y = flou(X, s), flou(Y, s); L = K.inverse(D[bb], 8); w = np.ones(X.shape[:2], f32); a, b = local(L, X, w); q = to_display(np.maximum(a * Y + b, 0)) - to_display(np.maximum(a * X + b, 0)); E[bb] += q * m[bb][..., None]
+                bb = bb_(m, 90); X, Y = pose(M, W, 0)[bb], pose(M + (N - M) * q[..., None], W, 0)[bb]; X, Y = flou(X, s), flou(Y, s); L = K.inverse(D[bb], 8); a, b = local(L, X, np.ones(X.shape[:2], f32), S); u = to_display(np.maximum(a * X + b, 0)); q = (to_display(np.maximum(a * Y + b, 0)) - u) * m[bb][..., None]
+                if S < 20: hp = lambda v: v - flou(v, 6); G = lambda v: flou(v.sum(-1), 14); h = hp(q); q = q * np.clip(1 - G(hp(D[bb] - u) * h) / (G(h * h) + 1e-5), 0, 1.7)[..., None]          # au ras de la monture le reflet s'affaiblit vite : la correction est dosée sur ce qui reste vraiment de la chaîne
+                E[bb] += q * k
             e = np.abs(E).max(); J[f] = float(e)
             if e < .5 / 255: shutil.copyfile("%s/%s" % (src, x), o); print(f, "inchangée %.4f" % e); continue
             I[HB:1080 - HB] = np.clip((D + E)[..., ::-1] * 255 + .5, 0, 255).astype(np.uint8); cv2.imwrite(o, I); print(f, "corrigée, écart maximal %.3f, pixels changés %.2f %%" % (e, 100 * (np.abs(E).max(-1) > .5 / 255).mean()), flush=True)
