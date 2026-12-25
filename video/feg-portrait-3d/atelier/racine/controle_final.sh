@@ -17,7 +17,8 @@ PY
 ) > $O/images.txt 2>&1 &
 venv/bin/python tools/regul.py $D $A-$Z -v > $O/regul.txt 2>&1 &
 venv/bin/python tools/clignotements.py $D 24 > $O/clignotements.txt 2>&1 &
+venv/bin/python tools/bords.py $D $A-$Z > $O/bords.txt 2>&1 &      # filets d'un pixel au ras de l'image
 wait
 L=""; for k in 0 1 2 3 4 5 6 7 8 9 10 11; do L="$L $(printf $D/fini_%04d.png $((A + (Z - A) * k / 11)))"; done; python3 out/vue.py $O/planche.jpg 940 $L > /dev/null
 ffmpeg -v error -y -framerate 24 -start_number $A -i $D/fini_%04d.png -frames:v $((Z - A + 1)) -vf "crop=1920:804:0:138,scale=960:402" -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 $O/clip.mp4
-cat $O/images.txt; head -4 $O/regul.txt; tail -3 $O/clignotements.txt; echo "planche : $O/planche.jpg"
+cat $O/images.txt; head -4 $O/regul.txt; tail -3 $O/clignotements.txt; cat $O/bords.txt; echo "planche : $O/planche.jpg"

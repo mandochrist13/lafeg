@@ -119,8 +119,8 @@
     "pose": 67.36
    }
   ],
-  "disparition": 69.25,
-  "parti": 69.5
+  "disparition": 69.75,
+  "parti": 70.0
  },
  "_": "Écrit par legendes.py. Secondes du film. crans : passage de chaque année (au-delà d'un cran par image, un roulement continu suffit) ; declic : le plus net, léger dépassement éteint 0,15 s après."
 }

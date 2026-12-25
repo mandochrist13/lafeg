@@ -21,3 +21,5 @@
 19:20:32 début 03a_n9a
 19:37:34 fin 03a_n9a (fait, code 0, 1021 s)
 19:37:34 début 03b_n9c
+19:58:57 fin 03b_n9c (fait, code 0, 1283 s)
+19:58:57 début 04_n3

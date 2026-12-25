@@ -27,8 +27,8 @@ LEG = {
     "A": dict(plans=["n5"], chiffres=(31.93, 32.10, None, None), glisse=(36.62, 36.95, "B"), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
               lignes=[("Lambaréné, fêtes de l’indépendance", 33.10, 33.30), ("une série de marchés publics", 33.14, 33.34)], depart=(36.50, 36.70), base=2),      # 62 signes en 3,4 s : le plus long que permet le plan
     "B": dict(plans=["n6"], chiffres=(None, None, 38.70, 38.93), bas=16, marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.70, 38.93), base=0),      # partis avant que la tablette ne monte derrière eux
-    "C": dict(plans=["n10b"], chiffres=(66.55, 66.73, 69.25, 69.50), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
-              lignes=[("La Holding ACK prend le contrôle de Colas Gabon", 67.10, 67.36)], depart=(69.25, 69.50), base=1, bas=10)}
+    "C": dict(plans=["n10b"], chiffres=(66.55, 66.73, 69.75, 70.00), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
+              lignes=[("La Holding ACK prend le contrôle de Colas Gabon", 67.10, 67.36)], depart=(69.75, 70.00), base=1, bas=10)}
 # « glisse » (A) : pendant que ses lignes s'effacent, « 2009 » descend à la place qu'il a dans le plan suivant ; il traverse la coupe sans s'éteindre et repart de là vers 2012.
 # « bas » : pixels de moins dans la marge du bas (B : pour dégager la tablette d'inox ; C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
 _loi = {k: _pchip(v["marche"]) for k, v in LEG.items()}
