@@ -20,11 +20,14 @@ def marche(x, a, b): x = min(1., max(0., (x - a) / (b - a))); return x * x * (3 
 def encre(im, E, cam, f):
     debut = marche(f, 7, 10.5) * (1 - marche(f, 44.5, 49)); fin = marche(f, 83, 87)
     if debut + fin <= 0: return im
-    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); m = np.mean([masque_encre(c, h, w) for c in (entre(cam, a, .2), cam, entre(cam, b, .2))], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
+    h, w = im.shape[:2]; a, b = E.get("cams", (cam, cam)); m = np.mean([masque_encre(c, h, w) for c in [entre(cam, a, .25 * k / 5) for k in range(5, 0, -1)] + [cam] + [entre(cam, b, .25 * k / 5) for k in range(1, 6)]], 0).astype(np.float32); L = im @ np.array([.2126, .7152, .0722], np.float32)
     if debut > 0:
         m1 = cv2.GaussianBlur(m, (0, 0), .55 + 5 * (1 - marche(f, 7, 10.5))); r, bl = cv2.GaussianBlur(im[..., 0], (0, 0), 1), cv2.GaussianBlur(im[..., 2], (0, 0), 1); bleu = cv2.dilate(np.clip((bl - r - .035) / .07, 0, 1), np.ones((3, 3), np.uint8)); eclat = np.clip((cv2.GaussianBlur(L, (0, 0), 1.2) - .93) / .05, 0, 1); libre = (1 - bleu) * (1 - eclat)
-        s = 9.; p, q = (m > .75) * libre, (m < .02) * libre; G = lambda z: cv2.GaussianBlur(z.astype(np.float32), (0, 0), s); I, F_ = G(L * p) / (G(p) + 1e-4), G(L * q) / (G(q) + 1e-4); ok = np.clip(G(p) / .02, 0, 1); R = np.where(F_ > .02, I / np.maximum(F_, .02), 1.); R = np.clip(cv2.GaussianBlur((R * ok).astype(np.float32), (0, 0), s) / (cv2.GaussianBlur(ok, (0, 0), s) + 1e-3), .2, 1.15)     # clarté de l'encre divisée par celle de l'émail voisin
-        v = np.where(R > .36, .36 + .22 * (R - .36), R); k = np.clip(1 - v / R, 0, .8) * debut; im = im * (1 - (k * m1 * libre)[..., None])
+        def dose(X, but):
+            """de combien foncer : clarté de l'encre divisée par celle de l'émail voisin, mesurée autour de chaque chiffre"""
+            L = X @ np.array([.2126, .7152, .0722], np.float32); s = 9.; p, q = (m > .75) * libre, (m < .02) * libre; G = lambda z: cv2.GaussianBlur(z.astype(np.float32), (0, 0), s); I, F_ = G(L * p) / (G(p) + 1e-4), G(L * q) / (G(q) + 1e-4); ok = np.clip(G(p) / .02, 0, 1); R = np.where(F_ > .02, I / np.maximum(F_, .02), 1.)
+            R = np.clip(cv2.GaussianBlur((R * ok).astype(np.float32), (0, 0), s) / (cv2.GaussianBlur(ok, (0, 0), s) + 1e-3), .2, 1.3); return np.clip(1 - np.where(R > but, but + .22 * (R - but), R) / R, 0, .8) * debut
+        im = im * (1 - (dose(im, .36) * m1 * libre)[..., None]); im = im * (1 - (dose(im, .50) * m1 * libre)[..., None])      # second passage : ce qui reste pâle dans le reflet le plus vif (images 38 à 41) rejoint le reste
     if fin > 0:
         w_ = (cv2.erode(m, np.ones((3, 3), np.uint8)) > .9).astype(np.float32); n = cv2.GaussianBlur(im * w_[..., None], (0, 0), 4.2) / (cv2.GaussianBlur(w_, (0, 0), 4.2)[..., None] + 1e-4); p = cv2.GaussianBlur(w_, (0, 0), .9) * w_ * fin; im = im * (1 - p[..., None]) + n * p[..., None]
     return im
