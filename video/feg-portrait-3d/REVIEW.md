@@ -93,7 +93,7 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
     (26 décembre 2026) ; seul l'extrait de 24,5 s garde l'ancienne, sans « se ».
 
     **Aussi à corriger dans ce film** : « Né en 1959, il débute modestement, avec Mika Transports » laisse croire que Mika a commencé en 1959. Le court, le long et
-    le cinétique disent maintenant « Des années plus tard, il débute… » ; le film 3D, pas encore.
+    le cinétique ne donnent plus l'année de naissance et disent « Il y a quelques années, il débute… » ; le film 3D, pas encore.
 
 **À la publication**
 

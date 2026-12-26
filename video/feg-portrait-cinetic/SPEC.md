@@ -62,9 +62,8 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | filiale du groupe Bouygues | 5,42 | 8,24 |
 | Alain-Claude Kouakoua | 12,99 | 14,98 |
 | le patron des patrons | 14,98 | 16,80 |
-| Né en 1959 | 17,72 | 19,30 |
-| Des années plus tard | 19,54 | 20,67 |
-| Débuts modestes | 20,67 | 22,28 |
+| Il y a quelques années | 19,28 | 20,55 |
+| Débuts modestes | 20,55 | 22,28 |
 | Mika Transports | 22,28 | 25,98 |
 | *produits pétroliers et gaz* (sous-ligne) | 23,68 | 25,95 |
 | Mika Services | 25,98 | 29,40 |
@@ -84,7 +83,7 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | Un nom qui se suffit à lui-même. | 60,75 | 63,22 |
 | Alain-Claude Kouakoua (signature) | 63,22 | fin |
 
-« Né en 1959 » reste une date de naissance : aucun lien n'est fait avec la République (née en 1960).
+L'année de naissance (1959) est retirée à la demande de la FEG (26 décembre 2026).
 
 ## Le découpage (images à 60 i/s)
 

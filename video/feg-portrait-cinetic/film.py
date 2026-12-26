@@ -233,9 +233,8 @@ LINES = [
          out="fade"),  # puis la musique seule, jusqu'au portrait
     dict(text="Alain-Claude Kouakoua", at=[12.99], until=14.98, out="roll"),
     dict(text="le patron des patrons", roll=(14.98, 15.22), until=16.80, out="fade"),
-    dict(text="Né en 1959", groups=["Né en", "1959"], at=[17.72, 17.95], until=19.30, out="fade"),
-    dict(text="Des années plus tard", at=[19.54], until=20.67),
-    dict(text="Débuts modestes", at=[20.67], until=22.28),
+    dict(text="Il y a quelques années", at=[19.28], until=20.55),
+    dict(text="Débuts modestes", at=[20.55], until=22.28),
     dict(text="Mika Transports", mika=0, at=[22.28], until=25.98, out="alt"),
     dict(text="Mika Services", mika=1, alt=(25.98, 26.22), until=29.40, out="fade"),
     dict(text="2009 · Lambaréné", groups=["2009", "· Lambaréné"], at=[30.42, 31.52], until=32.55),
@@ -556,7 +555,7 @@ ROAD_C = (166, 162, 148)  # plots de la route : plus présents que le filet
 
 
 def road_wave(t, j):
-    """Naissance (18,46 s) : un éclair orange court sur toute la route, de gauche à droite."""
+    """Le départ (18,46 s) : un éclair orange court sur toute la route, de gauche à droite."""
     at = 18.46 + 0.85 * j / (RING_N - 1)
     return math.exp(-((t - at) / 0.075) ** 2)
 
@@ -710,7 +709,7 @@ def draw_man(c, t):
         return
     x, y, r, photo, blur, zoom = pose
     draw_man_disc(c, x, y, r, photo, blur, zoom)
-    # onde de naissance (18,42 s) et contact à Lambaréné (31,52 s)
+    # onde de départ (18,42 s) et contact à Lambaréné (31,52 s)
     for at, rr in ((18.42, 70), (31.52, 64)):
         if at <= t < at + 0.5:
             q = ph(t, at, at + 0.5)
@@ -1395,10 +1394,10 @@ EDIT_BEATS = [
     (3006, "result", "Logo FEG", "les points du logo", "hold"),
     (3543, "effect", "Coupe en gros pixels vers le médaillon", "les blocs de pixels", "cut"),
 ]
-LINE_KIND = ["context", "action", "context", "context", "result", "result", "context", "context", "action", "action",
+LINE_KIND = ["context", "action", "context", "context", "result", "result", "context", "action", "action",
              "result", "context", "result", "action", "result", "result", "result", "result", "result", "result",
              "action", "result", "brand", "brand", "brand"]
-LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "nom", "titre", "date", "étape", "étape", "étape",
+LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "nom", "titre", "étape", "étape", "étape",
              "étape", "date et lieu", "preuve", "étape", "preuve", "chantier", "chantier", "chantier", "preuve",
              "titre", "rôle", "preuve", "nom", "signature", "nom"]
 

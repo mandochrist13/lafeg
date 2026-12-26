@@ -36,7 +36,7 @@
         <rect width="1920" height="1080" fill="url(#rt-sky)" />
         <circle cx="1460" cy="640" r="260" fill="url(#rt-sun)" />
         <circle cx="1460" cy="640" r="62" fill="#ffe7b8" opacity="0.85" />
-        <!-- sol de l'aube (fin de la scène 1959) : le paysage en sort -->
+        <!-- sol de l'aube (fin de la scène rewind) : le paysage en sort -->
         <rect x="0" y="806" width="1920" height="274" fill="#16261f" />
         <g id="rt-far"></g>
         <g id="rt-mid"></g>
@@ -52,10 +52,10 @@
     </div>
     <div id="rt-hdr" class="hdr" data-layout-ignore></div>
     <div id="rt-stamp" class="stamp" data-layout-ignore></div>
-    <!-- v3 : Mika commence des années après 1959, pas en 1959 -->
+    <!-- v4 : plus d'année de naissance ; le récit commence « il y a quelques années » -->
     <div id="rt-c0" class="card bare" style="left: 150px; top: 150px">
-      <span id="rt-k0" class="k">des années plus tard</span>
-      <span id="rt-t0" class="t w">Des années plus tard</span>
+      <span id="rt-k0" class="k">il y a quelques années</span>
+      <span id="rt-t0" class="t w">Il y a quelques années</span>
     </div>
     <div id="rt-c1" class="card" style="left: 150px; top: 140px">
       <span id="rt-k" class="k">il débute modestement</span>
@@ -149,7 +149,7 @@
         if (t0 < IN * 0.8) continue;
         tl.fromTo(puff, { attr: { cx: 520, cy: 880, rx: 18, ry: 12 }, opacity: 0.55 }, { attr: { cx: 520 - 260 - rd() * 120, cy: 850 - rd() * 50, rx: 54 + rd() * 30, ry: 30 + rd() * 14 }, opacity: 0, duration: 1.3, ease: "power1.out", immediateRender: false }, t0);
       }
-      // ouverture (v2) : raccord sur l'aube de 1959 (même ciel, même soleil, même horizon) ; le paysage
+      // ouverture (v2) : raccord sur l'aube (même ciel, même soleil, même horizon) ; le paysage
       // sort de la ligne d'horizon (collines, forêt, piste), le bas-côté monte, le camion entre par la gauche
       tl.fromTo("#rt-far", { scaleY: 0, svgOrigin: "0 806" }, { scaleY: 1, svgOrigin: "0 806", duration: 0.9, ease: "power3.out" }, 0.05);
       tl.fromTo("#rt-mid", { scaleY: 0, svgOrigin: "0 812" }, { scaleY: 1, svgOrigin: "0 812", duration: 0.8, ease: "power3.out" }, 0.18);
@@ -157,10 +157,12 @@
       tl.fromTo("#rt-marks", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.45);
       tl.fromTo("#rt-near", { y: 180 }, { y: 0, duration: 0.8, ease: "power3.out" }, 0.25);
       tl.fromTo("#rt-trk", { x: -1250 }, { x: 0, duration: IN, ease: "power2.out" }, 0.1);
-      // « Des années plus tard » (long : « il lance ses entreprises »), avant la carte de Mika Transports
+      // « Il y a quelques années » (long : « il lance ses entreprises »), avant la carte de Mika Transports
       if (S.has("rt.modestes")) document.getElementById("rt-t0").textContent = "Il lance ses entreprises";
       else document.getElementById("rt-k0").style.display = "none";
-      K.blurIn(tl, "#rt-c0", S.A("rt.annees"), 0.35);
+      // court : le titre est déjà là, à la même place, à la fin de la scène rewind
+      if (S.has("rt.modestes")) K.blurIn(tl, "#rt-c0", S.A("rt.annees"), 0.35);
+      else gsap.set("#rt-c0", { opacity: 1 });
       K.out(tl, "#rt-c0", S.A("rt.card", S.A("rt.transports") - 0.15) - 0.3, 0.25);
       // carte et pastilles
       if (S.has("rt.modestes")) document.getElementById("rt-k").textContent = "des débuts modestes, presque discrets";

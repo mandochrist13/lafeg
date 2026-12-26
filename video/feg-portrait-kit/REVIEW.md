@@ -20,17 +20,17 @@ tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `v
 | --- | --- | --- |
 | Court | « Un homme en a pris le contrôle. » | retiré ; la musique respire de 8,0 à 11,8 s. La porte s'ouvre au même moment qu'avant (9,87 s) |
 | Long | L03, « Ce que beaucoup tenaient pour impensable… » | retiré ; à l'image, de 10,6 à 16,1 s : « 2026. La Holding ACK signe le rachat de Colas Gabon ». L04 commence 1 s plus tôt (16,1 s) |
-| Long | L13 et L14, fêtes tournantes et marchés publics | « En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire. » (prise C06 du court), à 77,2 s |
-| Long | feux d'artifice et documents tamponnés | cinq pictogrammes de chantier (grue, barrière, casque, cône, pelle) et « une série de chantiers », de 82,0 à 84,4 s, sur la musique seule. Aucun ouvrage précis n'est montré |
-| Court | « Né en 1959, il débute modestement, avec Mika Transports… » | « Né en 1959. Des années plus tard, il débute modestement, avec Mika Transports… », voix, image (« Des années plus tard ») et sous-titres |
-| Long | « 1959. Alain-Claude Kouakoua voit le jour. Ses débuts sont modestes… » | « Des années plus tard, il lance ses entreprises. » ajouté devant « Ses débuts sont modestes… », voix, image et sous-titres |
+| Long | L13 et L14, fêtes tournantes et marchés publics | « En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire. » (prise C06 du court), à 75,6 s |
+| Long | feux d'artifice et documents tamponnés | cinq pictogrammes de chantier (grue, barrière, casque, cône, pelle) et « une série de chantiers », de 80,7 à 84,4 s, sur la musique seule. Aucun ouvrage précis n'est montré |
+| Court | « Né en 1959, il débute modestement, avec Mika Transports… » | « Il y a quelques années, il débute modestement, avec Mika Transports… », voix, image et sous-titres |
+| Long | « 1959. Alain-Claude Kouakoua voit le jour. Ses débuts sont modestes… » | « Il y a quelques années, il lance ses entreprises. Ses débuts sont modestes… », voix, image et sous-titres |
+| Les deux | compteur 2026 → 1959, « Gabon · 1959 », carte du final « né en 1959 » | retirés ; le final montre « carrefour Acaé » à la place |
 | Les deux | carte du final « fêtes de l'indépendance » | « une série de chantiers » |
 | Les deux | « Un nom qui suffit (désormais) à lui-même » | « Un nom qui se suffit à lui-même » (prise N12 du film 3D), voix, image et sous-titres |
 
-- Les lignes 1959 / Mika répondent à une remarque du 26 décembre 2026 : l'ancienne phrase laissait croire que Mika
-  avait commencé en 1959. Aucune année n'est donnée pour Mika : la biographie n'en donne pas.
-- « Il naît en 1959 » a été écarté : il s'entend « Il n'est en 1959 ».
-- Dans le long, L10 à L13 sont décalées de 0 à 2,7 s ; L15 et la suite, et toute la musique, ne bougent pas.
+- L'année de naissance est retirée partout, à la demande de la FEG (26 décembre 2026) : le récit va des débuts à 2009, puis
+  « trois ans plus tard ». Les sections de la version 2 qui parlent de 1959 sont donc dépassées.
+- Dans le long, L08 commence 0,8 s plus tard et L10 à 45,8 s ; L15 et la suite, et toute la musique, ne bougent pas.
 - Les six phrases refaites sortent de `tools/voix_v3.py`, qui part des prises d'origine (historique git).
 - Repères déplacés : `fo.homme`, `fo.ctrl` et `fo.signe` sont comptés depuis la fin de la phrase précédente ;
   `lb.chantiers` remplace `lb.fetes`, `lb.marches` et `lb.decroche`.
@@ -43,11 +43,8 @@ tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `v
 2. Dans le court, « Cet homme, c'est Alain-Claude Kouakoua » suit maintenant « … Bouygues » : c'est l'image qui
    présente l'homme.
 3. Le titre de l'acte I, en haut à gauche, dit toujours « L'impensable ».
-4. À écouter : les raccords de voix (court, 7,7, 19,5 et 60,4 s ; long, 48,5, 51,6, 77,2 et 218,6 s) et les passages où la
-   musique est seule (long, 10,1 à 16,1 s et 81,1 à 87,3 s).
-
-5. Détail qui existait déjà, laissé tel quel : dans le court, vers 18,6 s, le compteur passe un très bref instant par
-   1960 alors que « né en » apparaît, avant de s'arrêter sur 1959.
+4. À écouter : les raccords de voix (court, 7,7, 19,3, 21,9 et 60,4 s ; long, 45,8, 48,8, 75,6 et 218,6 s) et les passages où la
+   musique est seule (long, 10,1 à 16,1 s et 41,9 à 45,8 s, et 79,5 à 87,3 s).
 
 Mesures sur les fichiers exportés (les tableaux « Rendus » plus bas décrivent la version 2) :
 
@@ -60,7 +57,7 @@ Mesures sur les fichiers exportés (les tableaux « Rendus » plus bas décriven
 | `…-long-sous-titres.mp4` | idem | 42 Mo | idem |
 | `…-long-sous-titres-whatsapp.mp4` | idem, 1280 × 720 | 15 Mo | −16,9 LUFS, crête −3,1 dBFS |
 
-Les 22 et 78 sous-titres ont été relus à l'image, un par un, et les passages changés sur des planches de 2 à 6 images
+Les 21 et 76 sous-titres ont été relus à l'image, un par un, et les passages changés sur des planches de 2 à 6 images
 par seconde. Les nouvelles phrases ont été passées à la reconnaissance vocale. Le son n'a pas été écouté.
 
 ## Version 2 (décembre 2026)

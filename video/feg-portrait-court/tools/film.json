@@ -7,8 +7,7 @@
   "gaps": {
     "C02": 0.45,
     "C03": 3.803,
-    "C04": 0.9,
-    "C05": 0.432,
+    "C05": 2.492,
     "C08": 0.8,
     "C09": 0.8,
     "C10": 1.0,
@@ -32,15 +31,15 @@
     },
     {
       "id": "rewind",
-      "at": "C04",
-      "pre": 0.55,
+      "at": "C03$",
+      "pre": -0.35,
       "act": "Acte II · Les premières armes",
-      "stamp": "Gabon · 1959"
+      "stamp": "Gabon"
     },
     {
       "id": "route",
       "at": "C05",
-      "pre": -0.718,
+      "pre": -0.958,
       "act": "Acte II · Les premières armes",
       "stamp": "Gabon"
     },
@@ -93,10 +92,10 @@
     "nm.name": "C03:Alain-Claude",
     "nm.pres": "C03:Kouakoua$+0.15",
     "nm.patron": "C03:patron",
-    "rw.go": "C04-0.45",
-    "rw.year": "C04:cinquante-neuf$",
+    "rw.go": "C03$+0.45",
+    "rw.year": "C03$+2.12",
     "rt.go": "C05",
-    "rt.annees": "C05+0.95",
+    "rt.annees": "C05-0.1",
     "rt.transports": "C05:Mika",
     "rt.petrole": "C05:pétroliers",
     "rt.gaz": "C05:gaz",

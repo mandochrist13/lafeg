@@ -1,30 +1,14 @@
 <template>
-  <!-- On remonte le temps (v2) : trois lignes de temps (or, sable, acier) filent, le compteur redescend de
-       2026 à 1959. Sur l'année, les lignes se couchent en une seule ligne d'horizon et le jour se lève
-       (« voit le jour ») : c'est l'aube de la piste rouge de Mika Transports, même horizon, même soleil
-       (raccord avec l'ouverture de la scène suivante). 1959 n'est plus rattaché à la République.
-       Court : « Né en 1959, ». Long : « Pour le comprendre, il faut remonter le temps. » + « 1959.
-       Alain-Claude Kouakoua voit le jour. » -->
+  <!-- On remonte le temps (v4) : trois lignes de temps (or, sable, acier) filent, puis se couchent en une seule
+       ligne d'horizon et le jour se lève : c'est l'aube de la piste rouge de Mika Transports, même horizon, même
+       soleil (raccord avec la scène suivante). Aucune année n'est affichée : l'année de naissance est retirée.
+       Court : « Il y a quelques années, » (le titre continue sur la piste). Long : « … remonter le temps. » -->
   <style>
     #root {
       position: absolute;
       inset: 0;
       overflow: hidden;
       background: radial-gradient(ellipse 80% 90% at 60% 45%, #152a3e 0%, #0e1d2c 55%, #0a1520 100%);
-    }
-    #rw-card {
-      left: 150px;
-      top: 300px;
-    }
-    #rw-year {
-      display: block;
-      font-family: "Oswald", sans-serif;
-      font-weight: 700;
-      font-size: 230px;
-      line-height: 1;
-      color: #d9c48a;
-      letter-spacing: 0.01em;
-      font-variant-numeric: tabular-nums;
     }
   </style>
   <div id="root" data-composition-id="rewind" data-width="1920" data-height="1080">
@@ -69,11 +53,8 @@
     </svg>
     <div id="rw-hdr" class="hdr" data-layout-ignore></div>
     <div id="rw-stamp" class="stamp" data-layout-ignore></div>
-    <div id="rw-card" class="card bare">
-      <span id="rw-k" class="k">né en</span>
-      <span id="rw-k2" class="k" style="position: absolute; left: 0; top: 0">naissance</span>
-      <span id="rw-year">2026</span>
-      <span id="rw-m" class="m">Alain-Claude Kouakoua voit le jour</span>
+    <div id="rw-card" class="card bare" style="left: 150px; top: 150px">
+      <span id="rw-t" class="t w">Il y a quelques années</span>
     </div>
   </div>
   <script>
@@ -118,17 +99,13 @@
       for (var y = 0; y < 26; y++) {
         var x = y * 160;
         K.svg("line", { x1: x, y1: 930, x2: x, y2: y % 5 === 0 ? 900 : 915, stroke: "#8f9aa3", "stroke-width": 2 }, ticks);
-        if (y % 5 === 0) {
-          var t = K.svg("text", { x: x + 8, y: 900, fill: "#8f9aa3", "font-family": "IBM Plex Mono", "font-size": 20, "data-layout-ignore": "" }, ticks);
-          t.textContent = String(2026 - Math.round(y * 2.68));
-        }
       }
       K.svg("line", { x1: 0, y1: 930, x2: 4200, y2: 930, stroke: "#8f9aa3", "stroke-width": 1.5 }, ticks);
 
       S.header(tl, "rw");
       var long = S.has("rw.l8");
-      if (long) document.getElementById("rw-k").textContent = "remonter le temps";
-      gsap.set(["#rw-k", "#rw-k2", "#rw-year", "#rw-m", "#rw-dawn", "#rw-ground"], { opacity: 0 });
+      if (long) document.getElementById("rw-t").textContent = "Remonter le temps";
+      gsap.set(["#rw-card", "#rw-dawn", "#rw-ground"], { opacity: 0 });
       gsap.set("#rw-sunup", { y: 300 });
       // entrée : filé depuis la gauche (le plan précédent est parti vers la droite)
       K.tx.whip(tl, S, { out: false, dx: 1700, d: 0.36, blur: 70 });
@@ -136,31 +113,21 @@
         tY = S.A("rw.year");
       tl.to(st, { ph: 14 + S.dur * 0.9, duration: S.dur, ease: "none", onUpdate: draw }, 0);
       tl.fromTo("#rw-ticks", { x: -3200 }, { x: 0, duration: Math.max(0.5, tY - tGo + 0.4), ease: "power2.inOut" }, tGo);
-      // court : « né en » n'arrive qu'avec 1959 (pendant que le compteur recule, on ne lit pas « né en 2026 »)
-      K.blurIn(tl, "#rw-k", long ? tGo : Math.max(tGo, tY - 0.4), 0.35);
-      K.blurIn(tl, "#rw-year", tGo + 0.05, 0.3, 12);
-      K.count(tl, "#rw-year", 2026, 1959, tGo + 0.15, Math.max(0.6, tY - tGo - 0.15), "power2.inOut", function (v) {
-        return String(Math.round(v));
-      });
-      if (long) {
-        // « Mille neuf cent cinquante-neuf. » : le surtitre devient la date de naissance
-        tl.to("#rw-k", { opacity: 0, duration: 0.2 }, tY - 0.25);
-        K.blurIn(tl, "#rw-k2", tY - 0.02, 0.35);
-      }
-      // l'année tombe : les lignes du temps se couchent sur l'horizon, la règle s'efface
+      // long : le titre avec « remonter le temps » ; court : juste avant « Il y a quelques années »
+      K.blurIn(tl, "#rw-card", long ? tGo : tY + 0.2, 0.35, 12);
+      // les lignes du temps se couchent sur l'horizon, la règle s'efface
       tl.to("#rw-ticks", { opacity: 0, duration: 0.4 }, tY - 0.1);
       tl.to(st, { p: 1, duration: 0.85, ease: "none", onUpdate: draw }, tY - 0.05);
       tl.to("#rw-glows", { opacity: 0, duration: 0.6 }, tY + 0.3);
       // le jour se lève : le ciel de l'aube monte, le soleil sort de l'horizon
-      var tSun = long && S.has("rw.name") ? S.A("rw.name") - 0.1 : tY + 0.35;
-      var tDay = long ? S.A("rw.jour") + 0.1 : tY + 1.0;
+      var tSun = tY + 0.35;
+      var tDay = tY + 1.0;
       tl.to(["#rw-dawn", "#rw-ground"], { opacity: 1, duration: Math.max(0.6, tDay - tSun), ease: "power1.inOut" }, tSun - 0.2);
       tl.to("#rw-sunup", { y: 0, duration: Math.max(0.8, tDay - tSun + 0.3), ease: "power2.out" }, tSun);
       tl.to(["#rw-l1", "#rw-l2"], { opacity: 0, duration: 0.5 }, tSun);
       tl.to("#rw-l0", { attr: { stroke: "#d27b4a" }, duration: 0.6 }, tSun);
-      if (long) K.blurIn(tl, "#rw-m", S.A("rw.name") - 0.1, 0.4);
-      // l'année et la phrase s'effacent juste avant le raccord sur la piste (même ciel, même soleil)
-      K.out(tl, "#rw-card", S.dur - 0.42, 0.32);
+      // long : le titre s'efface avant la piste ; court : il reste, la piste le reprend à la même place
+      if (long) K.out(tl, "#rw-card", S.dur - 0.42, 0.32);
       K.end(tl, S);
       window.__timelines["rewind"] = tl;
     })();

@@ -108,34 +108,23 @@
   "motion": "travel"
  },
  {
-  "frame": 1063,
+  "frame": 1157,
   "kind": "context",
-  "label": "Né en 1959",
-  "line": "Né en 1959",
-  "role": "date",
-  "readable": 1069,
-  "read_until": 1158,
-  "carry": "la ligne de lecture",
-  "motion": "type"
- },
- {
-  "frame": 1172,
-  "kind": "context",
-  "label": "Des années plus tard",
-  "line": "Des années plus tard",
+  "label": "Il y a quelques années",
+  "line": "Il y a quelques années",
   "role": "étape",
-  "readable": 1178,
-  "read_until": 1240,
+  "readable": 1163,
+  "read_until": 1233,
   "carry": "la ligne de lecture",
   "motion": "type"
  },
  {
-  "frame": 1240,
+  "frame": 1233,
   "kind": "action",
   "label": "Débuts modestes",
   "line": "Débuts modestes",
   "role": "étape",
-  "readable": 1246,
+  "readable": 1239,
   "read_until": 1337,
   "carry": "la ligne de lecture",
   "motion": "type"

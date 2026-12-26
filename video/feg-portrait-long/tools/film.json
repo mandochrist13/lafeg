@@ -8,13 +8,12 @@
     "L04": 5.972,
     "L05": 1.9,
     "L07": 1.0,
-    "L08": 0.6,
-    "L09": 1.6,
-    "L10": 1.059,
-    "L11": 0.95,
-    "L12": 0.95,
-    "L13": 1.2,
-    "L15": 5.485,
+    "L08": 1.4,
+    "L10": 3.904,
+    "L11": 1.05,
+    "L12": 1.05,
+    "L13": 2.2,
+    "L15": 7.095,
     "L16": 0.8,
     "L17": 1.43,
     "L18": 0.8,
@@ -57,7 +56,7 @@
       "at": "L08",
       "pre": 0.3,
       "act": "Acte II · Les premières armes",
-      "stamp": "Gabon · 1959"
+      "stamp": "Gabon"
     },
     {
       "id": "route",
@@ -84,7 +83,7 @@
     {
       "id": "lambarene",
       "at": "L13",
-      "pre": 0.6,
+      "pre": 1.1,
       "act": "Acte II · Les premières armes",
       "stamp": "Lambaréné · 2009",
       "xin": 0.8,
@@ -185,8 +184,7 @@
     "q.cent": "L07:cent",
     "rw.l8": "L08",
     "rw.go": "L08:remonter",
-    "rw.year": "L09:cinquante-neuf$",
-    "rw.jour": "L09:jour",
+    "rw.year": "L10-2.2",
     "rt.annees": "L10+0.35",
     "rt.modestes": "L10:modestes",
     "rt.card": "L10:Mika-0.3",
@@ -206,7 +204,7 @@
     "lb.go": "L13",
     "lb.year": "L13:deux",
     "lb.lamb": "L13:Lambaréné",
-    "lb.chantiers": "L13:savoir-faire$+0.9",
+    "lb.chantiers": "L13:savoir-faire$+1.2",
     "lb.pays": "L13:pays",
     "lb.savoir": "L13:savoir-faire",
     "ho.trois": "L15:Trois",
@@ -276,8 +274,7 @@
     "fu.theme": "L27:Forum$",
     "fu.218": "L28:recommandations",
     "fu.env": "L28:environnement",
-    "fg.appele": "L25:appelé",
-    "rw.name": "L09:Alain-Claude"
+    "fg.appele": "L25:appelé"
   },
   "sfx": [
     {

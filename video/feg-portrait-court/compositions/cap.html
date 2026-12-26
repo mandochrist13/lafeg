@@ -46,28 +46,27 @@
     <div id="cg2" class="cg"><span>filiale du puissant groupe français Bouygues.</span></div>
     <div id="cg3" class="cg"><span>Cet homme, c'est Alain-Claude Kouakoua.</span></div>
     <div id="cg4" class="cg"><span>Le patron des patrons.</span></div>
-    <div id="cg5" class="cg"><span>Né en 1959.</span></div>
-    <div id="cg6" class="cg"><span>Des années plus tard,</span></div>
-    <div id="cg7" class="cg"><span>il débute modestement, avec Mika Transports :</span></div>
-    <div id="cg8" class="cg"><span>produits pétroliers et gaz.</span></div>
-    <div id="cg9" class="cg"><span>Puis Mika Services : hydrocarbures et BTP.</span></div>
-    <div id="cg10" class="cg"><span>En 2009, à Lambaréné,</span></div>
-    <div id="cg11" class="cg"><span>le pays découvre son savoir-faire.</span></div>
-    <div id="cg12" class="cg"><span>Trois ans plus tard, il réunit ses sociétés</span></div>
-    <div id="cg13" class="cg"><span>sous une seule bannière : la Holding A.C.K.</span></div>
-    <div id="cg14" class="cg"><span>Carrefour Acaé, échangeur du Camp de Gaulle,</span></div>
-    <div id="cg15" class="cg"><span>front de mer :</span></div>
-    <div id="cg16" class="cg"><span>il dessine le nouveau visage de la capitale.</span></div>
-    <div id="cg17" class="cg"><span>À la tête de la Fédération des Entreprises du Gabon,</span></div>
-    <div id="cg18" class="cg"><span>il porte la voix des entreprises :</span></div>
-    <div id="cg19" class="cg"><span>258 recommandations en 2026.</span></div>
-    <div id="cg20" class="cg"><span>Alain-Claude Kouakoua.</span></div>
-    <div id="cg21" class="cg"><span>Un nom qui se suffit à lui-même.</span></div>
+    <div id="cg5" class="cg"><span>Il y a quelques années,</span></div>
+    <div id="cg6" class="cg"><span>il débute modestement, avec Mika Transports :</span></div>
+    <div id="cg7" class="cg"><span>produits pétroliers et gaz.</span></div>
+    <div id="cg8" class="cg"><span>Puis Mika Services : hydrocarbures et BTP.</span></div>
+    <div id="cg9" class="cg"><span>En 2009, à Lambaréné,</span></div>
+    <div id="cg10" class="cg"><span>le pays découvre son savoir-faire.</span></div>
+    <div id="cg11" class="cg"><span>Trois ans plus tard, il réunit ses sociétés</span></div>
+    <div id="cg12" class="cg"><span>sous une seule bannière : la Holding A.C.K.</span></div>
+    <div id="cg13" class="cg"><span>Carrefour Acaé, échangeur du Camp de Gaulle,</span></div>
+    <div id="cg14" class="cg"><span>front de mer :</span></div>
+    <div id="cg15" class="cg"><span>il dessine le nouveau visage de la capitale.</span></div>
+    <div id="cg16" class="cg"><span>À la tête de la Fédération des Entreprises du Gabon,</span></div>
+    <div id="cg17" class="cg"><span>il porte la voix des entreprises :</span></div>
+    <div id="cg18" class="cg"><span>258 recommandations en 2026.</span></div>
+    <div id="cg19" class="cg"><span>Alain-Claude Kouakoua.</span></div>
+    <div id="cg20" class="cg"><span>Un nom qui se suffit à lui-même.</span></div>
   </div>
   <script>
     (function () {
       // un groupe à la fois : entrée 0,1 s, sortie 0,08 s, puis masqué net (pas de groupe resté à l'écran)
-      var G = [[0.93,3.7],[4.521,5.321],[5.341,8.061],[11.744,14.884],[14.904,16.214],[17.638,19.208],[19.49,20.57],[20.59,23.55],[23.6,25.52],[25.75,29.23],[30.23,32.45],[32.47,34.43],[36.198,38.378],[38.398,41.628],[42.842,45.542],[45.562,46.542],[46.562,49.412],[50.233,52.933],[52.953,54.423],[54.443,57.673],[59.11,60.65],[60.67,62.59]];
+      var G = [[0.93,3.7],[4.521,5.321],[5.341,8.061],[11.744,14.884],[14.904,16.214],[19.22,20.45],[20.47,23.55],[23.6,25.52],[25.75,29.23],[30.23,32.45],[32.47,34.43],[36.198,38.378],[38.398,41.628],[42.842,45.542],[45.562,46.542],[46.562,49.412],[50.233,52.933],[52.953,54.423],[54.443,57.673],[59.11,60.65],[60.67,62.59]];
       var tl = gsap.timeline({ paused: true });
       G.forEach(function (g, i) {
         tl.fromTo("#cg" + i, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power2.out" }, g[0]);

@@ -3,7 +3,7 @@
   "note": "Voix off du film long (version libre, ≈ 3 min 30). Texte lu par la voix : nombres en toutes lettres. Une passe par groupe d'actes pour garder une prosodie continue. Source : biographie fournie par la FEG (BIOGRAPHIE d'ALAIN-CLAUDE KOUAKOUA).",
   "passes": [
     ["L01", "L02", "L04", "L05", "L06", "L07", "L08"],
-    ["L09", "L10", "L11", "L12", "L13", "L15", "L16", "L17", "L18", "L19"],
+    ["L10", "L11", "L12", "L13", "L15", "L16", "L17", "L18", "L19"],
     ["L20", "L21", "L22", "L23", "L24", "L25", "L26", "L27", "L28", "L29", "L30"]
   ],
   "lines": [
@@ -14,8 +14,7 @@
     { "id": "L06", "act": "I", "text": "Président de la Fédération des Entreprises du Gabon, il est aujourd'hui le patron des patrons." },
     { "id": "L07", "act": "I", "text": "Mais comment un entrepreneur aux débuts modestes bâtit-il un groupe à capitaux cent pour cent gabonais ?" },
     { "id": "L08", "act": "I", "text": "Pour le comprendre, il faut remonter le temps." },
-    { "id": "L09", "act": "II", "text": "Mille neuf cent cinquante-neuf. Alain-Claude Kouakoua voit le jour." },
-    { "id": "L10", "act": "II", "text": "Des années plus tard, il lance ses entreprises. Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports : le transport et la commercialisation des produits pétroliers et du gaz." },
+    { "id": "L10", "act": "II", "text": "Il y a quelques années, il lance ses entreprises. Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports : le transport et la commercialisation des produits pétroliers et du gaz." },
     { "id": "L11", "act": "II", "text": "Il apprend le terrain. Il apprend l'humilité du travail bien fait. Il apprend la patience." },
     { "id": "L12", "act": "II", "text": "Vient ensuite Mika Services, qui élargit son champ d'action aux hydrocarbures et au BTP." },
     { "id": "L13", "act": "II", "text": "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire." },

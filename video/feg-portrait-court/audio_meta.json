@@ -154,147 +154,115 @@
     }
    ]
   },
-  "C04": {
-   "path": "assets/voice/C04.wav",
-   "duration": 1.4,
-   "text": "Né en mille neuf cent cinquante-neuf,",
+  "C05": {
+   "path": "assets/voice/C05.wav",
+   "duration": 9.79,
+   "text": "Il y a quelques années, il débute modestement, avec Mika Transports produits pétroliers et gaz. Puis Mika Services hydrocarbures et BTP.",
    "words": [
     {
-     "text": "Né",
-     "start": 0.03,
-     "end": 0.13
+     "text": "Il",
+     "start": 0.02,
+     "end": 0.11
     },
     {
-     "text": "en",
-     "start": 0.13,
+     "text": "y",
+     "start": 0.11,
+     "end": 0.18
+    },
+    {
+     "text": "a",
+     "start": 0.18,
      "end": 0.26
     },
     {
-     "text": "mille",
-     "start": 0.26,
-     "end": 0.418
+     "text": "quelques",
+     "start": 0.3,
+     "end": 0.66
     },
     {
-     "text": "neuf",
-     "start": 0.418,
-     "end": 0.576
-    },
-    {
-     "text": "cent",
-     "start": 0.576,
-     "end": 0.734
-    },
-    {
-     "text": "cinquante-neuf,",
-     "start": 0.734,
-     "end": 1.22
-    }
-   ]
-  },
-  "C05": {
-   "path": "assets/voice/C05.wav",
-   "duration": 9.55,
-   "text": "Des années plus tard, il débute modestement, avec Mika Transports produits pétroliers et gaz. Puis Mika Services hydrocarbures et BTP.",
-   "words": [
-    {
-     "text": "Des",
-     "start": 0.05,
-     "end": 0.21
-    },
-    {
-     "text": "années",
-     "start": 0.21,
-     "end": 0.57
-    },
-    {
-     "text": "plus",
-     "start": 0.57,
-     "end": 0.69
-    },
-    {
-     "text": "tard,",
-     "start": 0.69,
-     "end": 0.93
+     "text": "années,",
+     "start": 0.66,
+     "end": 1.15
     },
     {
      "text": "il",
-     "start": 1.15,
-     "end": 1.27
+     "start": 1.27,
+     "end": 1.4
     },
     {
      "text": "débute",
-     "start": 1.27,
-     "end": 1.59
+     "start": 1.4,
+     "end": 1.78
     },
     {
      "text": "modestement,",
-     "start": 1.59,
-     "end": 2.27
+     "start": 1.78,
+     "end": 2.46
     },
     {
      "text": "avec",
-     "start": 2.48,
-     "end": 2.73
+     "start": 2.72,
+     "end": 2.97
     },
     {
      "text": "Mika",
-     "start": 2.75,
-     "end": 3.01
+     "start": 2.99,
+     "end": 3.25
     },
     {
      "text": "Transports",
-     "start": 3.03,
-     "end": 3.73
+     "start": 3.27,
+     "end": 3.97
     },
     {
      "text": "produits",
-     "start": 4.16,
-     "end": 4.54
+     "start": 4.4,
+     "end": 4.78
     },
     {
      "text": "pétroliers",
-     "start": 4.54,
-     "end": 5.08
+     "start": 4.78,
+     "end": 5.32
     },
     {
      "text": "et",
-     "start": 5.2,
-     "end": 5.26
+     "start": 5.44,
+     "end": 5.5
     },
     {
      "text": "gaz.",
-     "start": 5.26,
-     "end": 5.7
+     "start": 5.5,
+     "end": 5.94
     },
     {
      "text": "Puis",
-     "start": 6.31,
-     "end": 6.58
+     "start": 6.55,
+     "end": 6.82
     },
     {
      "text": "Mika",
-     "start": 6.6,
-     "end": 6.94
+     "start": 6.84,
+     "end": 7.18
     },
     {
      "text": "Services",
-     "start": 6.96,
-     "end": 7.64
+     "start": 7.2,
+     "end": 7.88
     },
     {
      "text": "hydrocarbures",
-     "start": 7.93,
-     "end": 8.75
+     "start": 8.17,
+     "end": 8.99
     },
     {
      "text": "et",
-     "start": 8.83,
-     "end": 8.91
+     "start": 9.07,
+     "end": 9.15
     },
     {
      "text": "BTP.",
-     "start": 8.91,
-     "end": 9.41
+     "start": 9.15,
+     "end": 9.65
     }
    ]
   },
@@ -801,8 +769,7 @@
  ],
  "manual_fixes": {
   "C10": "v3 : la deuxième phrase est N12 du film 3D (« Un nom qui se suffit à lui-même. »), -0.9 dB. Même durée.",
-  "C04": "v2 : coupé après « cinquante-neuf, » (1,40 s, fondu de 0,12 s), d'après l'enveloppe du fichier ; 1959 n'est plus rattaché à la République. Original : 3,767 s.",
   "C02": "v3 : coupée après « Bouygues. » (3,40 s, dans le silence). Original : 6,403 s.",
-  "C05": "v3 : nouvelle prise « Des années plus tard, … » (+1.3 dB), pauses resserrées à la main. Original : 8,642 s."
+  "C05": "v4 : « Il y a quelques années, … » (+0.6 dB), suite de la prise v3 (+1.3 dB), pauses resserrées à la main. Original : 8,642 s."
  }
 }

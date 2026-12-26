@@ -254,7 +254,7 @@ def cues():
         t = 15.04 + 0.70 * k / F.RING_N
         out.append(pop(t, n, -25, speed=1.12 + 0.03 * n, pan=pan_x(pts[k][0]), action="patrons autour de lui"))
     out.append(air(17.30, -17, reverse=True, action="le portrait redevient un point"))
-    out.append(pop(18.42, 4, -22, speed=0.6, pan=pan_x(F.ROAD_X0 - 60), action="naissance (onde)"))
+    out.append(pop(18.42, 4, -22, speed=0.6, pan=pan_x(F.ROAD_X0 - 60), action="départ (onde)"))
     # « Débuts modestes » : trois petits sauts, un tic à chaque atterrissage (demi-temps de la musique)
     for n, h in enumerate(F.HOPS):
         t = h + F.HOP_LEN

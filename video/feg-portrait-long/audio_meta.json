@@ -442,227 +442,180 @@
     }
    ]
   },
-  "L09": {
-   "path": "assets/voice/L09.wav",
-   "duration": 4.745,
-   "text": "Mille neuf cent cinquante-neuf. Alain-Claude Kouakoua voit le jour.",
-   "words": [
-    {
-     "text": "Mille",
-     "start": 0.01,
-     "end": 0.438
-    },
-    {
-     "text": "neuf",
-     "start": 0.438,
-     "end": 0.866
-    },
-    {
-     "text": "cent",
-     "start": 0.866,
-     "end": 1.294
-    },
-    {
-     "text": "cinquante-neuf.",
-     "start": 1.294,
-     "end": 2.15
-    },
-    {
-     "text": "Alain-Claude",
-     "start": 2.64,
-     "end": 3.41
-    },
-    {
-     "text": "Kouakoua",
-     "start": 3.42,
-     "end": 3.86
-    },
-    {
-     "text": "voit",
-     "start": 3.86,
-     "end": 4.07
-    },
-    {
-     "text": "le",
-     "start": 4.07,
-     "end": 4.17
-    },
-    {
-     "text": "jour.",
-     "start": 4.17,
-     "end": 4.61
-    }
-   ]
-  },
   "L10": {
    "path": "assets/voice/L10.wav",
-   "duration": 13.32,
-   "text": "Des années plus tard, il lance ses entreprises. Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports le transport et la commercialisation des produits pétroliers et du gaz.",
+   "duration": 13.21,
+   "text": "Il y a quelques années, il lance ses entreprises. Ses débuts sont modestes, presque discrets. Il fait ses premières armes avec Mika Transports le transport et la commercialisation des produits pétroliers et du gaz.",
    "words": [
     {
-     "text": "Des",
-     "start": 0.04,
-     "end": 0.18
+     "text": "Il",
+     "start": 0.02,
+     "end": 0.12
     },
     {
-     "text": "années",
-     "start": 0.18,
-     "end": 0.54
+     "text": "y",
+     "start": 0.12,
+     "end": 0.19
     },
     {
-     "text": "plus",
+     "text": "a",
+     "start": 0.19,
+     "end": 0.27
+    },
+    {
+     "text": "quelques",
+     "start": 0.31,
+     "end": 0.62
+    },
+    {
+     "text": "années,",
      "start": 0.62,
-     "end": 0.72
-    },
-    {
-     "text": "tard,",
-     "start": 0.78,
-     "end": 1.04
+     "end": 1.2
     },
     {
      "text": "il",
-     "start": 1.46,
-     "end": 1.54
+     "start": 1.44,
+     "end": 1.55
     },
     {
      "text": "lance",
-     "start": 1.54,
-     "end": 1.82
+     "start": 1.55,
+     "end": 1.88
     },
     {
      "text": "ses",
-     "start": 1.82,
-     "end": 1.96
+     "start": 1.88,
+     "end": 2.08
     },
     {
      "text": "entreprises.",
-     "start": 1.96,
+     "start": 2.08,
      "end": 2.62
     },
     {
      "text": "Ses",
-     "start": 3.11,
-     "end": 3.34
+     "start": 3.0,
+     "end": 3.23
     },
     {
      "text": "débuts",
-     "start": 3.57,
-     "end": 3.8
+     "start": 3.46,
+     "end": 3.69
     },
     {
      "text": "sont",
-     "start": 3.8,
-     "end": 4.11
+     "start": 3.69,
+     "end": 4.0
     },
     {
      "text": "modestes,",
-     "start": 4.11,
-     "end": 4.88
+     "start": 4.0,
+     "end": 4.77
     },
     {
      "text": "presque",
-     "start": 4.88,
-     "end": 5.42
+     "start": 4.77,
+     "end": 5.31
     },
     {
      "text": "discrets.",
-     "start": 5.42,
-     "end": 6.11
+     "start": 5.31,
+     "end": 6.0
     },
     {
      "text": "Il",
-     "start": 6.11,
-     "end": 6.26
+     "start": 6.0,
+     "end": 6.15
     },
     {
      "text": "fait",
-     "start": 6.26,
-     "end": 6.63
+     "start": 6.15,
+     "end": 6.52
     },
     {
      "text": "ses",
-     "start": 6.63,
-     "end": 6.78
+     "start": 6.52,
+     "end": 6.67
     },
     {
      "text": "premières",
-     "start": 6.78,
-     "end": 7.43
+     "start": 6.67,
+     "end": 7.32
     },
     {
      "text": "armes",
-     "start": 7.47,
-     "end": 7.8
+     "start": 7.36,
+     "end": 7.69
     },
     {
      "text": "avec",
-     "start": 7.8,
-     "end": 8.1
+     "start": 7.69,
+     "end": 7.99
     },
     {
      "text": "Mika",
-     "start": 8.1,
-     "end": 8.39
+     "start": 7.99,
+     "end": 8.28
     },
     {
      "text": "Transports",
-     "start": 8.39,
-     "end": 9.11
+     "start": 8.28,
+     "end": 9.0
     },
     {
      "text": "le",
-     "start": 9.11,
-     "end": 9.23
+     "start": 9.0,
+     "end": 9.12
     },
     {
      "text": "transport",
-     "start": 9.6,
-     "end": 9.77
+     "start": 9.49,
+     "end": 9.66
     },
     {
      "text": "et",
-     "start": 9.77,
-     "end": 9.94
+     "start": 9.66,
+     "end": 9.83
     },
     {
      "text": "la",
-     "start": 10.02,
-     "end": 10.06
+     "start": 9.91,
+     "end": 9.95
     },
     {
      "text": "commercialisation",
-     "start": 10.06,
-     "end": 11.11
+     "start": 9.95,
+     "end": 11.0
     },
     {
      "text": "des",
-     "start": 11.11,
-     "end": 11.25
+     "start": 11.0,
+     "end": 11.14
     },
     {
      "text": "produits",
-     "start": 11.25,
-     "end": 11.51
+     "start": 11.14,
+     "end": 11.4
     },
     {
      "text": "pétroliers",
-     "start": 11.67,
-     "end": 12.08
+     "start": 11.56,
+     "end": 11.97
     },
     {
      "text": "et",
-     "start": 12.23,
-     "end": 12.39
+     "start": 12.12,
+     "end": 12.28
     },
     {
      "text": "du",
-     "start": 12.49,
-     "end": 12.67
+     "start": 12.38,
+     "end": 12.56
     },
     {
      "text": "gaz.",
-     "start": 12.67,
-     "end": 13.11
+     "start": 12.56,
+     "end": 13.0
     }
    ]
   },
@@ -2854,9 +2807,8 @@
  ],
  "manual_fixes": {
   "L29": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier",
-  "L09": "v2 : « Comme la jeune République gabonaise, dont il porte les couleurs, » retiré (2,24 → 5,47 s remplacé par 0,40 s de silence, fondus de 50 et 20 ms) ; 1959 n'est plus rattaché à la République. Original : 7,575 s.",
   "L13": "v3 : C06 du film court (-1.4 dB), à la place de L13 et L14.",
   "L30": "v3 : N12 du film 3D (+0.2 dB) à la place de « Un nom qui suffit désormais à lui-même. » ; la suite est d'origine, à la même place.",
-  "L10": "v3 : « Des années plus tard, il lance ses entreprises. » (-0.2 dB) ajouté devant la prise d'origine."
+  "L10": "v4 : « Il y a quelques années, il lance ses entreprises. » (+2.1 dB) ajouté devant la prise d'origine."
  }
 }
