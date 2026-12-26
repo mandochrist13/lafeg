@@ -106,3 +106,44 @@ Ils ont donné 24 remarques, toutes mises à l'épreuve par un vérificateur. Au
 | A16 | À un passage sur cinq, le faisceau balayait trop haut, au-dessus du nom du navire ; un éclat gris entre la main et la hanche du veilleur | Le faisceau tombe sur le nom à chaque passage ; éclat couvert |
 | A16 | À la loupe, la lumière des hublots est décalée de quatre pixels et ne se reflète pas dans l'eau | Laissé tel quel : invisible à taille réelle |
 | A19 | Les mentions de fin étaient petites sur un téléphone et restaient peu de temps | Agrandies ; la page dure deux secondes de plus (le film passe de 94 à 96 s) |
+
+### Les derniers contrôles
+
+Quatre relecteurs neufs ont enfin regardé les plans repris, le plan de la levée, la fin du film et les trois fichiers eux-mêmes ; leurs
+quinze remarques ont été mises à l'épreuve comme les autres. Aucune n'était bloquante. Tous ces relecteurs, ici comme plus haut, sont des
+programmes : le regard d'une personne reste utile avant la diffusion.
+
+| Plan | Relevé | Corrigé |
+|---|---|---|
+| A17, A18 | À la coupe entre le navire et la côte, le voile de brume s'éteignait d'un coup | La brume passe d'un plan à l'autre et s'ouvre sur la côte |
+| A03 | Sous l'usine, les petites vagues dorées battaient six fois par seconde | Le battement passe de 18 % à 2 % ; l'eau garde son relief |
+| A12 | Pendant le recul rapide, les bras et les bandes claires des ouvriers se coupaient en fines rayures | Un flou de mouvement trois fois plus fin |
+| A12 | De petits restes noirs ou blancs au bord d'images reconstruites ; une ligne du mur qui changeait d'épaisseur | Six images de plus calculées en 3D ; la ligne a partout la même largeur |
+| A08 | La pointe de l'aiguille fonçait d'un coup sur quatorze images | Elle garde la même lumière |
+| A04 | Des lumières de villes se voyaient à travers « équatoriale » et « Congo » ; de très petites marches en haut du bord de la Terre | Lumières retirées ; le bord est posé à sa vraie hauteur |
+| A05 | Une bande de cinq pixels au bord gauche, sur trois images | Ses colonnes sont accordées à leurs voisines |
+| A14 | Une petite lueur entre la main et la hanche du veilleur | Couverte |
+| Les fichiers | Un saut rapide dans la barre de lecture pouvait tomber dix secondes trop tôt | Une image complète toutes les deux secondes |
+| Les fichiers | Un réglage que des téléviseurs et des projecteurs un peu anciens peuvent refuser | Réglage abaissé au niveau H.264 4.1, le plus courant pour le 1080p |
+| A03 | Au loin, quelques poteaux d'un pixel de large scintillent pendant une seconde | Laissé tel quel : il faut agrandir l'image pour le voir |
+
+## Les fichiers livrés
+
+| Fichier | Image | Nombre d'images | Cadence | Poids | Volume | Crête |
+|---|---|---|---|---|---|---|
+| référence | 1920 × 1080 | 2 304 en 96,00 s | 24 i/s | 93,2 Mo | -16,0 LUFS | -2,0 dBTP |
+| sous-titrée | 1920 × 1080 | 2 304 en 96,00 s | 24 i/s | 93,3 Mo | -16,0 LUFS | -2,0 dBTP |
+| WhatsApp | 1280 × 720 | 2 304 en 96,00 s | 24 i/s | 15,4 Mo | -16,0 LUFS | -1,9 dBTP |
+
+Contrôlé sur ces trois fichiers : la lecture complète sans erreur, le nombre d'images, les couleurs (bt709), le début et la fin du son, et
+les 2 304 images comparées une à une aux images finies. Le mot à mot de la voix a aussi été relu par un programme de reconnaissance
+vocale, musique comprise : toutes les phrases et tous les chiffres sont reconnus ; seuls les sigles sont mal orthographiés par la machine.
+
+## Ce qui n'a pas pu être vérifié ici
+
+- **L'écoute.** Le son a été mesuré, jamais écouté par une oreille humaine. À écouter en premier : la pause vers 15,5 s et les deux mots
+  ajoutés vers 80 s.
+- **La lecture sur un vrai appareil** : téléviseur, projecteur, téléphone, et l'envoi par WhatsApp, qui peut recompresser la vidéo.
+- **La vitesse réelle.** Les images ont été regardées une par une et par la mesure, pas en lecture continue.
+- **La page de la licence de la musique** (scottbuckley.com.au) refuse les programmes : à ouvrir une fois à la main. Le texte à recopier est
+  dans [`CREDITS.md`](CREDITS.md).

@@ -16,6 +16,7 @@ pause près) que le film [`bgfi-bourse-lumiere`](../bgfi-bourse-lumiere/), gard�
 | `BGFIBourse-le-port-la-nuit-3D.mp4` | Le film, version de référence |
 | `BGFIBourse-le-port-la-nuit-3D-sous-titres.mp4` | Le même, sous-titré dans la bande noire du bas : pour un écran sans le son |
 | `BGFIBourse-le-port-la-nuit-3D-whatsapp.mp4` | Copie sous-titrée légère, pour l'envoi par téléphone |
+| `BGFIBourse-le-port-la-nuit-3D-couverture.jpg` | Image de couverture pour une publication : la vidéo s'ouvre sur du noir |
 
 ## Les plans
 
