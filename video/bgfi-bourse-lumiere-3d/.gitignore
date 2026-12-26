@@ -1,0 +1,11 @@
+# tout ce qui se télécharge ou se recalcule
+blender-*/
+venv/
+lib/
+audio/
+final/
+fini/
+epreuves/
+out/
+__pycache__/
+*.blend1
