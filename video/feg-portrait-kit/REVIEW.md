@@ -50,12 +50,12 @@ Mesures sur les fichiers exportés (les tableaux « Rendus » plus bas décriven
 
 | Fichier | Durée | Taille | Son |
 | --- | --- | --- | --- |
-| `…-court.mp4` | 65,1 s (1 954 images) | 22 Mo | −16,4 LUFS, crête −2,8 dBFS |
+| `…-court.mp4` | 65,1 s (1 954 images) | 22 Mo | −16,7 LUFS, crête −2,8 dBFS |
 | `…-court-sous-titres.mp4` | idem | 14 Mo | idem |
-| `…-court-sous-titres-whatsapp.mp4` | idem | 13 Mo | −16,4 LUFS, crête −2,7 dBFS |
-| `…-long.mp4` | 3 min 47 s (6 821 images) | 65 Mo | −16,8 LUFS, crête −3,1 dBFS |
-| `…-long-sous-titres.mp4` | idem | 42 Mo | idem |
-| `…-long-sous-titres-whatsapp.mp4` | idem, 1280 × 720 | 15 Mo | −16,9 LUFS, crête −3,1 dBFS |
+| `…-court-sous-titres-whatsapp.mp4` | idem | 13 Mo | −16,7 LUFS, crête −2,7 dBFS |
+| `…-long.mp4` | 3 min 47 s (6 821 images) | 64 Mo | −16,9 LUFS, crête −2,8 dBFS |
+| `…-long-sous-titres.mp4` | idem | 41 Mo | idem |
+| `…-long-sous-titres-whatsapp.mp4` | idem, 1280 × 720 | 15 Mo | −16,9 LUFS, crête −2,8 dBFS |
 
 Les 21 et 76 sous-titres ont été relus à l'image, un par un, et les passages changés sur des planches de 2 à 6 images
 par seconde. Les nouvelles phrases ont été passées à la reconnaissance vocale. Le son n'a pas été écouté.
@@ -374,7 +374,7 @@ Mesures sur les fichiers (ffmpeg `ebur128`). Les rendus ne sont pas versionnés 
 | `…-court-sous-titres-whatsapp.mp4` | 1920 × 1080, 1,5 Mb/s | 12,5 Mo | −16,5 LUFS, crête −3,3 dBFS |
 | `feg-portrait-long/renders/FEG-portrait-Kouakoua-long.mp4` | 1920 × 1080, 30 i/s, 3 min 47 s (6 821 images) | 59,4 Mo | −16,7 LUFS, plage 5,3 LU, crête vraie −3,1 dBFS |
 | `…-long-sous-titres.mp4` | idem, sous-titres incrustés | 43,0 Mo | identique |
-| `…-long-sous-titres-whatsapp.mp4` | 1280 × 720, 0,53 Mb/s | 15,0 Mo | −16,8 LUFS, crête −2,4 dBFS |
+| `…-long-sous-titres-whatsapp.mp4` | 1280 × 720, 0,53 Mb/s | 15,0 Mo | −16,9 LUFS, crête −2,4 dBFS |
 
 - Les copies WhatsApp partent des versions sous-titrées (le son n'est pas toujours écouté). Celle du long
   est en 720p pour rester sous 16 Mo ; textes, cartes et grille y restent lisibles (vérifié à l'image).
