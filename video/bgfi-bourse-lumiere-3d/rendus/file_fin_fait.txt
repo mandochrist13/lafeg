@@ -12,3 +12,4 @@ REFAIRE=1 venv/bin/python tools/pur.py bf_a04 1-156 1920x804 fini/bf_a04 2 > out
 ./refinir.sh bf_a05 1-132 2 --sautees
 ./finir_a12.sh
 venv/bin/python plans/bf_a14_film.py a14 1-192 final/bf_a14_v --jobs 2 > out/bf_a14_refinir.log 2>&1 && ./ranger.sh final/bf_a14_v bf_a14 1-192
+./refaire_fin.sh > out/bf_a18_a19_refaire.log 2>&1

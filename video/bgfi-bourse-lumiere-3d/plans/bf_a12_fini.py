@@ -17,7 +17,7 @@ def ciel(cam, h, w, t):
         from bl_ciel import Ciel
         _C["c"] = Ciel(fond=False)
     M = np.array(cam["matrix"]); a = -M[:3, 2]; az, alt = math.degrees(math.atan2(a[0], a[1])), math.degrees(math.asin(a[2])); fov = math.degrees(2 * math.atan(.5 / cam["fx"])); im, d, _ = _C["c"].vue(az, alt, fov, w, h, lst=12.5, expo=1., haze=1.0); n1, n2 = K.eclat(t); return im * 3.2 + np.array([.0050, .0145, .0400], f4) * (.55 + 1.3 * n1 + .5 * n2) * np.exp(-np.maximum(d[..., 2:3], 0) / .22)
-def flou(im, X, fond, cam, f, d, ouverture=.5, n=7, borne=46.):
+def flou(im, X, fond, cam, f, d, ouverture=.5, n=21, borne=46.):                       # 7 copies ne suffisent pas pendant le recul rapide : les bras et les bandes claires se coupaient en fines rayures
     """flou de bougé d'un obturateur à 180° : l'appareil recule vite, la charge monte ; trajets calculés point par point"""
     from reproj import project, grid
     def voisin(i):
@@ -30,13 +30,13 @@ def flou(im, X, fond, cam, f, d, ouverture=.5, n=7, borne=46.):
     gx, gy = grid(h, w); s = np.zeros_like(im)
     for i in range(n): u = (i + .5) / n - .5; s += cv2.remap(im, gx + vx * u, gy + vy * u, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return s / n
-def sans_lettres(ims, al, mur, M, xm, zm, ech):
+def sans_lettres(ims, al, mur, M, xm, zm, ech, xo=0.):
     """tant que la lumière ne les touche pas (M = 0), les lettres et leur ombre n'existent pas : le mur voisin les recouvre, lumière par lumière (ims), avant que le bord de lumière ne soit posé. On ne lit rien avant l'heure, et rien ne se devine. ech : pixels par mètre sur le mur"""
     z = np.zeros(al.shape, bool); h, w = al.shape
     for (_, z0, _), la, hh in zip(P.TXT.values(), (13.32, 7.43, 8.46), (1.20, 1.20, .84)): z |= (np.abs(xm - P.XT) < la / 2 + .3) & (zm > z0 - .2) & (zm < z0 + hh + .2)
     z &= mur
     if not (z & (M < .995)).any(): return ims
-    r = max(1, int(round(.11 * ech))); m = cv2.dilate(((al > .155) & z).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))); e = max(1, int(round(.11 * ech))); m = cv2.dilate(m, np.ones((1, e + 1), np.uint8), anchor=(e, 0)).astype(f4) * z; q = (mur * (1 - m))[..., None].astype(f4); u = (xm + 24.9) / 3.05; joint = (1 - min(1., .030 * ech) * .62 * np.exp(-.5 * (np.abs(u - np.round(u)) * 3.05 / max(.012, .45 / ech)) ** 2))[..., None]      # le joint entre deux panneaux passe derrière les lettres : il continue
+    r = max(1, int(round(.11 * ech))); m = cv2.dilate(((al > .155) & z).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))); e = max(1, int(round(.11 * ech))); m = cv2.dilate(m, np.ones((1, e + 1), np.uint8), anchor=(e, 0)).astype(f4) * z; q = (mur * (1 - m))[..., None].astype(f4); u = (xm + 24.9) / 3.05; dj = np.abs(u - np.round(u)) * 3.05 * ech; lj = np.minimum(.078, .030 + .0068 * np.abs(xm - xo)) * ech / 2; fj = lambda v: 1 / (1 + np.exp(np.clip(-v / .30, -60, 60))); joint = (1 - .97 * np.clip(fj(lj - dj) + fj(lj + dj) - 1, 0, 1)).astype(f4)[..., None]      # le joint entre deux panneaux, aussi large et aussi noir que le vrai (il s'élargit quand on le voit de côté), passe derrière les lettres : il continue
     a = cv2.GaussianBlur(q, (0, 0), .15 * ech)[..., None]; k = max(1, int(ech / 14)); g = lambda v: cv2.resize(cv2.GaussianBlur(cv2.resize(v, (max(2, w // k), max(2, h // k)), interpolation=cv2.INTER_AREA), (0, 0), .55 * ech / k), (w, h), interpolation=cv2.INTER_LINEAR); gq = np.maximum(g(q)[..., None], 1e-5); g_ = (cv2.GaussianBlur(m, (0, 0), .8) * (1 - M) * mur)[..., None].astype(f4); S = []
     for im in ims: iq = im * q; S.append(im * (1 - g_) + (cv2.GaussianBlur(iq, (0, 0), .15 * ech) + .03 * g(iq) / gq) / (a + .03) * joint * g_)
     return S
@@ -49,7 +49,7 @@ def fini(E, cam, f, d):
     dr, o = cam_rays(cam, h, w); dr = dr / np.linalg.norm(dr, axis=-1, keepdims=True); q = -(o[1] + .04) / np.maximum(dr[..., 1], 1e-3); xm, zm = o[0] + dr[..., 0] * q, o[2] + dr[..., 2] * q      # le point du mur derrière chaque pixel, même au bord d'un objet : pas de liseré
     fr = P.front(t); dx = xm - P.CX; mo = (np.sqrt(P.CY ** 2 + dx ** 2) + P.CY) * .055; bord = fr + mo - .30 + .05 * np.sin(xm * .9 + 1.3) + .03 * np.sin(xm * 2.3); pb, ph = P.penombre(t); M = 1 - sm(zm, bord - pb, bord + ph); al = G["albedo"].mean(-1); le = sm(al, .22, .48) * mur
     haut = zc + P.DIM[2]; Mg = 1 - .80 * sm(z, haut + .5, haut + 3.2); K_ = np.where(fond, 1, Mg); chaud = G["chaud"] * (K_ * sol_doux(G["chaud"], z, fond))[..., None] * val("CHAUD", 1.); pan = G["mur"] * (1 + (val("LETTRES", 1.5) - 1) * le * sm(np.abs(dx), 2, 13))[..., None] * val("CHAUD", 1.)
-    froid = G["froid"] * (1 - le * (1 - (.22 + .78 * M)))[..., None] * val("FROID_", 1.45) * (1 + 1.2 * (1 - P.recul(t))); et = G["etoile"] * (n1 + .45 * n2) * val("ECLAT", 1.1) * (1 - .8 * le)[..., None]; va = val("VACILLE", 0.); la = G["lampes"] * (val("LAMPE", 1.) * P.eclat_lampes(t) * (P.vacille(X, t, va)[..., None] if va else 1.)) * np.array([1., 1. - .10 * P.recul(t), 1. - .30 * P.recul(t)], f4); tt = np.array([1., 1.045, .97], f4); im, pan = sans_lettres([(chaud * tt + froid + et + la).astype(f4), (pan * tt).astype(f4)], al, mur, M, xm, zm, w * cam["fx"] / max(-float(o[1]), 1.)); im = im + pan * (.035 + .965 * M)[..., None].astype(f4)
+    froid = G["froid"] * (1 - le * (1 - (.22 + .78 * M)))[..., None] * val("FROID_", 1.45) * (1 + 1.2 * (1 - P.recul(t))); et = G["etoile"] * (n1 + .45 * n2) * val("ECLAT", 1.1) * (1 - .8 * le)[..., None]; va = val("VACILLE", 0.); la = G["lampes"] * (val("LAMPE", 1.) * P.eclat_lampes(t) * (P.vacille(X, t, va)[..., None] if va else 1.)) * np.array([1., 1. - .10 * P.recul(t), 1. - .30 * P.recul(t)], f4); tt = np.array([1., 1.045, .97], f4); im, pan = sans_lettres([(chaud * tt + froid + et + la).astype(f4), (pan * tt).astype(f4)], al, mur, M, xm, zm, w * cam["fx"] / max(-float(o[1]), 1.), float(o[0])); im = im + pan * (.035 + .965 * M)[..., None].astype(f4)
     if fond.any(): m = part(E, fond)[..., None]; im = np.where(m > .004, im, 0) + ciel(cam, h, w, t) * (1 - m)
     # ------------------------------------------------ l'air humide autour de la charge : lumière diffusée le long du regard, arrêtée par ce qui est derrière
     D = np.where(fond, 26., np.sqrt(((X - o) ** 2).sum(-1))); c = np.array([P.CX, P.CY - .9, zc + P.DIM[2] * .45]) - o; s0 = (dr * c).sum(-1); q = np.maximum((c * c).sum() - s0 ** 2, 0); H = np.sqrt(q + 1.9 ** 2); air = (np.arctan((D - s0) / H) + np.arctan(s0 / H)) / H; im = im + (air * (2.3 / H) ** .85 * val("AIR", .040))[..., None] * np.array([1., .62, .30], f4)

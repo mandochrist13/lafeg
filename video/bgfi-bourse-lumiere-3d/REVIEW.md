@@ -90,3 +90,19 @@ quatorze remarques. Aucune n'était bloquante ; treize sont corrigées, et les p
 | A14, A16 | Les hublots passaient sans le texte que l’on lit au plan A15, entre les deux | « Souscripteurs de 24 pays » est peint aussi dans ces deux plans |
 | A17 | Des lampes près des parois s'allumaient et s'éteignaient d'une image à l'autre | Plus aucun saut de lampe |
 | A18, A19 | Le toit du bâtiment du phare se devinait dans le carré vert du logo | Il se fond dans la brume avant que l'image devienne le logo |
+
+### Le client, la voix, les sous-titres et les derniers plans
+
+Quatre autres regards ont suivi : le client et la conformité, le son et les sous-titres, puis les derniers plans terminés, en deux moitiés.
+Ils ont donné 24 remarques, toutes mises à l'épreuve par un vérificateur. Aucune n'était bloquante ; cinq ont été écartées. Ce qui a changé :
+
+| Plan | Relevé | Corrigé |
+|---|---|---|
+| A03, voix | L'usine s'allumait quand la voix disait déjà « des routes » | Une pause plus longue de 0,35 s : chaque mot tombe sur sa lumière |
+| Sous-titres | Quelques-uns changeaient au milieu d'un groupe de mots, ou un peu à côté de la voix | Douze sur 37 recoupés ou recalés, d'après la piste de voix |
+| A04 | Une petite lumière de ville sur trois clignotait ; une autre, collée au mot « Congo », se lisait comme une virgule ; à la loupe, encore des marches d'un pixel au bord de la Terre | Villes stables, lumière retirée, bord lissé |
+| A08 | Une tache grise arrivait d'un coup sur la sonnette ; de petits éclats orange sautaient sur le laiton | La tache monte en douceur, le laiton est calme |
+| A09 | La plaque TITRE s'assombrissait juste quand la lumière arrivait à côté d'elle | Treize images recalculées : elle reste claire |
+| A16 | À un passage sur cinq, le faisceau balayait trop haut, au-dessus du nom du navire ; un éclat gris entre la main et la hanche du veilleur | Le faisceau tombe sur le nom à chaque passage ; éclat couvert |
+| A16 | À la loupe, la lumière des hublots est décalée de quatre pixels et ne se reflète pas dans l'eau | Laissé tel quel : invisible à taille réelle |
+| A19 | Les mentions de fin étaient petites sur un téléphone et restaient peu de temps | Agrandies ; la page dure deux secondes de plus (le film passe de 94 à 96 s) |

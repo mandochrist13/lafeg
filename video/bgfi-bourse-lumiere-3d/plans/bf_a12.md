@@ -17,7 +17,7 @@ Lumière, couleur, vitesse du bord de lumière : tout se règle en finition, san
 - A12 → A13 : la grappe monte encore, sa lumière glisse sur les pierres du quai (A13 commence dans la nuit bleue, la lumière arrive du fond).
 
 ## Rendu final (depuis `$B`, dans deux arrière-plans en même temps)
-1. `./rendu.sh bf_a12 1-75 2 1600x670 12 && ./rendu.sh bf_a12 78-150 3 1600x670 12` : 63 images calculées. Une sur deux tant que l'appareil recule vite, une sur trois ensuite (la charge monte jusqu'à la coupe).
+1. `./rendu.sh bf_a12 1-75 2 1600x670 12 && ./rendu.sh bf_a12 78-150 3 1600x670 12` : 63 images calculées, puis quatre de plus : `./rendu.sh bf_a12 14-16 2 1600x670 12 && ./rendu.sh bf_a12 76-79 3 1600x670 12` (l'entrée du casque jaune dans le cadre et le coin du panier laissaient des restes quand on les reconstruisait). Une sur deux tant que l'appareil recule vite, une sur trois ensuite (la charge monte jusqu'à la coupe).
 2. `venv/bin/python plans/bf_a12_film.py range 1-150` : nettoie chaque image dès qu'elle arrive, la range dans `final/bf_a12_c/` et vide l'image brute (le disque est petit).
 3. Quand les deux sont finis : `venv/bin/python plans/bf_a12_film.py film 1-150 --part 0/2` et `--part 1/2` → `fini/bf_a12/fini_%04d.png`.
 

@@ -35,8 +35,8 @@ personne et aucun navire du film n'existe.
 | A07 | Ciel | [Cabin](https://polyhaven.com/a/cabin) | Greg Zaal | CC0 (Poly Haven) |
 | A07, A08, A09, A11 | Ciel | [Warm bar](https://polyhaven.com/a/warm_bar) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
 | A14, A15, A16 | Ciel | [Syferfontein 0d clear puresky](https://polyhaven.com/a/syferfontein_0d_clear_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
-| A02, A07, A09, A10, A12, A13, A14, A15, A17 | Objet | [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay | CC0 (Poly Haven) |
 | A03 | Objet | [Jacaranda tree](https://polyhaven.com/a/jacaranda_tree) | Rob Tuytel, Rico Cilliers | CC0 (Poly Haven) |
+| A10, A14, A15 | Objet | [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay | CC0 (Poly Haven) |
 | A02 | Matière | [Dirt aerial 02](https://polyhaven.com/a/dirt_aerial_02) | Rob Tuytel | CC0 (Poly Haven) |
 | A02 | Matière | [Weathered planks](https://polyhaven.com/a/weathered_planks) | Dario Barresi, Dimitrios Savva | CC0 (Poly Haven) |
 | A02, A03, A05, A06, A07, A14, A15, A16, A17, A18 | Matière | [Concrete slab wall](https://polyhaven.com/a/concrete_slab_wall) | Dimitrios Savva | CC0 (Poly Haven) |
@@ -73,7 +73,7 @@ vêtements CC0 du même projet. Aucun ne représente une personne réelle ; on l
 
 ## Son
 
-- **Voix** : voix de synthèse du film précédent (Gemini TTS), phrases `L01` à `L10` reprises sans changement, sauf une : dans « le public
+- **Voix** : voix de synthèse du film précédent, phrases `L01` à `L10` reprises sans changement, sauf une : dans « le public
   détient désormais plus de dix pour cent du capital », les mots « plus de » viennent d'une autre phrase du même enregistrement (voir `REVIEW.md`).
 - **Musique, bruitages, instruments** : le détail, son par son, avec les pages et les licences, est dans [`son/LICENCES-SON.md`](son/LICENCES-SON.md).
   Tout est du domaine public, CC0 ou CC BY 4.0. La seule mention exigée est celle de la musique, en haut de cette page.

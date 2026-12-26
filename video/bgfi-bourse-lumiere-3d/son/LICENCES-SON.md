@@ -1,6 +1,6 @@
 # Licences et provenance du son
 
-Film « Le port, la nuit » (94 s). Tableau écrit par `licences.py` à partir des sons réellement posés dans `mix.wav`. Tout est libre pour un usage public et commercial : domaine public, CC0 ou CC BY 4.0.
+Film « Le port, la nuit » (96 s). Tableau écrit par `licences.py` à partir des sons réellement posés dans `mix.wav`. Tout est libre pour un usage public et commercial : domaine public, CC0 ou CC BY 4.0.
 
 **D'où vient chaque licence.** Archive.org et les instruments (GitHub) : lue le 26 décembre 2026 dans la fiche de la page citée. Freesound : reprise de la liste du projet `audio/LICENCES.md`, qui dit l'avoir lue sur la page de l'auteur le 25 décembre ; elle n'a **pas** été relue ici, car Freesound refuse la lecture automatique (erreur 403). Ces pages sont à ouvrir une fois à la main avant diffusion.
 
@@ -20,7 +20,7 @@ Licence relevée dans la fiche d'Internet Archive, déposée par un tiers ; la p
 
 ## Voix
 
-Phrases L01 à L10 du projet (`assets/voice/`), L09b remplacée par `L09b_plus.wav`. Aucun traitement au mixage, sauf le niveau.
+Phrases L01 à L10 du projet (`assets/voice/`), L09b remplacée par `L09b_plus.wav` et L03 par `L03_pause.wav` (une pause plus longue de 0,35 s). Aucun traitement au mixage, sauf le niveau.
 
 ## Instruments (une vraie note enregistrée par lampe)
 

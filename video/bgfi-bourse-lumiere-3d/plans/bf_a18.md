@@ -45,3 +45,5 @@ Ne pas passer par `tools/suite.py` : il ne connaît pas la couche du soleil.
 - Conteneurs : rangées à partir de (-64, -136,2) et (-24, -144,5) ; grumes en (-14,5, -122,8) et (-79, -123). Textures prêtes : `lib/bf_a18/quai_c.png`, `chaussee_c.png`.
 - Lumière à la coupe : aube claire, ciel doux et bleuté, le soleil touche déjà les plus hautes cimes (soleil à 16° de haut, azimut 101°, il vient de la droite de l'image).
 - Le faisceau du phare passe sur la forêt, à droite (angle -58°, 30° par seconde dans le sens inverse des aiguilles d'une montre).
+
+**La brume du raccord avec A17** couvre les huit premières images : elle se pose après la finition, `venv/bin/python plans/bf_a17_brume.py raccord final/bf_a18_v final/bf_a18_brume && ./ranger.sh final/bf_a18_brume bf_a18 1-8`. Sans elle, le voile blanc de la fin de A17 s'éteint d'un coup à la coupe.

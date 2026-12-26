@@ -70,8 +70,8 @@ rive (A03), à bord du bateau pilote (A07), dans la grappe que lève la grue (A1
 
 ## Le son
 
-- La voix est celle du film de novembre, phrase par phrase, avec un seul changement : « **plus de** dix pour cent du capital »
-  (voir [`REVIEW.md`](REVIEW.md)).
+- La voix est celle du film de novembre, phrase par phrase, avec un seul changement de mots, « **plus de** dix pour cent du capital »,
+  et une pause un peu plus longue au plan A03 (voir [`REVIEW.md`](REVIEW.md)).
 - L'étoile donne le rythme : une note grave toutes les 3 secondes. Chaque lampe qui s'allume est une vraie note de marimba, de
   balafon ou de kalimba. La harpe ngombi n'est pas employée : au Gabon, elle est sacrée.
 - Les bruits sont de vrais enregistrements : ponton, eau, cloche, câbles, volets, corne, oiseaux du matin.

@@ -42,11 +42,11 @@ Les 72 images sont calculées. Ne pas en sauter : essayé, le bastingage (un tra
 
 Résultat : `fini/bf_a17/fini_0001.png` à `fini_0072.png`, en 1920x1080. Pour changer le texte, la lumière ou les couleurs : refaire l'étape 3 seulement.
 
-**4. La brume sur A18** : ajouter la ligne ci-dessus et refaire la finition de ses images 1 à 8, ou, sans rien refaire :
+**4. La brume sur A18** (faite le 26 décembre ; à refaire chaque fois que A18 est fini ou rangé de nouveau) :
 
-    venv/bin/python plans/bf_a17_brume.py raccord final/bf_a18_v <nouveau dossier>
+    venv/bin/python plans/bf_a17_brume.py raccord final/bf_a18_v final/bf_a18_brume && ./ranger.sh final/bf_a18_brume bf_a18 1-8
 
-(huit images `fini_0001.png` à `fini_0008.png` avec la brume ; les images de A18 ne sont pas touchées)
+Huit images, `fini_0001.png` à `fini_0008.png` ; celles de `final/bf_a18_v` ne sont pas touchées.
 
 ### Coût mesuré
 Image 57 en 1600x670, 14 échantillons : 58 s de processeur, soit 14,5 s sur 4 cœurs libres, 1,16 Go. Les images proches coûtent 2,2 à 3 fois plus (mesuré en 960x402 aux images 2, 8, 17, 24, 36, 57, 72). Les 72 images : 102 min de processeur, soit **26 min sur 4 cœurs libres** ; à 12 échantillons, 22 min. En plus : rangement, 7 s de processeur par image, pendant le calcul ; finition, 4 s par image, soit 3 min à deux.
