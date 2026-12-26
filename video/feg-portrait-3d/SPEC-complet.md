@@ -11,7 +11,7 @@ planche : `out/planche_ex/planche.jpg`) et a répondu : « Ok, l'extrait me pla�
 | n1 | 96 | 5,00 | « Colas Gabon, filiale du puissant groupe français Bouygues. » | Les deux noms gravés dans la pierre, au-dessus de la porte |
 | p2 (existe) | 90 | 9,00 | « Un homme en a pris le contrôle. » | Un homme de dos, la porte monumentale s'ouvre |
 | p3 (existe) | 132 | 12,75 | « Cet homme, c'est Alain-Claude Kouakoua. Le patron des patrons. » | Bureau en okoumé, lunettes, photo encadrée |
-| n2 | 113 | 18,25 | « Pour le comprendre, il faut remonter le temps. Né en 1959, » | Montre de gousset : les aiguilles et l'année reculent jusqu'à 1959 |
+| n2 | 113 | 18,25 | « Pour le comprendre, il faut remonter le temps. Il y a quelques années, » | Montre de gousset : les aiguilles et l'année reculent, sans s'arrêter sur une année (1959 retiré le 26/12) |
 | n3 | 138 | 22,96 | « il débute modestement, avec Mika Transports : produits pétroliers et gaz. » | Vieux camion sur une piste de latérite, à l'aube |
 | n4 | 77 | 28,71 | « Puis Mika Services : hydrocarbures et BTP. » | Rouleau d'acier sur le bitume brûlant ; tout finit dans la vapeur blanche |
 | n5 | 122 | 31,92 | « En 2009, à Lambaréné, le pays découvre son savoir-faire. » | La brume s'ouvre sur l'Ogooué et la ville |

@@ -4,18 +4,18 @@ début du plan, fichier, début, fin dans le fichier, texte[, début et fin du p
 import numpy as np, soundfile as sf, os, json
 from scipy.signal import resample_poly
 H = os.path.dirname(os.path.abspath(__file__)); V = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-"); N = os.path.join(H, "..", "voix2", "assets", "voice") + "/"; SR = 48000; N3 = os.path.join(H, "..", "voix3", "assets", "voice") + "/"
-C = V + "court/assets/voice/"; L = V + "long/assets/voice/"
+V3 = H + "/voix/"; C = V + "court/assets/voice/"; L = V + "long/assets/voice/"
 AVANCE = 8/24                                                              # CORRECTIONS n°3 : la fin de la phrase de n10b est dite 8 images plus tôt
 QUEUE = 24/24                                                              # CORRECTIONS n°8 : fondu au noir et noir après la dernière image des plans
 PHR = [("p1", 1.35, C + "C01.wav", 0.0, 2.52, "Il y a des forteresses que l'on croit imprenables."),
-       ("n1", .32, C + "C02.wav", 0.0, 3.62, "Colas Gabon, filiale du puissant groupe français Bouygues."),
-       ("p2", 1.05, C + "C02.wav", 4.02, 5.72, "Un homme en a pris le contrôle."),
+       ("n1", .32, V3 + "C02.wav", 0.0, 3.62, "Colas Gabon, filiale du puissant groupe français Bouygues."),
+       ("p2", 1.05, V3 + "C02.wav", 4.02, 5.72, "Un homme en a pris le contrôle."),
        ("p3", 1.05, C + "C03.wav", 0.0, 2.72, "Cet homme, c'est Alain-Claude Kouakoua."),
        ("p3", 4.11, C + "C03.wav", 3.08, 4.32, "Le patron des patrons."),
        ("n2", .42, L + "L08.wav", 0.0, 1.98, "Pour le comprendre, il faut remonter le temps."),
-       ("n2", 3.05, C + "C04.wav", 0.0, 1.40, "Né en mille neuf cent cinquante-neuf,"),
-       ("n3", .12, C + "C05.wav", 0.0, 5.36, "il débute modestement, avec Mika Transports : produits pétroliers et gaz."),
-       ("n4", .12, C + "C05.wav", 5.44, 8.10, "Puis Mika Services : hydrocarbures et BTP."),
+       ("n2", 3.08, V3 + "N13.wav", 0.0, 1.20, "Il y a quelques années,"),
+       ("n3", .12, V3 + "C05.wav", 0.0, 5.36, "il débute modestement, avec Mika Transports : produits pétroliers et gaz."),
+       ("n4", .12, V3 + "C05.wav", 5.44, 8.10, "Puis Mika Services : hydrocarbures et BTP."),
        ("n5", .45, C + "C06.wav", 0.0, 4.10, "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire."),
        ("n6", .35, C + "C07.wav", 0.0, 5.30, "Trois ans plus tard, il réunit ses sociétés sous une seule bannière : la Holding A.C.K."),
        ("n7", .70, N + "N06.wav", 0.0, 5.00, "Près de mille salariés. Et, derrière eux, des milliers de familles gabonaises."),
@@ -24,7 +24,7 @@ PHR = [("p1", 1.35, C + "C01.wav", 0.0, 2.52, "Il y a des forteresses que l'on c
        ("n9a", .12, C + "C09.wav", 0.0, 7.40, "À la tête de la Fédération des Entreprises du Gabon, il porte la voix des entreprises : deux cent cinquante-huit recommandations en deux mille vingt-six."),
        ("n10", .22, N + "N10.wav", 0.0, 3.70, "Colas Gabon. Bien plus qu'une opération financière :", (0.0, 5.97)),
        ("n10", .22 + 3.70 - AVANCE, N + "N10.wav", 3.70, 5.97, "un acte de souveraineté économique.", (0.0, 5.97)),      # coupé dans le vrai silence (3,64 à 3,78 s, -64 dB), entre l'inspiration et « un »
-       ("p5", .70, C + "C10.wav", 0.0, 1.36, "Alain-Claude Kouakoua."),
+       ("p5", .70, V3 + "C10.wav", 0.0, 1.36, "Alain-Claude Kouakoua."),
        ("p5", 2.26, N3 + "N12.wav", .42, 2.08, "Un nom qui se suffit à lui-même.")]
 def fade(x, a=.008, b=.03):
     n, m = int(a*SR), int(b*SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n)**2; x[-m:] *= np.linspace(1, 0, m)**2; return x

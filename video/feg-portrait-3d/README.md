@@ -33,7 +33,7 @@ sont dans `son-complet/montage.json`.
 | `n1` | 5,00 s | 4,00 s (96 images) | COLAS GABON gravé au-dessus de la porte | 49 | 57 min |
 | `p2` | 9,00 s | 3,75 s (90 images) | La porte s'ouvre devant un homme de dos | 46 | 1 h 01 |
 | `p3` | 12,75 s | 5,50 s (132 images) | Les lunettes, puis la photo officielle dans son cadre | 132 | 2 h 39 |
-| `n2` | 18,25 s | 4,71 s (113 images) | La montre remonte le temps jusqu'à 1959 | 113 | 40 min |
+| `n2` | 18,25 s | 4,71 s (113 images) | La montre remonte le temps, sans s'arrêter sur une année | 113 | 40 min |
 | `n3` | 22,96 s | 5,75 s (138 images) | Le camion de Mika Transports démarre sur la piste | 138 | 1 h 48 |
 | `n4` | 28,71 s | 3,21 s (77 images) | Le rouleau de Mika Services, la nuit | 74 | 1 h 00 |
 | `n5` | 31,92 s | 5,08 s (122 images) | La brume s'ouvre sur Lambaréné | 85 | 24 min |
@@ -60,10 +60,11 @@ Plus de calculs que d'images dans `n9a` : des éléments (l'homme, le décor) y 
 | `plans/X_*.py` | Les préparations propres au plan (cartes, matières, personnages, tissu…) |
 | `plans/X.md` | Mode d'emploi du plan, commandes exactes du rendu final, points faibles connus |
 | `plans/RETOUCHES.md` | Les corrections faites sur les images finies, sans calcul 3D : outil, ordre, images concernées |
-| `legendes.py` | Les trois dates qui roulent à l'image comme le compteur de la montre (2009, 2012, 2026) ; à lancer avant `film.py` |
+| `legendes.py` | Les trois dates qui roulent à l'image comme le compteur de la montre (2009, 2012, 2026) ; la première remonte depuis 2026 ; à lancer avant `film.py` |
 | `film.py` | Assemble les images finies et le son d'après `son-complet/montage.json` ; `--brouillon` accepte les images manquantes |
 | `film_livrer.sh` | Les trois fichiers du film complet |
 | `film_variante.sh` | Les trois fichiers de la variante prudente, après `film_livrer.sh` ; son mixage et ses sous-titres sont dans `son-complet/variante/` |
+| `film_sans_annee.sh`, `tools/sans_annee_*.py` | Le retrait de l'année 1959 (26 décembre 2026) : montre, compteur, voix, puis les six fichiers. À relancer si le film est réassemblé avec `film.py` |
 | `son-complet/` | Voix, mixage, musique, sous-titres du film complet ; `son-complet/pistes/` garde les quatre pistes séparées |
 | `tools/revue_film.py` | Contrôle du fichier exporté : cadence, volume, coupes, sauts, éclairs, planches |
 | `tools/flux/` | Les enchaînements qui ont servi à construire, critiquer, corriger et revoir les plans |

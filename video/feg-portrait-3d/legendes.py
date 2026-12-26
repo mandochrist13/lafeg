@@ -23,8 +23,8 @@ PLUS = .52                                                        # assombrissem
 OBT = .5                                                           # durée d'ouverture (comme les plans)
 
 # ---------------------------------------------------------------- instants (secondes du film). marche : (seconde, année) ; le dernier point est le déclic
-LEG = {
-    "A": dict(plans=["n5"], chiffres=(31.93, 32.10, None, None), glisse=(36.62, 36.95, "B"), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
+LEG = {      # A : remonte de 2026 à 2009 (avant : de 1959 à 2009 ; l'année de naissance est retirée le 26/12)
+    "A": dict(plans=["n5"], chiffres=(32.30, 32.46, None, None), glisse=(36.62, 36.95, "B"), marche=[(32.42, 2026), (32.50, 2025), (32.60, 2022), (32.72, 2017.6), (32.83, 2014.3), (32.93, 2012.2), (33.01, 2011), (33.062, 2010), (33.12, 2009)],
               lignes=[("Lambaréné", 33.10, 33.30), ("une série de chantiers", 33.14, 33.34)], depart=(36.50, 36.70), base=2),      # « fêtes de l'indépendance » et « marchés publics », mots de la biographie, retirés le 26/12 : côte à côte, ils rappellent une affaire connue au Gabon (éditions 2002 à 2008)
     "B": dict(plans=["n6"], chiffres=(None, None, 38.70, 38.93), bas=16, marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.70, 38.93), base=0),      # partis avant que la tablette ne monte derrière eux
     "C": dict(plans=["n10b"], chiffres=(66.84, 66.96, 69.75, 70.00), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
@@ -42,7 +42,7 @@ def annee(k, t):
 
 def crans(k):
     """instants où l'unité entre dans un cran (pour le bruitage)"""
-    P = LEG[k]["marche"]; T = np.arange(P[0][0], P[-1][0] + 1e-6, .001); Y = np.array([_loi[k](t) for t in T]); return [round(float(T[np.argmax(Y >= a - 1e-6)]), 3) for a in range(int(P[0][1]) + 1, int(P[-1][1]) + 1)]
+    P = LEG[k]["marche"]; T = np.arange(P[0][0], P[-1][0] + 1e-6, .001); Y = np.array([_loi[k](t) for t in T]); sens = 1 if P[-1][1] > P[0][1] else -1; return [round(float(T[np.argmax(sens * (Y - a) >= -1e-6)]), 3) for a in range(int(P[0][1]) + sens, int(P[-1][1]) + sens, sens)]
 
 _f = lambda t, a, b: 1.0 if a is None and b is None else lisse(t, a, b)
 def etat(plan, image):

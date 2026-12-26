@@ -25,7 +25,11 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
   « Un nom qui **se** suffit à lui-même ».
 - **Visage** : la photo officielle avec son fond d'origine, imprimée dans un cadre. Aucun visage recréé, aucune retouche.
   Ailleurs, un homme en costume est vu de dos ou à contre-jour : c'est un personnage de synthèse.
-- **1959** : seule l'année est montrée, dans le guichet d'une montre qui remonte le temps. Aucun lien n'est fait avec l'histoire de la République.
+- **Plus d'année de naissance** (26 décembre 2026, à la demande de la FEG). Le film ne dit et n'écrit plus 1959 :
+  - la voix dit « Il y a quelques années, il débute modestement, avec Mika Transports… » (même voix, nouvelle prise, 21,3 à 22,5 s) ; sous-titre identique ;
+  - la montre remonte toujours le temps depuis 2026, mais ses chiffres continuent de filer : elle ne s'arrête sur aucune année (21,0 à 22,9 s) ;
+  - le compteur de Lambaréné remonte de 2026 à 2009, au lieu de partir de 1959 (32,3 à 33,1 s).
+  - Ces images ont été retouchées sur le film exporté, sans nouveau calcul 3D, puis le film a été encodé une seconde fois. Commande : `film_sans_annee.sh`.
 - **Colas Gabon et Bouygues** : seul le nom COLAS GABON est gravé, en lettres simples, sur la forteresse ; aucun logo, aucune couleur de
   marque. Le nom de Bouygues est dit par la voix et écrit dans les sous-titres, il n'est pas montré.
 - **Les trois chantiers** (Acaé, Camp de Gaulle, front de mer) sont montrés en maquettes de bois. La presse gabonaise confirme que Mika
@@ -91,9 +95,6 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
     élément que vous préférez voir remplacé par une image réelle ?
 11. La dernière phrase est corrigée ici : « Un nom qui se suffit à lui-même ». Le court, le long et le cinétique sont corrigés aussi
     (26 décembre 2026) ; seul l'extrait de 24,5 s garde l'ancienne, sans « se ».
-
-    **Aussi à corriger dans ce film** : « Né en 1959, il débute modestement, avec Mika Transports » laisse croire que Mika a commencé en 1959. Le court, le long et
-    le cinétique ne donnent plus l'année de naissance et disent « Il y a quelques années, il débute… » ; le film 3D, pas encore.
 
 **À la publication**
 

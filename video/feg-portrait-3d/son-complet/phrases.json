@@ -79,16 +79,16 @@
  },
  {
   "plan": "n2",
-  "debut": 21.324,
-  "fin": 22.519,
-  "pose": 21.3,
-  "fichier": "C04.wav",
+  "debut": 21.335,
+  "fin": 22.492,
+  "pose": 21.33,
+  "fichier": "N13.wav",
   "coupe": [
    0.0,
-   1.4
+   1.2
   ],
-  "gain": -1.38,
-  "texte": "Né en mille neuf cent cinquante-neuf,"
+  "gain": 0.86,
+  "texte": "Il y a quelques années,"
  },
  {
   "plan": "n3",

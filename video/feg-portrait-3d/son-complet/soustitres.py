@@ -13,12 +13,14 @@ for k, c in F: DEB[k] = n/24; n += c
 for a_, b_ in (("n9b", "n9c"), ("n10", "n10b")): DEB.setdefault(a_, DEB.get(b_))      # deux plans ont une autre version : même place dans le film
 DUR = n/24
 META.setdefault("N12", dict(words=[dict(text=m, start=a, end=b) for m, a, b in (("Un", .48, .62), ("nom", .62, .84), ("qui", .88, 1.0), ("se", 1.0, 1.14), ("suffit", 1.16, 1.50), ("à", 1.50, 1.62), ("lui-même.", 1.62, 2.02))]))      # mesuré sur le son ; remplacé par le minutage automatique s'il existe
+META["N13"] = dict(words=[dict(text=m, start=a, end=b) for m, a, b in (("Il", .02, .11), ("y", .11, .18), ("a", .18, .26), ("quelques", .30, .66), ("années,", .66, 1.15))])
+A_ = __import__("json").loads(__import__("subprocess").check_output(["git", "-C", H, "show", "6d8b348:video/feg-portrait-court/audio_meta.json"]))["lines"]; META.update({k: A_[k] for k in ("C02", "C05", "C10")})      # prises d'origine (son-complet/voix) : le film court a changé depuis
 # (plan, fichier, premier mot, dernier mot, texte affiché)
 L = [("p1", "C01", 0, 8, "Il y a des forteresses que l’on croit imprenables."),
      ("n1", "C02", 0, 1, "Colas Gabon,"), ("n1", "C02", 2, 7, "filiale du puissant groupe français Bouygues."),
      ("p2", "C02", 9, 14, "Un homme en a pris le contrôle."),
      ("p3", "C03", 0, 4, "Cet homme, c’est Alain-Claude Kouakoua."), ("p3", "C03", 5, 8, "Le patron des patrons."),
-     ("n2", "L08", 0, 7, "Pour le comprendre, il faut remonter le temps."), ("n2", "C04", 0, 5, "Né en 1959,"),
+     ("n2", "L08", 0, 7, "Pour le comprendre, il faut remonter le temps."), ("n2", "N13", 0, 4, "Il y a quelques années,"),
      ("n3", "C05", 0, 5, "il débute modestement, avec Mika Transports :"), ("n3", "C05", 6, 9, "produits pétroliers et gaz."),
      ("n4", "C05", 10, 15, "Puis Mika Services : hydrocarbures et BTP."),
      ("n5", "C06", 0, 5, "En 2009, à Lambaréné,"), ("n5", "C06", 6, 10, "le pays découvre son savoir-faire."),
