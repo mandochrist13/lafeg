@@ -63,7 +63,7 @@ def lisiere(im, n=8):
     for x in range(n): im[:, x] *= np.clip(ref / np.maximum(g(im[:, x].mean(1)), 1e-5), .3, 3)[:, None]
     return im
 def fini(E, cam, f, d):
-    if f % 2 == 0 and f < 132: E = dict(E, rgb=lisiere(E["rgb"]))
+    if f % 2 == 0 and 58 <= f <= 72: E = dict(E, rgb=lisiere(E["rgb"]))
     t = C.T(f); H, W = E["rgb"].shape[:2]; im, D = decor(E, cam, t); w = C.blanc(t)
     if w > 0: Y, X = np.mgrid[:H, :W].astype(f4); r = np.hypot(X - W * .80, Y - H * .10) / W; im = im * (1 + 5 * w) + (w ** 2 * 14 * np.exp(-r * 1.2) + w * 1.6 * np.exp(-r * 2.6))[..., None] * K.BLANC.astype(f4)
     im = bloom(im.astype(f4), .12, (2, 6, 20, 70), 40); return to_display(vignette(im, .2), "AgX - Medium High Contrast", EXPO)

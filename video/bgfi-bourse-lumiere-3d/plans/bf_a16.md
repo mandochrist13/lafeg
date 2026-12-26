@@ -23,3 +23,4 @@ Travée ouverte : `bf_a14_ranger.TRAVEE = 2` (0 = la plus en avant), centre x = 
 ## Rendu final
 1. `plans/bf_a14_final.sh salle navire16 panier16`
 2. `venv/bin/python plans/bf_a14_film.py a16 1-168 final/bf_a16_v --jobs 2`
+3. `./ranger.sh final/bf_a16_v bf_a16 1-168`, puis `venv/bin/python plans/bf_a16_texte.py 1-168` : pose sur les images finies le texte peint au-dessus des hublots, « Souscripteurs de 24 pays » (ajouté après coup ; un calcul complet de A16 le fait désormais aussi, par `_pays` de `bf_a14_fini.py` : ne pas lancer cette étape une seconde fois dans ce cas)

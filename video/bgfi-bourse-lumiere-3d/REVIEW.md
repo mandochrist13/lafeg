@@ -80,6 +80,6 @@ quatorze remarques. Aucune n'était bloquante ; treize sont corrigées, et les p
 | A04 | Le bord bleu de la Terre en marches d'escalier ; des lampes groupées par deux sur une des six routes | Bord lisse ; un écart régulier sur les six routes |
 | A05 | Une image sur deux, les fenêtres du rez-de-chaussée se mouchetaient ; une bande de six pixels au bord gauche | Fenêtres calmes ; bande effacée |
 | A14 | Le sillage du bateau pilote, trait bleu vif, et son reflet coupé au carré ; le montant de la cabine en pointillés ; une ligne claire d'un pixel en haut à droite | Un sillage gris comme l'écume de l'étrave ; montant et ligne effacés |
-| A14 | Les hublots passaient sans le texte que l'on lit juste après, au plan A15 | « Souscripteurs de 24 pays » est peint aussi dans ce plan |
+| A14, A16 | Les hublots passaient sans le texte que l’on lit au plan A15, entre les deux | « Souscripteurs de 24 pays » est peint aussi dans ces deux plans |
 | A17 | Des lampes près des parois s'allumaient et s'éteignaient d'une image à l'autre | Plus aucun saut de lampe |
 | A18, A19 | Le toit du bâtiment du phare se devinait dans le carré vert du logo | Il se fond dans la brume avant que l'image devienne le logo |

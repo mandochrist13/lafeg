@@ -6,3 +6,4 @@ venv/bin/python plans/bf_a14_film.py a14 1-192 final/bf_a14_v --jobs 2 && ./rang
 ./finir_a17.sh
 venv/bin/python plans/bf_a14_film.py a16 1-168 final/bf_a16_v --jobs 2 && ./ranger.sh final/bf_a16_v bf_a16 1-168
 REFAIRE=1 venv/bin/python tools/pur.py bf_a04 1-156 1920x804 fini/bf_a04 2 > out/bf_a04_refinir.log 2>&1
+./refinir.sh bf_a02 1-96 2

@@ -145,7 +145,7 @@ def coque(plan, t, O):
     lp = O["L"]["lampes"]; so = f4(_env("K_SATIN", .55)) * (1 - _pas(O["plus"]["m"].mean(-1), .06, .22)).astype(f4)[..., None]; lp = lp * (1 - so) + so * lp.mean(-1, keepdims=True) * f4(1.15) * (K.CHAUD / K.CHAUD.mean()).astype(f4)      # lampe chaude sur peinture bleue : le satin du vernis renvoie la couleur de la lampe, la tôle ne verdit pas
     if plan == "a16": cl = cl * np.array((.80, 1.0, 1.36), f4) * f4(1.45)            # à l'aube, le ciel derrière nous est encore froid : la coque garde son bleu
     im = cl * g + lp * p[..., None] + O["L"]["etoile"] * (tache(O["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; 
-    if plan == "a14":                                                                # le texte que A15 montre de près : même peinture crème que le nom, sans lampe pour l'éclairer
+    if plan in ("a14", "a16"):                                                       # le texte que A15 montre de près : même peinture crème que le nom, sans lampe pour l'éclairer
         q = (_pays(x, O["P"][..., 2]) * (O["P"][..., 1] < -5)).astype(f4)[..., None]
         if q.max() > 0: E_ = cv2.GaussianBlur(im.mean(-1), (0, 0), 1.2 * im.shape[1] / 1600) / np.maximum(cv2.GaussianBlur(O["plus"]["m"].mean(-1), (0, 0), 1.2 * im.shape[1] / 1600), .02); im = im * (1 - q) + q * (E_[..., None] * f4(_env("K_PAYS", .36)) * np.array((.94, .99, 1.07), f4))
     if plan == "a14":                                                                # la vague d'étrave monte un peu sur la tôle ; un mince liseré remué tout le long

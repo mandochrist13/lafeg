@@ -12,3 +12,4 @@ NICE=0 ./rendu.sh bf_a07_fond 1-60 1 800x335 8 3000
 ./rendu_suivi.sh bf_a07 1-60 1 1600x670 12 3000
 ./rendu_suivi.sh bf_a08 1-78 1 1600x670 16 3000
 ./rendu_suivi.sh bf_a11 1-60 1 1600x670 14 3000
+./rendu_suivi.sh bf_a09 1-54 1 1600x670 14 3000
