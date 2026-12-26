@@ -3,7 +3,7 @@ début du plan, fichier, début, fin dans le fichier, texte[, début et fin du p
 Écrit voix.wav et phrases.json (instants réels, pour le mixage et les sous-titres)."""
 import numpy as np, soundfile as sf, os, json
 from scipy.signal import resample_poly
-H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"; N = os.path.join(H, "..", "voix2", "assets", "voice") + "/"; SR = 48000; N3 = os.path.join(H, "..", "voix3", "assets", "voice") + "/"
+H = os.path.dirname(os.path.abspath(__file__)); V = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-"); N = os.path.join(H, "..", "voix2", "assets", "voice") + "/"; SR = 48000; N3 = os.path.join(H, "..", "voix3", "assets", "voice") + "/"
 C = V + "court/assets/voice/"; L = V + "long/assets/voice/"
 AVANCE = 8/24                                                              # CORRECTIONS n°3 : la fin de la phrase de n10b est dite 8 images plus tôt
 QUEUE = 24/24                                                              # CORRECTIONS n°8 : fondu au noir et noir après la dernière image des plans

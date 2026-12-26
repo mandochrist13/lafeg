@@ -3,7 +3,7 @@ Corps MakeHuman, costumes et tailleurs CC0 posés avec MPFB (outil seulement), a
 Coiffures et couleurs : création originale. Chaque variante = un seul maillage, coupé sous la table, couleurs par sommet."""
 import bpy, sys, os, math, time, numpy as np
 from mathutils import Vector, Matrix, Quaternion
-B3D = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; SYS = B3D + "/dl/sysassets/clothes/"; SUI = B3D + "/dl/suits01/clothes/"; OUT = B3D + "/lib/n9a"; os.makedirs(OUT, exist_ok=True)
+B3D = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); SYS = B3D + "/dl/sysassets/clothes/"; SUI = B3D + "/dl/suits01/clothes/"; OUT = B3D + "/lib/n9a"; os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, B3D + "/work_human/scripts"); sys.dont_write_bytecode = True
 from poselib import upd, head, rot, rotw, ik2, palm_to, hand_dir, fingers
 from bl_ext.user_default.mpfb.services.humanservice import HumanService

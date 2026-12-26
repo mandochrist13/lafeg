@@ -2,7 +2,7 @@
 Corps et vêtements CC0 de MakeHuman posés avec MPFB (outil seulement) ; jupes, pagnes, foulards, coiffures, casques, gilets, canne, porte-bébé : création originale.
 Choix des personnes : variable PROCHES=nom1,nom2 (sinon toutes)."""
 import os, sys
-os.environ["N7_MODULE"] = "1"; sys.path.insert(0, "/tmp/claude-0/s/484716051818/scratchpad/b3d/plans"); sys.dont_write_bytecode = True
+os.environ["N7_MODULE"] = "1"; sys.path.insert(0, (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..") + "/plans")); sys.dont_write_bytecode = True
 from n7_gens import *; import n7_familles as FA; from mathutils import noise
 VET2 = {**VET, "raye": "male_casualsuit03", "court_f": "female_casualsuit02", "chemisier": "female_elegantsuit01", "tee_g": "male_casualsuit06"}; V3 = Vector
 CLE5 = ["tete_g", "tete_d", "tete_b", "poids", "souffle"]; SIGNE = [(30, 50), (64, 98), (98, 142), (130, 168), (128, 146), (131, 190)]

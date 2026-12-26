@@ -6,7 +6,7 @@ import os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 from finish import *
 import reproj as RP, p4_commun as K, OpenEXR
-GRAIN = 0; GRAIN_FIN = .0055; f4 = np.float32                                # pas de grain de l'outil commun (taches de 4 à 8 pixels dans le ciel) : voir finale()
+GRAIN = 0; GRAIN_FIN = float(os.environ.get("P4_GRAIN", .0055)); f4 = np.float32                                # pas de grain de l'outil commun (taches de 4 à 8 pixels dans le ciel) : voir finale()
 EXPO, GL, VILLE = -3.75, 18.0, 1.5                                         # exposition (diaphragmes), force des lampes sur les surfaces, force du ciel sur la ville
 CIEL_ETIRE, CIEL_GRADE, CIEL_SAT = 2.3, (.92, .98, 1.10), 1.30                            # la lueur est resserrée vers l'horizon, le ciel tiré vers le bleu
 def pas_(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)

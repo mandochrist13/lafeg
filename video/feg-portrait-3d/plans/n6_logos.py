@@ -4,7 +4,7 @@ Rien n'est redessiné : contour à mi-valeur de l'encre lissée, escalier de pix
 La ligne « FILIALE DE HOLDING ACK » (deux pixels de haut à l'image finale) n'est pas gravée ; tout le reste l'est."""
 import cv2, numpy as np, json, os
 from scipy.ndimage import gaussian_filter1d
-H = os.path.dirname(os.path.abspath(__file__)); D = "/home/user/lafeg/video/feg-portrait-kit/assets/img/logos/"; P = 12; U = 8
+H = os.path.dirname(os.path.abspath(__file__)); D = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit/assets/img/logos/"); P = 12; U = 8
 def encre(nom):
     a = cv2.imread(D+nom+".png", -1).astype(np.float32)/255
     if a.shape[2] == 4:

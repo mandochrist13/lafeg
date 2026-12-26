@@ -3,7 +3,7 @@ Lancement : venv/bin/python plans/n9b_textures.py → lib/n9b/page258.png (coule
 import os, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H0 = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H0); import n9b_commun as K
-LIB = os.path.join(H0, "..", "lib", "n9b"); FP = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"; LOGO = "/home/user/lafeg/video/feg-portrait-kit/assets/img/feg-logo.png"
+LIB = os.path.join(H0, "..", "lib", "n9b"); FP = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"); LOGO = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit/assets/img/feg-logo.png")
 # --- mise en page, en millimètres depuis le coin haut gauche de la page (240 x 160)
 X1, LARG = 216., 138.                                                 # bord droit de la composition, largeur commune de « 258 » et de « RECOMMANDATIONS »
 X0 = X1 - LARG; HAUT = 27.                                            # haut des chiffres

@@ -1,6 +1,7 @@
 """Plan 3 : le vieux camion à plateau (modèle générique, sans marque). Tout est construit dans le repère du camion (voir n3_commun.py).
 construit() → dict des objets à animer : caisse (partie suspendue), roues, essieu, bavette, chaînes, fûts, bouteilles…"""
 from n3_outils import *
+import os
 import n3_commun as K
 rng = np.random.default_rng(31)
 

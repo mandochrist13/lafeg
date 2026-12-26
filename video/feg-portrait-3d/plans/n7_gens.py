@@ -4,7 +4,7 @@ Chaque variante = un maillage unique + des formes clés (tête à gauche, à dro
 Lancement : BLENDER_USER_RESOURCES=out/n7_tmp/blender_user blender -b --disable-autoexec --offline-mode --python plans/n7_gens.py [-- numéros]"""
 import bpy, sys, os, math, time, json, numpy as np
 from mathutils import Vector, Matrix, Quaternion
-B3D = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; SYS = B3D + "/dl/sysassets"; OUT = B3D + "/lib/n7"; os.makedirs(OUT, exist_ok=True)
+B3D = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); SYS = B3D + "/dl/sysassets"; OUT = B3D + "/lib/n7"; os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, B3D + "/work_human/scripts"); sys.dont_write_bytecode = True
 from poselib import upd, head, rot, rotw, ik2, palm_to, hand_dir, fingers
 from bl_ext.user_default.mpfb.services.humanservice import HumanService

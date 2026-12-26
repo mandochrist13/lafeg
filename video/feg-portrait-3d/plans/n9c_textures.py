@@ -4,7 +4,7 @@ numeros.png (les 258 numéros, un par case, dans l'ordre), papier.png (épair et
 import os, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H0 = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H0, "..", "lib", "n9c"); os.makedirs(D, exist_ok=True)
-FP = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"; LOGO = "/home/user/lafeg/video/feg-portrait-kit/assets/img/feg-logo.png"
+FP = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"); LOGO = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit/assets/img/feg-logo.png")
 police = lambda w, t: ImageFont.truetype(FP % w, t)
 
 

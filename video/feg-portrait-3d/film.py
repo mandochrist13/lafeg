@@ -1,16 +1,16 @@
-"""film.py [--brouillon] [--son mix.wav] [--st] [--sortie x.mp4] [--taille 1920|1280|960] [--crf 18] [--de plan --a plan] : assemble le film complet d'après son2/montage.json.
+"""film.py [--brouillon] [--son mix.wav] [--st] [--sortie x.mp4] [--taille 1920|1280|960] [--crf 18] [--de plan --a plan] : assemble le film complet d'après son-complet/montage.json.
 Images : fini/<plan>/fini_%04d.png. En brouillon, une image manquante est remplacée par l'image d'essai la plus proche (epreuves/<plan>_mvt/ ou epreuves/<plan>/), ou par un carton gris au nom du plan.
 Légendes datées (n5, n6, n10b) : images de fini/<plan>_leg, écrites par legendes.py ; si elles manquent ou sont plus vieilles que l'image finie, le film complet est refusé et le brouillon les calcule au passage.
 Fin au noir après la dernière image de p5 : 10 images de fondu, puis 14 images noires (1908 images, 79,500 s) ; le son est complété par du silence s'il est plus court.
-La mention de la carte (son2/mention.ass) est sur toutes les versions ; --st incruste les sous-titres."""
+La mention de la carte (son-complet/mention.ass) est sur toutes les versions ; --st incruste les sous-titres (--ass : un autre fichier que son-complet/soustitres.ass)."""
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 import cv2, numpy as np
 B = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); A = ap.add_argument
-A("--brouillon", action="store_true"); A("--son", default=B + "/son2/mix.wav"); A("--st", action="store_true"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--rapide", action="store_true"); A("--maxrate", default=""); A("--cible", type=float, default=0, help="poids visé en Mo : deux passes au lieu de --crf")
-a = ap.parse_args(); P = json.load(open(B + "/son2/montage.json"))["plans"]; noms = [p for p, _ in P]
-i0 = noms.index(a.de) if a.de else 0; i1 = noms.index(a.a) + 1 if a.a else len(P); debut = sum(n for _, n in P[:i0]) / 24; T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}; vieux = {}; q = None
+A("--brouillon", action="store_true"); A("--son", default=B + "/son-complet/pistes/mixage.flac"); A("--st", action="store_true"); A("--ass", default=B + "/son-complet/soustitres.ass"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--rapide", action="store_true"); A("--maxrate", default=""); A("--cible", type=float, default=0, help="poids visé en Mo : deux passes au lieu de --crf")
+a = ap.parse_args(); P = json.load(open(B + "/son-complet/montage.json"))["plans"]; noms = [p for p, _ in P]
+i0 = noms.index(a.de) if a.de else 0; i1 = noms.index(a.a) + 1 if a.a else len(P); debut = sum(n for _, n in P[:i0]) / 24; os.makedirs(B + "/out", exist_ok=True); T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}; vieux = {}; q = None
 import legendes
-NOIR_FONDU, NOIR = 10, 14                                            # fin du film (son2/CORRECTIONS.md, point 8)
+NOIR_FONDU, NOIR = 10, 14                                            # fin du film (son-complet/CORRECTIONS.md, point 8)
 def carton(p):
     q = "%s/%s.png" % (T, p)
     if not os.path.exists(q): subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x20242a:s=1920x1080", "-frames:v", "1", "-vf", "drawbox=0:0:1920:138:black:fill,drawbox=0:942:1920:138:black:fill,drawtext=text='%s':fontsize=90:fontcolor=0x8a93a0:x=(w-tw)/2:y=(h-th)/2" % p, q], check=True)
@@ -37,7 +37,7 @@ if q and i1 == len(P) and P[-1][0] == "p5":                              # fin a
     der = legendes._lin[cv2.imread(q)]
     for i in range(1, NOIR_FONDU + NOIR + 1):
         k = max(0.0, 1 - i / (NOIR_FONDU + 1)); k = k * k * (3 - 2 * k); n += 1; cv2.imwrite("%s/%05d.png" % (T, n), np.round(legendes._cod(der * k)).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1])
-v = "subtitles=%s/son2/mention.ass" % B + (",subtitles=%s/son2/soustitres.ass:fontsdir=%s/son/police" % (B, B) if a.st else "")
+v = "subtitles=%s/son-complet/mention.ass" % B + (",subtitles=%s:fontsdir=%s/son/police" % (os.path.abspath(a.ass), B) if a.st else "")
 if debut: v = "setpts=PTS+%.6f/TB,%s,setpts=PTS-%.6f/TB" % (debut, v, debut)
 if a.taille != 1920: v += ",scale=%d:-2:flags=lanczos" % a.taille
 v += ",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"; dur = n / 24

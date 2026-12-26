@@ -1,8 +1,8 @@
 """soustitres.py : sous-titres du film complet, calés sur les mots prononcés (phrases.json + minutage des mots), et mention de la carte.
-Écrit soustitres.ass et soustitres.srt, posés dans la bande noire du bas (138 px), et mention.ass, dans la bande noire du haut, pendant n8 (son2/CORRECTIONS.md, points 3, 5, 6 et 7)."""
+Écrit soustitres.ass et soustitres.srt, posés dans la bande noire du bas (138 px), et mention.ass, dans la bande noire du haut, pendant n8 (son-complet/CORRECTIONS.md, points 3, 5, 6 et 7)."""
 import os, json
 from PIL import ImageFont
-H = os.path.dirname(os.path.abspath(__file__)); V = "/home/user/lafeg/video/feg-portrait-"
+H = os.path.dirname(os.path.abspath(__file__)); V = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-")
 META = {}
 for p in (V+"court/audio_meta.json", V+"long/audio_meta.json", H+"/../voix2/audio_meta.json", H+"/../voix3/audio_meta.json"):
     if not os.path.exists(p): continue

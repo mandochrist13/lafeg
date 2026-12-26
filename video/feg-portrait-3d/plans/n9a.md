@@ -20,7 +20,7 @@ Ajoutés aux dernières retouches : `ANNEAU` (5 : éclat du croissant au col de 
 
 ## Rendu final
 La salle est immobile, sans objet proche, et toujours floue : une image sur huit suffit (15 images : 1, 9, … 105, plus 107), les autres sont recalées par la position de chaque point, pour la salle comme pour la lueur des anneaux (essai du 25/12 à 16 h 20 : écart moyen de 0,7 niveau sur 255 avec une image sur quatre, invisible). L'orateur et son pupitre bougent : ils sont calculés à toutes les images (107), jamais recalés. Une seule commande calcule les trois passes, puis la finition :
-1. `cd /tmp/claude-0/s/484716051818/scratchpad/b3d && ./rendu.sh n9a 1-107 8 1600x670 12 4500` → `final/n9a/` et ses dossiers `homme/`, `anneaux/` (attendre `TERMINE` dans `out/n9a_final.log`)
+1. `cd . && ./rendu.sh n9a 1-107 8 1600x670 12 4500` → `final/n9a/` et ses dossiers `homme/`, `anneaux/` (attendre `TERMINE` dans `out/n9a_final.log`)
 2. `venv/bin/python tools/suite.py n9a 1-107 final/n9a fini/n9a --mode fixe --jobs 2`
 
 Vérification avant la finition : `ls final/n9a/homme | wc -l` doit donner 107, `ls final/n9a/anneaux | wc -l` et `ls final/n9a/*.exr | wc -l` 15. Une image de `homme/` absente donnerait une salle sans orateur. Une reprise après coupure garde ce qui est déjà fait.

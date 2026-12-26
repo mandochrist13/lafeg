@@ -90,6 +90,8 @@ def fill_pos(E, cam=None):
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 q = np.roll(zz, (dy, dx), (0, 1))
+                if dy: q[0 if dy > 0 else -1] = 1e9      # np.roll enroule : la première ligne ne doit pas lire la dernière (sinon un objet du bas de l'image laisse une tache au ras du haut)
+                if dx: q[:, 0 if dx > 0 else -1] = 1e9
                 m = mix & (q < best)
                 best[m] = q[m]
                 src[m] = np.roll(ss, (dy, dx), (0, 1))[m]

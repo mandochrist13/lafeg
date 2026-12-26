@@ -5,7 +5,25 @@
    "id": "drackenstein_quarry_puresky",
    "resolution": "8k",
    "plans": [
-    "p1"
+    "p1",
+    "n1"
+   ]
+  },
+  {
+   "type": "hdri",
+   "id": "kloofendal_48d_partly_cloudy_puresky",
+   "resolution": "4k",
+   "plans": [
+    "n9c",
+    "n10b"
+   ]
+  },
+  {
+   "type": "hdri",
+   "id": "palermo_sidewalk",
+   "resolution": "4k",
+   "plans": [
+    "n6"
    ]
   },
   {
@@ -18,10 +36,83 @@
   },
   {
    "type": "hdri",
+   "id": "qwantani_dawn_puresky",
+   "resolution": "4k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "hdri",
    "id": "syferfontein_0d_clear_puresky",
    "resolution": "4k",
    "plans": [
+    "n8",
     "p4"
+   ]
+  },
+  {
+   "type": "hdri",
+   "id": "table_mountain_1_puresky",
+   "resolution": "4k",
+   "plans": [
+    "n5"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "aerial_beach_01",
+   "resolution": "2k",
+   "plans": [
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "aerial_beach_02",
+   "resolution": "2k",
+   "plans": [
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "aerial_sand",
+   "resolution": "2k",
+   "plans": [
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "ash_veneer",
+   "resolution": "4k",
+   "plans": [
+    "n8"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "asphalt_02",
+   "resolution": "2k",
+   "plans": [
+    "n4"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "black_walnut_veneer_01",
+   "resolution": "2k",
+   "plans": [
+    "n8"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "blue_painted_planks",
+   "resolution": "4k",
+   "plans": [
+    "n3"
    ]
   },
   {
@@ -34,10 +125,37 @@
   },
   {
    "type": "texture",
+   "id": "dirt_aerial_02",
+   "resolution": "2k",
+   "plans": [
+    "n7"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "dirt_aerial_03",
+   "resolution": "2k",
+   "plans": [
+    "n7"
+   ]
+  },
+  {
+   "type": "texture",
    "id": "floor_tiles_02",
    "resolution": "2k",
    "plans": [
-    "p2"
+    "n1",
+    "p2",
+    "n9c",
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "large_sandstone_blocks_01",
+   "resolution": "2k",
+   "plans": [
+    "n1"
    ]
   },
   {
@@ -61,7 +179,10 @@
    "id": "medieval_wood",
    "resolution": "2k",
    "plans": [
-    "p2"
+    "n1",
+    "p2",
+    "n9c",
+    "n10b"
    ]
   },
   {
@@ -70,7 +191,36 @@
    "resolution": "4k",
    "plans": [
     "p3",
+    "n2",
+    "n9a",
+    "n9c",
     "p5"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "red_laterite_soil_stones",
+   "resolution": "2k",
+   "plans": [
+    "n3",
+    "n4",
+    "n7"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "red_mud_stones",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rock_surface",
+   "resolution": "2k",
+   "plans": [
+    "n8"
    ]
   },
   {
@@ -78,7 +228,8 @@
    "id": "rough_linen",
    "resolution": "2k",
    "plans": [
-    "p3"
+    "p3",
+    "n2"
    ]
   },
   {
@@ -86,7 +237,90 @@
    "id": "rust_coarse_01",
    "resolution": "2k",
    "plans": [
-    "p2"
+    "n1",
+    "p2",
+    "n9c",
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rusty_metal_02",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rusty_metal_04",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "rusty_metal_05",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "sandstone_blocks_04",
+   "resolution": "2k",
+   "plans": [
+    "n1"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "sandstone_blocks_05",
+   "resolution": "2k",
+   "plans": [
+    "n1"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "weathered_brown_planks",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "weathered_planks",
+   "resolution": "2k",
+   "plans": [
+    "n10b"
+   ]
+  },
+  {
+   "type": "texture",
+   "id": "white_maple_veneer",
+   "resolution": "4k",
+   "plans": [
+    "n8"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "anthurium_botany_01",
+   "resolution": "1k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "barrel_03",
+   "resolution": "2k",
+   "plans": [
+    "n3"
    ]
   },
   {
@@ -94,7 +328,8 @@
    "id": "binder_notebook",
    "resolution": "2k",
    "plans": [
-    "p3"
+    "p3",
+    "n2"
    ]
   },
   {
@@ -107,10 +342,43 @@
   },
   {
    "type": "model",
+   "id": "calathea_orbifolia_01",
+   "resolution": "1k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "model",
    "id": "carved_wooden_elephant",
    "resolution": "2k",
    "plans": [
     "p3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "dining_chair_02",
+   "resolution": "2k",
+   "plans": [
+    "n9c"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "fern_02",
+   "resolution": "1k",
+   "plans": [
+    "n1",
+    "n3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "grass_medium_01",
+   "resolution": "1k",
+   "plans": [
+    "n1"
    ]
   },
   {
@@ -127,6 +395,46 @@
    "resolution": "1k",
    "plans": [
     "p5"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "propane_tank",
+   "resolution": "2k",
+   "plans": [
+    "n3"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "round_spectacles",
+   "resolution": "2k",
+   "plans": [
+    "n9c"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "shrub_04",
+   "resolution": "1k",
+   "plans": [
+    "n1"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "stationery_supplies",
+   "resolution": "2k",
+   "plans": [
+    "n9c"
+   ]
+  },
+  {
+   "type": "model",
+   "id": "weed_plant_02",
+   "resolution": "1k",
+   "plans": [
+    "n1"
    ]
   }
  ]

@@ -2,7 +2,7 @@
 Sorties dans lib/n7/tex : sol_couleur.jpg (sRVB), sol_relief.png (16 bits, 0 à 1 = -8 à +8 cm), sol_masques.png (R humidité, V flaque, B végétation).
 usage : venv/bin/python plans/n7_sol.py [échelle, 1 par défaut]"""
 import sys, math, time, numpy as np, cv2
-B3D = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; sys.path.insert(0, B3D + "/plans"); sys.dont_write_bytecode = True; import n7_commun as K
+B3D = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); sys.path.insert(0, B3D + "/plans"); sys.dont_write_bytecode = True; import n7_commun as K
 from scipy.spatial import cKDTree
 from scipy.interpolate import splprep, splev
 t0 = time.time(); E = float(sys.argv[1]) if len(sys.argv) > 1 else 1.; W, H = int(8192 * E), int(4096 * E); x0, x1, y0, y1 = K.SOL; PM = W / (x1 - x0); rng = np.random.default_rng(12); cv2.setNumThreads(2); f32 = np.float32

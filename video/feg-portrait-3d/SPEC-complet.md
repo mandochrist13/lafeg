@@ -2,7 +2,7 @@
 
 Portrait d'Alain-Claude Kouakoua, président de la Fédération des Entreprises du Gabon (FEG). Le client a vu l'extrait (cinq plans,
 planche : `out/planche_ex/planche.jpg`) et a répondu : « Ok, l'extrait me plaît. Maintenant, fais le film complet. Ta carte blanche. »
-**Chaque nouveau plan doit être au niveau de ces cinq plans, ou au-dessus.** Dossier de travail : b3d = `/tmp/claude-0/s/484716051818/scratchpad/b3d`.
+**Chaque nouveau plan doit être au niveau de ces cinq plans, ou au-dessus.**
 
 ## Le film en entier (1884 images, 78,5 s)
 | Plan | Images | Début | Voix | Image |

@@ -19,3 +19,6 @@ for f in fr:
         print("absente", p); continue
     t = time.time(); im = m.fini(read_exr(p), load_cam(d+"/cams.json", f), f, d)
     save_png("%s/fini_%04d.png" % (o, f), frame_1080(im, f, getattr(m, "GRAIN", .013))); print("FINI", plan, f, "%.1f s" % (time.time()-t))
+q = os.path.join(H, "..", "fiches", plan + ".md"); q = q if os.path.exists(q) else os.path.join(H, "..", "fiches", plan.split("_")[0] + ".md")
+if os.path.exists(q) and "Mise à jour du 25/12" in open(q).read():                       # une fiche a pu changer pendant le travail : on le dit à celui qui finit l'image
+    print("NOTE : la fiche fiches/%s a été mise à jour à %s (voir « Mise à jour » en tête du fichier)" % (os.path.basename(q), time.strftime("%H:%M", time.localtime(os.path.getmtime(q)))))

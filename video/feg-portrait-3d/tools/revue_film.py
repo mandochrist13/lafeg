@@ -1,6 +1,6 @@
-"""revue_film.py <film.mp4> <dossier> [montage.json] : contrôle du film complet exporté (les coupes viennent de son2/montage.json). Format, couleurs, volume, images répétées, sauts hors coupe, bandes noires, planches (coupes et une image sur 24)."""
+"""revue_film.py <film.mp4> <dossier> [montage.json] : contrôle du film complet exporté (les coupes viennent de son-complet/montage.json). Format, couleurs, volume, images répétées, sauts hors coupe, bandes noires, planches (coupes et une image sur 24)."""
 import sys, subprocess, json, re, os, numpy as np, cv2
-H = os.path.dirname(os.path.abspath(__file__)); PL = json.load(open(sys.argv[3] if len(sys.argv) > 3 else H + "/../son2/montage.json"))["plans"]; NOM = [p for p, _ in PL]; COUPES = [int(x) for x in np.cumsum([k for _, k in PL])[:-1]]
+H = os.path.dirname(os.path.abspath(__file__)); PL = json.load(open(sys.argv[3] if len(sys.argv) > 3 else H + "/../son-complet/montage.json"))["plans"]; NOM = [p for p, _ in PL]; COUPES = [int(x) for x in np.cumsum([k for _, k in PL])[:-1]]
 V, D = sys.argv[1], sys.argv[2]; os.makedirs(D, exist_ok=True); run = lambda *a: subprocess.run(a, capture_output=True, text=True)
 p = json.loads(run("ffprobe", "-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", V).stdout); v = next(s for s in p["streams"] if s["codec_type"] == "video"); a = next((s for s in p["streams"] if s["codec_type"] == "audio"), {})
 print("image  : %s %sx%s %s i/s, %s images lues, %.3f s, %s, %s/%s/%s %s" % (v["codec_name"], v["width"], v["height"], v["r_frame_rate"], v["nb_read_frames"], float(v["duration"]), v["pix_fmt"], v.get("color_primaries"), v.get("color_transfer"), v.get("color_space"), v.get("color_range")))

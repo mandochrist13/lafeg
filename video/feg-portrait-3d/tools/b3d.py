@@ -426,6 +426,10 @@ def cycles(spp=16, bounces=(6, 3, 3, 4, 8), clamp_indirect=8.0, blur=0.0, denois
     c.seed = 0
     c.use_animated_seed = True
     r.use_persistent_data = True
+    if os.environ.get("BVH_FIN"):  # arbre de recherche soigné : plus long à construire, plus rapide à parcourir (image identique)
+        c.debug_use_spatial_splits = True
+    if os.environ.get("SANS_ARBRE_LUMIERES"):  # scènes à une ou deux sources : tirage direct
+        c.use_light_tree = False
     r.threads_mode, r.threads = "FIXED", 4
     r.use_motion_blur = blur > 0
     r.motion_blur_shutter = blur or 0.5
@@ -521,6 +525,10 @@ def run(name, last, animate, animated, blur=0.0, before=None, **kw):
     cycles(spp=A.spp, blur=blur, **kw)
     w, h = (int(x) for x in A.res.split("x"))
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100
+    if os.environ.get("BORD"):  # essai rapide : ne calcule qu'une fenêtre x0,y0,x1,y1 (de 0 à 1, y vers le bas), le reste de l'image est vide
+        x0, y0, x1, y1 = (float(v) for v in os.environ["BORD"].split(","))
+        s.render.use_border, s.render.use_crop_to_border = True, False
+        s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, 1 - y1, 1 - y0
     out = A.out or os.path.join(ROOT, "epreuves", name)
     os.makedirs(out, exist_ok=True)
     if A.save:

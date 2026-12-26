@@ -20,7 +20,7 @@
 Compte des feuilles : 6 x 43 = 258, plus la page de titre (deux `assert`, dans `n9c_commun.py` et `n9c.py`).
 
 ## Rendu final (64 images calculées sur 77)
-Depuis `/tmp/claude-0/s/484716051818/scratchpad/b3d`, dans l'ordre :
+Depuis `.`, dans l'ordre :
 1. La page, presque immobile, une image sur deux (14 images) : `./rendu.sh n9c 1-27 2 1600x670 12 4500`
 2. Le mouvement, toutes les images (50 images, dont 15 reprises de l'ancien rendu) : `./rendu.sh n9c 28-77 1 1600x670 12 4500`
 3. Finition des 77 images : `venv/bin/python tools/suite.py n9c 1-77 final/n9c fini/n9c --mode fixe --jobs 2`
@@ -77,7 +77,7 @@ Côte d'en face : tirée d'une image calculée du plan n10b (ses éléments sont
 - Côte : vue de 300 m au lieu de 430 (`n9c_cote.py`, variables LARGE, HAUT, LIGNE), sur la nouvelle image 4 de n10b ; forêt et plage plus hautes dans la porte, pour que l'échelle saute moins à la coupe ; plus aucun trou entre la cime et le rivage.
 
 ## Son posé dans le film (25/12, 17 h)
-`son2/mix.py` importe `n9c_commun.py` et y lit `T_REGARD`, `T_SOUFFLE`, `T_PASSAGE`, `T_ELAN` et la forme de la page (`titre`) ; aucun instant du plan n'y est recopié. Aujourd'hui, en secondes du film : 64,292, 65,042, 65,944 et 65,875.
+`son-complet/mix.py` importe `n9c_commun.py` et y lit `T_REGARD`, `T_SOUFFLE`, `T_PASSAGE`, `T_ELAN` et la forme de la page (`titre`) ; aucun instant du plan n'y est recopié. Aujourd'hui, en secondes du film : 64,292, 65,042, 65,944 et 65,875.
 - Le bruit du coin de page suit sa vitesse calculée : il dure tant que la page est à l'image (63,2 à 64,6 s).
 - Le murmure de l'assemblée de n9a continue très bas et s'éteint à 65,6 s.
 - Un souffle d'air et de mer part à 66,01 s, culmine à 66,373 s, sur la coupe, et disparaît à 66,65 s, dans n10b.

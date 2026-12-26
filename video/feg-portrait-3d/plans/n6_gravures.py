@@ -2,7 +2,7 @@
 Lancement : blender -b --factory-startup --python plans/n6_gravures.py → lib/n6/gravures.json ; lit lib/n6/logos.json (n6_logos.py)."""
 import sys, os, json, math; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_)
 import bpy, numpy as np, n6_commun as C6
-FP = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"; L6 = os.path.join(H_, "..", "lib", "n6"); bpy.ops.wm.read_factory_settings(use_empty=True)
+FP = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"); L6 = os.path.join(H_, "..", "lib", "n6"); bpy.ops.wm.read_factory_settings(use_empty=True)
 def area2(p): return .5*np.sum(p[:, 0]*np.roll(p[:, 1], -1)-np.roll(p[:, 0], -1)*p[:, 1])
 def contours(ch, font, step):
     cu = bpy.data.curves.new("g", "FONT"); cu.body, cu.font, cu.size = ch, font, 1.; o = bpy.data.objects.new("g", cu); bpy.context.scene.collection.objects.link(o); dg = bpy.context.evaluated_depsgraph_get(); c2 = o.evaluated_get(dg).to_curve(dg); out = []

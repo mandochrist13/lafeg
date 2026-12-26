@@ -1,6 +1,6 @@
-"""sons_neufs.py : prépare les quatre sons ajoutés après la revue (son2/telecharge/<nom>/ → audio/<nom>/<nom>_pret.wav, 48 kHz stéréo, -26 LUFS) et écrit
+"""sons_neufs.py : prépare les quatre sons ajoutés après la revue (son-complet/telecharge/<nom>/ → audio/<nom>/<nom>_pret.wav, 48 kHz stéréo, -26 LUFS) et écrit
 audio/index-complet.json : les crédits de tous les sons du film complet qui ne sont pas dans audio/index.json (lu par tools/credits_complet.py).
-À lancer avec venv/bin/python -I son2/sons_neufs.py : les fichiers téléchargés ne sont jamais lus qu'à travers ffmpeg."""
+À lancer avec venv/bin/python -I son-complet/sons_neufs.py : les fichiers téléchargés ne sont jamais lus qu'à travers ffmpeg."""
 import os, sys, json, glob, shutil
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.normpath(H + "/.."); sys.path.insert(0, R + "/son"); from mixlib import *
 import soundfile as sf, pyloudnorm as pyln
@@ -26,7 +26,7 @@ for k in "bouteilles-gaz camion-cahots-ferraille camion-moteur-proche enfants gr
     q = {a.strip(): b.strip() for a, b in lire(R + "/audio/%s/provenance.txt" % k).items()}; I[k] = dict(title=q["title"], author=q["author"], lic=L_(q.get("licence_url") or q["license"]), url=q["page_url"], file_url=q.get("file_url", ""), file=q["file"])
 for k, p in F.items():
     q = {a.strip(): b.strip() for a, b in lire(os.path.dirname(p) + "/provenance.txt").items()}; d = "%s/audio/%s" % (R, k); os.makedirs(d, exist_ok=True); x = pret(k); sf.write("%s/%s_pret.wav" % (d, k), x, SR, subtype="PCM_24")
-    open(d + "/provenance.txt", "w", encoding="utf8").write(open(os.path.dirname(p) + "/provenance.txt", encoding="utf8").read() + "original: son2/telecharge/%s/\ntraitement %s_pret.wav: %s\n" % (os.path.basename(os.path.dirname(p)), k, QUOI[k]))
+    open(d + "/provenance.txt", "w", encoding="utf8").write(open(os.path.dirname(p) + "/provenance.txt", encoding="utf8").read() + "original: son-complet/telecharge/%s/\ntraitement %s_pret.wav: %s\n" % (os.path.basename(os.path.dirname(p)), k, QUOI[k]))
     au = q["author"] if q["author"] != "None" else "USC Cinema / Sunset Editorial (fonds en ligne sur Internet Archive)"; I[k] = dict(title=q["title"], author=au, lic=L_(q["license"]), url=q["page_url"], file_url=q["file_url"], file=q["file"], files=[dict(file=k + "_pret.wav", dur=round(len(x) / SR, 2), traitement=QUOI[k])])
     print("%-14s %5.2f s  rms %5.1f  crête %5.1f" % (k, len(x) / SR, rms(x), peak(x)))
 for k, v in I.items(): v["cat"] = CAT[k.split("-")[0]]; v["lic"] = L_(v["lic"])

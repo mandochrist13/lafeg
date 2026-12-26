@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/484716051818/scratchpad/b3d/plans')
+import sys; sys.path.insert(0,(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..") + '/plans'))
 import n4_commun as K, numpy as np, cv2, math
 W,H=640,268
 def proj(P,cam,pit,yaw,lens):
@@ -37,4 +37,4 @@ for f in fr:
         if L_ is K.CLE and f==1: print('cle',s/[W,H])
     cv2.putText(im,'%d  %.2fs  z%.2f tang%.1f axe %.2f MAP %.2f'%(f,K.seconde(f),cam[2],p,ya-cam[1],K.point(f)),(6,H-8),0,.42,(200,255,200),1,cv2.LINE_AA); rows.append(im)
 while len(rows)%3: rows.append(np.zeros_like(rows[0]))
-cv2.imwrite('/tmp/claude-0/s/484716051818/scratchpad/b3d/out/n4_vues/filaire.jpg',np.vstack([np.hstack(rows[i:i+3]) for i in range(0,len(rows),3)]))
+cv2.imwrite((os.path.join(os.path.dirname(os.path.abspath(__file__)), "..") + '/out/n4_vues/filaire.jpg'),np.vstack([np.hstack(rows[i:i+3]) for i in range(0,len(rows),3)]))

@@ -116,7 +116,7 @@ _lg = {}
 def logo(shape, cam, f, dist):
     """le logo officiel (sans sa ligne de texte), en lettres lumineuses au mur du fond : posé en perspective, un peu flou mais lisible, et sa lueur sur les lames de bois"""
     H, W = shape; q = W / 1600
-    if not _lg: a = cv2.imread("/home/user/lafeg/video/feg-portrait-kit/assets/img/feg-logo-white.png", -1)[:752, :, 3].astype(np.float32) / 255; _lg["a"] = cv2.copyMakeBorder(a, 24, 24, 24, 24, cv2.BORDER_CONSTANT)
+    if not _lg: a = cv2.imread((os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit/assets/img/feg-logo-white.png"), -1)[:752, :, 3].astype(np.float32) / 255; _lg["a"] = cv2.copyMakeBorder(a, 24, 24, 24, 24, cv2.BORDER_CONSTANT)
     a = _lg["a"]; h, w = a.shape; e = C.LOGO_H / 752; an = C.LOGO_A; c, s = math.cos(an), math.sin(an); R0 = C.RF - .10; coin = [(-w / 2 * e, h / 2 * e), (w / 2 * e, h / 2 * e), (w / 2 * e, -h / 2 * e), (-w / 2 * e, -h / 2 * e)]; P = np.array([(R0 * s + u * c, C.YC + R0 * c - u * s, C.LOGO_Z + v) for u, v in coin], np.float32)
     x, y, z = RP.project(P, cam, H, W); ss = 3; M = cv2.getPerspectiveTransform(np.array([(0, 0), (w, 0), (w, h), (0, h)], np.float32), np.stack([x * ss, y * ss], 1).astype(np.float32)); m = cv2.warpPerspective(a, M, (W * ss, H * ss), flags=cv2.INTER_AREA); m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA)
     n = cv2.filter2D(m, -1, disque(max(1.2, E_("FLOU_LOGO", 6.0) * q)), borderType=cv2.BORDER_REPLICATE); L = sum(k * cv2.GaussianBlur(m, (0, 0), r * q) for r, k in ((9, .16), (28, .15), (80, .11)))

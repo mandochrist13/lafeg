@@ -1,5 +1,5 @@
-"""legendes.py [plan …] [--de dossier] [--vers dossier] [--images a-b] : les trois légendes datées du film (points 4 de son2/CORRECTIONS.md), suite du compteur de la montre de n2.
-Sans rien : n5, n6 et n10b, de fini/<plan> vers fini/<plan>_leg (seulement les images concernées), puis son2/legendes.json (instants en secondes du film, pour le bruitage).
+"""legendes.py [plan …] [--de dossier] [--vers dossier] [--images a-b] : les trois légendes datées du film (points 4 de son-complet/CORRECTIONS.md), suite du compteur de la montre de n2.
+Sans rien : n5, n6 et n10b, de fini/<plan> vers fini/<plan>_leg (seulement les images concernées), puis son-complet/legendes.json (instants en secondes du film, pour le bruitage).
 --de et --vers : essais, pour un seul plan ; les images absentes sont sautées. --json : seulement les instants.
 applique(plan, image, img) : img = image 1920x1080 lue par cv2 ; rend l'image légendée (ou img elle-même si le plan n'a pas de légende à cette image)."""
 import argparse, json, math, os, sys
@@ -10,7 +10,7 @@ B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B + "/plans")
 from n2_commun import tambours, lisse, _pchip                      # les mêmes tambours et la même retenue mécanique que dans la montre
 
 DEB, _n = {}, 0
-for _p, _k in json.load(open(B + "/son2/montage.json"))["plans"]: DEB[_p] = (_n / 24, _k); _n += _k
+for _p, _k in json.load(open(B + "/son-complet/montage.json"))["plans"]: DEB[_p] = (_n / 24, _k); _n += _k
 
 # ---------------------------------------------------------------- mise en page (pixels de l'image 1920x1080)
 X0, BAS = 96, 942 - 60                                             # marge de gauche ; bas du texte
@@ -28,10 +28,10 @@ LEG = {
               lignes=[("Lambaréné", 33.10, 33.30), ("une série de chantiers", 33.14, 33.34)], depart=(36.50, 36.70), base=2),      # « fêtes de l'indépendance » et « marchés publics », mots de la biographie, retirés le 26/12 : côte à côte, ils rappellent une affaire connue au Gabon (éditions 2002 à 2008)
     "B": dict(plans=["n6"], chiffres=(None, None, 38.70, 38.93), bas=16, marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.70, 38.93), base=0),      # partis avant que la tablette ne monte derrière eux
     "C": dict(plans=["n10b"], chiffres=(66.84, 66.96, 69.75, 70.00), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
-              lignes=[("La Holding ACK signe le rachat de Colas Gabon", 67.10, 67.36)], depart=(69.75, 70.00), voile=(69.75, 70.45), base=1, bas=10)}
+              lignes=[("La Holding ACK signe le rachat de Colas Gabon", 67.10, 67.36)], depart=(69.75, 70.00), monte=(66.84, 67.55), voile=(69.75, 70.45), base=1, bas=10)}
 # « glisse » (A) : pendant que ses lignes s'effacent, « 2009 » descend à la place qu'il a dans le plan suivant ; il traverse la coupe sans s'éteindre et repart de là vers 2012.
 # « bas » : pixels de moins dans la marge du bas (B : pour dégager la tablette d'inox ; C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
-# « voile » (C) : le coin assombri derrière le texte s'en va plus lentement que lui ; parti en cinq images avec les mots, il éclaircissait la plage d'un coup, dans une image presque fixe.
+# « voile » (C) : le coin assombri derrière le texte s'en va plus lentement que lui ; parti en cinq images avec les mots, il éclaircissait la plage d'un coup, dans une image presque fixe. « monte » : pour la même raison, il arrive plus lentement que les chiffres, déjà à sa largeur finale.
 _loi = {k: _pchip(v["marche"]) for k, v in LEG.items()}
 
 def annee(k, t):
@@ -113,8 +113,8 @@ def applique(plan, image, img):
         if a <= 0: continue
         g, b, _ = ligne(x, i); y = yb + i * INTER - b - y0; w = min(g.shape[1], x1 - X0 + 8); z = C[y:y + g.shape[0], X0 - 8:X0 - 8 + w]; z[:] = np.maximum(z[:g.shape[0]], (g[:, :w] * a * (.97, .90)[i])[:z.shape[0]])
         large = max(large, X0 + 4 * PASX + (X0 + g.shape[1] - 32 - X0 - 4 * PASX) * a); force = max(force, a)
-    vo = LEG[k].get("voile")
-    if vo and t >= LEG[k]["depart"][0]: force = 1 - lisse(t, *vo); large = max([X0 + 4 * PASX] + [X0 + ligne(x, i)[0].shape[1] - 32 for i, (x, _) in enumerate(L)])
+    vo, mo = LEG[k].get("voile"), LEG[k].get("monte"); part = vo and t >= LEG[k]["depart"][0]
+    if part or (mo and t < mo[1]): force = 1 - lisse(t, *vo) if part else lisse(t, *mo); large = max([X0 + 4 * PASX] + [X0 + ligne(x, i)[0].shape[1] - 32 for i, (x, _) in enumerate(L)])
     z = img[y0:942, :x1]; I = _lin[z]                              # lumière, bleu vert rouge
     pet = lambda a, s: cv2.GaussianBlur(cv2.resize(a, (x1 // 4, (942 - y0 + 3) // 4), interpolation=cv2.INTER_AREA), (0, 0), s / 4, borderType=cv2.BORDER_REPLICATE); gr = lambda a: cv2.resize(a, (x1, 942 - y0), interpolation=cv2.INTER_CUBIC)
     lum = I @ np.array([.0722, .7152, .2126], np.float32); fond = np.maximum(pet(lum, 34), .8 * pet(lum, 7)); yy, xx = np.mgrid[0:fond.shape[0], 0:fond.shape[1]].astype(np.float32) * 4
@@ -136,7 +136,7 @@ def instants():
         J[k] = dict(plan=v["plans"][0], de=int(M[0][1]), a=int(M[-1][1]), chiffres_arrivent=a, roulement=M[0][0], crans=crans(k), declic=M[-1][0], lignes=[dict(texte=x, debut=u, pose=w) for x, u, w in v["lignes"]],
                     disparition=v["depart"][0], parti=v["depart"][1])
     J["_"] = "Écrit par legendes.py. Secondes du film. crans : passage de chaque année (au-delà d'un cran par image, un roulement continu suffit) ; declic : le plus net, léger dépassement éteint 0,15 s après."
-    json.dump(J, open(B + "/son2/legendes.json", "w"), ensure_ascii=False, indent=1); return J
+    json.dump(J, open(B + "/son-complet/legendes.json", "w"), ensure_ascii=False, indent=1); return J
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("plans", nargs="*"); ap.add_argument("--de"); ap.add_argument("--vers"); ap.add_argument("--images"); ap.add_argument("--json", action="store_true"); a = ap.parse_args()

@@ -1,12 +1,13 @@
-"""mix.py [--sortie mix.wav] [--pistes dossier] : bande son du film complet (79,5 s : 78,5 s de plans, puis 1 s de fondu et de noir). Voix (voix.wav) + musique montée (musique.flac) + sons réels calés sur l'image.
-Les instants viennent de montage.json et des plans eux-mêmes (plans/*_commun.py). Temps en secondes du film ; niveaux en dB."""
+"""mix.py [--sortie mix.wav] [--pistes dossier] : bande son du film complet (79,5 s : 78,5 s de plans, puis 1 s de fondu et de noir). Voix (voix.wav ou voix.flac) + musique montée (musique.flac) + sons réels calés sur l'image.
+Les instants viennent de montage.json et des plans eux-mêmes (plans/*_commun.py). Temps en secondes du film ; niveaux en dB.
+VOIX=dossier : une autre voix et ses instants (variante.py s'en sert) ; SONS=dossier : la bibliothèque de sons."""
 import sys, os, argparse, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H + "/../son", H + "/../plans"]
 from mixlib import *
 from scipy import signal
 import soundfile as sf, pyloudnorm as pyln, time; T0_ = time.time()
 ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=H + "/mix.wav"); ap.add_argument("--pistes", default=""); ap.add_argument("--lufs", type=float, default=-16.0); ap.add_argument("--sans-musique", action="store_true"); ap.add_argument("--mesures", default="", help="dossier : chaque effet étiqueté (M.etq) est aussi écrit seul, au niveau du mixage"); A = ap.parse_args()
-AU = os.environ.get("SONS", os.path.join(H, "..", "audio")); MANQUE = []; UTIL = set()
+AU = os.environ.get("SONS", os.path.join(H, "..", "audio")); VX = os.environ.get("VOIX", H); MANQUE = []; UTIL = set()
 F = json.load(open(os.environ.get("MONTAGE", H + "/montage.json")))["plans"]; D, n_ = {}, 0
 for k_, c_ in F: D[k_] = n_ / 24; n_ += c_
 FIN = n_ / 24; QUEUE = 24 / 24; DUR = FIN + QUEUE; FINP = {k_: D[k_] + c_ / 24 for k_, c_ in F}
@@ -59,7 +60,7 @@ def commun(nom, **defaut):
     try: m = __import__(nom + "_commun")
     except Exception as e: m = None; print("ATTENTION : %s_commun illisible (%s), valeurs de la fiche" % (nom, e))
     return {k: getattr(m, k, v) if m else v for k, v in defaut.items()}
-PH = json.load(open(H + "/phrases.json")); phrase = lambda debut: next(q for q in PH if q["texte"].startswith(debut))      # instants réels de la voix
+PH = json.load(open(VX + "/phrases.json")); phrase = lambda debut: next(q for q in PH if q["texte"].startswith(debut))      # instants réels de la voix
 def balaye(x, pts, bas, haut):
     """coupe-haut mobile : le son s'ouvre de `bas` à `haut` Hz ; pts = [(seconde, ouverture 0..1)]"""
     k = np.interp(np.arange(len(x)) / SR, [p[0] for p in pts], [p[1] for p in pts])[:, None]; a, b = filt(x, None, bas), filt(x, None, haut); return a * (1 - k) + b * k
@@ -272,7 +273,7 @@ pose(M, "fx", room(filt(pitch(son("metal-plaque-lourde_pret_4"), .52), 32, 1100)
 pose(M, "fx", filt(pitch(son("souffle-grave-1"), .7), 32, 900), plein + .1, -12, .79 / .7)
 for k, f in enumerate(np.linspace(K5.LOGO_ON[0], K5.LOGO_ON[1], 5)): pose(M, "fx", room(pan(filt(fade(pitch(L4, 1.6 - .05 * k), .001, .4), 260, 5200), -.2 + .1 * k), 1.6, .30, 3000), T("p5", f + 2), -29 + k, .06 / 1.6)
 # ---------------------------------------------------------------- voix, musique, master
-v, sr = sf.read(H + "/voix.wav"); v = np.stack([v, v], 1)[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
+v, sr = sf.read(next(p for p in (VX + "/voix.wav", VX + "/voix.flac") if os.path.exists(p))); v = np.stack([v, v], 1)[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
 v = suit(v, [(0, 0), (P4 + 3.22, 0), (P4 + 3.30, 3), (P4 + 3.68, 3), (P4 + 3.78, 0), (DUR, 0)])          # « se dessine » : la voix baisse, la musique non
 v = filt(v, 75); w = room(v, 1.1, .06, 3800)[:M.n]; mt = pyln.Meter(SR); w *= db(-17.0 - mt.integrated_loudness(w))
 amb, fx = duck(M.bus["amb"], w, 5.0), duck(M.bus["fx"], w, 5.0); GA, GF = gains_voix(amb, amb + fx, w, 10.0, .08, .05), gains_voix(fx, amb + fx, w, 8.0, 0, .07)      # les bruitages gardent leur attaque, seule leur queue s'efface
@@ -303,7 +304,7 @@ if A.pistes:
 for k_, c_ in F + [["fin", 24]]:
     if k_ == "fin": D[k_], FINP[k_] = FIN, DUR
     s = slice(int(D[k_] * SR), int(FINP[k_] * SR)); print("%-4s" % k_, "  ".join("%s %6.1f" % (q, rms(x[s]) + g) for q, x in (("voix", w), ("amb", amb), ("bruit", fx), ("mus", mu), ("total", mix))))
-json.dump(sorted(UTIL), open(H + "/sons_utilises.json", "w"), ensure_ascii=False, indent=1)
+json.dump(sorted(UTIL), open(VX + "/sons_utilises.json", "w"), ensure_ascii=False, indent=1)
 if A.mesures:
     os.makedirs(A.mesures, exist_ok=True)
     for e_ in sorted({k.split("|")[0] for k in M.bus if "|" in k}): sf.write("%s/%s.wav" % (A.mesures, e_), sum(degage(duck(x, w, 5.0), GF if k.endswith("|fx") else GA) for k, x in M.bus.items() if k.startswith(e_ + "|")) * db(g), SR, subtype="PCM_24")

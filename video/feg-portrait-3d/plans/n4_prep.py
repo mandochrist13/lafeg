@@ -5,7 +5,7 @@
 import os, sys, math
 import numpy as np, cv2
 H_ = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(H_, "..", "lib", "n4"); os.makedirs(D, exist_ok=True)
-LOGO = "/home/user/lafeg/video/feg-portrait-kit/assets/img/logos/mika-services-blanc.png"
+LOGO = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..") + "/video/feg-portrait-kit/assets/img/logos/mika-services-blanc.png")
 rng = np.random.default_rng(4)
 def bruit(h, w, b=1.6, seed=0, ax=1., ay=1., lo=1., hi=1e9):
     """bruit périodique en 1/f^b, moyenne 0, écart type 1 ; ay < 1 : étiré dans le sens vertical de l'image (rapport 1/ay)"""
