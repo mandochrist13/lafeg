@@ -17,8 +17,9 @@ for d in sorted(glob.glob(B + "/lib/*/*/SOURCE.txt")):
     for m, A in qui.items():
         if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(i), open(P + m + ".py").read()): T.setdefault((t, i), set()).update(A)
 N = {"hdri": "Ciel", "texture": "Matière", "model": "Objet", "ambientcg": "Matière"}
+lien = lambda t, i: "https://ambientcg.com/a/" + i if t == "ambientcg" else "https://polyhaven.com/a/" + i
 print("| Plans | Type | Élément | Auteur | Licence |\n|---|---|---|---|---|")
 for (t, i), A in sorted(T.items(), key=lambda e: (e[0][0], sorted(e[1]))):
     s = open("%s/lib/%s/%s/SOURCE.txt" % (B, t, i)).read(); g = lambda k: (re.search(r"(?im)^\s*%s[^:]*:\s*(.+)$" % k, s) or [0, "?"])[1].strip()
-    print("| %s | %s | %s | %s | %s |" % (", ".join(sorted(A)), N.get(t, t), i, g("aut"), g("lic")))
-print("\nmodules lus :", len(qui))
+    print("| %s | %s | %s | %s | %s |" % (", ".join(sorted(A)), N.get(t, t), "[%s](%s)" % (i.replace("_", " ").capitalize() if t != "ambientcg" else i, lien(t, i)), g("aut"), g("lic")))
+import sys; print("modules lus :", len(qui), file=sys.stderr)

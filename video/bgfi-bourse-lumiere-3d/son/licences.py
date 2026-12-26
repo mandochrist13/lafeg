@@ -35,7 +35,7 @@ for k, L in sorted(ins.items()): o.append("| %s | %s | %d | %s s et %s s |" % (k
 o += ["", "## Bruitages et fonds", "", "| Où dans le film | Titre d'origine | Auteur ou archive | Licence | Page | Préparation |", "|---|---|---|---|---|---|"]
 for s, L in sorted(qd.items(), key=lambda x: min(x[1])[0]): t, a, l, p = fiche(s); o.append("| %s | %s | %s | %s | %s | %s |" % tuple(q.replace("|", "/") for q in (moments(L), t, a, l, p, " / ".join(fait[s]))))
 o += ["", "Aucune mention n'est exigée pour ces sons ; citer les auteurs reste un geste apprécié.", "", "## Ce qui est construit, et non enregistré", "",
- "- **Le tableau à volets** (66,91 ; 73,01 ; 76,61 s) : aucun enregistrement libre d'un vrai tableau de gare n'a été trouvé. La cascade est montée volet par volet, aux instants mêmes où les volets tombent à l'image, avec de vrais claquements de languette de cuir (roue de loterie).",
+ "- **Le tableau à volets** (66,91 ; 73,01 ; 75,96 s) : aucun enregistrement libre d'un vrai tableau de gare n'a été trouvé. La cascade est montée volet par volet, aux instants mêmes où les volets tombent à l'image, avec de vrais claquements de languette de cuir (roue de loterie).",
  "- **Les échos de salle et de port** : réverbération calculée (bruit décroissant filtré), ajoutée à presque tous les bruitages.",
  "- **Hauteurs changées** : la cloche du transmetteur (un vrai appareil de navire) est accordée sur la musique, son second coup est une quarte plus bas ; la corne est accordée et éloignée ; la porte vitrée est rendue petite ; le pont roulant suit la vitesse de la charge à l'image ; le navire est la salle des machines d'un bateau, une octave plus bas.",
  "- **Aucun son n'est fabriqué par synthétiseur.**", ""]

@@ -9,12 +9,12 @@ def pas(x, a, b): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); retur
 FOC, OUV, MISE = 50.0, 2.0, 1.49                                                     # objectif, diaphragme, mise au point (m) entre la plaque et le fanal
 YB = 1.545                                                                            # face de la cloison
 XP, ZP, LP, HP = .0866, -.1067, .440, .115                                             # plaque : centre et taille
-XN, ZN, LN, HN = .0866, -.1850, .250, .027                                             # petite plaque du numéro
+XN, ZN, LN, HN = .0866, -.1905, .250, .038                                             # petite plaque : le nom, BGFIBourse
 CROCHET = np.array((-.312, 1.400, .330)); Z_ANSE = .1646                               # d'où pend la chaînette (hors champ), haut de l'anse du fanal au repos
 # ---------------------------------------------------------------- horaires
-T_VERT, T_OUVRE, T_FIN = 38.30, 38.20, 39.50; T_LEVE = 38.84                          # les feux passent au vert ; le cordon s'ouvre ; on lève les yeux vers le vert en perdant la mise au point
+T_VERT, T_OUVRE, T_FIN = 38.30, 38.30, 39.50; T_LEVE = 38.96                          # les feux passent au vert et le cordon s'ouvre au même instant (jamais avant : c'est l'agrément qui ouvre la passe) ; puis on lève les yeux vers le vert en perdant la mise au point
 def vert(t): return float(pas(t, T_VERT - .02, T_VERT + .10))                          # 0 rouge, 1 vert : les trois ensemble, le temps d'une lampe qui chauffe
-def ouverture(t): u = np.clip((t - T_OUVRE) / 2.2, 0, 1); return float(1 - (1 - u) ** 2.6) * .92
+def ouverture(t): u = np.clip((t - T_OUVRE) / .90, 0, 1); return float(1 - (1 - u) ** 2.6) * .92        # vite, puis il se range en douceur : la passe est libre aux trois quarts à 38,7, grande ouverte quand on lève les yeux
 # ---------------------------------------------------------------- le bateau
 def houle(t):
     """roulis, tangage, lacet (radians), pilonnement (m)"""
@@ -27,7 +27,7 @@ C_A08 = (.470, .673)                                                            
 FX = FOC / 36
 def vise(t):
     """(lacet, tangage) de la caméra par rapport au bateau : fixe, puis elle se lève vers les feux verts"""
-    k = float(pas(t, T_LEVE, T_LEVE + .78)); k = k ** 1.15; return LACET * k, LEVE * k
+    k = float(pas(t, T_LEVE, T_LEVE + .60)); k = k ** 1.15; return LACET * k, LEVE * k
 def rot(la, ta, ro):
     f = np.array((math.sin(la) * math.cos(ta), math.cos(la) * math.cos(ta), math.sin(ta))); r = np.array((math.cos(la), -math.sin(la), 0.0)); u = np.cross(r, f); r, u = r * math.cos(ro) + u * math.sin(ro), u * math.cos(ro) - r * math.sin(ro); return np.stack([r, f, u], 1)                              # colonnes : droite, avant, haut
 def pose_bord(t): la, ta = vise(t); g = .020 * float(pas(t, 36.6, 39.3)); m = np.array((.0010 * math.sin(2.1 * t), g, .0008 * math.sin(2.7 * t + 1))); return rot(la, ta, 0.0), m     # la caméra avance de deux centimètres

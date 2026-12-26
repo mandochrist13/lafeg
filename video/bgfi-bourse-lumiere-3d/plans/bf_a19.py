@@ -26,8 +26,9 @@ ETO = (1828.0, 154.0)                                                  # centre 
 BLEU, ARDOISE, GRIS = (0, 84, 146), (58, 72, 84), (74, 86, 96)
 DEVISE = ("Votre partenaire pour l’avenir", C.TENOR, 67, BLEU, 597, 86.40)            # texte, police, corps, couleur, ligne de base, instant
 LIGNE = ("La société de bourse du groupe BGFIBank", C.LATO, 41, ARDOISE, 673, 87.00)
-MENTIONS = [("BGFIBourse, société de bourse agréée par la COSUMAF sous le n° MFAC-SB-002/2006", 866), ("Un investissement financier comporte des risques : la valeur des titres peut monter comme baisser.", 917), ("Communication à caractère promotionnel", 968)]
-T_MENTIONS, CORPS_M = 88.60, 34
+# La phrase sur le risque : règle de la COSUMAF (instruction 02-23, article 2) : une taille au moins égale à celle du texte courant, et mise en évidence. Elle est donc plus grande que les autres lignes.
+MENTIONS = [("Un investissement financier comporte des risques :", 782, 54, ARDOISE), ("la valeur des titres peut monter comme baisser.", 847, 54, ARDOISE), ("BGFIBourse, société de bourse agréée par la COSUMAF sous le n° MFAC-SB-002/2006", 934, 39, GRIS), ("Communication à caractère promotionnel", 986, 39, GRIS)]      # texte, ligne de base, corps, couleur
+T_MENTIONS = 87.40
 def decal(mentions): return 0 if mentions else 70                      # sans les trois lignes, le bloc redescend au centre de la page
 def texte(txt, police, corps, coul, base, cx=W / 2, S=4):
     """couche (alpha) d'une ligne centrée, dessinée quatre fois plus grande puis réduite : pas de crénelage, approches justes"""
@@ -48,7 +49,7 @@ def lignes(im, t, mentions=True):
     dy = decal(mentions)
     for l in (DEVISE, LIGNE): k = doux(t, l[5], l[5] + .55); ecrire(im, l, k, 9 * (1 - k), dy)
     if mentions:
-        for i, (txt, base) in enumerate(MENTIONS): k = doux(t, T_MENTIONS + .10 * i, T_MENTIONS + .10 * i + .60); ecrire(im, (txt, C.LATO, CORPS_M, GRIS, base), k)
+        for i, (txt, base, corps, coul) in enumerate(MENTIONS): i = max(0, i - 1); k = doux(t, T_MENTIONS + .22 * i, T_MENTIONS + .22 * i + .60); ecrire(im, (txt, C.LATO, corps, coul, base), k)
     return im
 def page(t, mentions=True):
     """la dernière page, à l'instant t du film (secondes) : fond exact du fichier, logo officiel, lignes"""
@@ -111,7 +112,7 @@ def ecrire_png(p, im, bruit_=0.0): cv2.imwrite(p, (np.clip(im, 0, 1) * 255 + .5)
 if __name__ == "__main__":
     A = [a for a in sys.argv[1:] if not a.startswith("--")]; mentions = "--sans-mentions" not in sys.argv and not os.environ.get("SANS_MENTIONS"); r = A[0] if A else "1-192"; F = [int(x) for x in r.split(",")] if "-" not in r else list(range(int(r.split("-")[0]), int(r.split("-")[1]) + 1)); out = A[1] if len(A) > 1 else C.RACINE + "/epreuves/bf_a19" + ("" if mentions else "_sans"); os.makedirs(out, exist_ok=True); prec, cle = None, None
     for f in F:
-        t = C.temps("a19", f); stable = t > T_MENTIONS + 1.0
+        t = C.temps("a19", f); stable = t > T_MENTIONS + 1.6
         if stable and prec is not None: im = prec
         else: im = image(f, mentions)
         if stable: prec = im

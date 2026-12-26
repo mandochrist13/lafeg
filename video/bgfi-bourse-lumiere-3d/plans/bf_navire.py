@@ -23,7 +23,7 @@ NOM_X, NOM_Z = (-4.5, 70.0), 2.75                                               
 Z_BANDE = (8.75, 9.35)                                                           # bande sauge
 HUB_X = -36.0 + 1.50 * np.arange(12); HUB_Z = np.array((4.10, 2.50)); HUB_R = .43  # deux rangs de douze hublots, rayon du verre
 HUBLOTS = np.array([(x, -BAU / 2, z) for z in HUB_Z for x in HUB_X])               # rang du haut puis rang du bas, de l'arrière vers l'avant (de gauche à droite à l'image)
-PAYS, PAYS_X, PAYS_Z, CAP_PAYS = "24 pays", -27.75, 5.70, 1.28                    # « 24 pays » : centre, pied des lettres, hauteur du 2
+PAYS, PAYS_X, PAYS_Z, CAP_PAYS = "Souscripteurs de 24 pays", -27.75, 5.78, 0.906      # en une ligne, un peu moins large que les rangs de hublots : centre, pied des lettres, hauteur du 2
 N_LAMPES, AVANCEE = 20, 1.85                                                     # petites lampes au-dessus du nom, au bout de cols de cygne
 def lampes_nom():
     x = np.linspace(NOM_X[0] + 1.2, NOM_X[1] - 1.2, N_LAMPES); z = np.full(N_LAMPES, 9.75); return np.stack([x, -demi(x, 9.0) - AVANCEE, z], -1)
@@ -38,7 +38,7 @@ T_ = K.LIB + "/bf/"
 def textures(force=False):
     """masques peints (PIL) : le nom et « 24 pays », lib/bf/navire_nom.png et navire_pays.png. Rend {nom: (chemin, x0, x1, z0, z1)} en mètres sur le flanc"""
     O = {}
-    for cle, txt, pol, cap, ref, x0, x1, z, px in (("nom", NOM, K.LATO_G, CAP_NOM, "H", NOM_X[0] - 1.5, NOM_X[1] + 1.5, NOM_Z, 100), ("pays", PAYS, K.TENOR, CAP_PAYS, "2", PAYS_X - 4.2, PAYS_X + 4.2, PAYS_Z, 420)):
+    for cle, txt, pol, cap, ref, x0, x1, z, px in (("nom", NOM, K.LATO_G, CAP_NOM, "H", NOM_X[0] - 1.5, NOM_X[1] + 1.5, NOM_Z, 100), ("pays", PAYS, K.TENOR, CAP_PAYS, "2", PAYS_X - 8.4, PAYS_X + 8.4, PAYS_Z, 420)):
         z0, z1 = z - cap * .55, z + cap * 1.45; p = T_ + "navire_%s.png" % cle; O[cle] = (p, x0, x1, z0, z1)
         if os.path.exists(p) and not force: continue
         from PIL import Image, ImageDraw, ImageFont                                  # absent de Blender : lancer une fois « venv/bin/python plans/bf_navire.py » après avoir changé un texte
@@ -138,14 +138,18 @@ if bpy:
                 if (i, j) not in trous: S.append((x - LC / 2 - .14, x + LC / 2 + .14, RANGS[j] - PAS_Y / 2 + .02, RANGS[j] + PAS_Y / 2 - .02, Z_CONT - .34, Z_CONT - .02))
         add(_boites("hiloires", S, sauge, .03 if fin else 0))
         # conteneurs : un seul maillage, posé des centaines de fois, chacun légèrement décalé
-        c = conteneur(fin); bpy.context.scene.collection.objects.unlink(c); col = collection("cont_%d" % id(c), [c]); n = 0; dessus = []
+        c = conteneur(fin); bpy.context.scene.collection.objects.unlink(c); col = collection("cont_%d" % id(c), [c]); n = 0; dessus, vus = [], []
         for i, x in enumerate(TRAVEES):
             for j, y in enumerate(RANGS):
                 if (i, j) in trous: continue
                 for k in range(int(P_[i, j])):
-                    if res == "flanc" and k < P_[i, j] - 1 and 0 < j < 6: continue           # caché de partout
+                    if res == "flanc" and k < P_[i, j] - 1 and 0 < j < 6:                    # caché de partout, sauf dans la travée où il manque une pile : là on les ajoute plus bas
+                        if voisine and i == voisine[0]: vus.append((x, y, k))
+                        continue
                     e = instance(col, (x + rng.normal(0, .015), y + rng.normal(0, .008), Z_CONT + k * (HC + .012)), math.pi * (rng.random() < .3), 1.0, "cont"); e.parent = r; n += 1
                 dessus.append((x, y, Z_CONT + P_[i, j] * (HC + .012)))
+        g2 = np.random.default_rng(graine + 1)                                              # créés après les autres, avec leur nom et leur tirage à eux : aucun autre conteneur ne change de teinte ni de place (la teinte vient du nom : « cont_be » donne des bleus, des gris et des sauges)
+        for x, y, k in vus: e = instance(col, (x + g2.normal(0, .015), y + g2.normal(0, .008), Z_CONT + k * (HC + .012)), math.pi * (g2.random() < .3), 1.0, "cont_be"); e.parent = r; n += 1
         # passerelles d'arrimage entre les travées
         T, B2 = [], []; xs = [TRAVEES[0] + PAS_X / 2] + [(a + b) / 2 for a, b in zip(TRAVEES, TRAVEES[1:])] + [TRAVEES[-1] - PAS_X / 2]
         for x in xs if fin else []:

@@ -62,6 +62,9 @@ def murs():
     O += [boite("allege", -5, 5, C.VITRE_Y - .02, C.VITRE_Y + .14, 0, C.VITRE_Z0, mu, 0), boite("tablette", XG - 1.6, 5, C.VITRE_Y - .30, C.VITRE_Y + .02, C.VITRE_Z0 - .030, C.VITRE_Z0 + .002, bois("okoume_tablette", "okoume_veneer", 1.3, (.60, .47, .38), .5, math.pi / 2), .010), boite("jouee_g", -5, XG, C.VITRE_Y - .02, 6, 0, 3, mu, 0), boite("jouee_d", XD, 5, C.VITRE_Y - .02, 6, 0, 3, mu, 0), boite("bandeau", -5, 5, yv - .10, yv + .3, z1 - .002, z1 + .12, pl, .004)]; return O
 def salle(gens=True):
     R = {}; murs(); baie(); pupitre(); _, R["rampe"] = tableau()
-    if gens: from bl_gens import personne; R["veilleur"] = personne("homme_chemise", (C.VEILLEUR[0], C.VEILLEUR[1], Z), math.radians(9), lampe=None, teinte=(.42, .55, .74))
+    if gens:
+        from bl_gens import personne, donnees; q = C.LIB + "/col_veilleur.npz"
+        if os.path.exists(q): donnees("homme_chemise")["col/v"] = np.load(q)["v"]              # col redressé, dans cette scène seulement (fait par plans/bf_veille_col.py) : celui d'origine faisait une corne sur l'épaule
+        R["veilleur"] = personne("homme_chemise", (C.VEILLEUR[0], C.VEILLEUR[1], Z), math.radians(9), lampe=None, teinte=(.42, .55, .74))
     R["fond"] = area((-2.2, -2.6, Z + 2.2), (1.4, 4.2, Z + 1.0), 2.4, 1.0, (.55, .74, 1.0), "fond_salle", 180, 1.4); R["fond"].visible_glossy = False      # la nuit de la pièce derrière nous : juste assez pour voir les plis de la chemise
     return R

@@ -44,7 +44,7 @@ def _lampes():
     out = []
     for q, c in enumerate([c for c in CONT if c[4]]):
         r = np.random.default_rng(700 + q); nous = c[:2] == F_CONT; P = []; vise = int(r.integers(86, 95)); essais = 0
-        if nous: vise = 122; P = [np.array(v) + FANAL[:2] - (c[2], c[3]) for v in [(-0.187, -0.335), (0.46, -0.387), (0.143, -0.499)]]                # trois au premier plan, placées à la main
+        if nous: vise = 122; P = [np.array(v) + FANAL[:2] - (c[2], c[3]) for v in [(-.180, -.390), (.445, -.430), (.150, -.535)]]                # trois au premier plan, placées à la main
         while len(P) < vise and essais < 90000:
             essais += 1; p = np.array([r.uniform(-DX, DX), r.uniform(-DY, DY)]) * (.985, .96); d = .245
             if nous:
@@ -58,13 +58,14 @@ def _lampes():
     return np.concatenate(out)
 _L = _lampes(); LAMPES = _L[:, :3]; L_CONT = _L[:, 3].astype(int); NL = len(LAMPES)
 _r = np.random.default_rng(99); L_ECH = np.clip(_r.normal(.96, .085, NL), .76, 1.16); L_ROT = np.c_[_r.normal(0, .028, (NL, 2)), _r.random(NL) * math.tau]
-L_FORCE = np.clip(_r.lognormal(-.03, .33, NL), .42, 1.9); _g = np.clip(_r.normal(1.0, .075, NL), .82, 1.16); L_TEINTE = np.c_[np.ones(NL), _g, np.clip(_r.normal(.92, .18, NL), .45, 1.3) * _g ** 2]
+L_FORCE = np.clip(_r.lognormal(-.03, .33, NL), .42, 1.9); _g = np.clip(_r.normal(.965, .050, NL), .84, 1.05); L_TEINTE = np.c_[np.ones(NL), _g, np.clip(_r.normal(.86, .17, NL), .42, 1.12) * _g ** 2]
 H_FEU = .1025; H_ANSE = .338                                                         # du fanal : hauteur de la flamme, hauteur de l'anse
 VOISINES = np.argsort(np.hypot(*(LAMPES[:, :2] - FANAL[:2]).T))[:34]                 # celles qui reçoivent une vraie lampe dans la scène
+EL = math.radians(13.0)                                                               # hauteur du premier soleil (azimut de A18, 101 degrés)
 # ---------------------------------------------------------------- la caméra
 T_MONTE, T_HAUT, T_FIN = 79.45, 80.60, 82.25; H1, H2 = 62.0, 75.0; V1, V2 = 6.8, 11.2; Y1 = -101.60; VN = 11.3; T_NORD = .75
-D0, TH0 = 1.347, math.radians(54.0)                                                  # distance et bascule du début : la flamme est vue à 33 degrés sous l'horizontale (plus raide, le chapeau du fanal la cache)
-F0, F1 = 27.0, 24.0; CX, CZ = .02, .020                                              # focales ; point visé sur le fanal
+D0, TH0 = 1.3407, math.radians(58.0)                                                 # distance et bascule du début : la flamme est vue à 29 degrés sous l'horizontale (plus raide, le chapeau du fanal la cache)
+F0, F1 = 27.0, 24.0; CX, CZ = .02, .0225                                              # focales ; point visé sur le fanal
 _t = np.arange(T0 - .5, T_HAUT + 1e-9, 1 / 4800.0)
 def _pas(x, a, b): u = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return u * u * u * (u * (6 * u - 15) + 10)
 def _profil():

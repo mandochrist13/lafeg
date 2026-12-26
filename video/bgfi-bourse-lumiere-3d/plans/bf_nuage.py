@@ -1,14 +1,30 @@
-"""Le nuage mince qui relie A03 et A04 : traversée en montant. nuee(W, H, x, y, zoom, plein) → (couverture 0..1, lumière 0..1). numpy et cv2."""
+"""Le nuage mince qui relie A03 et A04 : on le traverse en montant.
+nuee(W, H, x, y, zoom, plein, …) → (couverture 0..1, lumière 0..1). numpy et cv2.
+Trois épaisseurs de brume à des distances différentes (la plus proche va plus vite, elle est plus floue), éclairées d'en haut : chaque épaisseur s'assombrit sous elle-même.
+Aucun motif en miroir : le hasard est tiré sur un tore (les bords se raccordent)."""
 import numpy as np, cv2
-f4 = np.float32; _m = {}
-def _bruit():
+f4 = np.float32; _m = {}; N = 1536
+def _tore(graine, pente=1.75, bas=2.2, haut=170.):
+    """bruit naturel qui se répète sans couture : spectre en 1/f^pente, entre « bas » et « haut » cycles par côté"""
+    r = np.random.default_rng(graine); k = np.hypot(np.fft.fftfreq(N)[:, None] * N, np.fft.rfftfreq(N)[None] * N); a = np.where(k > 0, np.maximum(k, 1e-6) ** -pente, 0) * (1 - np.exp(-(k / bas) ** 4)) * np.exp(-(k / haut) ** 2); z = np.fft.irfft2(a * (r.normal(size=k.shape) + 1j * r.normal(size=k.shape)), s=(N, N)).astype(f4); return (z - z.mean()) / z.std()
+def _lit(a, X, Y): return cv2.remap(a, np.mod(X, N).astype(f4), np.mod(Y, N).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+def _champs():
     if "b" not in _m:
-        r = np.random.default_rng(21); h, w = 900, 2100; b = np.zeros((h, w), f4); t = np.zeros((h, w), f4)
-        def oct_(s): k = cv2.GaussianBlur(cv2.resize(r.normal(size=(int(h / s * 2) + 8, int(w / s * 2) + 8)).astype(f4), (w, h), interpolation=cv2.INTER_CUBIC), (0, 0), max(s / 5, .7)); return (k - k.mean()) / k.std()
-        for s, a in ((260, 1.0), (130, .62), (64, .40)): b += a * oct_(s)
-        for s, a in ((90, .60), (42, .46), (20, .32), (10, .20), (5, .10)): t += a * (.8 - np.abs(oct_(s)))                                     # bourgeonnements : crêtes rondes, creux fins
-        b = b / b.std() + t / t.std() * .75; b = (b - b.mean()) / b.std(); l = cv2.GaussianBlur(b, (0, 0), 2.2); gx, gy = cv2.Sobel(l, cv2.CV_32F, 1, 0, ksize=5) / 128, cv2.Sobel(l, cv2.CV_32F, 0, 1, ksize=5) / 128; g = .80 * gy + .60 * gx; g = g / g.std(); _m["b"] = b; c = cv2.GaussianBlur(b, (0, 0), 20); g2 = .85 * cv2.Sobel(c, cv2.CV_32F, 0, 1, ksize=5) + .5 * cv2.Sobel(c, cv2.CV_32F, 1, 0, ksize=5); _m["s"] = np.clip(.40 + .13 * g2 / g2.std() + .10 * cv2.GaussianBlur(b, (0, 0), 60) / .5 + .035 * cv2.GaussianBlur(g, (0, 0), 3) / .5, 0, 1).astype(f4); _m["l"] = np.clip(.46 + .20 * g + .13 * cv2.GaussianBlur(b, (0, 0), 14), 0, 1.2).astype(f4)
-    return _m["b"], _m["l"], _m["s"]
-def nuee(W, H, x=0., y=0., zoom=1., plein=0., doux=1.1):
-    """plein : de -3 (ciel libre) à +3 (tout est blanc)"""
-    b, l, so = _bruit(); k = 1500 / W / zoom; X, Y = np.meshgrid((np.arange(W) - W / 2) * k + 1050 + x, (np.arange(H) - H / 2) * k + 450 + y); X, Y = X.astype(f4), Y.astype(f4); q = lambda a: cv2.remap(a, X, Y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101); v = q(b); a = np.clip((v + plein) / doux + .5, 0, 1); a = a * a * (3 - 2 * a); e = np.clip((v + plein - .55) / 1.9, 0, 1); return a.astype(f4), np.clip(q(l) * (1 - e) + q(so) * e, 0, 1.2)      # là où le nuage est épais, sa surface est douce
+        p, q = _tore(5, 2.4, 2, 24), _tore(6, 2.4, 2, 24); Y, X = np.mgrid[0:N, 0:N].astype(f4); b = _tore(21); _m["b"] = _lit(b, X + 34 * p, Y + 26 * q)      # le hasard est tordu par lui-même : volutes, pas de grain régulier
+    return _m["b"]
+# (taille à l'écran, vitesse, décalage x, décalage y, manque, flou en pixels à 1600, lumière)
+COUCHES = ((.80, .70, 210., 640., .10, .0, .90), (1.35, 1.0, 905., 130., .35, 2.2, 1.0), (2.60, 1.9, 480., 1010., .80, 9.0, 1.06))
+def nuee(W, H, x=0., y=0., zoom=1., plein=0., file=(0., 0., 0.), poses=7):
+    """plein : de -3 (ciel libre) à +3 (tout est couvert) ; x, y : chemin parcouru (vers le haut : y diminue) ; file : ce chemin pendant que l'obturateur est ouvert (x, y, puis agrandissement relatif)"""
+    b = _champs(); s = W / 1600; T = np.ones((H, W), f4); L = np.zeros((H, W), f4); X, Y = np.meshgrid(np.arange(W) - W / 2, np.arange(H) - H / 2); X, Y = X.astype(f4) / s, Y.astype(f4) / s; n = poses if any(file) else 1; w, h = W // 2, H // 2; pas = lambda a: (lambda c: c * c * (3 - 2 * c))(np.clip(a, 0, 1))
+    for taille, vite, dx, dy, manque, flou, eclat in COUCHES[::-1]:                                              # de la plus proche à la plus lointaine
+        v = np.zeros((H, W), f4)
+        for i in range(n): u = (i + .5) / n - .5; k = 1 / (taille * (1 + (zoom - 1) * vite) * (1 + u * file[2] * vite)); v += _lit(b, X * k + dx + (x + u * file[0]) * vite / taille, Y * k + dy + (y + u * file[1]) * vite / taille)
+        v /= n
+        if flou: v = cv2.GaussianBlur(v, (0, 0), flou * s)
+        d = pas((v + plein - manque) / 2.6 + .5); a = d * (.90 if taille < 2 else .62)
+        # l'ombre que la couche porte sur elle-même : ce qu'il y a de brume au-dessus de chaque point (lumière d'en haut, un peu de gauche)
+        p = cv2.resize(d, (w, h), interpolation=cv2.INTER_AREA); o = np.zeros_like(p); m = 6
+        for j in range(1, m + 1): e = j / m * 62 * taille * s; o += cv2.warpAffine(p, np.float32([[1, 0, e * .35], [0, 1, e]]), (w, h), borderMode=cv2.BORDER_REPLICATE) / m
+        o = cv2.resize(cv2.GaussianBlur(o, (0, 0), 7 * taille * s), (W, H), interpolation=cv2.INTER_LINEAR); l = eclat * (.17 + .72 * np.exp(-1.9 * o * (.35 + .65 * d)) + .10 * d); L += T * a * l; T *= 1 - a
+    A = 1 - T; return A, np.clip((L + .02 * .45) / (A + .02), 0, 1.2)      # là où il n'y a pas de nuage : une clarté moyenne, jamais du noir (A03 couvre tout avant la coupe)

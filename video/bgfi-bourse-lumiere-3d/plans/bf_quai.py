@@ -73,14 +73,14 @@ def bollard(loc, rz=0., ech=1.):
 
 # ------------------------------------------------------------------ le mur
 def peinture_mur(nom="mur_bleu", couleur=BLEU_MUR):
-    """béton peint en bleu nuit : la peinture s'écaille en bas et près des joints, coulures de pluie, reprises de teinte"""
+    """béton peint en bleu nuit : la peinture s'écaille en bas et près des joints, coulures de pluie, reprises de teinte. Chaque panneau lit la photo à un autre endroit, un sur deux en miroir ; un bruit large, qui ne se répète pas, laisse de grandes zones sans écaille"""
     def f():
-        m = material(nom, couleur, .5); q = N_(m); tc = q.n("ShaderNodeTexCoord").outputs["Object"]; al = q.att("al").outputs["Fac"]; ar = q.att("ar").outputs["Fac"]; F, G = tex_files("painted_concrete"), tex_files("concrete_wall_008"); de = q.n("ShaderNodeCombineXYZ", _0=q.f("MULTIPLY", al, 7.3), _2=q.f("MULTIPLY", al, 3.1)).outputs[0]
-        v = q.n("ShaderNodeVectorMath", dict(operation="ADD"), _0=q.ech(tc, (1 / 3.4,) * 3), _1=de).outputs[0]; v2 = q.n("ShaderNodeVectorMath", dict(operation="ADD"), _0=q.ech(tc, (1 / 3.0,) * 3), _1=de).outputs[0]
+        m = material(nom, couleur, .5); q = N_(m); tc = q.n("ShaderNodeTexCoord").outputs["Object"]; al = q.att("al").outputs["Fac"]; ar = q.att("ar").outputs["Fac"]; F, G = tex_files("painted_concrete"), tex_files("concrete_wall_008"); ha = lambda k: q.f("FRACT", q.f("MULTIPLY", al, k)); de = q.n("ShaderNodeCombineXYZ", _0=q.f("MULTIPLY", ha(57.31), 5.), _1=ha(23.7), _2=q.f("MULTIPLY", ha(131.7), 3.)).outputs[0]; se = q.n("ShaderNodeSeparateXYZ", Vector=tc).outputs; tm = q.n("ShaderNodeCombineXYZ", _0=q.f("MULTIPLY", se[0], q.f("MULTIPLY_ADD", q.f("GREATER_THAN", ha(311.9), .5), 2., -1.)), _1=se[1], _2=se[2]).outputs[0]      # au hasard, panneau par panneau : décalage, et miroir une fois sur deux
+        v = q.n("ShaderNodeVectorMath", dict(operation="ADD"), _0=q.ech(tm, (1 / 3.4,) * 3), _1=de).outputs[0]; v2 = q.n("ShaderNodeVectorMath", dict(operation="ADD"), _0=q.ech(tm, (1 / 3.0,) * 3), _1=de).outputs[0]
         d = q.n("ShaderNodeSeparateColor"); q.L(_tex(q, F["diff"], v, False, .15), d.inputs[0]); rg = q.f("DIVIDE", d.outputs[0], q.f("MAXIMUM", d.outputs[1], .01)); z = q.n("ShaderNodeSeparateXYZ", Vector=tc).outputs[2]; g, t = q.bruit(tc, .42, 4., .6), q.bruit(tc, 6., 5., .62)
-        zone = q.f("ADD", q.f("MULTIPLY", q.rampe(z, 1.7, .1), .75), q.f("ADD", q.rampe(g, .60, .74, 0., .85), q.f("MULTIPLY", ar, .35))); ecl = q.f("MULTIPLY", q.rampe(rg, .50, .80), q.rampe(q.f("ADD", zone, q.f("MULTIPLY_ADD", t, .8, -.4)), .38, .62))
+        zone = q.f("ADD", q.f("MULTIPLY", q.rampe(z, 1.7, .1), .75), q.f("ADD", q.rampe(g, .60, .74, 0., .85), q.f("MULTIPLY", ar, .35))); ecl = q.f("MULTIPLY", q.rampe(rg, .50, .80), q.rampe(q.f("ADD", zone, q.f("MULTIPLY_ADD", t, .8, -.4)), .38, .62)); ecl = q.f("MULTIPLY", ecl, q.rampe(q.f("MULTIPLY_ADD", q.bruit(tc, .33, 3., .55), 1., q.f("MULTIPLY_ADD", t, .16, -.08)), .47, .57))
         cou = q.bruit(q.ech(tc, (2.6, 1., .16)), 1., 5., .62); lum = q.f("ADD", q.f("MULTIPLY_ADD", g, .55, .62), q.f("ADD", q.f("MULTIPLY_ADD", al, .30, -.12), q.f("MULTIPLY_ADD", d.outputs[1], .9, -.12))); c = q.mel(1., couleur, q.n("ShaderNodeCombineColor", _0=lum, _1=lum, _2=lum).outputs[0], "MULTIPLY"); c = q.mel(q.rampe(cou, .50, .74, 0., .55), c, tuple(x * .30 for x in couleur)); c = q.mel(q.rampe(cou, .34, .22, 0., .20), c, (.075, .095, .115))
-        c = q.mel(ecl, c, q.mel(q.bruit(tc, 24., 3.), (.10, .10, .095), (.20, .195, .18))); c = q.mel(q.rampe(z, .55, .0, 0., .60), c, (.020, .020, .020)); q.met(q.p.inputs["Base Color"], c); ru = q.f("ADD", q.f("MULTIPLY_ADD", t, .20, .33), q.f("MULTIPLY", ecl, .35)); q.met(q.p.inputs["Roughness"], ru)
+        c = q.mel(q.f("MULTIPLY", ecl, .82), c, q.mel(q.bruit(tc, 24., 3.), (.078, .084, .086), (.150, .150, .142))); c = q.mel(q.rampe(z, .55, .0, 0., .60), c, (.020, .020, .020)); q.met(q.p.inputs["Base Color"], c); ru = q.f("ADD", q.f("MULTIPLY_ADD", t, .20, .33), q.f("MULTIPLY", ecl, .35)); q.met(q.p.inputs["Roughness"], ru)
         h = q.f("ADD", q.f("MULTIPLY", _tex(q, G["disp"], v2, True, .15), .010), q.f("ADD", q.f("MULTIPLY", ecl, -.0022), q.f("ADD", q.f("MULTIPLY", g, .020), q.f("MULTIPLY", q.bruit(tc, 70., 3.), .0011)))); b = q.n("ShaderNodeBump", Height=h, Strength=.75, Distance=1.); q.L(b.outputs[0], q.p.inputs["Normal"]); return m
     return memo(nom, f)
 
@@ -91,7 +91,8 @@ def mur(x0=-24., x1=20., haut=8.3, y=0., pas=3.05, plinthe=.92):
     for i in range(n):
         x = x0 + (i + .5) * pas
         for za, zb in ((plinthe, haut),): A.boite((pas - .024, .30, zb - za - .020), (x, y + .15 + r.normal() * .0022, (za + zb) / 2), mat3(r.normal() * .0004, 0, r.normal() * .0010), .016, .10)
-    A.boite((x1 - x0, .36, plinthe - .02), ((x0 + x1) / 2, y + .13, plinthe / 2 - .01), ch=.022, w=.10); B.boite((x1 - x0, .52, .24), ((x0 + x1) / 2, y + .16, haut + .12), ch=.018, w=.06); f = mesh("fond_joints", [(x0, y + .12, 0), (x1, y + .12, 0), (x1, y + .12, haut), (x0, y + .12, haut)], [(0, 1, 2, 3)], material("joint_mur", (.004, .006, .010), .9)); ar = box("arriere", (x1 - x0, .2, haut), ((x0 + x1) / 2, y + .45, haut / 2), material("arriere", (.02, .02, .02), .9))
+    for i in range(n): x = x0 + (i + .5) * pas; A.boite((pas - .012, .36, plinthe - .02), (x, y + .13 + r.normal() * .0016, plinthe / 2 - .01), ch=.018, w=.10)      # soubassement coulé par longueurs, joint sous joint
+    B.boite((x1 - x0, .52, .24), ((x0 + x1) / 2, y + .16, haut + .12), ch=.018, w=.06); f = mesh("fond_joints", [(x0, y + .12, 0), (x1, y + .12, 0), (x1, y + .12, haut), (x0, y + .12, haut)], [(0, 1, 2, 3)], material("joint_mur", (.004, .006, .010), .9)); ar = box("arriere", (x1 - x0, .2, haut), ((x0 + x1) / 2, y + .45, haut / 2), material("arriere", (.02, .02, .02), .9))
     return [A.objet("mur", peinture_mur()), B.objet("couronnement", beton_quai("beton_mur", (.55, .58, .62), 0.)), f, ar]
 
 

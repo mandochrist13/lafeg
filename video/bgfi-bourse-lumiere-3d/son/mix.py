@@ -95,7 +95,7 @@ M.lit(filt(son("optique"), 60, 5200), 44.95, 49.5, -26, .25, .35, [(45, -4), (46
 etoile(46.80, 43, 66, -21, "étoile : l'éclat fort, de tout près")
 # ================================================================ A11 (49,5 → 52) la carte
 M.pose(salle(son("papier-pliage_pret_1"), .6, .10, 4500), 49.56, -29, None, "le blanc devient papier", fen=.2)
-M.pose(salle(pan(son("papier-feuille"), .1), .6, .10, 4500), 51.12, -29, None, "la lumière glisse sur la carte", fen=.2)
+M.pose(salle(pan(son("papier-feuille"), .1), .6, .10, 4500), 50.52, -29, None, "la lumière glisse sur la carte", fen=.2)
 # ================================================================ A12 (52 → 58,25) la levée
 V = np.array(G["levee"]); n = int(6.6 * SR); v = np.interp(51.98 + np.arange(n) / SR, V[:, 0], np.clip(V[:, 1] / V[:, 1].max(), .02, 1)); v = signal.sosfiltfilt(signal.butter(1, 3, "lp", fs=SR, output="sos"), v)      # le moteur suit la vitesse de la charge à l'image : hauteur et force
 M.lit(vitesse(filt(son("treuil"), 45, 3600), .42 + .66 * v) * (db(-9) + (1 - db(-9)) * v)[:, None], 51.98, 58.5, -25, .10, .5, None, "le treuil du portique")

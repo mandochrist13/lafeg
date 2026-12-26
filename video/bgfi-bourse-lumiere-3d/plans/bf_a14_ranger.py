@@ -12,13 +12,19 @@ VIDES = {("a15", 0, "etoile"), ("a15", 3, "etoile")}                            
 def couches(jeu): return COUCHES_SALLE if jeu == "salle" else COUCHES
 f4 = np.float32; _c = {}
 def chemin(jeu, k, c, w=1600): return os.path.join(C.LIB, str(w), jeu, "%02d_%s.npz" % (k, c))      # w : largeur des images (960 pour les essais, 1600 pour le film)
+def _cam(jeu, k, c, forme):
+    """caméra de la clé : celle notée par Blender ; pour A15, celle du plan si la note a été écrasée par un autre lancement"""
+    r = [int(forme[1]), int(forme[0])]
+    if c is not None and [int(v) for v in c["res"]] == r: return c
+    if jeu != "a15": raise SystemExit("%s clé %d : caméra absente ou d'une autre taille dans cams.json (%s au lieu de %s)" % (jeu, k, c and c["res"], r))
+    return dict(C5.camera_cle(k), res=r)
 def ranger(jeu, src=None, garder=False):
     sys.path.insert(0, os.path.join(C.K.RACINE, "tools")); from finish import read_exr
     src = src or os.path.join(C.K.RACINE, "epreuves", "bf_a15" if jeu == "a15" else "bf_a14_" + jeu); cams = json.load(open(src + "/cams.json")); n = 0
     for p in sorted(os.listdir(src)):
-        if not (p.endswith(".exr") and p[:4].isdigit()): continue
+        if not (p[4:] == ".exr" and p[:4].isdigit()): continue                          # pas les « _part.exr » : un autre lancement est peut-être en train de les écrire
         i = int(p[:4]) - 1; N = couches(jeu); k, c = i // len(N), N[i % len(N)]; E = read_exr(os.path.join(src, p)); d = dict(rgb=E["rgb"].astype(np.float16))
-        if c == COUCHES[0]: d.update(alpha=E["alpha"].astype(np.float16), pos=E["pos"].astype(f4), normal=E["normal"].astype(np.float16), mat=E["diffuse color"].astype(np.float16), cam=np.array(json.dumps(cams[str(i + 1)])))
+        if c == COUCHES[0]: d.update(alpha=E["alpha"].astype(np.float16), pos=E["pos"].astype(f4), normal=E["normal"].astype(np.float16), mat=E["diffuse color"].astype(np.float16), cam=np.array(json.dumps(_cam(jeu, k, cams.get(str(i + 1)), E["rgb"].shape))))
         q = chemin(jeu, k, c, etiquette(jeu, E["rgb"].shape[1])); os.makedirs(os.path.dirname(q), exist_ok=True); np.savez_compressed(q + ".tmp.npz", **d); os.replace(q + ".tmp.npz", q); n += 1
         if not garder: os.remove(os.path.join(src, p))
     print("RANGE", jeu, n)

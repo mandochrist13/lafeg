@@ -1,5 +1,5 @@
-"""A11, « Trois routes » (49,50 → 52,00 s, 60 images) : une carte marine dépliée sur une table, claire, presque de jour. Trois routes partent du même point ; une règle de laiton gravée CONSEIL ; un compas à pointes sèches.
-49,50 le blanc de l'éclat de A10 devient le papier. 49,8 éclat fort. Le rond de lumière chaude explore la carte ; 51,32 « vos objectifs » : il s'arrête au bout de la route pleine, celle qui va vers la terre en descendant un peu. Fin : le bord de la règle est horizontal (la poutre de A12).
+"""A11, « Trois routes » (49,50 → 52,00 s, 60 images) : une carte marine dépliée sur une table, la nuit. Trois routes partent du même point ; une règle de laiton gravée CONSEIL ; un compas à pointes sèches.
+49,50 le blanc de l'éclat de A10 devient le papier. 49,8 éclat fort. Le rond de lumière chaude éclaire l'arrivée du haut, puis celle du bas ; 51,32 « vos objectifs » : il s'arrête sur celle de la route pleine, qui va vers la terre en descendant un peu. Fin : cette arrivée est en (.563, .656) de l'image utile, là où sera le fanal au début de A12, et le bord de la règle est horizontal (la poutre de A12).
 Repère : la table est le plan y = 0, dressée comme un mur : x = (U - 50) / 100, z = (V - 36) / 100 (U, V : centimètres de la carte, voir bf_a11_textures.py, à lancer une fois) ; le dessus de la table regarde vers -y, la caméra est du côté y < 0."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,9 +56,9 @@ branche("b1", (53.62, 32.40), .0); branche("b2", (54.95, 28.75), 0.); M9 = Matri
 tour("charniere", [(8.8, 0), (8.8, 4.6, 1.0), (7.0, 5.8, .8), (5.6, 5.8, .5), (5.2, 6.4, .5), (2.0, 7.0, .6), (.01, 7.0)], LAIT, 72, M=M9, parent=CH); s = Solide(); s.vis(0, 0, .0036, -.0068, 0, 1, .7, .0006); s.objet("vis_compas", [ACIER, NOIR]).parent = CH
 jonc("poignee", np.linspace(6, 34, 30)[:, None] * np.array([math.cos(.30), math.sin(.30)]), np.interp(np.linspace(6, 34, 30), [6, 10, 14, 26, 32, 34], [4., 3.2, 5.0, 5.6, 5.0, 3.]), np.interp(np.linspace(6, 34, 30), [6, 10, 14, 26, 32, 34], [4., 4.2, 6., 6.6, 6., 3.]), 0., LAIT, 21, CH, .3, 1.)
 
-# ================================================================ lumière : une grande fenêtre douce, le ciel clair de l'éclat ; et le rond chaud de la lampe
-piece_reflets("warm_bar", E_("ROT", 60.), E_("PIECE", .10), .45, ((.50, .66, .90), E_("CIEL", .16)))
-FEN = area((-.80, -.86, .78), (.02, 0, 0), .85, E_("FENETRE", 13.5), (.88, .95, 1.), "fenetre", size_y=.60); FEN.data.shape = "RECTANGLE"
+# ================================================================ lumière : la nuit. Une fenêtre douce et bleue, basse ; et le rond chaud de la lampe, qui domine
+piece_reflets("warm_bar", E_("ROT", 60.), E_("PIECE", .10), .45, ((.50, .66, .90), E_("CIEL", .08)))
+FEN = area((-.80, -.86, .78), (.02, 0, 0), .85, E_("FENETRE", 4.5), (.84, .93, 1.), "fenetre", size_y=.60); FEN.data.shape = "RECTANGLE"
 def reflet_regle():
     """le ciel clair vu par la règle et par elle seule : une bande douce, plus vive vers le haut ; quand la caméra avance, la clarté glisse sur le laiton"""
     m, out = nu("reflet_regle"); q = N_(m, "ShaderNodeSeparateXYZ", {0: N_(m, "ShaderNodeTexCoord").outputs["Generated"]}).outputs; ga = lambda x, c, l: math_(m, "EXPONENT", math_(m, "MULTIPLY", math_(m, "POWER", math_(m, "DIVIDE", math_(m, "SUBTRACT", x, c), l), 2.), -1.)); v = math_(m, "MULTIPLY", math_(m, "ADD", ga(q[0], .22, .26), math_(m, "MULTIPLY", ga(q[0], .78, .16), .55)), remap(m, q[2], .02, .75, .45, 1.)); pr = N_(m, "ShaderNodeValue").outputs[0]; pr.default_value = E_("REGLE", 1.5); e = N_(m, "ShaderNodeEmission", {0: (.90, .95, 1.), 1: math_(m, "MULTIPLY", v, pr)}); m.node_tree.links.new(e.outputs[0], out); m.cycles.emission_sampling = "NONE"
@@ -67,16 +67,17 @@ RR, K_RR = reflet_regle()
 def rond(nom, w, angle, flou, doux):
     l = bpy.data.lights.new(nom, "SPOT"); l.color, l.energy, l.spot_size, l.spot_blend, l.shadow_soft_size = LAMPE, w, math.radians(angle), flou, doux; o = link(bpy.data.objects.new(nom, l)); o.rotation_mode = "XYZ"; o.visible_glossy = nom == "lampe"; return o
 # plus chaude que CHAUD : sur un papier bleu, la lampe doit rester une lampe
-LAMPE = (1., .53, .18); LP = Vector((.30, -1.02, .30)); R1, R2 = rond("lampe", E_("LAMPE", 66.), 6.0, .62, .008), rond("halo_lampe", E_("HALO", 15.), 17., 1., .03); R1.location = R2.location = LP
+LAMPE = (1., .53, .18); LP = Vector((.30, -1.02, .30)); R1, R2 = rond("lampe", E_("LAMPE", 66.), 3.5, .80, .008), rond("halo_lampe", E_("HALO", 10.), 17., 1., .03); R1.location = R2.location = LP
 
 # ================================================================ mouvement
 C = camera(50, E_("OUV", 5.6))
-CHEMIN = [(49.20, (40.2, 40.4)), (49.75, (43.0, 39.9)), (50.20, (46.6, 37.6)), (50.62, (45.9, 32.6)), (50.92, (45.6, 30.9)), (51.12, (47.6, 31.6)), (51.36, (51.2, 32.95)), (51.60, (51.45, 32.80)), (52.10, (51.4, 32.82))]
+# le rond éclaire une arrivée à la fois : celle du haut (jusqu'à 50,2), celle du bas (50,9), puis il remonte et s'arrête (51,32) sur celle de la route pleine
+CHEMIN = [(49.20, (41.6, 40.3)), (49.80, (44.6, 40.4)), (50.14, (45.6, 39.9)), (50.50, (46.6, 35.2)), (50.88, (50.0, 29.9)), (51.10, (51.7, 30.7)), (51.34, (52.70, 32.42)), (51.60, (52.77, 32.57)), (52.10, (52.75, 32.55))]
 def lampe(t): p = spline([(a, Vector((u, v, 0))) for a, (u, v) in CHEMIN], t); return P3(p[0] + .10 * math.sin(t * 5.1), p[1] + .08 * math.sin(t * 4.3 + 1))
 def animate(f):
-    t = K.temps("a11", f); u = clamp((f - 1) / 59); e = .30 * u + .70 * smooth(u); w = lerp(.535, .380, e); d = w * 50 / 36; ti, az, ro = math.radians(lerp(24., 13., e)), math.radians(lerp(-7., 0., e)), math.radians(lerp(-1.8, PENTE, e)); ci = P3(lerp(46.0, 49.2, e), lerp(34.2, 35.35, e))
+    t = K.temps("a11", f); u = clamp((f - 1) / 59); e = .30 * u + .70 * smooth(u); w = lerp(.535, .395, e); d = w * 50 / 36; ti, az, ro = math.radians(lerp(24., 13., e)), math.radians(lerp(-7., 0., e)), math.radians(lerp(-1.8, PENTE, e)); ci = P3(lerp(46.0, 50.2, e), lerp(34.2, 35.1, e))
     aim(C, ci + Vector((math.sin(az) * math.cos(ti), -math.cos(az) * math.cos(ti), -math.sin(ti))) * d, ci, focus=P3(lerp(46., 51., e), lerp(35., 34.5, e), .002), roll=ro, shake=.14, f=f)
     q = lampe(t)
     for o in (R1, R2): o.rotation_euler = (q - LP).to_track_quat("-Z", "Y").to_euler()
-    a = clamp((t - 49.72) / .45); R1.data.energy = E_("LAMPE", 66.) * a * (1 + .18 * smooth((t - 51.1) / .3)); R2.data.energy = E_("HALO", 15.) * a; fo, fa = K.eclat(t); FEN.data.energy = E_("FENETRE", 13.5) * (1 + 1.1 * fo + .30 * fa); clef(K_RR, E_("REGLE", 1.5) * (1 + .7 * fo + .30 * fa), f)
+    a = clamp((t - 49.60) / .35); R1.data.energy = E_("LAMPE", 66.) * a * (1 + .18 * smooth((t - 51.1) / .3)); R2.data.energy = E_("HALO", 10.) * a; fo, fa = K.eclat(t); FEN.data.energy = E_("FENETRE", 4.5) * (1 + 1.1 * fo + .30 * fa); clef(K_RR, E_("REGLE", 1.5) * (1 + .7 * fo + .30 * fa), f)
 if __name__ == "__main__": run("bf_a11", K.images("a11"), animate, [C, R1, R2, FEN], blur=E_("FLOU", .5), bounces=(5, 3, 2, 1, 4))

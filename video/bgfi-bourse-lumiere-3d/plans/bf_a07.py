@@ -21,14 +21,14 @@ OK = bois_("okoume_verni", "okoume_veneer", .9, (.46, .240, .098), (.08, .42), .
 # ---------------------------------------------------------------- la cloison, le bandeau d'okoumé, le pare-brise
 def menuiserie():
     box("cloison", (2.8, .022, .95), (0, YB + .011, -.0235 - .475), PE, .0012, 2); box("couvre_joint", (.034, .0070, .93), (.474, YB - .0034, -.505), PE, .0026, 3); b = Bois(11)
-    b.piece((2.9, .058, .0225), (0, YB - .0185, -.0318), 0, .0085, 5); b.piece((2.9, .47, .020), (0, YB + .245, -.0312), 0, .003, 3)                                                     # nez arrondi, tablette
+    b.piece((2.9, .058, .0225), (0, YB - .0185, -.0318), 0, .0085, 5); b.piece((2.9, .47, .020), (0, YB + .245, -.0312), 0, .003, 3); appui = b.objet("okoume_appui", OK); b.V, b.N, b.U, b.F, b.B, b.E, b.A, b.n = [], [], [], [], [], [], [], 0                                                     # nez arrondi, tablette : un objet à part, seul à recevoir la lueur des feux du port
     for x in (-.2670, .5060): b.piece((.047, .064, 1.30), (x, 1.992, .628), 2, .0065, 4)
     b.piece((2.9, .072, .11), (0, 1.99, .800), 0, .006, 4); b.objet("okoume", OK); box("joint_vitre", (2.9, .014, .0085), (0, 1.984, -.0185), CAOU, .003, 3)
     for x in (-.2670, .5060):
         for d in (-1, 1): box("joint_montant", (.0055, .012, 1.2), (x + d * .0250, 1.984, .59), CAOU, .002, 2)
     pv = Fa.Piece()
     for i, z in enumerate((-.098, -.222, -.346)): Fa.boule(pv, (.474, YB - .0068, z), .0046, 18, 8, .5, .1, (1, .42, 1))
-    link(bpy.data.objects.new("vis_joint", pv.maille("vis_joint", LV)))
+    link(bpy.data.objects.new("vis_joint", pv.maille("vis_joint", LV))); return appui
 def traces(m):
     """sel séché en taches, arcs laissés par l'essuie-glace → (gras, poussière)"""
     q = N_(m, "ShaderNodeSeparateXYZ", {0: monde_(m)}).outputs; x, z = math_(m, "SUBTRACT", q[0], .12), math_(m, "ADD", q[2], .22); r, a = math_(m, "SQRT", math_(m, "ADD", math_(m, "MULTIPLY", x, x), math_(m, "MULTIPLY", z, z))), math_(m, "ARCTAN2", x, z); v = N_(m, "ShaderNodeCombineXYZ", {0: math_(m, "MULTIPLY", r, 1.), 1: math_(m, "MULTIPLY", a, .05)}).outputs[0]; arc = remap(m, noise(m, v, 1., 4, .65, 0., scl=(150, 30, 1)), .50, .78); po = monde_(m); sel = math_(m, "MULTIPLY", remap(m, noise(m, po, 210, 3, .6), .60, .74), remap(m, noise(m, po, 8, 4, .6), .42, .66)); return math_(m, "ADD", math_(m, "MULTIPLY", arc, .6), remap(m, noise(m, po, 5, 4), .45, .75, 0., .35)), math_(m, "ADD", math_(m, "MULTIPLY", sel, .22), math_(m, "MULTIPLY", arc, .035))
@@ -62,7 +62,7 @@ def suspendre():
     o = link(bpy.data.objects.new("chainette", pc.maille("chainette", Fa.laiton("laiton_chaine", False)))); o.parent = piv; return piv, F
 
 
-menuiserie(); vitres(); piv, F = suspendre(); PL = plaque("plaque", "plaque", C.LP, C.HP, .0045, C.XP, C.ZP, [(a, b) for a in (-.208, .208) for b in (-.0455, .0455)], .0039, .00085); PN = plaque("numero", "numero", C.LN, C.HN, .0028, C.XN, C.ZN, [(-.116, 0), (.116, 0)], .0026, .00055) if VEUT("numero") else []
+APPUI = menuiserie(); vitres(); piv, F = suspendre(); PL = plaque("plaque", "plaque", C.LP, C.HP, .0045, C.XP, C.ZP, [(a, b) for a in (-.208, .208) for b in (-.0455, .0455)], .0039, .00085); PN = plaque("numero", "numero", C.LN, C.HN, .0028, C.XN, C.ZN, [(-.116, 0), (.116, 0)], .0026, .00055) if VEUT("numero") else []
 # ---------------------------------------------------------------- lumières : le fanal ; la nuit par les vitres ; l'étoile qui passe derrière nous ; les feux du port, au loin
 VISE = Vector((C.XP, YB, C.ZP)); met = [o for o in F["pieces"] if o.name.startswith("laiton")]; plaques = PL + PN
 def lie(l, eclaire):
@@ -71,17 +71,17 @@ def lie(l, eclaire):
     l.light_linking.receiver_collection = c
 nuit = area((.5, -1.7, 1.5), VISE, 1.5, reel("FROID", "16"), (.58, .75, 1.0), "nuit_arriere"); nuit.visible_glossy = False; dehors = area((.2, 3.2, .75), (0, 1.5, -.05), 2.4, reel("DEHORS", "5"), (.50, .70, 1.0), "nuit_dehors", size_y=.8)
 CA = []
-for n_, p_, sx, sy, e_, c_ in (("carton_chaud", (-.62, -1.0, .85), .80, .40, "6.0", (1., .70, .40)), ("carton_froid", (.70, -1.1, .95), .90, .35, "2.6", (.62, .78, 1.))): o = area(p_, VISE, sx, reel(n_.upper(), e_), c_, n_, size_y=sy); o.visible_diffuse = o.visible_transmission = False; lie(o, plaques); CA.append(o)
+for n_, p_, sx, sy, e_, c_ in (("carton_chaud", (-.62, -1.0, .85), .80, .40, "40", (1., .70, .40)), ("carton_froid", (.70, -1.1, .95), .90, .35, "17", (.62, .78, 1.))): o = area(p_, VISE, sx, reel(n_.upper(), e_), c_, n_, size_y=sy); o.visible_diffuse = o.visible_transmission = False; lie(o, plaques); CA.append(o)
 for n_, p_, sx, sy, e_, c_ in (("reflet_froid", (-2.0, -.4, .30), .34, 1.5, 7., (.62, .78, 1.)), ("reflet_chaud", (1.4, -.2, .15), .20, .9, 2.5, (1., .72, .42))): o = area(p_, Vector((C.CROCHET[0], C.CROCHET[1], 0)), sx, e_, c_, n_, size_y=sy); o.visible_diffuse = o.visible_transmission = False; lie(o, met)
 et = area((0, -2.9, 1.05), VISE, .22, 1., tuple(K.BLANC), "etoile", size_y=.9); lie(et, [o for o in s.objects if o.type == "MESH" and o not in plaques and not o.name.startswith("vitre")]); ep = area((0, -2.9, 1.05), VISE, .16, 1., tuple(K.BLANC), "etoile_plaque", size_y=1.1); lie(ep, plaques)      # la plaque a sa propre part : une bande de lumière qui la traverse
-port = area((.24, 4.2, .52), (0, 1.4, -.02), .14, reel("PORT", "3"), (1, .02, .01), "feux_du_port", size_y=.42)
+port = area((.24, 4.2, .52), (0, 1.4, -.02), .14, reel("PORT", ".8"), (1, .02, .01), "feux_du_port", size_y=.42); lie(port, [APPUI])      # sur la tablette seulement : sur le montant et la vitre, il traçait un trait de couleur vif sans cause visible
 for l in (nuit, dehors, et, ep, port, *CA): l.visible_camera = False
-cam = camera(C.FOC, C.OUV, clip=(.05, 60)); cam.data.dof.focus_distance = C.MISE; W_ET, W_EP = reel("ETOILE", "110"), reel("ETOILE_P", "42"); W_CA = [l.data.energy for l in CA]
+cam = camera(C.FOC, C.OUV, clip=(.05, 60)); cam.data.dof.focus_distance = C.MISE; W_ET, W_EP = reel("ETOILE", "110"), reel("ETOILE_P", "42"); W_CA = [l.data.energy for l in CA]; RESTE = reel("RESTE", ".28")
 
 
 def animate(f):
     t = C.T(f); M = Matrix(C.camera_bord(t)["matrix"]); cam.location = M.to_translation(); cam.rotation_quaternion = M.to_quaternion(); a, b = C.balance(t); piv.rotation_euler = (b, a, 0); p = Vector(C.etoile(t)); et.location = p; et.rotation_euler = (p - VISE).to_track_quat("Z", "Y").to_euler(); et.data.energy = W_ET * C.eclat(t); ep.location, ep.rotation_euler = et.location, et.rotation_euler; ep.data.energy = W_EP * C.eclat(t)
-    for l, w in zip(CA, W_CA): l.data.energy = w * (1 + 1.25 * C.reste(t))
+    for l, w in zip(CA, W_CA): l.data.energy = w * (1 + RESTE * C.reste(t))
 def couleurs(sc, dg=None): port.data.color = tuple(C.B.feu(C.vert(C.T(sc.frame_current)), 1.0, .7))
 bpy.app.handlers.frame_change_post.append(couleurs)
 if __name__ == "__main__": run("bf_a07", C.N, animate, [cam, piv, et, ep, *CA], bounces=(12, 3, 4, 10, 12))

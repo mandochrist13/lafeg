@@ -27,19 +27,23 @@ def faisceau(t):
 def vers(a, e): return np.array((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
 def direction(t): a, e, _ = faisceau(t); return vers(a, e)
 def hauteur(a): m = .5 * (A_P + A_F); r = (a - m + math.pi) % (2 * math.pi) - math.pi + m; return E_P + (E_F - E_P) * float(np.clip((r - A_P) / (A_F - A_P), -.6, 1.6))     # chaque faisceau a la sienne, selon son azimut : jamais de saut
+def ordre(t):
+    """(fort, faible) de 0 à 1 : l'étoile suit l'ordre de lecture, dans la scène comme dans la brume. Elle ne montre d'abord que le panneau (éclat faible de 27,3) et s'éteint avant d'atteindre la façade ; le faisceau fort n'arrive qu'à 28,2, pour « agréé » (28,8) puis « régulateur » (29,55). Entre 28,91 et 29,44 le faible est de toute façon hors du décor : son retour ne se voit pas"""
+    return float(adouci(t, 28.20, 28.40)), 1.0 if t > 29.17 else 1 - float(adouci(t, 27.48, 27.66))
 def pinceaux(t):
     """les deux faisceaux les plus proches du décor, continus dans le temps : [(azimut, hauteur, force) du fort, la même chose du faible] ; ils ne changent de tour qu'à 45 degrés du décor, éteints"""
-    m = .5 * (A_P + A_F); k = math.floor((m - angle(t)) / (math.pi / 4)); R = {}
-    for j in (k, k + 1): a = angle(t) + j * math.pi / 4; R[j % 2] = (a, hauteur(a), (1.0 if j % 2 == 0 else .40) * (1 - float(adouci(abs(a - m), math.radians(37), math.radians(44.5)))))
+    m = .5 * (A_P + A_F); k = math.floor((m - angle(t)) / (math.pi / 4)); R = {}; q = ordre(t)
+    for j in (k, k + 1): a = angle(t) + j * math.pi / 4; R[j % 2] = (a, hauteur(a), (1.0 if j % 2 == 0 else .40) * q[j % 2] * (1 - float(adouci(abs(a - m), math.radians(37), math.radians(44.5)))))
     return [R[0], R[1]]
+def depart(t): return 1 + 3.0 * float(adouci(t, 30.45, 30.85)) * (t < 31.55)      # fin du plan : le faisceau qui quitte la façade traverse un banc de brume, on le voit repartir en haut à droite, vers sa source (raccord avec A06) ; sans effet sur A07
 CONE, W_ETOILE, W_ECLAT = 17.0, 3.4e5, 5000.0                                      # cône de lumière (degrés), puissance du faisceau fort, clarté renvoyée par la brume
 def clarte(t): a, b = K.eclat(t - .02); return a + .34 * b
 # ---------------------------------------------------------------- les lampes chaudes
 def montee(t, d, k=.10): u = np.maximum(0, t - d); return 1 - np.exp(-(u / k) ** 1.3)
 N_P, N_FA = 5, 11; W_P, W_F = 300.0, 1050.0
 def lampes(t):
-    """(panneau, façade) : allumage de chaque lampe, 0 à 1. Le panneau s'allume juste avant « intermédiaire » ; la façade, de gauche à droite, sur « régulateur »"""
-    return montee(t, 27.84 + .10 * np.abs(np.arange(N_P) - (N_P - 1) / 2) / 2), montee(t, 29.36 + .34 * np.arange(N_FA) / (N_FA - 1))
+    """(panneau, façade) : allumage de chaque lampe, 0 à 1. Le panneau s'allume juste avant « intermédiaire » ; la façade, de gauche à droite, sur « régulateur ». Le panneau baisse alors de moitié : on ne doit pas lire d'un trait « intermédiaire agréé : COSUMAF »"""
+    return montee(t, 27.84 + .10 * np.abs(np.arange(N_P) - (N_P - 1) / 2) / 2) * (1 - .55 * float(adouci(t, 29.40, 29.85))), montee(t, 29.36 + .34 * np.arange(N_FA) / (N_FA - 1))
 # ---------------------------------------------------------------- ciel et mer : la même nuit que A06
 ZENITH, HORIZON, H_CIEL = np.array((.0066, .0125, .0275)), np.array((.0125, .0200, .0340)), .17
 def ciel(z): return ZENITH + HORIZON * np.exp(-np.maximum(z, 0)[..., None] / H_CIEL)

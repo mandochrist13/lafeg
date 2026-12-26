@@ -4,12 +4,12 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bf_commun as K, bf_navire as N
 T0, DUREE = K.PLANS["a15"]; LIB = os.path.join(K.RACINE, "lib", "bf_a15"); FLANC = -12.0
-# ---------------------------------------------------------------- caméra : 50 mm, elle glisse vers la droite le long de la coque et monte un peu ; à la fin, les deux rangs de hublots sont là où seront les deux rangs de volets de A16
+# ---------------------------------------------------------------- caméra : 50 mm, elle glisse vers la droite le long de la coque et monte ; à la dernière image, « 24 pays » est à la place du nom du navire dans A16 et les deux rangs de hublots encadrent les deux rangs de volets (raccord)
 FOC, LARG = 50.0, 23.0; DIST = LARG * FOC / 36
 def _doux(u): return u * u * (3 - 2 * u)
 def camera(t, w=1600, h=670):
-    u = (t - T0) / DUREE; x = -29.3 + 4.1 * (.55 * u + .45 * _doux(np.clip(u, 0, 1))); s = _doux(float(np.clip((u - .10) / .95, 0, 1))); haut = 7.95 + 2.05 * s; z = 3.7 + 1.5 * s; M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = (1, 0, 0), (0, 0, 1), (0, -1, 0), (x, FLANC - DIST, z); return {"matrix": M.tolist(), "fx": FOC / 36, "shift": [0.0, (haut - z) / LARG - .5 * 670 / 1600], "res": [w, h]}
-SUR = 1.09                                                                       # les clés voient 9 % plus large que le cadre, dans le même axe
+    u = (t - T0) / DUREE; x = -29.3 + 4.1 * (.55 * u + .45 * _doux(np.clip(u, 0, 1))); s = _doux(float(np.clip((u - .10) / .95, 0, 1))); haut = 7.95 + 3.08 * s; z = 3.7 + 1.96 * s; M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = (1, 0, 0), (0, 0, 1), (0, -1, 0), (x, FLANC - DIST, z); return {"matrix": M.tolist(), "fx": FOC / 36, "shift": [0.0, (haut - z) / LARG - .5 * 670 / 1600], "res": [w, h]}
+SUR = 1.12                                                                       # les clés voient 12 % plus large que le cadre, dans le même axe
 def camera_cle(k): c = camera(CLES[k]); return dict(c, fx=c["fx"] / SUR, shift=[q / SUR for q in c["shift"]])
 CLES = [T0 + DUREE * k / 3 for k in range(4)]; COUCHES = ("ciel", "lampes", "etoile")
 # ---------------------------------------------------------------- horaires : un hublot après l'autre, dans l'ordre de lecture (rang du haut, puis rang du bas), de 69,86 à 71,07 s

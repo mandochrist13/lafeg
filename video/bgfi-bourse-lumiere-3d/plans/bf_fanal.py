@@ -337,9 +337,27 @@ def _fil(res, coul):
     p, f = ruban(res); a = p.maille("fanal_ruban_" + res, coton(coul)); b = f.maille("fanal_franges_" + res, coton(coul, fil=True)); b.attributes["x"].name = "bl"; return a, b
 
 
+def _maille_ampoule(r=.0094, col=.0047, h=.0030):
+    """globe de rayon r sur un col de rayon col ; origine à la base du col"""
+    n, m = 44, 40; V, F = [], []; zc = r + h
+    for i in range(n + 1):
+        z = zc - (r + h) * math.cos(math.pi * i / n) if i <= n // 2 else zc + r * math.sin(math.pi * (i / n - .5)); q = math.sqrt(max(0., r * r - (z - zc) ** 2)); q = max(q, col) if z < zc else q
+        for j in range(m): b = j / m * math.tau; V.append((q * math.cos(b), q * math.sin(b), z))
+    for i in range(n):
+        for j in range(m): F.append((i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j))
+    me = bpy.data.meshes.new("ampoule"); me.from_pydata(V, [], F); me.polygons.foreach_set("use_smooth", [True] * len(F)); me.update(); return me
+
+
+def ampoule(eclat=45.):
+    """ampoule à globe dépoli, lumière fixe : pas de flamme, pour qu'on ne lise jamais « bougie » ni « veillée » (traitement, partie 6). Rend l'objet, l'entrée de force à régler, la force à plein feu."""
+    m = bpy.data.materials.new("ampoule"); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; p = next(n for n in N if n.type == "BSDF_PRINCIPLED"); ly = N.new("ShaderNodeLayerWeight"); ly.inputs[0].default_value = .5; r = N.new("ShaderNodeValToRGB"); L.new(ly.outputs["Facing"], r.inputs[0])
+    E = r.color_ramp.elements; E[0].position, E[0].color = 0, (1, .78, .45, 1); E[1].position, E[1].color = 1, (.34, .155, .050, 1); q = E.new(.45); q.color = (.80, .53, .26, 1)                                      # plus clair au centre, doux au bord : verre dépoli éclairé de l'intérieur
+    p.inputs["Base Color"].default_value = (.62, .57, .49, 1); p.inputs["Roughness"].default_value = .45; L.new(r.outputs[0], p.inputs["Emission Color"]); f = .45 * eclat; p.inputs["Emission Strength"].default_value = f
+    o = link(bpy.data.objects.new("ampoule", _memo("ampoule", _maille_ampoule).copy())); o.data.materials.append(m); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o, p.inputs["Emission Strength"], f
+
+
 def fanal(loc=(0, 0, 0), rz=0., watts=9., noeud=True, res="haut", eclat=45., ruban=None, col=None):
     """pose un fanal (voir l'en-tête du fichier). Les maillages sont partagés d'un exemplaire à l'autre."""
-    from bl_dame import flamme
     coul = tuple(ruban or BLEU); e = link(bpy.data.objects.new("fanal", None), col); R = {"vide": e, "pieces": [], "anse": Vector((0, 0, H_ANSE)), "watts": watts, "flamme": None, "feu": None}
     def objet(nom, me): o = link(bpy.data.objects.new(nom, me), col); o.parent = e; R["pieces"].append(o); return o
     if res == "loin":
@@ -351,15 +369,15 @@ def fanal(loc=(0, 0, 0), rz=0., watts=9., noeud=True, res="haut", eclat=45., rub
             k = "ruban_%s_%s" % (res, coul); _c.setdefault(k, None); r = _c[k]
             if r is None or r[0].name not in bpy.data.meshes: r = _c[k] = _fil(res, coul)
             objet("ruban", r[0]); objet("franges", r[1])
-        f = flamme(eclat, .0235, .0066, .0030); f.location = (0, 0, .0912); f.parent = e; f.visible_glossy = False; R["flamme"] = f
+        f, R["ampoule"], R["eclat"] = ampoule(eclat); f.location = (0, 0, .0912); f.parent = e; R["flamme"] = f; link(f, col) if col and f.name not in col.objects else None
     if watts is not None:
         l = bpy.data.lights.new("feu", "POINT"); l.energy, l.color, l.shadow_soft_size = watts, CH, .0050 if res != "loin" else .03; o = link(bpy.data.objects.new("feu", l), col); o.location = (0, 0, H_FEU); o.parent = e; o.visible_transmission = False; R["feu"] = o
     e.location, e.rotation_euler[2] = loc, rz; return R
 
 
 def allume(F, k):
-    """k : 0 éteint, 1 plein feu"""
-    if F["flamme"]: F["flamme"].scale = (max(k, 1e-3) ** .5, max(k, 1e-3) ** .5, max(k, 1e-3) ** .8)
+    """k : 0 éteint (globe dépoli, pâle), 1 plein feu"""
+    if F.get("ampoule"): F["ampoule"].default_value = F["eclat"] * max(k, 0.) ** 1.3
     if F["feu"]: F["feu"].data.energy = F["watts"] * k
 
 

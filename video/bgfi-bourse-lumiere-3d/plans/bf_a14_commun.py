@@ -19,6 +19,7 @@ CAP_N, V_N = 22.0, 3.0                                                          
 ETRAVE0 = (.73, 112.0)                                                           # à 61,5 s : place de l'étrave (part de la largeur), distance (m)
 def _pose(s):
     ca, sa = math.cos(math.radians(CAP_N)), math.sin(math.radians(CAP_N)); xb = (ETRAVE0[0] - .5) * ETRAVE0[1] * 36 / FOC; return xb - 90 * ca + s * ca, ETRAVE0[1] + 90 * sa - s * sa, -math.radians(CAP_N)
+FEUX_QUAI = ((84.5, 14.9, 4.35), (98.0, 14.9, 4.35), (88.6, 51.2, 6.3))             # A16 : trois petites lampes encore allumées sur le quai (repère du navire)
 S_QUAI = 17.0                                                                    # A16 : le navire est à quai, là où il serait à 67,2 s
 def navire(plan, t):
     """(x, y, rotation z en radians) du milieu du navire"""
@@ -54,10 +55,10 @@ TAB_X0, TAB_Y, TAB_Z0 = -1.915, 4.30, .775                                      
 CASQUETTE = (TAB_Y - .172, TAB_Z0 + RANG * PAS_R + .029)                          # la casquette qui cache la lampe : son bord avant (y), son dessous (z)
 def cellule(r, c): return TAB_X0 + PAS_C * (c + .5), ZS + TAB_Z0 + PAS_R * (RANG - 1 - r + .5)      # centre du volet (rang 0 en haut)
 TEXTES = {"a14": [(-9.0, ("PHASE 1 : ENTRÉE EN BOURSE", "ARRANGEUR ET CHEF DE FILE : BGFIBourse")), (66.80, ("PHASE 1 : ENTRÉE EN BOURSE", "45,32 MILLIARDS FCFA LEVÉS"))],
-          "a16": [(-9.0, ("PHASE 1 : ENTRÉE EN BOURSE", "45,32 MILLIARDS FCFA LEVÉS")), (72.92, ("PHASE 2 : 2026", "AUGMENTATION DE CAPITAL")), (76.55, ("100,836 MILLIARDS FCFA MOBILISÉS", "TAUX DE SOUSCRIPTION : 125,17 %"))]}
+          "a16": [(-9.0, ("PHASE 1 : ENTRÉE EN BOURSE", "45,32 MILLIARDS FCFA LEVÉS")), (72.92, ("PHASE 2 : 2026", "AUGMENTATION DE CAPITAL")), (75.90, ("100,836 MILLIARDS FCFA MOBILISÉS", "TAUX DE SOUSCRIPTION : 125,17 %"))]}
 # ---------------------------------------------------------------- ciels : photographies retournées (la lueur à droite, vers la terre), teintées
 CIELS = {"a14": dict(nom="syferfontein_0d_clear_puresky", lueur=.597, ecart=74.0, force=.21, teinte=(.52, .78, 1.12)),
-         "a16": dict(nom="syferfontein_0d_clear_puresky", lueur=.597, ecart=31.0, force=.30, teinte=(1.0, .86, .92))}
+         "a16": dict(nom="syferfontein_0d_clear_puresky", lueur=.597, ecart=22.0, force=.30, teinte=(1.0, .86, .92))}
 def rot_ciel(plan):
     """rotation (degrés) à donner à hdri() une fois l'image retournée (échelle x = -1)"""
     c = CIELS[plan]; return -(c["lueur"] - .5) * 360 - c["ecart"] - 90

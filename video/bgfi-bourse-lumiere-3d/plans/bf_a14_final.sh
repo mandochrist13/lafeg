@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."
 for J in ${@:-salle navire14 pilote navire16 panier16 a15}; do
   case $J in salle) P=bf_a14_salle;; a15) P=bf_a15;; *) P=bf_a14_rade;; esac
-  V=1600x670; [ "$J" = a15 ] && V=1744x730      # A15 : clés 9 % plus larges que le cadre
+  V=1600x670; [ "$J" = a15 ] && V=1792x750      # A15 : clés 12 % plus larges que le cadre
   for R in $(venv/bin/python plans/bf_a14_ranger.py $J --plages 1600); do JEU=$J ./rendu.sh $P $R 1 $V ${SPP:-14}; venv/bin/python plans/bf_a14_ranger.py $J final/$P; done
 done
 echo TERMINE

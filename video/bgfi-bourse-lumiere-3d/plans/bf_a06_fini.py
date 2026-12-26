@@ -63,7 +63,7 @@ def fini(E, cam, f, d):
     # air humide : léger voile bleu avec la distance, un peu plus clair autour du feu
     v = (1 - np.exp(-np.where(Dp < 1e6, Dp, 0) / 1500.))[..., None] * al[..., None] * (1 - eau[..., None]); im = im * (1 - v) + v * (C.ZENITH + C.HORIZON * .8).astype(f4)
     e = Eau(cam, H, W, t, eau, force=C.FORCE, rug=C.RUG); sillage(e, t, im); la, lb = C.lampes(t); g, _ = C.feu(t); im += e.lampes([C.F], [C.W_FEU * g * K.BLANC / (4 * np.pi) * .55], gros=.8, portee=74.0)
-    P = np.concatenate([C.P_A, C.P_B]); w_ = np.concatenate([la * 10.5, lb * 5.4]); im += e.lampes(P, w_[:, None] * K.CHAUD / (4 * np.pi), gros=.12); w_ = np.concatenate([la * 95., lb * 48.]); im += points(cam, H, W, P, w_[:, None] * K.CHAUD / (4 * np.pi), D, .055)
+    P = np.concatenate([C.P_A, C.P_B]); w_ = np.concatenate([la * 10.5, lb * 5.4]); im += e.lampes(P, w_[:, None] * K.CHAUD / (4 * np.pi), gros=.12); w_ = np.concatenate([la * 95., lb * 20.]); im += points(cam, H, W, P, w_[:, None] * K.CHAUD / (4 * np.pi), D, .055)
     B = C.bateau(t); Q = np.concatenate([monde(np.array(v[0]) * C.ECH_B, B) for v in FEUX.values()]); J = np.array([v[1] for v in FEUX.values()]); im += e.lampes(Q, J * np.array([.02, .14, .05, .65])[:, None], gros=.1); im += points(cam, H, W, Q, J * np.array([1, 1, .35, 1])[:, None], D, [v[2] for v in FEUX.values()], tol=.6)
     an = K.angle(t) + C.CAP; r, fo, net = etat_etoile(t)
     nap = nappes(H, W, t)

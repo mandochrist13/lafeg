@@ -22,13 +22,19 @@ for i in range(-5, 9):                                                          
 g1, g2 = BQ._champ(11, 1.9, 2, 14, 9.), BQ._champ(12, 1.4, 20, 160, 9.)
 tache = lambda x, y, cx, cy, rx, ry: np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)); FL = ((-1.95, 3.30, .50, .34), (1.98, 4.42, .26, .24), (-2.25, 4.62, .62, .34), (.62, 2.36, .60, .20))
 def creux(x, y):
-    """eau : pierre assombrie autour des petites flaques, un peu d'humidité partout, plus sec sous le texte et les étoiles"""
-    h = .20 + .15 * g1(x, y) + .07 * g2(x, y) + .52 * sum(tache(x, y, a, b, c * 1.25, d * 1.25) for a, b, c, d in FL); return np.clip(h - .20 * (np.abs(x) < 1.45) * (np.abs(y - 2.97) < .22), 0, .60)
+    """eau (appelée dalle par dalle : x, y sont les points d'une seule dalle). La pierre sèche du milieu vers les bords, chaque dalle à son rythme ; les joints gardent un liseré humide, irrégulier ; l'eau libre reste dans les flaques, à bord net. Pas de grandes taches douces : elles faisaient des ombres de feuillage"""
+    a, b, c, d = x.min(), x.max(), y.min(), y.max(); e = np.minimum(np.minimum(x - a, b - x), np.minimum(y - c, d - y)); s = math.sin(round(a, 2) * 12.9898 + round(c, 2) * 78.233) * 43758.5453; dal = s - math.floor(s) - .5; dal = -.62 if c < P.Y_T + .05 < d else dal; lis = np.exp(-(e / np.clip(.021 + .020 * g2(x, y), .006, .075)) ** 2) * np.clip(.50 + .55 * g1(x * 1.7 + 3, y * 1.7), 0, 1.1)
+    return np.clip(.185 + .035 * g1(x, y) + .17 * dal + .24 * lis + .52 * sum(tache(x, y, u, v, p * 1.25, q * 1.25) for u, v, p, q in FL), 0, .60)
 flaque(-3.2, 3.2, 1.9, P.Y_BORD, lambda x, y: -.0052 + .0060 * np.clip(sum(tache(x, y, *q) for q in FL) * 1.25 + .10 * g1(x * 2, y * 2), 0, 1) ** .8)
 paves(R, plats=set(plats), creux=creux)
 sable = memo("sable_joint", lambda: material("sable_joint", (.050, .043, .034), .9)); q = N_(sable); ob = q.n("ShaderNodeTexCoord").outputs["Object"]; q.met(q.p.inputs["Base Color"], q.mel(q.bruit(ob, 60., 5., .7), (.014, .012, .010), (.085, .074, .058))); b = q.n("ShaderNodeBump", Height=q.f("ADD", q.f("MULTIPLY", q.bruit(ob, 14., 4., .6), .006), q.f("MULTIPLY", q.bruit(ob, 260., 3., .7), .0016)), Strength=1., Distance=1.); q.L(b.outputs[0], q.p.inputs["Normal"]); mesh("sable", [(-6, 0, -.0085), (6, 0, -.0085), (6, P.Y_BORD + .3, -.0085), (-6, P.Y_BORD + .3, -.0085)], [(0, 1, 2, 3)], sable)
-etoiles_laiton(P.ETOILES, P.RAYON, P.ALLONGE)
-for m, x, w in MO: o, l = texte_laiton(m, K.LATO_G, P.CORPS, (x, P.Y_T), P.ALL_T, espace=P.ESP); print("INFO", m, "%.3f m (prévu %.3f)" % (l, w))
+def redresse(o, c):
+    """couchées au sol, les lettres loin du milieu semblent penchées (29° au bord) : on écarte leur tête, X' = X (1 + c (y - ligne de base)) ; c = .243 les mettrait tout droit, .15 garde un peu de la perspective des dalles"""
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); V = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); M = np.array(o.matrix_world); V = V.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; V[:, 0] *= 1 + c * (V[:, 1] - P.Y_T); me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.update(); n = o.name; bpy.data.objects.remove(o); return link(bpy.data.objects.new(n, me))
+if not os.environ.get("NUE"):                                                        # NUE=1 : la même dalle sans laiton ; la finition la montre là où un rang n'est pas encore allumé
+    etoiles_laiton(P.ETOILES, P.RAYON, P.ALLONGE)
+    for m, x, w in MO: o, l = texte_laiton(m, K.LATO_G, P.CORPS, (x, P.Y_T), P.ALL_T, espace=P.ESP); print("INFO", m, "%.3f m (prévu %.3f)" % (l, w))
+    for o in [o for o in s.objects if o.type == "FONT"]: redresse(o, val("REDRESSE", .22))
 # ---------------------------------------------------------------- rive du quai, eau, bollard, cordage
 paves([(-6.1 + i * 1.46 + .005, -6.1 + (i + 1) * 1.46 - .005, P.Y_BORD + .006, P.Y_BORD + .66) for i in range(9)], 9, (), lambda x, y: .30 + .16 * g1(x, y), "rive", granit("granit_rive", 1.), ray=.030)
 box("mur_quai", (13, .5, 3), (0, P.Y_BORD + .39, -1.55), material("mur_quai", (.03, .032, .034), .8))
@@ -54,4 +60,6 @@ G = [panneau_grappe(i, g[1:], val("WATTS", 900)) for i, g in enumerate(P.GRAPPE)
 separer(dict({"nuit": [lune], "etoile": [ph], "doux": [doux]}, **{"c%d" % i: [o] for i, o in enumerate(G)}), "nuit")
 cam = camera(P.FOC / P.MARGE, 3.2); th = math.radians(P.VISE)
 def animate(f): aim(cam, P.CAM, (P.CAM[0], P.CAM[1] + 10 * math.cos(th), P.CAM[2] - 10 * math.sin(th)), lens=P.FOC / P.MARGE, focus=P.NET)
-run("bf_a13", P.N, animate, [cam], bounces=(4, 2, 3, 2, 4), clamp_indirect=6.)
+def avant(d):
+    if os.environ.get("NUE"): s.render.image_settings.color_depth = "16"                 # la dalle sans laiton ne sert qu'à boucher : fichier deux fois plus petit
+run("bf_a13", P.N, animate, [cam], before=avant, bounces=(4, 2, 3, 2, 4), clamp_indirect=6.)

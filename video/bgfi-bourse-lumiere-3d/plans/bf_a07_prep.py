@@ -24,5 +24,5 @@ def plaque(nom, LM, HM, lignes, vis, PX, filet=5.0, pente=.75, graine=5):
     u = np.stack([fond, np.clip(cr * (.75 + .5 * g2), 0, 1), np.clip(tache * .8 + .10 * np.clip(br, 0, 2), 0, 1)], -1); cv2.imwrite(O + "a07_%s_h.png" % nom, (np.clip(h, 0, 1) * 65535).astype(np.uint16)); cv2.imwrite(O + "a07_%s_u.png" % nom, (u[..., ::-1] * 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 6]); return h
 if __name__ == "__main__":
     a = plaque("plaque", 440, 115, [("Agréée par la COSUMAF", 34.7, 42.5, .30), ("depuis 2006", 43.9, 88.0, .45)], [(x, y, 3.9) for x in (12, 428) for y in (12, 103)], 9)
-    b = plaque("numero", 250, 27, [("N° MFAC-SB-002/2006", 18.6, 20.2, .45)], [(x, 13.5, 2.6) for x in (9, 241)], 12, filet=0, pente=.45, graine=8)
+    b = plaque("numero", 250, 38, [("BGFIBourse", 31.0, 30.2, .45)], [(x, 19.0, 2.6) for x in (9, 241)], 12, filet=0, pente=.45, graine=8)      # le nom, à la place du numéro d'agrément (illisible sur un téléphone, il reste sur la page de fin)
     s = lambda m, w: cv2.resize((np.clip(m, 0, 1) * 255).astype(np.uint8), (w, int(m.shape[0] * w / m.shape[1])), interpolation=cv2.INTER_AREA); A, B_ = s(a, 1400), s(b, 1400); cv2.imwrite(R + "/epreuves/bf_passe_travail/a07_cartes.png", np.concatenate([A, B_], 0))

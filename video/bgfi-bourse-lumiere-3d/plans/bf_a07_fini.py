@@ -2,7 +2,7 @@
 import sys, os, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from finish import *; import bf_commun as K, bf_passe as B, bf_a07_commun as C, bf_a05_fini as P5; from bf_reflets import distance
-GRAIN = .010; f4 = np.float32; EXPO = float(os.environ.get("EXPO", ".3")); R_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+GRAIN = .010; f4 = np.float32; EXPO = float(os.environ.get("EXPO", ".3")); X_FEUX = float(os.environ.get("X_FEUX", ".66")); R_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
 def disque(im, d):
@@ -12,15 +12,25 @@ def disque(im, d):
     if k > 1: q = cv2.resize(im, (max(8, W // k), max(8, H // k)), interpolation=cv2.INTER_AREA)
     e = d * q.shape[1] / W; m = int(e / 2) + 2; q = cv2.copyMakeBorder(q, m, m, m, m, cv2.BORDER_REPLICATE); Y, X = np.mgrid[-m:m + 1, -m:m + 1]; n = np.clip(e / 2 + .5 - np.hypot(X, Y), 0, 1).astype(f4); q = cv2.filter2D(q, -1, n / n.sum(), borderType=cv2.BORDER_REPLICATE)[m:-m, m:-m]
     return q if k == 1 else cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC)
+_x = {}
+def _poussieres():
+    """ce que le verre de l'objectif dessine dans un rond : une texture à peine visible, la même pour tous"""
+    if "p" not in _x: q = cv2.GaussianBlur(np.random.default_rng(3).random((512, 512)).astype(f4), (0, 0), 5); _x["p"] = (q - q.mean()) / q.std()
+    return _x["p"]
 def ronds(cam, H, W, P, L, d, chat=.55):
-    """lampes lointaines hors du point : un disque de diamètre d (pixels) et de clarté L (n, 3) chacune, bord un peu plus vif, mangé par l'objectif vers les coins de l'image"""
-    S = np.zeros((H, W, 3), f4); e = C.ecran(dict(cam, res=[W, H]), P); r = d / 2
+    """lampes lointaines hors du point : un disque de diamètre d (pixels) et de clarté L (n, 3) chacune, comme un vrai objectif les fait : bord adouci sur un dixième du rayon, plus vif que le centre, liseré de couleur d'un pour cent, poussières, mangé vers les coins de l'image. Un bord net donne des pastilles collées"""
+    S = np.zeros((H, W, 3), f4); e = C.ecran(dict(cam, res=[W, H]), P); r = float(d) / 2; b = max(1.6 * W / 1600, .10 * r); k = r * 1.02 + b + 2; T_ = _poussieres() * f4(.05 * min(1.0, 90 * W / 1600 / r) ** .8)
     for (x, y, z), l in zip(e, L):
         if z < 1 or l.max() < 1e-4: continue
-        x, y = x * W - .5, y * H - .5; x0, x1, y0, y1 = max(0, int(x - r - 2)), min(W, int(x + r + 3)), max(0, int(y - r - 2)), min(H, int(y + r + 3))
+        x, y = float(x * W - .5), float(y * H - .5); x0, x1, y0, y1 = max(0, int(x - k)), min(W, int(x + k) + 1), max(0, int(y - k)), min(H, int(y + k) + 1)
         if x0 >= x1 or y0 >= y1: continue
-        Y, X = np.mgrid[y0:y1, x0:x1].astype(f4); q = np.hypot(X - x, Y - y); m = np.clip(r + .5 - q, 0, 1) * (.86 + .30 * np.clip(q / r, 0, 1) ** 7); dx, dy = (x - W / 2) / W, (y - H / 2) / W; m *= np.clip(r * 1.10 + .5 - np.hypot(X - x + dx * 2 * chat * r, Y - y + dy * 2 * chat * r), 0, 1) if chat else 1; S[y0:y1, x0:x1] += m[..., None] * l.astype(f4)
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(f4); q0 = np.hypot(X - x, Y - y); g = 1 + cv2.remap(T_, (X - x) / r * 200 + 256, (Y - y) / r * 200 + 256, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if chat: dx, dy = (x - W / 2) / W, (y - H / 2) / W; g = g * np.clip((r * 1.10 + b / 2 - np.hypot(X - x + dx * 2 * chat * r, Y - y + dy * 2 * chat * r)) / b, 0, 1)
+        for c, a in enumerate((1.012, 1.0, .988)): q = q0 / a; m = np.clip((r + b / 2 - q) / b, 0, 1); S[y0:y1, x0:x1, c] += m * m * (3 - 2 * m) * (.74 + .42 * np.clip(q / r, 0, 1) ** 5) * g * f4(l[c])
     return S
+def lueur(s, W):
+    """un rond clair déborde un peu dans l'air humide"""
+    return cv2.GaussianBlur(s, (0, 0), 10 * W / 1600) * .075 + cv2.GaussianBlur(s, (0, 0), 34 * W / 1600) * .045
 def lit_fond(f):
     """image du dehors, au même numéro, à défaut la plus proche : image brute, ou sa copie légère si suivi.py l'a déjà rangée"""
     no = lambda n: int(os.path.basename(n)[:4])
@@ -40,11 +50,12 @@ def dehors(f, H, W):
     if E is None: im = np.zeros((H, W, 3), f4) + np.array((.012, .020, .036), f4)
     else:
         h, w = E["rgb"].shape[:2]; tg = C.T(g); im, _ = P5.decor(E, C.camera_port(tg, w, h), tg, C.ouverture(tg), C.vert(tg), petits=False, etoiles=.5); im = cv2.resize(disque(im, d * w), (W, H), interpolation=cv2.INTER_CUBIC)
-    im = im * nuit(t); a, b = P5.C.lampes(t); q = [(B.SIGNAUX - (0, .3, 0), B.feu(v, .72, .40)), (B.FEU["g"][None], B.ROUGE * .50), (B.FEU["d"][None], B.VERT * .30), (B.LANTERNES(t, o), B.ROUGE * .46), (B.P_FACADE(P5.C.N_FA), K.CHAUD * .30), (B.P_PANNEAU(P5.C.N_P), K.CHAUD * .16), (B.REVERBERES[:, :3], K.CHAUD * .75)]
-    for i, (P, c) in sorted(enumerate(q), key=lambda k: k[0] < 4):                      # d'abord les lampes chaudes, puis les feux de couleur, posés devant : un rouge ne vire pas au rose en passant sur une lampe
-        P = np.atleast_2d(P); c = np.broadcast_to(c * fin ** (-.33 if i == 0 else -1.9), (len(P), 3))
-        if i > 3: im = im + ronds(cam, H, W, P, c, d * W); continue
-        n = ronds(cam, H, W, P, np.ones((len(P), 3)), d * W)[..., :1]; k = c.mean(0).astype(f4); im = im * (1 - np.clip(n, 0, 1) * (abs(2 * v - 1) if i == 0 else 1.0) * max(.85 * float(np.clip(1.6 - .6 * fin, 0, 1)), .45 if i == 0 else 0.0)) + np.where(n > 1, 1 + (n - 1) * .30, n) * k                  # n : nombre de ronds superposés
+    im = im * nuit(t); g = float(C.pas(fin, 3, 14)); S_ = B.SIGNAUX - (0, .3, 0); S_ = S_ + (S_.mean(0) - S_) * g                   # les trois ronds verts se rejoignent en grandissant : un seul bord net devient le cadran de A08
+    q = [(B.REVERBERES[:, :3], K.CHAUD * .33, 1.9), (B.P_PANNEAU(P5.C.N_P), K.CHAUD * .045, 1.9), (B.P_FACADE(P5.C.N_FA), K.CHAUD * .075, 1.9), (B.FEU["g"], B.ROUGE * .30, 1.9), (B.FEU["d"], B.VERT * .18, 1.9), (B.LANTERNES(t, o)[1::2], B.ROUGE * .51, 1.9), (S_, B.feu(v, 1.28, .69), X_FEUX)]     # une lanterne sur deux : dix ronds se fondaient en une barre rouge qui bouchait la passe. Façade et panneau en retrait : ce sont les trois feux, puis le passage, qu'on regarde
+    for P, c, x in q:                                                                    # de la lumière, qui s'ajoute ; ce qu'il y a dessous s'efface un peu pour qu'un rouge ne vire pas au rose sur la façade
+        P = np.atleast_2d(P); c = np.asarray(c) * fin ** -x
+        if c.max() < 1e-4: continue
+        s = ronds(cam, H, W, P, np.broadcast_to(c, (len(P), 3)), d * W); m = s.max(-1, keepdims=True); im = im * (1 - np.clip(np.maximum(.8 * m, .45 * np.clip(m / c.max(), 0, 1) if x == X_FEUX else 0), 0, .75)) + s + lueur(s, W)
     return im
 def fini(E, cam, f, d):
     t = C.T(f); H, W = E["rgb"].shape[:2]; al = np.clip(E["alpha"], 0, 1)[..., None].astype(f4); fg = np.concatenate([E["rgb"], al], -1).astype(f4); fb = C.flou_bord(t) * W

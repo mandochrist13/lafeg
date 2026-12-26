@@ -55,6 +55,6 @@ def fini(E, cam, f, d):
     im += faisceaux(cam, H, W, A.PH3, an, D, force=.50, portee=900., air=3200.); x, y, z = bord(cam, A.PH3, H, W)
     if -200 < x < W + 200 and z > 0: im += etoile(H, W, x, y, (46 + 60 * fo + 22 * fa) * s, .55 + .9 * fo + .3 * fa, halo=.30)
     u = (t - 19.14) / .36
-    if u > 0: a_, l = nuee(W, H, 0, -330 * (1 - u), 1.0, -3.4 + 6.4 * u ** .8); im = im * (1 - a_[..., None]) + a_[..., None] * (((.35 + 1.5 * l) ** 1.6)[..., None].astype(f4) * (np.array([.0150, .0235, .0420], f4) * 1.4 + np.array([.010, .006, .003], f4) * (1 - u) * ville))
+    if u > 0: a_, l = nuee(W, H, 0, 330 * (1 - u), 1.0, -3.4 + 6.4 * u ** .8, file=(0, -330 * .5 / 24 / .36, 0)); a_ = 1 - (1 - a_) * (1 - float(pas(u, .45, .88))); im = im * (1 - a_[..., None]) + a_[..., None] * (((.35 + 1.5 * l) ** 1.6)[..., None].astype(f4) * (np.array([.0150, .0235, .0420], f4) * 1.4 + np.array([.010, .006, .003], f4) * (1 - u) * ville))
     im = bloom(im, .12, (2, 6, 20, 64), 30); im = vignette(im, .20); return to_display(im, "AgX - Medium High Contrast", EV + .35 * float(1 - pas(t, 12.6, 15.5)))
 def horizon(cam, H, W): M = np.asarray(cam["matrix"], float); f = -M[:3, 2]; u = M[:3, 1]; h = np.array([f[0], f[1], 0]); h /= np.linalg.norm(h); return H / 2 - (h @ u) / (h @ f) * cam["fx"] * W

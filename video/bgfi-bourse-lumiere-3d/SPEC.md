@@ -42,7 +42,7 @@ rive (A03), à bord du bateau pilote (A07), dans la grappe que lève la grue (A1
 | La carte aux trois routes | Le conseil selon les objectifs |
 | La grue | La levée de fonds |
 | Le grand navire derrière le petit bateau | BGFI Holding Corporation et son chef de file |
-| Dix travées sur le pont, une seule pleine de lampes | La part du capital détenue par le public |
+| Soixante-dix conteneurs sur le pont, huit ouverts et pleins de lampes (8 sur 70 = 11,43 %) | La part du capital détenue par le public |
 
 ## Les plans
 
@@ -54,7 +54,7 @@ rive (A03), à bord du bateau pilote (A07), dans la grappe que lève la grue (A1
 | **A04** Six files, un port | 19,50 s | 6,50 s | Elles se rencontrent sur la Bourse commune aux six pays de la Cémac : la BVMAC, à Douala. | L'Afrique centrale vue de très haut ; six files de lampes vont vers un seul port | Cameroun · Centrafrique · Congo · Gabon · Guinée équatoriale · Tchad ; BVMAC, Bourse des valeurs mobilières de l'Afrique centrale ; Douala |
 | **A05** La passe est fermée | 26,00 s | 5,50 s | Pour y accéder, il faut un intermédiaire agréé par le régulateur, la Cosumaf. | L'entrée du port, fermée par une ligne de flotteurs et trois feux rouges | INTERMÉDIAIRE AGRÉÉ ; COSUMAF, le régulateur |
 | **A06** L'étoile est un phare | 31,50 s | 5,50 s | Cet intermédiaire, c'est BGFIBourse, la société de bourse du groupe BGFIBank. | On découvre d'où vient l'étoile ; le bateau pilote revient | BGFIBourse ; La société de bourse du groupe BGFIBank |
-| **A07** La plaque | 37,00 s | 2,50 s | Elle est agréée depuis 2006. | À bord du pilote, la plaque et notre lampe ; dehors, les feux passent au vert | Agréée par la COSUMAF depuis 2006 ; N° MFAC-SB-002/2006 |
+| **A07** La plaque | 37,00 s | 2,50 s | Elle est agréée depuis 2006. | À bord du pilote, la plaque et notre lampe ; dehors, les feux passent au vert | Agréée par la COSUMAF depuis 2006 ; BGFIBourse |
 | **A08** Achat, vente | 39,50 s | 3,25 s | Elle transmet et exécute vos ordres d'achat et de vente, | Un transmetteur d'ordres de navire : une aiguille donne l'ordre, l'autre répond | ACHAT ; VENTE ; COURTAGE |
 | **A09** Le jeton | 42,75 s | 2,25 s | conserve vos titres en sécurité, | Un casier vitré se ferme sur un jeton au même nœud que la lampe | CONSERVATION ; TITRE |
 | **A10** La lentille | 45,00 s | 4,50 s | et rassemble l'épargne de chacun dans des OPC, gérés par des professionnels. | Le cœur du phare : dans ses anneaux de verre, des centaines de lampes n'en font plus qu'une | OPC |
@@ -62,9 +62,9 @@ rive (A03), à bord du bateau pilote (A07), dans la grappe que lève la grue (A1
 | **A12** La levée | 52,00 s | 6,25 s | et accompagne les entreprises et les États qui lèvent des fonds : plus de mille six cents milliards de francs CFA, | Une grue lève une grappe de lampes devant un mur du port | LEVÉE DE FONDS ; + de 1 600 milliards FCFA levés |
 | **A13** Vingt étoiles | 58,25 s | 3,25 s | à travers vingt opérations de référence en Cémac. | Vingt étoiles de laiton dans la pierre du quai s'allument, rang par rang | 20 opérations de référence en CEMAC |
 | **A14** L'entrée | 61,50 s | 8,00 s | Elle a conduit l'entrée en Bourse de BGFI Holding Corporation, la maison mère du groupe : quarante-cinq virgule trente-deux milliards de francs CFA levés, | De la salle de veille, on voit entrer le grand navire derrière le petit pilote ; un tableau à volets annonce la phase 1 | Phase 1 : entrée en Bourse ; Arrangeur et chef de file : BGFIBourse ; BGFI HOLDING CORPORATION ; 45,32 milliards FCFA levés |
-| **A15** Vingt-quatre hublots | 69,50 s | 2,75 s | auprès de souscripteurs de vingt-quatre pays. | Vingt-quatre hublots s'allument, un tissu différent derrière chacun | 24 pays |
+| **A15** Vingt-quatre hublots | 69,50 s | 2,75 s | auprès de souscripteurs de vingt-quatre pays. | Vingt-quatre hublots s'allument, un tissu différent derrière chacun | Souscripteurs de 24 pays |
 | **A16** La même fenêtre, à l'aube | 72,25 s | 7,00 s | Puis, en 2026, une deuxième augmentation de capital a mobilisé plus de cent milliards de francs CFA : | La même salle, une heure plus tard ; les volets tournent ; la grappe descend dans la cale | Phase 2 : 2026, augmentation de capital ; 100,836 milliards FCFA mobilisés ; Taux de souscription : 125,17 % |
-| **A17** Un sur dix | 79,25 s | 3,00 s | le public détient désormais plus de dix pour cent du capital. | On s'élève au-dessus du pont : dix travées, une seule pleine de lampes, et la nôtre est là | + de 10 % du capital détenu par le public |
+| **A17** Un sur dix | 79,25 s | 3,00 s | le public détient désormais plus de dix pour cent du capital. | On s'élève au-dessus du pont : soixante-dix conteneurs, huit seulement pleins de lampes, et la nôtre est là | + de 10 % du capital détenu par le public |
 | **A18** Une seule étoile reste | 82,25 s | 3,75 s | BGFIBourse : votre partenaire pour l'avenir. | Le jour est levé ; vue du ciel, la côte, la mer bleue, la terre verte ; l'étoile ralentit et s'arrête | |
 | **A19** Le logo | 86,00 s | 8,00 s | (musique) | Le logo officiel, tel quel, puis les mentions | Votre partenaire pour l'avenir ; La société de bourse du groupe BGFIBank ; mentions légales |
 

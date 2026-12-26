@@ -11,7 +11,7 @@ Avec Blender :
     signaux()                                     mât à trois feux (verres neutres : la couleur vient de la finition et de signaux()["lampes"])
     colore(S, k)                                  couleur des trois feux ; à appeler dans un gestionnaire frame_change_post (run() ne pose pas de clé sur une couleur)
     panneau() ; capitainerie() ; bateaux() ; colline() ; reverberes()
-    bloc(...) tronçon de quai ou de jetée en béton coffré le long d'un axe courbe ; tambour(...) fût rond coffré ; bouee(lieu, rz) bouée couronne
+    bloc(...) tronçon de quai ou de jetée en béton coffré le long d'un axe courbe ; tambour(...) fût rond coffré
 Les lampes ont visible_glossy = False : leurs reflets sur l'eau et leurs points se font en finition (bf_reflets.py)."""
 import math, os, sys
 import numpy as np
@@ -152,9 +152,6 @@ if bpy:
         for o in O:
             m = o.data.materials[0]; t = m.node_tree; p = principled(m); c = p.inputs["Base Color"].links[0].from_socket; oi = noeud(t, "ShaderNodeObjectInfo").outputs["Random"]; h = noeud(t, "ShaderNodeHueSaturation", {"Saturation": .42, "Value": .92, "Color": c}).outputs[0]; t.links.new(fois(t, fois(t, h, (.94, 1.0, 1.04)), M_(t, "MULTIPLY_ADD", oi, .70, .45)), p.inputs["Base Color"]); _mouille(t, p, noeud(t, "ShaderNodeNewGeometry").outputs["Position"], zh)
         R = rng.uniform(-.6, .6, (N, 3)); R[:, 2] = rng.uniform(0, 6.28, N); return scatter(nom, O, np.asarray(pts, float), R, np.asarray(tailles)[:, None] * rng.uniform(.82, 1.22, (N, 3)), rng.integers(0, len(O), N))
-    def bouee(loc, rz):
-        """bouée couronne rouge et blanche"""
-        k = np.arange(17) * math.tau / 16; o = revol("couronne_sauvetage", [(.300 + .066 * math.cos(w), .056 * math.sin(w)) for w in k], mt("rouge_peint"), 64, 60); o.data.materials.append(mt("lettres_blanches")); o.data.polygons.foreach_set("material_index", [int((i + 3) % 16 < 5) for _ in range(16) for i in range(64)]); o.location = loc; o.rotation_euler = (math.radians(90), 0, rz); return o
     def jetees(rochers=True, dense=1.0, muret=True, garde=True):
         """les deux jetées et leurs musoirs ronds. Rend la liste des points d'enrochement (utile pour ne rien poser dedans)"""
         g = rng0(5); PT, TA = [], []
@@ -166,7 +163,7 @@ if bpy:
             m = MUSOIRS[c]; tambour("fut_musoir_" + c, m, R_M, -2.5, Z_M - .40); q = revol("musoir_" + c, [(R_M - .05, Z_M - .43), (R_M + .12, Z_M - .42), (R_M + .16, Z_M - .38), (R_M + .16, Z_M - .05), (R_M + .11, Z_M), (.01, Z_M)], mt("jetee"), 72, 30); q.location = (m[0], m[1], 0)
             # garde-corps, boucles d'amarrage, échelle, défenses de caoutchouc
             if garde:
-                b0 = {"g": math.radians(20), "d": math.radians(-70)}[c]; S = []; R = R_M - .10; W = np.linspace(b0, b0 + math.radians(230), 17); Q = [np.array((m[0] + R * math.cos(w), m[1] + R * math.sin(w), Z_M)) for w in W]; S += [(p, p + (0, 0, 1.06), .021) for p in Q] + [(a_ + (0, 0, h), b_ + (0, 0, h), r_) for h, r_ in ((1.06, .024), (.55, .015)) for a_, b_ in zip(Q, Q[1:])]; tubes("garde_" + c, S, mt("blanc_peint"), 8); w = math.radians(27 if c == "g" else 236); bouee((m[0] + (R + .06) * math.cos(w), m[1] + (R + .06) * math.sin(w) - .05, Z_M + .66), .12)
+                b0 = {"g": math.radians(20), "d": math.radians(-70)}[c]; S = []; R = R_M - .10; W = np.linspace(b0, b0 + math.radians(230), 17); Q = [np.array((m[0] + R * math.cos(w), m[1] + R * math.sin(w), Z_M)) for w in W]; S += [(p, p + (0, 0, 1.06), .021) for p in Q] + [(a_ + (0, 0, h), b_ + (0, 0, h), r_) for h, r_ in ((1.06, .024), (.55, .015)) for a_, b_ in zip(Q, Q[1:])]; tubes("garde_" + c, S, mt("blanc_peint"), 8)                 # rien d'accroché au garde-corps : ni bouée ni objet de sauvetage dans ce film
             n = ANCRE[c] - m; n = n / np.linalg.norm(n); a = math.atan2(n[1], n[0])
             for k, da in enumerate((-.62, .55)): w = a + da; r = revol("defense_%s%d" % (c, k), [(.13, -.7), (.15, -.62), (.15, 1.62), (.13, 1.70)], mt("caoutchouc"), 16, 40, True); r.location = (m[0] + (R_M + .12) * math.cos(w), m[1] + (R_M + .12) * math.sin(w), 0)
             e = ANCRE[c]; tubes("attache_" + c, [((m[0] + n[0] * R_M * .98, m[1] + n[1] * R_M * .98, .62), (e[0], e[1], .30), .035), ((m[0] + n[0] * R_M * .98, m[1] + n[1] * R_M * .98, .30), (m[0] + n[0] * R_M * .98, m[1] + n[1] * R_M * .98, 1.0), .06)], mt("galva"), 10)
@@ -233,12 +230,13 @@ if bpy:
         x, y = MAT_S; S = [((x, y, z0), (x, y, 18.6), .105), ((x, y, 18.6), (x, y, 20.4), .028)]; H = tubes("mat_tube", S, mt("blanc_peint"), 16)
         F_ = [((x + a, y + b, z0 + .05), (x, y, 17.6), .011) for a, b in ((-2.6, 1.0), (2.6, 1.0), (0, 3.4))] + [((x - 1.1, y, 17.75), (x + 1.1, y, 17.75), .028), ((x + .95, y, 17.75), (x + .95, y, 18.7), .012), ((x - .95, y, 17.75), (x - .95, y, 18.35), .012)] + [((x + sx * .16, y + .20, z0), (x + sx * .16, y + .20, 17.4), .014) for sx in (-1, 1)] + [((x - .16, y + .20, z0 + .3 + k * .33), (x + .16, y + .20, z0 + .3 + k * .33), .010) for k in range(24)]; tubes("mat_fers", F_, mt("galva"), 8)
         for a in range(3): w = a * math.tau / 3; tubes("anemo%d" % a, [((x + .95, y, 18.72), (x + .95 + .14 * math.cos(w), y + .14 * math.sin(w), 18.72), .006)], mt("sombre"), 6)
-        L_, Vv = [], []
+        L_, Vv = [], []; noirs = bpy.data.collections.new("signaux_noirs")                 # écrans et boîtiers : ils ignorent les lampes de couleur, sinon l'écran rougit et le feu a l'air d'une boule de Noël
         for i, p in enumerate(SIGNAUX):
-            e = revol("ecran_%d" % i, [(.01, 0), (.52, 0), (.54, .012), (.54, .035), (.01, .035)], mt("sombre"), 48, 40); e.data.transform(Matrix.Rotation(math.radians(90), 4, "X")); e.location = (p[0], p[1] + .16, p[2])
+            e = revol("ecran_%d" % i, [(.01, 0), (.34, 0), (.36, .012), (.36, .035), (.01, .035)], mt("sombre"), 48, 40); e.data.transform(Matrix.Rotation(math.radians(90), 4, "X")); e.location = (p[0], p[1] + .16, p[2])
             c = revol("corps_%d" % i, [(.20, -.16), (.235, -.14), (.235, .10), (.21, .12)], mt("sombre"), 32, 40); c.data.transform(Matrix.Rotation(math.radians(90), 4, "X")); c.location = tuple(p); v = revol("vis_%d" % i, [(.25, .02), (.255, .28), (.245, .28), (.24, .02)], mt("sombre"), 32, 60); v.data.transform(Matrix.Rotation(math.radians(90), 4, "X")); v.location = tuple(p)
             m = emis("verre_signal_%d" % i, tuple(ROUGE), .25); g = revol("lentille_%d" % i, [(.205, .10), (.17, .155), (.10, .185), (.001, .195)], m, 32, 60); g.data.transform(Matrix.Rotation(math.radians(90), 4, "X")); g.location = tuple(p); g.visible_glossy = g.visible_diffuse = g.visible_shadow = False; Vv.append(m)
-            l = lampe("POINT", (p[0], p[1] - .34, p[2]), 34.0, ROUGE, "signal_%d" % i, .15); L_.append(l); tubes("bras_%d" % i, [((p[0], p[1] + .12, p[2]), (x, y, p[2]), .05)], mt("sombre"), 8)
+            l = lampe("POINT", (p[0], p[1] - .34, p[2]), 34.0, ROUGE, "signal_%d" % i, .15); l.light_linking.receiver_collection = noirs; L_.append(l); [noirs.objects.link(x) for x in (e, c, v)]; tubes("bras_%d" % i, [((p[0], p[1] + .12, p[2]), (x, y, p[2]), .05)], mt("sombre"), 8)
+        for x in noirs.collection_objects: x.light_linking.link_state = "EXCLUDE"
         return dict(lampes=L_, verres=Vv)
     def colore(S, k):
         for i, (l, m) in enumerate(zip(S["lampes"], S["verres"])): q = float(np.broadcast_to(k, 3)[i]); c = feu(q); l.data.color = tuple(c); m.node_tree.nodes["Emission"].inputs[0].default_value = (*c, 1)
@@ -359,4 +357,4 @@ if bpy:
         for _ in range(170): x = g.uniform(-170, 190); y = g.uniform(82, 150) if abs(x - 14) < 24 else g.uniform(74, 150); q.append((x, y, float(h(x, y)) - .5))
         q = np.array(q); scatter("arbres_fond", AR, q, g.uniform(0, 6.28, len(q)), g.uniform(.65, 1.25, len(q)))
         PA = [A_.palmier("coco%d" % i, 60 + i, h_, n_, lg, pe) for i, (h_, n_, lg, pe) in enumerate([(12.4, 27, (4.3, 5.2), (-1.0, -1.3)), (9.2, 25, (4.0, 4.9), (1.2, -.6)), (13.2, 28, (4.4, 5.3), (-1.8, -.4))])]
-        for i, (k, x, y, r) in enumerate(((2, 33.5, 69.0, .3), (0, 37.2, 72.5, 1.9), (1, 31.2, 74.0, 4.0), (0, -3.6, 72.0, 2.6), (1, -7.4, 74.5, .8), (2, -11.0, 78.0, 5.0), (0, 44.0, 70.0, 3.3))): o = PA[k] if PA[k].name not in bpy.context.scene.objects else bpy.data.objects.new("coco_bis%d" % i, PA[k].data); link(o); o.location = (x, y, QUAI_Z - .1); o.rotation_euler[2] = r
+        for i, (k, x, y, r) in enumerate(((2, 33.5, 69.0, .3), (0, 37.2, 72.5, 1.9), (1, 31.2, 74.0, 4.0), (0, -8.6, 72.0, 2.6), (1, -7.4, 74.5, .8), (2, -11.0, 78.0, 5.0), (0, 44.0, 70.0, 3.3))): o = PA[k] if PA[k].name not in bpy.context.scene.objects else bpy.data.objects.new("coco_bis%d" % i, PA[k].data); link(o); o.location = (x, y, QUAI_Z - .1); o.rotation_euler[2] = r

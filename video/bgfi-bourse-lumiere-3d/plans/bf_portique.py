@@ -5,7 +5,8 @@
         n    : nombre EXACT de lampes (A12 : 1612, un peu plus de 1 600 ; A16 : 101)
         dims : ((long, large, haut) en mètres, (nx, ny, nz) rangs de lampes) ; sinon choisi tout seul d'après n (1612 → 5,20 x 2,90 x 2,74 m ; 101 → 1,84 x 1,40 x 1,30 m)
         res  : "pres" (rivets, câblage, notre fanal en vrai verre) ou "loin" (A16, A17 : quelques milliers de faces, mêmes silhouettes)
-        noeud: notre fanal au nœud bleu et blanc, accroché devant une plaque de tôle, au coin gauche (False : absent)
+        noeud: notre fanal au nœud bleu et blanc, pendu à une potence devant une plaque d'acier sombre, au coin gauche (False : absent)
+        teintes : {"palonnier": matière, "crochet": matière, "cables": matière} pour que ce qui tient la charge se voie (A12) ; sinon, comme le portique
         rend : {"vide" (à animer : location, rotation), "h" (hauteur du panier), "dims", "fanal", "cables", "haut" (z de l'axe des poulies au-dessus du dessous du panier), "lampes", "objets", "n"}
     poser_charge(C, (x, y, z), balance=(rx, ry), rz=0, poulie=z_haut)     # place le tout et tend les câbles jusqu'à la hauteur z_haut ; à appeler dans animate
     portique(x0=-17, x1=8.6, y=0, haut=11., res="pres")                   # deux palées, poutre double, passerelle, chariot
@@ -66,16 +67,19 @@ def _places(n, xs, ys, zs, rng):
     prof = np.minimum(np.minimum(I[:, 0], len(xs) - 1 - I[:, 0]), I[:, 1]); o = np.lexsort((rng.random(len(I)), prof > 1)); q = I[o[:n]]; return np.c_[xs[q[:, 0]], ys[q[:, 1]], np.array(zs)[q[:, 2]] - .012], prof[o[:n]]
 
 
-def verre_grappe(nom="verre_grappe", force=1.0):
-    """verre strié allumé, SANS calcul de verre : pour chaque point vu, on cherche où la droite du regard passe au plus près de l'axe de la lampe, et on y peint la flamme grossie par le verre, sa lueur et les bords clairs.
-    La flamme s'élargit et s'adoucit avec la distance (à énergie égale) : elle ne scintille pas d'une image à l'autre. Attributs d'instance : force, teinte. Vue par la caméra seulement (les reflets passent par le relais de lumieres())."""
+COEUR = (.0245, .0140)                                                                   # demi-largeur et demi-hauteur (m) du cœur lumineux des petites lampes : plus large que haut, jamais une flamme de bougie (traitement, partie 6)
+
+
+def verre_grappe(nom="verre_grappe", force=1.0, coeur=None):
+    """verre strié allumé, SANS calcul de verre : pour chaque point vu, on cherche où la droite du regard passe au plus près de l'axe de la lampe, et on y peint la source grossie par le verre (un cœur court et plein, à bord flou, coupé par les anneaux du verre : la même lumière que notre fanal), sa lueur et les bords clairs.
+    Le cœur s'élargit et s'adoucit avec la distance (à énergie égale) : il ne scintille pas d'une image à l'autre. Attributs d'instance : force, teinte. Vue par la caméra seulement (les reflets passent par le relais de lumieres())."""
     def f():
         m = material(nom, (0, 0, 0), 1.); q = N_(m); nt = q.nt; out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); sep = lambda v: q.n("ShaderNodeSeparateXYZ", Vector=v).outputs
         P = sep(q.n("ShaderNodeTexCoord").outputs["Object"]); D = sep(q.n("ShaderNodeVectorTransform", dict(vector_type="VECTOR", convert_from="WORLD", convert_to="OBJECT"), _0=q.n("ShaderNodeNewGeometry").outputs["Incoming"]).outputs[0]); X = lambda a, b: q.f("MULTIPLY", a, b); S = lambda a, b: q.f("ADD", a, b)
         den = q.f("MAXIMUM", S(X(D[0], D[0]), X(D[1], D[1])), 1e-4); p = q.f("DIVIDE", q.f("ABSOLUTE", q.f("SUBTRACT", X(P[0], D[1]), X(P[1], D[0]))), q.f("SQRT", den)); u = q.f("DIVIDE", S(X(P[0], D[0]), X(P[1], D[1])), den); z = S(q.f("SUBTRACT", P[2], X(u, D[2])), H_ANSE)      # hauteur, au-dessus du socle, du point de l'axe que l'on vise
-        d = q.n("ShaderNodeCameraData").outputs["View Distance"]; px = X(d, 3.1e-4); w = q.f("SQRT", S(X(px, px), .0050 ** 2)); h = q.f("SQRT", S(X(px, px), .0170 ** 2)); e = S(q.f("POWER", q.f("DIVIDE", p, w), 2.), q.f("POWER", q.f("DIVIDE", q.f("SUBTRACT", z, .1085), h), 2.)); fl = X(q.f("EXPONENT", X(q.f("POWER", e, 1.25), -.85)), q.f("DIVIDE", .0050 * .0170, X(w, h)))
-        lue = X(q.f("EXPONENT", X(p, -1 / .021)), q.f("EXPONENT", X(q.f("POWER", q.f("DIVIDE", q.f("SUBTRACT", z, .112), .046), 2.), -1.))); bord = X(q.rampe(p, .0385, .0500), q.rampe(z, .055, .080)); pres = q.rampe(d, 11., 5.); on = q.f("MULTIPLY_ADD", X(q.f("SINE", X(S(P[2], H_ANSE), math.tau / .0082)), pres), .28, 1.)
-        fo = q.f("MULTIPLY", q.att("force", "INSTANCER").outputs["Fac"], force * float(os.environ.get("LAMPES", .2))); a = q.att("teinte", "INSTANCER"); te = q.mel(a.outputs["Alpha"], (1, 1, 1), a.outputs["Color"]); sc = lambda c, k: q.n("ShaderNodeVectorMath", dict(operation="SCALE"), _0=c, Scale=k).outputs[0]; E1 = q.n("ShaderNodeEmission", _0=sc(q.mel(1., (1., .74, .40), te, "MULTIPLY"), X(X(fl, 62.), fo)), _1=1.); E2 = q.n("ShaderNodeEmission", _0=sc(q.mel(1., (1., .50, .17), te, "MULTIPLY"), X(X(S(S(X(lue, 5.2), X(bord, 1.5)), .42), on), fo)), _1=1.)      # « Strength » reste libre : 0 éteint la grappe (couches de A16)
+        d = q.n("ShaderNodeCameraData").outputs["View Distance"]; px = X(d, 3.1e-4); cw, ch = coeur or COEUR; w = q.f("SQRT", S(X(px, px), cw ** 2)); h = q.f("SQRT", S(X(px, px), ch ** 2)); e = S(q.f("POWER", q.f("DIVIDE", p, w), 2.), q.f("POWER", q.f("DIVIDE", q.f("SUBTRACT", z, .1085), h), 2.)); fl = X(q.f("EXPONENT", X(q.f("POWER", e, 1.35), -.85)), q.f("DIVIDE", .0050 * .0170, X(w, h)))
+        lue = X(q.f("EXPONENT", X(p, -1 / .021)), q.f("EXPONENT", X(q.f("POWER", q.f("DIVIDE", q.f("SUBTRACT", z, .112), .046), 2.), -1.))); bord = X(q.rampe(p, .0385, .0500), q.rampe(z, .055, .080)); pres = q.rampe(d, 8., 4.6); an = X(q.f("SINE", X(S(P[2], H_ANSE), math.tau / .0102)), pres); on = q.f("MULTIPLY_ADD", an, .28, 1.); onc = q.f("MULTIPLY_ADD", an, .40, 1.)
+        fo = q.f("MULTIPLY", q.att("force", "INSTANCER").outputs["Fac"], force * float(os.environ.get("LAMPES", .2))); a = q.att("teinte", "INSTANCER"); te = q.mel(a.outputs["Alpha"], (1, 1, 1), a.outputs["Color"]); sc = lambda c, k: q.n("ShaderNodeVectorMath", dict(operation="SCALE"), _0=c, Scale=k).outputs[0]; E1 = q.n("ShaderNodeEmission", _0=sc(q.mel(1., (1., .74, .40), te, "MULTIPLY"), X(X(X(fl, 62.), onc), fo)), _1=1.); E2 = q.n("ShaderNodeEmission", _0=sc(q.mel(1., (1., .50, .17), te, "MULTIPLY"), X(X(S(S(X(lue, 5.2), X(bord, 1.5)), .42), on), fo)), _1=1.)      # « Strength » reste libre : 0 éteint la grappe (couches de A16)
         E = q.n("ShaderNodeAddShader", _0=E1.outputs[0], _1=E2.outputs[0])
         lp = q.n("ShaderNodeLightPath"); mx = q.n("ShaderNodeMixShader", _0=q.f("MAXIMUM", lp.outputs["Is Camera Ray"], lp.outputs["Is Transmission Ray"]), _1=q.n("ShaderNodeBsdfTransparent").outputs[0], _2=E.outputs[0]); nt.links.new(mx.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
     return memo(nom, f)
@@ -121,24 +125,24 @@ def _palonnier(L, P, H, res):
     A.boite((.10, .22, .05), (0, 0, zm - .32), ch=.006); return A, B, G, zm
 
 
-def charge(n=1612, res="pres", noeud=True, graine=12, dims=None, hero=("moyen", 1.32), hero_rz=-.35):
-    rng = np.random.default_rng(graine); D, N = dims or dims_pour(n); L, P, H = D; vide = link(bpy.data.objects.new("charge", None)); vide.rotation_mode = "XYZ"
+def charge(n=1612, res="pres", noeud=True, graine=12, dims=None, hero=("moyen", 1.32), hero_rz=-.35, teintes=None):
+    te_ = teintes or {}; rng = np.random.default_rng(graine); D, N = dims or dims_pour(n); L, P, H = D; vide = link(bpy.data.objects.new("charge", None)); vide.rotation_mode = "XYZ"
     A, F, G, xs, ys, zs = _panier(D, N, res); bleu = peinture("panier_bleu", NUIT_ACIER, .75, .40, .45); O = [A.objet("panier", bleu, vide), G.objet("tringles", galva(), vide)]
     if F.V: O.append(F.objet("trous", material("trou", (.004, .004, .005), .9), vide))
     pts, prof = _places(n - (1 if noeud else 0), xs, ys, zs, rng); m = len(pts); pts = pts + rng.normal(0, 1, (m, 3)) * (.016, .012, .002); ech = np.clip(rng.normal(.87, .060, m), .74, 1.); rot = np.c_[rng.normal(0, .055, (m, 2)), rng.random(m) * math.tau]
     force = np.clip(rng.lognormal(-.02, .26, m), .5, 1.7) * (.26 + .74 * np.exp(-prof / 1.15)); gv = np.clip(rng.normal(1.0, .07, m), .84, 1.14); te = np.c_[np.ones(m), gv, np.clip(rng.normal(.92, .16, m), .5, 1.25) * gv ** 2]      # les rangs du fond s'éteignent peu à peu : chaque lampe de devant se détache
     g = lampes("lampes", pts, rot, ech, TISSUS[rng.integers(0, len(TISSUS), m)] * rng.uniform(.6, 1.1, (m, 1)), force, te, 20 if res == "pres" else 8); g.parent = vide; g.visible_shadow = g.visible_glossy = False
-    PA, PN, PG, zm = _palonnier(L, P, H, res); sauge = peinture("portique_sauge", SAUGE, .85, .46, .85); O += [PA.objet("palonnier", sauge, vide), PN.objet("crochet", fonte(), vide), PG.objet("elingues", cable(), vide)]
+    PA, PN, PG, zm = _palonnier(L, P, H, res); sauge = peinture("portique_sauge", SAUGE, .85, .46, .85); O += [PA.objet("palonnier", te_.get("palonnier") or sauge, vide), PN.objet("crochet", te_.get("crochet") or fonte(), vide), PG.objet("elingues", te_.get("cables") or cable(), vide)]
     fa = None
-    if noeud:                                                                                # notre fanal, à l'avant : seul devant une plaque de tôle, à une potence, plus grand que les autres
-        gr = n > 700; x, z, c = (-L / 2 + .66, H * .56, .33) if gr else (-L / 2 + .36, H * .60, .22); yp = -P / 2 - .012; k = hero[1]; B = Acier(); B.boite((2 * c, .008, 2 * c + .10), (x, yp, z), ch=.002, w=.02)
-        for sz in (-1, 1): B.boite((2 * c, .030, .030), (x, yp + .016, z + sz * (c + .03)), ch=.003)
-        B.rivets([(x + a_ * (c - .035), yp - .004, z + b_ * (c + .012)) for a_ in (-1, -.33, .33, 1) for b_ in (-1, 1)], (0, -1, 0), .011); O.append(B.objet("plaque", peinture("plaque_sauge", (.33, .35, .24), .8, .42, .7), vide))
-        T = Acier(); yl = yp - .125 * max(1, k); zc = z + H_ANSE * k * .5 + .045; T.tube([(x, yp - .002, zc + .055), (x, yp - .03, zc + .060), (x, yl + .02, zc + .046), (x, yl - .012, zc + .030), (x, yl - .020, zc + .006), (x, yl, zc - .010), (x, yl + .018, zc + .002)], .0075, 12); T.tube([(x, yp - .002, zc - .06), (x, yp - .07 * k, zc + .046)], .0055, 10); T.boite((.05, .010, .17), (x, yp - .007, zc), ch=.002); O.append(T.objet("patte", galva(), vide))
+    if noeud:                                                                                # notre fanal, à l'avant : seul devant une plaque d'acier sombre, pendu à une potence, plus grand que les autres
+        gr = n > 700; x, z, c = (-L / 2 + .66, H * .56, .22) if gr else (-L / 2 + .36, H * .60, .15); yp = -P / 2 - .012; k = hero[1]; xp = x + (.10 if gr else .07); B = Acier(); B.boite((2 * c, .008, 3 * c), (xp, yp, z + .04), ch=.002, w=.02)      # la plaque est décalée vers la droite : vue de la gauche, elle reste derrière le fanal
+        for sz in (-1, 1): B.boite((L / 4 if gr else 2 * c, .014, .055), (-3 * L / 8 if gr else xp, yp + .016, z + .04 + sz * (1.5 * c - .055)), ch=.003)      # deux plats, du poteau d'angle au premier montant, portent la plaque
+        B.rivets([(xp + a_ * (c - .035), yp - .004, z + .04 + b_ * (1.5 * c - .055)) for a_ in (-1, -.33, .33, 1) for b_ in (-1, 1)], (0, -1, 0), .011); O.append(B.objet("plaque", peinture("plaque_acier", (.024, .032, .044), .55, .50, .5), vide))
+        T = Acier(); yl = yp - .125 * max(1, k) - .17; zc = z + H_ANSE * k * .5 + .045; T.tube([(x, yp - .002, zc + .072), (x, yp - .10, zc + .078), (x, yl + .07, zc + .072), (x, yl + .02, zc + .052), (x, yl - .012, zc + .030), (x, yl - .020, zc + .006), (x, yl, zc - .010), (x, yl + .018, zc + .002)], .0085, 12); T.tube([(x, yp - .002, zc - .115), (x, yl + .10, zc + .071)], .0060, 10); T.boite((.05, .010, .235), (x, yp - .007, zc - .02), ch=.002); O.append(T.objet("patte", galva("potence", (.085, .083, .080), .46), vide))
         fa = fanal((x, yl, zc - .0085 - H_ANSE * k), hero_rz, 3.0, True, hero[0] if res == "pres" else "loin"); fa["vide"].parent = vide; fa["vide"].scale = (k,) * 3; fa["place"] = (x, yl, zc - H_ANSE * k * .6)
     cb = []
     for sx in (-.235, .235):                                                                # quatre brins, du moufle au chariot : cylindres unité, étirés par poser_charge
-        for sy in (-.055, .055): c_ = Acier(); c_.tube([(0, 0, 0), (0, 0, 1)], .0125, 10); o = c_.objet("cable", cable()); o["dec"] = (sx, sy, zm); cb.append(o)
+        for sy in (-.055, .055): c_ = Acier(); c_.tube([(0, 0, 0), (0, 0, 1)], .0125, 10); o = c_.objet("cable", te_.get("cables") or cable()); o["dec"] = (sx, sy, zm); cb.append(o)
     print("INFO grappe : %d lampes, panier %.2f x %.2f x %.2f m" % (m + (1 if noeud else 0), L, P, H)); return {"vide": vide, "h": H, "dims": D, "rangs": N, "fanal": fa, "cables": cb, "haut": zm, "lampes": g, "objets": O + cb, "n": n}
 
 

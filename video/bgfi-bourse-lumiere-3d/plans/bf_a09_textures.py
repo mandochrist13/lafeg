@@ -63,11 +63,8 @@ for i, (nom, im) in enumerate(etoffes()):
     im = fini(im, np.random.default_rng(50 + i)); cv2.imwrite(OUT + "/t%02d.png" % i, im[..., ::-1].astype(np.uint8)); a = cv2.resize(im[..., ::-1], (384, 192), interpolation=cv2.INTER_AREA).astype(np.uint8); cv2.putText(a, "%d %s" % (i, nom), (4, 14), 0, .45, (255, 255, 255), 2); cv2.putText(a, "%d %s" % (i, nom), (4, 14), 0, .45, (0, 0, 0), 1); V.append(a)
 while len(V) % 5: V.append(np.zeros_like(V[0]))
 cv2.imwrite(K.RACINE + "/epreuves/bf_a09_tissus.jpg", np.concatenate([np.concatenate(V[i:i + 5], 1) for i in range(0, len(V), 5)], 0)); print("TERMINE", i, "tissus")
-# ---------------------------------------------------------------- la lueur ronde de la fin : des dizaines de petites lampes prises dans des anneaux de verre (raccord avec la lentille de A10)
-n = 1024; y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1; r, a = np.hypot(x, y), np.arctan2(y, x); g = np.random.default_rng(21); L = np.zeros((n, n), np.float32); R_ = np.sqrt(np.linspace(.02, .93, 13)); T_ = np.zeros_like(L)
-for i, (r0, r1) in enumerate(zip(R_[:-1], R_[1:])):
-    u = (r - r0) / (r1 - r0); dans = (u > 0) & (u < 1); prof = np.exp(-((u - .62) / .20) ** 2); q = np.zeros_like(L)
-    for k in range(int(7 + 3.2 * i)): c, e = g.uniform(-np.pi, np.pi), g.uniform(.018, .075) / (.35 + r1); d = (a - c + np.pi) % (2 * np.pi) - np.pi; q = np.maximum(q, g.uniform(.45, 1.) * np.exp(-(d / e) ** 2))
-    L += dans * (prof * (.10 + q)); T_ += dans * (.07 * u + .16 * np.exp(-((u - 1) / .06) ** 2))
-coeur = np.exp(-(r / .13) ** 2); m = np.clip((1 - r) / .02, 0, 1); im = (L[..., None] * np.float32((1., .66, .30)) + T_[..., None] * np.float32((1., .74, .44)) + coeur[..., None] * np.float32((1., .92, .80))) * m[..., None] + (np.exp(-((r - .975) / .012) ** 2) * .35)[..., None] * np.float32((1., .72, .40))
-cv2.imwrite(K.LIB + "/bf/a09_lueur.png", (np.clip(im, 0, 1)[..., ::-1] * 65535).astype(np.uint16)); cv2.imwrite(K.RACINE + "/epreuves/bf_a09_lueur.jpg", (np.clip(im, 0, 1) ** .45 * 255)[..., ::-1].astype(np.uint8)); print("TERMINE lueur")
+# ---------------------------------------------------------------- la lueur ronde de la fin : la lampe du phare prise dans la vitre, un cœur blanc et un halo doré sans bord (essayé avec des anneaux de lentille : sur le motif du nœud, on croyait voir une bulle)
+def lueur(n=1024):
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1; r = np.hypot(x, y); b = np.clip((1 - r) / .45, 0, 1); b = b * b * (3 - 2 * b)
+    return np.exp(-(r / .155) ** 2.6)[..., None] * np.float32((1., .93, .80)) + (.40 * np.exp(-r / .21) * b)[..., None] * np.float32((1., .70, .35))
+im = lueur(); cv2.imwrite(K.LIB + "/bf/a09_lueur.png", (np.clip(im, 0, 1)[..., ::-1] * 65535).astype(np.uint16)); cv2.imwrite(K.RACINE + "/epreuves/bf_a09_lueur.jpg", (np.clip(im, 0, 1) ** .45 * 255)[..., ::-1].astype(np.uint8)); print("TERMINE lueur")

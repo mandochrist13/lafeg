@@ -9,15 +9,16 @@ S, FR0, FR1 = 10., 14, 46; ex, ey, ez = np.array([1., 0, 0]), np.array([0, -1., 
 JL, JH, JE, JZ = .072, .044, .0020, -.0085                                          # jeton : largeur, hauteur, épaisseur, hauteur de son bord haut par rapport au nœud
 SOL = -.093                                                                          # le fond du casier (tablette), au plus bas
 # coton amidonné : les boucles se tiennent, les pans tombent.
+# Pans derrière la plaque et boucles un peu relevées : un pan large devant, des boucles tombantes, et l'on voit une petite chemise ou une cravate dans le casier (seules 3 et 7 gardent un pan étroit devant).
 # numéro : (largeur du ruban, boucles [(côté, longueur de tissu, profondeur, pente, torsion, phase)], pans [(longueur, angle en degrés, devant +1 / derrière -1, départ x, torsion, phase)], (raideur, part de la pesanteur, masse par point))
 FACONS = {
     0: (.0250, [(1, .094, .0100, .10, .30, .4), (-1, .084, .0095, .04, -.35, 2.0)], [(.084, -19., -1, -.0060, .30, .9), (.074, 22., -1, .0060, -.35, 3.1)], (150, .60, .006)),
-    1: (.0230, [(1, .080, .0100, -.10, .25, 1.4), (-1, .090, .0100, .05, -.30, .3)], [(.060, -24., 1, -.0055, .30, .2), (.052, 22., 1, .0055, -.30, 2.1)], (60, 1., .015)),
-    2: (.0260, [], [(.074, -20., 1, -.0050, .35, .5), (.058, 26., 1, .0050, -.20, 1.9)], (45, 1., .015)),
+    1: (.0230, [(1, .094, .0105, .20, .25, 1.4), (-1, .082, .0100, .28, -.30, .3)], [(.080, -4., -1, -.0050, .30, .2), (.068, 24., -1, .0055, -.30, 2.1)], (160, .55, .006)),
+    2: (.0250, [(1, .092, .0110, .30, .30, .1), (-1, .092, .0110, .26, -.25, 1.2)], [(.076, -30., -1, -.0050, .25, 2.6), (.084, 8., -1, .0045, -.35, .7)], (180, .50, .005)),
     3: (.0220, [(1, .104, .0110, -.05, .35, 2.4)], [(.088, -8., -1, -.0045, .20, 1.1), (.056, -30., 1, .0045, -.30, .4)], (90, .8, .008)),
-    4: (.0280, [(1, .110, .0120, .06, .30, .1), (-1, .100, .0115, -.12, -.25, 1.2)], [(.066, 14., -1, -.0045, .25, 2.6), (.060, 24., 1, .0050, -.35, .7)], (120, .8, .008)),
-    5: (.0240, [], [(.096, -14., -1, -.0045, .25, 2.2), (.082, 16., 1, .0045, -.25, 3.4)], (30, 1., .02)),
-    6: (.0310, [(1, .076, .0100, -.18, .25, .8), (-1, .070, .0095, -.05, -.30, 2.9)], [(.050, -26., 1, -.0055, .30, 1.6), (.056, 24., 1, .0055, -.30, .2)], (130, .7, .006)),
+    4: (.0230, [(1, .088, .0105, .20, .30, .1), (-1, .098, .0110, .10, -.25, 1.2)], [(.092, 14., -1, -.0045, .25, 2.6), (.078, -18., -1, .0045, -.35, .7)], (140, .60, .006)),
+    5: (.0240, [(1, .084, .0105, .32, .25, .8), (-1, .100, .0110, .16, -.30, 2.9)], [(.088, 6., -1, -.0050, .30, 1.6), (.066, 30., -1, .0060, -.30, .2)], (180, .50, .005)),
+    6: (.0260, [(1, .102, .0110, .10, .25, .8), (-1, .080, .0100, .24, -.30, 2.9)], [(.070, -10., -1, -.0055, .30, 1.6), (.086, 24., -1, .0060, -.30, .2)], (150, .60, .006)),
     7: (.0170, [(1, .088, .0095, .20, .30, 1.9), (-1, .096, .0100, .12, -.30, .6)], [(.094, -9., 1, -.0040, .20, .3), (.104, 12., -1, .0040, -.20, 1.3)], (70, .8, .008)),
 }
 def froisse(u, v, a, gr):
@@ -50,7 +51,7 @@ def simule(num):
     for f in range(1, FR1 + 1): s.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get(); OUT = {}
     for nom, (o, (n, m)) in GR.items(): e = o.evaluated_get(dg); me = e.to_mesh(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); OUT[nom] = v.reshape(n, m, 3) / S; w = OUT[nom]; e.to_mesh_clear(); print("INFO n%d %s" % (num, nom), w.shape, "x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f" % (w[..., 0].min(), w[..., 0].max(), w[..., 1].min(), w[..., 1].max(), w[..., 2].min(), w[..., 2].max()), flush=True)
-    d = LIB + "/bf/a09_noeuds"; os.makedirs(d, exist_ok=True); np.savez_compressed(d + "/n%d.npz" % num, LR=LR, **OUT); print("INFO façon %d : %.0f s" % (num, time.time() - t0), flush=True)
+    d = os.environ.get("SORTIE", LIB + "/bf/a09_noeuds"); os.makedirs(d, exist_ok=True); np.savez_compressed(d + "/n%d.npz" % num, LR=LR, **OUT); print("INFO façon %d : %.0f s" % (num, time.time() - t0), flush=True)
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for k in ([int(x) for x in a[0].split(",")] if a else sorted(FACONS)): simule(k)

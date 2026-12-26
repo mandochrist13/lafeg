@@ -3,6 +3,7 @@
     from bf_a17_brume import voile_brume
     y = voile_brume(y, t)          # y : image affichable (h, w, 3) de 0 à 1 ; t : secondes du film. Sans effet hors de 82,02 → 82,56 s.
 
+Sur des images de A18 déjà finies, sans rien recalculer : venv/bin/python plans/bf_a17_brume.py raccord <dossier de A18> <nouveau dossier>  (huit images)
 La brume arrive de face : sept nappes de volutes viennent à nous l'une après l'autre, chacune grandit et s'écarte vite du centre ; elle couvre environ 90 % à la coupe, puis s'ouvre par le milieu.
 Couleur : celle de la brume de A18 (même éclairement du ciel, même courbe). SENS = -1 : volutes qui se resserrent vers le centre au lieu de s'écarter."""
 import math, os, sys
@@ -39,7 +40,14 @@ def opacite(h, w, t):
 def voile_brume(im, t):
     if not T0 < t < T1: return im
     h, w = im.shape[:2]; a, r = opacite(h, w, t); c1, c0 = couleur(); a = a[..., None]; return np.clip(im * (1 - a) + (c0 + (c1 - c0) * r[..., None]) * a, 0, 1).astype(f4)
-if __name__ == "__main__":
+def raccord(D, S):
+    """pose la brume sur les huit premières images déjà finies de A18 (dossier D), sans y toucher : résultat dans le dossier S. Même image que si la ligne était dans la finition de A18"""
+    from finish import grain; os.makedirs(S, exist_ok=True)
+    if os.path.realpath(D) == os.path.realpath(S): sys.exit("choisir un autre dossier de sortie")
+    for k in range(1, 9):
+        o = cv2.imread("%s/fini_%04d.png" % (D, k)); H = (o.shape[0] - 804) // 2; y = o[H:H + 804, :, ::-1].astype(f4) / 255; t = TC + (k - 1) / 24; z = voile_brume(y, t); a = opacite(804, y.shape[1], t)[0][..., None]; z = np.clip(z + a * (grain(z, k, .010) - z), 0, 1); o[H:H + 804] = (z[..., ::-1] * 255 + .5).astype(np.uint8); p = "%s/fini_%04d.png" % (S, k); cv2.imwrite(p, o); print("RACCORD", k, "clarté %.0f -> %.0f" % (y.mean() * 255, z.mean() * 255))
+if __name__ == "__main__" and len(sys.argv) == 4 and sys.argv[1] == "raccord": raccord(sys.argv[2], sys.argv[3])
+elif __name__ == "__main__":
     print("couleurs", couleur()); O = []; fond = np.zeros((402, 960, 3), f4); fond[:, ::60] = .35; fond[::60] = .35; fond += .12
     for i in range(16): t = 82.0 + i / 24; a, r = opacite(402, 960, t); print("t %.3f  couverture %.2f  (min %.2f max %.2f)" % (t, a.mean(), a.min(), a.max())); O.append(cv2.resize(voile_brume(fond, t), (480, 201), interpolation=cv2.INTER_AREA))
-    cv2.imwrite(sys.argv[1] if len(sys.argv) > 1 else "/tmp/claude-0/s/484716051818/scratchpad/pont/brume.jpg", (np.vstack([np.hstack(O[i:i + 4]) for i in range(0, 16, 4)])[..., ::-1] * 255).astype(np.uint8), [1, 92])
+    cv2.imwrite(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out", "bf_a17_brume.jpg"), (np.vstack([np.hstack(O[i:i + 4]) for i in range(0, 16, 4)])[..., ::-1] * 255).astype(np.uint8), [1, 92])

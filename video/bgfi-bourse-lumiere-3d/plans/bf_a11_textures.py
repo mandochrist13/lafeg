@@ -5,7 +5,8 @@ import os, sys, math, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import bf_commun as K
 U0, U1, V0, V1 = 23., 95., 24., 72.; PC = 72; W, HH = int((U1 - U0) * PC), int((V1 - V0) * PC)                  # points par cm
 ROSE, R_ROSE = (54.0, 36.9), 2.45; DEPART = (31.6, 36.2); PLIS_U, PLIS_V = (42.5, 61.6, 80.), (40.2, 56.)
-ROUTES = {"choisie": [DEPART, (38.4, 35.9), (45.6, 33.3), (52.75, 32.55)], "haute": [DEPART, (37., 38.0), (43.5, 40.4), (51.5, 42.3)], "basse": [DEPART, (36.2, 33.2), (43.2, 30.5), (51.0, 29.0)]}
+# les trois arrivées se voient : celle du haut s'arrête juste avant la règle
+ROUTES = {"choisie": [DEPART, (38.4, 35.9), (45.6, 33.3), (52.75, 32.55)], "haute": [DEPART, (35.6, 37.55), (40.3, 39.25), (45.75, 40.8)], "basse": [DEPART, (36.2, 33.2), (43.2, 30.5), (51.0, 29.0)]}
 def bezier(P, n=400): t = np.linspace(0, 1, n)[:, None]; a, b, c, d = (np.array(p, float) for p in P); return (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d
 if __name__ == "__main__":
     import cv2
@@ -60,18 +61,16 @@ if __name__ == "__main__":
         x, y = g.uniform(55, 94), g.uniform(24.6, 71); i, j = int((V1 - y) * PC), int((x - U0) * PC)
         if inter[i, j] > .8 and math.sin(x * .9 + 2 * math.sin(y * .5)) + math.sin(y * 1.1 + 1.3 * math.sin(x * .7)) > .55: r = g.uniform(.055, .085); a = np.linspace(-.3, math.pi + .3, 9); trait(np.stack([x + r * np.cos(a), y + r * np.sin(a)], 1), .11, sep, .85, tremble=.002); trait([(x, y - r), (x, y - .2 * r)], .11, sep, .8, tremble=0)
     for _ in range(46): x, y = 55.0 + abs(g.normal(0, .5)), 32.45 + g.normal(0, .5); a = g.normal(.2, .5); r = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]]); P = np.array([(-1, -.7), (1, -.7), (1, .7), (-1, .7)]) * g.uniform(.030, .060) @ r + (x, y); cv2.fillPoly(encre, [np.round(px(P) * 16).astype(np.int32)], 1., cv2.LINE_AA, 4) if inter[int((V1 - y) * PC), int((x - U0) * PC)] > .08 else None
-    # la mer : lignes de vent depuis la rose, quadrillage, balises, roches, ancres
+    # la mer : lignes de vent depuis la rose, quadrillage, roches. Ni ancre ni balise : le film s'interdit ancres et voiliers, et une balise (triangle, mât, ligne d'eau) se lisait comme un petit voilier
     vent = np.zeros((HH, W), f32)
     for k in range(32): a = k * math.pi / 16; trait([np.array(ROSE) + R_ROSE * 1.36 * np.array((math.cos(a), math.sin(a))), np.array(ROSE) + 75 * np.array((math.cos(a), math.sin(a)))], .13 if k % 2 else .18, vent, .50 if k % 2 else .72, tremble=0)
     for u in np.arange(30., 95, 10.): trait([(u, V0 + 1.7), (u, V1 - 1.7)], .11, vent, .75, tremble=0)
     for v in np.arange(28., 72, 10.): trait([(U0 + 1.7, v), (U1 - 1.7, v)], .11, vent, .75, tremble=0)
     def croix(x, y, r=.075): [trait([(x - r * c, y - r * s), (x + r * c, y + r * s)], .16, encre, .9, tremble=.003) for c, s in ((1, 0), (0, 1))]
     for x, y in ((40.4, 31.1), (40.8, 31.0), (39.0, 29.7), (46.0, 37.2), (48.1, 38.3), (51.6, 30.9), (50.9, 34.2), (35.0, 41.6), (52.3, 28.0)): croix(x, y); a = np.linspace(0, 6.3, 40); trait(np.stack([x + .17 * np.cos(a), y + .15 * np.sin(a)], 1), .13, encre, .8, (.035, .035), .002)
-    def ancre(x, y, r=.26): a = np.linspace(math.pi * 1.12, math.pi * 1.88, 18); trait([(x, y + r), (x, y - r)], .22, encre, .9, tremble=.004); trait([(x - .5 * r, y + .58 * r), (x + .5 * r, y + .58 * r)], .22, encre, .9, tremble=.004); trait(np.stack([x + .85 * r * np.cos(a), y - .12 * r + .9 * r * np.sin(a)], 1), .24, encre, .9, tremble=.004); a = np.linspace(0, 6.3, 16); trait(np.stack([x + .13 * r * np.cos(a), y + 1.13 * r + .13 * r * np.sin(a)], 1), .16, encre, .9, tremble=0)
-    ancre(37.3, 39.7); ancre(45.9, 27.2)
-    for x, y in ((49.6, 31.3), (47.9, 34.9), (43.4, 37.4), (36.6, 31.2)): P = np.array([(-.10, 0), (.10, 0), (0, .24)]) + (x, y); cv2.fillPoly(encre, [np.round(px(P) * 16).astype(np.int32)], .95, cv2.LINE_AA, 4); trait([(x - .17, y), (x + .17, y)], .15, encre, .9, tremble=0); trait([(x, y + .22), (x + .02, y + .40)], .14, encre, .9, tremble=0)
+    g.normal(size=48)                                                                    # les tirages des dessins retirés : ainsi le reste de la carte ne bouge pas d'un point
     # les trois routes
-    route = np.zeros((HH, W), f32); trait(bezier(ROUTES["haute"]), .52, encre, .92, (.36, .20)); trait(bezier(ROUTES["basse"]), .52, encre, .92, (.36, .20)); trait(bezier(ROUTES["choisie"]), 1.05, route, 1., tremble=.006); a = np.linspace(0, 2 * math.pi, 60)
+    route = np.zeros((HH, W), f32); trait(bezier(ROUTES["haute"]), .52, encre, .92, (.36, .20)); g.normal(size=12); trait(bezier(ROUTES["basse"]), .52, encre, .92, (.36, .20)); trait(bezier(ROUTES["choisie"]), 1.05, route, 1., tremble=.006); a = np.linspace(0, 2 * math.pi, 60)
     for (x, y), d, m, e in ((ROUTES["choisie"][-1], route, .92, .46), (ROUTES["haute"][-1], encre, .5, .34), (ROUTES["basse"][-1], encre, .5, .34)): trait(np.stack([x + e * np.cos(a), y + e * np.sin(a)], 1), m, d, 1., tremble=.004)
     x, y = ROUTES["choisie"][-1]; cv2.circle(route, tuple(int(v) for v in np.round(px((x, y)) * 16)), int(.13 * PC * 16), 1., -1, cv2.LINE_AA, 4)
     x, y = DEPART; trait(np.stack([x + .30 * np.cos(a), y + .30 * np.sin(a)], 1), .5, encre, 1., tremble=.004); cv2.circle(encre, tuple(int(v) for v in np.round(px((x, y)) * 16)), int(.11 * PC * 16), 1., -1, cv2.LINE_AA, 4)
