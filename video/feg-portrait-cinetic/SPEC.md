@@ -62,12 +62,13 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | filiale du groupe Bouygues | 5,42 | 8,24 |
 | Alain-Claude Kouakoua | 12,99 | 14,98 |
 | le patron des patrons | 14,98 | 16,80 |
-| Né en 1959 | 17,72 | 20,25 |
-| Débuts modestes | 20,74 | 22,28 |
+| Né en 1959 | 17,72 | 19,30 |
+| Des années plus tard | 19,54 | 20,67 |
+| Débuts modestes | 20,67 | 22,28 |
 | Mika Transports | 22,28 | 25,98 |
-| *produits pétroliers et gaz* (sous-ligne) | 23,34 | 25,95 |
+| *produits pétroliers et gaz* (sous-ligne) | 23,68 | 25,95 |
 | Mika Services | 25,98 | 29,40 |
-| *hydrocarbures et BTP* (sous-ligne) | 27,18 | 29,40 |
+| *hydrocarbures et BTP* (sous-ligne) | 27,45 | 29,40 |
 | 2009 · Lambaréné | 30,42 | 32,55 |
 | le pays découvre son savoir-faire | 32,55 | 35,74 |
 | Trois ans plus tard | 36,28 | 37,87 |

@@ -193,88 +193,108 @@
   },
   "C05": {
    "path": "assets/voice/C05.wav",
-   "duration": 8.642,
-   "text": "il débute modestement, avec Mika Transports : produits pétroliers et gaz. Puis Mika Services : hydrocarbures et BTP.",
+   "duration": 9.55,
+   "text": "Des années plus tard, il débute modestement, avec Mika Transports produits pétroliers et gaz. Puis Mika Services hydrocarbures et BTP.",
    "words": [
     {
+     "text": "Des",
+     "start": 0.05,
+     "end": 0.21
+    },
+    {
+     "text": "années",
+     "start": 0.21,
+     "end": 0.57
+    },
+    {
+     "text": "plus",
+     "start": 0.57,
+     "end": 0.69
+    },
+    {
+     "text": "tard,",
+     "start": 0.69,
+     "end": 0.93
+    },
+    {
      "text": "il",
-     "start": 0.03,
-     "end": 0.4
+     "start": 1.15,
+     "end": 1.27
     },
     {
      "text": "débute",
-     "start": 0.4,
-     "end": 0.77
+     "start": 1.27,
+     "end": 1.59
     },
     {
      "text": "modestement,",
-     "start": 0.77,
-     "end": 1.36
+     "start": 1.59,
+     "end": 2.27
     },
     {
      "text": "avec",
-     "start": 1.71,
-     "end": 1.84
+     "start": 2.48,
+     "end": 2.73
     },
     {
      "text": "Mika",
-     "start": 1.94,
-     "end": 2.2
+     "start": 2.75,
+     "end": 3.01
     },
     {
      "text": "Transports",
-     "start": 2.24,
-     "end": 3.0
+     "start": 3.03,
+     "end": 3.73
     },
     {
      "text": "produits",
-     "start": 3.0,
-     "end": 3.76
+     "start": 4.16,
+     "end": 4.54
     },
     {
      "text": "pétroliers",
-     "start": 3.76,
-     "end": 4.52
+     "start": 4.54,
+     "end": 5.08
     },
     {
      "text": "et",
-     "start": 4.52,
-     "end": 4.7
+     "start": 5.2,
+     "end": 5.26
     },
     {
      "text": "gaz.",
-     "start": 4.7,
-     "end": 5.21
+     "start": 5.26,
+     "end": 5.7
     },
     {
      "text": "Puis",
-     "start": 5.52,
-     "end": 5.64
+     "start": 6.31,
+     "end": 6.58
     },
     {
      "text": "Mika",
-     "start": 5.64,
-     "end": 6.06
+     "start": 6.6,
+     "end": 6.94
     },
     {
      "text": "Services",
-     "start": 6.06,
-     "end": 6.845
+     "start": 6.96,
+     "end": 7.64
     },
     {
      "text": "hydrocarbures",
-     "start": 6.845,
-     "end": 7.63
+     "start": 7.93,
+     "end": 8.75
     },
     {
      "text": "et",
-     "start": 7.69,
-     "end": 7.75
+     "start": 8.83,
+     "end": 8.91
     },
     {
      "text": "BTP.",
-     "start": 7.81,
-     "end": 8.0
+     "start": 8.91,
+     "end": 9.41
     }
    ]
   },
@@ -782,6 +802,7 @@
  "manual_fixes": {
   "C10": "v3 : la deuxième phrase est N12 du film 3D (« Un nom qui se suffit à lui-même. »), -0.9 dB. Même durée.",
   "C04": "v2 : coupé après « cinquante-neuf, » (1,40 s, fondu de 0,12 s), d'après l'enveloppe du fichier ; 1959 n'est plus rattaché à la République. Original : 3,767 s.",
-  "C02": "v3 : coupée après « Bouygues. » (3,40 s, dans le silence). Original : 6,403 s."
+  "C02": "v3 : coupée après « Bouygues. » (3,40 s, dans le silence). Original : 6,403 s.",
+  "C05": "v3 : nouvelle prise « Des années plus tard, … » (+1.3 dB), pauses resserrées à la main. Original : 8,642 s."
  }
 }

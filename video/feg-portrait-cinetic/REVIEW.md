@@ -9,6 +9,8 @@ Même demande que pour le court et le long (`video/feg-portrait-kit/REVIEW.md`, 
 - « Un homme en a pris le contrôle. » est retiré de la voix et de l'image. « filiale du groupe Bouygues » reste
   jusqu'à 8,24 s, puis la musique est seule jusqu'à 11,8 s.
 - La dernière phrase devient « Un nom qui se suffit à lui-même. » (voix du court, mots recalés : 60,75 · 61,15 · 61,77 s).
+- « Des années plus tard » s'ajoute entre « Né en 1959 » et « Débuts modestes » (19,54 s), voix et image : Mika ne
+  semble plus commencer en 1959. « produits pétroliers et gaz » et « hydrocarbures et BTP » sont recalés de 0,3 s.
 - Rien d'autre ne change : plans, musique, bruitages, durée.
 
 **À valider en priorité** : de 8,3 à 10,5 s, l'image montre encore le point orange (M. Kouakoua) couper le lien

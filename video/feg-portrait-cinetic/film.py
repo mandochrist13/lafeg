@@ -233,8 +233,9 @@ LINES = [
          out="fade"),  # puis la musique seule, jusqu'au portrait
     dict(text="Alain-Claude Kouakoua", at=[12.99], until=14.98, out="roll"),
     dict(text="le patron des patrons", roll=(14.98, 15.22), until=16.80, out="fade"),
-    dict(text="Né en 1959", groups=["Né en", "1959"], at=[17.72, 17.95], until=20.25, out="fade"),
-    dict(text="Débuts modestes", at=[20.74], until=22.28),
+    dict(text="Né en 1959", groups=["Né en", "1959"], at=[17.72, 17.95], until=19.30, out="fade"),
+    dict(text="Des années plus tard", at=[19.54], until=20.67),
+    dict(text="Débuts modestes", at=[20.67], until=22.28),
     dict(text="Mika Transports", mika=0, at=[22.28], until=25.98, out="alt"),
     dict(text="Mika Services", mika=1, alt=(25.98, 26.22), until=29.40, out="fade"),
     dict(text="2009 · Lambaréné", groups=["2009", "· Lambaréné"], at=[30.42, 31.52], until=32.55),
@@ -261,8 +262,8 @@ LINES = [
 ]
 
 SUBS = [
-    dict(text="produits pétroliers et gaz", at=23.34, until=25.95),
-    dict(text="hydrocarbures et BTP", at=27.18, until=29.40),
+    dict(text="produits pétroliers et gaz", at=23.68, until=25.95),
+    dict(text="hydrocarbures et BTP", at=27.45, until=29.40),
 ]
 
 
@@ -1394,10 +1395,10 @@ EDIT_BEATS = [
     (3006, "result", "Logo FEG", "les points du logo", "hold"),
     (3543, "effect", "Coupe en gros pixels vers le médaillon", "les blocs de pixels", "cut"),
 ]
-LINE_KIND = ["context", "action", "context", "context", "result", "result", "context", "action", "action",
+LINE_KIND = ["context", "action", "context", "context", "result", "result", "context", "context", "action", "action",
              "result", "context", "result", "action", "result", "result", "result", "result", "result", "result",
              "action", "result", "brand", "brand", "brand"]
-LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "nom", "titre", "date", "étape", "étape",
+LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "nom", "titre", "date", "étape", "étape", "étape",
              "étape", "date et lieu", "preuve", "étape", "preuve", "chantier", "chantier", "chantier", "preuve",
              "titre", "rôle", "preuve", "nom", "signature", "nom"]
 

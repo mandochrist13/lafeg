@@ -114,17 +114,28 @@
   "line": "Né en 1959",
   "role": "date",
   "readable": 1069,
-  "read_until": 1215,
+  "read_until": 1158,
   "carry": "la ligne de lecture",
   "motion": "type"
  },
  {
-  "frame": 1244,
+  "frame": 1172,
+  "kind": "context",
+  "label": "Des années plus tard",
+  "line": "Des années plus tard",
+  "role": "étape",
+  "readable": 1178,
+  "read_until": 1240,
+  "carry": "la ligne de lecture",
+  "motion": "type"
+ },
+ {
+  "frame": 1240,
   "kind": "action",
   "label": "Débuts modestes",
   "line": "Débuts modestes",
   "role": "étape",
-  "readable": 1250,
+  "readable": 1246,
   "read_until": 1337,
   "carry": "la ligne de lecture",
   "motion": "type"

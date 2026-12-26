@@ -52,6 +52,11 @@
     </div>
     <div id="rt-hdr" class="hdr" data-layout-ignore></div>
     <div id="rt-stamp" class="stamp" data-layout-ignore></div>
+    <!-- v3 : Mika commence des années après 1959, pas en 1959 -->
+    <div id="rt-c0" class="card bare" style="left: 150px; top: 150px">
+      <span id="rt-k0" class="k">des années plus tard</span>
+      <span id="rt-t0" class="t w">Des années plus tard</span>
+    </div>
     <div id="rt-c1" class="card" style="left: 150px; top: 140px">
       <span id="rt-k" class="k">il débute modestement</span>
       <span class="t">Mika Transports</span>
@@ -116,7 +121,7 @@
 
       // le camion
       var trk = K.truck(document.getElementById("rt-trk"), { id: "rt-t", x: 760, y: 905, s: 1 });
-      gsap.set(["#rt-c1", "#rt-c2", "#rt-ch1", "#rt-ch2", "#rt-ch3", "#rt-ch4", "#rt-p1", "#rt-p2", "#rt-p3", "#rt-p4"], { opacity: 0 });
+      gsap.set(["#rt-c0", "#rt-c1", "#rt-c2", "#rt-ch1", "#rt-ch2", "#rt-ch3", "#rt-ch4", "#rt-p1", "#rt-p2", "#rt-p3", "#rt-p4"], { opacity: 0 });
 
       S.header(tl, "rt");
       // défilement : piste et bas-côté à V, forêt à 0,45 V, collines à 0,12 V
@@ -152,6 +157,11 @@
       tl.fromTo("#rt-marks", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.45);
       tl.fromTo("#rt-near", { y: 180 }, { y: 0, duration: 0.8, ease: "power3.out" }, 0.25);
       tl.fromTo("#rt-trk", { x: -1250 }, { x: 0, duration: IN, ease: "power2.out" }, 0.1);
+      // « Des années plus tard » (long : « il lance ses entreprises »), avant la carte de Mika Transports
+      if (S.has("rt.modestes")) document.getElementById("rt-t0").textContent = "Il lance ses entreprises";
+      else document.getElementById("rt-k0").style.display = "none";
+      K.blurIn(tl, "#rt-c0", S.A("rt.annees"), 0.35);
+      K.out(tl, "#rt-c0", S.A("rt.card", S.A("rt.transports") - 0.15) - 0.3, 0.25);
       // carte et pastilles
       if (S.has("rt.modestes")) document.getElementById("rt-k").textContent = "des débuts modestes, presque discrets";
       K.card(tl, "#rt-c1", S.A("rt.card", S.A("rt.transports") - 0.15));

@@ -20,12 +20,18 @@ tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `v
 | --- | --- | --- |
 | Court | « Un homme en a pris le contrôle. » | retiré ; la musique respire de 8,0 à 11,8 s. La porte s'ouvre au même moment qu'avant (9,87 s) |
 | Long | L03, « Ce que beaucoup tenaient pour impensable… » | retiré ; à l'image, de 10,6 à 16,1 s : « 2026. La Holding ACK signe le rachat de Colas Gabon ». L04 commence 1 s plus tôt (16,1 s) |
-| Long | L13 et L14, fêtes tournantes et marchés publics | « En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire. » (prise C06 du court), à 75,7 s |
-| Long | feux d'artifice et documents tamponnés | cinq pictogrammes de chantier (grue, barrière, casque, cône, pelle) et « une série de chantiers », de 80,7 à 84,4 s, sur la musique seule. Aucun ouvrage précis n'est montré |
+| Long | L13 et L14, fêtes tournantes et marchés publics | « En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire. » (prise C06 du court), à 77,2 s |
+| Long | feux d'artifice et documents tamponnés | cinq pictogrammes de chantier (grue, barrière, casque, cône, pelle) et « une série de chantiers », de 82,0 à 84,4 s, sur la musique seule. Aucun ouvrage précis n'est montré |
+| Court | « Né en 1959, il débute modestement, avec Mika Transports… » | « Né en 1959. Des années plus tard, il débute modestement, avec Mika Transports… », voix, image (« Des années plus tard ») et sous-titres |
+| Long | « 1959. Alain-Claude Kouakoua voit le jour. Ses débuts sont modestes… » | « Des années plus tard, il lance ses entreprises. » ajouté devant « Ses débuts sont modestes… », voix, image et sous-titres |
 | Les deux | carte du final « fêtes de l'indépendance » | « une série de chantiers » |
 | Les deux | « Un nom qui suffit (désormais) à lui-même » | « Un nom qui se suffit à lui-même » (prise N12 du film 3D), voix, image et sous-titres |
 
-- Les quatre phrases refaites sortent de `tools/voix_v3.py`, qui part des prises d'origine (historique git).
+- Les lignes 1959 / Mika répondent à une remarque du 26 décembre 2026 : l'ancienne phrase laissait croire que Mika
+  avait commencé en 1959. Aucune année n'est donnée pour Mika : la biographie n'en donne pas.
+- « Il naît en 1959 » a été écarté : il s'entend « Il n'est en 1959 ».
+- Dans le long, L10 à L13 sont décalées de 0 à 2,7 s ; L15 et la suite, et toute la musique, ne bougent pas.
+- Les six phrases refaites sortent de `tools/voix_v3.py`, qui part des prises d'origine (historique git).
 - Repères déplacés : `fo.homme`, `fo.ctrl` et `fo.signe` sont comptés depuis la fin de la phrase précédente ;
   `lb.chantiers` remplace `lb.fetes`, `lb.marches` et `lb.decroche`.
 - « Un modèle pour les entrepreneurs gabonais de demain » reste à la même place.
@@ -37,8 +43,8 @@ tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `v
 2. Dans le court, « Cet homme, c'est Alain-Claude Kouakoua » suit maintenant « … Bouygues » : c'est l'image qui
    présente l'homme.
 3. Le titre de l'acte I, en haut à gauche, dit toujours « L'impensable ».
-4. À écouter : les raccords de voix (court, 7,7 s et 60,4 s ; long, 75,7 s et 218,6 s) et les passages où la
-   musique est seule (long, 10,1 à 16,1 s et 79,5 à 87,3 s).
+4. À écouter : les raccords de voix (court, 7,7, 19,5 et 60,4 s ; long, 48,5, 51,6, 77,2 et 218,6 s) et les passages où la
+   musique est seule (long, 10,1 à 16,1 s et 81,1 à 87,3 s).
 
 <!--MESURES-->
 
@@ -148,7 +154,7 @@ Seulement des logos réels, sur plaque blanche, jamais redessinés (`assets/img/
 - Voix : C04 (court) est coupée après « cinquante-neuf, » ; dans L09 (long), « Comme la jeune République
   gabonaise, dont il porte les couleurs, » est retiré (0,40 s de silence à la place). Les prises d'origine restent
   dans l'historique git.
-- Sous-titres : « Né en 1959, » (court) et « 1959. » (long).
+- Sous-titres : « Né en 1959. » (court) et « 1959. » (long).
 - Image : plus de drapeau sur cette date. Les lignes, neutres, se couchent en horizon et le jour se lève. Le mur
   final dit « né en 1959 ».
 
