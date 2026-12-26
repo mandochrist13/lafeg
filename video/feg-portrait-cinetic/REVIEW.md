@@ -18,7 +18,8 @@ entre Bouygues et Colas, puis prendre la place de Bouygues. Sans un mot, elle di
 Elle est gardée parce que la demande portait sur la voix et les textes. Si la vente n'est pas close, mieux vaut
 la changer avant de diffuser.
 
-<!--MESURES-->
+Mesures : film 65,2 s, 3 912 images à 60 i/s, 13 Mo ; copie WhatsApp 1 956 images, 5 Mo ; −14,4 LUFS, crête −2,3 dBFS.
+Les mesures détaillées plus bas datent de la version du 20 décembre.
 
 ## Livrables
 

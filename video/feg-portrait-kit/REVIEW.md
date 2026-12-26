@@ -46,7 +46,22 @@ tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `v
 4. À écouter : les raccords de voix (court, 7,7, 19,5 et 60,4 s ; long, 48,5, 51,6, 77,2 et 218,6 s) et les passages où la
    musique est seule (long, 10,1 à 16,1 s et 81,1 à 87,3 s).
 
-<!--MESURES-->
+5. Détail qui existait déjà, laissé tel quel : dans le court, vers 18,6 s, le compteur passe un très bref instant par
+   1960 alors que « né en » apparaît, avant de s'arrêter sur 1959.
+
+Mesures sur les fichiers exportés (les tableaux « Rendus » plus bas décrivent la version 2) :
+
+| Fichier | Durée | Taille | Son |
+| --- | --- | --- | --- |
+| `…-court.mp4` | 65,1 s (1 954 images) | 22 Mo | −16,4 LUFS, crête −2,8 dBFS |
+| `…-court-sous-titres.mp4` | idem | 14 Mo | idem |
+| `…-court-sous-titres-whatsapp.mp4` | idem | 13 Mo | −16,4 LUFS, crête −2,7 dBFS |
+| `…-long.mp4` | 3 min 47 s (6 821 images) | 65 Mo | −16,8 LUFS, crête −3,1 dBFS |
+| `…-long-sous-titres.mp4` | idem | 42 Mo | idem |
+| `…-long-sous-titres-whatsapp.mp4` | idem, 1280 × 720 | 15 Mo | −16,9 LUFS, crête −3,1 dBFS |
+
+Les 22 et 78 sous-titres ont été relus à l'image, un par un, et les passages changés sur des planches de 2 à 6 images
+par seconde. Les nouvelles phrases ont été passées à la reconnaissance vocale. Le son n'a pas été écouté.
 
 ## Version 2 (décembre 2026)
 
