@@ -15,3 +15,5 @@ Un transmetteur d'ordres de navire : lunette de laiton tourné, cadran d'émail,
 2. `venv/bin/python tools/suivi.py bf_a08 1-78` en même temps : la finition suit le calcul.
 
 Ne pas sauter d'images. À vérifier après un changement : aucun mot barré par une aiguille (elles s'arrêtent à ± 38°, sous les pavés).
+
+Dernière retouche, la pointe de l'aiguille (elle fonçait d'un coup sur quatorze images) : copier les images 40 à 70 de `fini/bf_a08` dans `final/bf_a08_avant`, puis `venv/bin/python plans/bf_a08_pointe.py final/bf_a08_pointe && ./ranger.sh final/bf_a08_pointe bf_a08 46-46 && ./ranger.sh final/bf_a08_pointe bf_a08 52-64`.

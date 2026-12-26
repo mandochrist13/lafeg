@@ -37,8 +37,8 @@ v = "scale=1920:1080:flags=bilinear,"
 if a.noms: v += ",".join("drawtext=text='%s  %%{pts\\:flt}':fontsize=30:fontcolor=0x9aa3b0:x=40:y=60:enable='between(t,%.4f,%.4f)'" % (p.upper(), K.PLANS[p][0] - debut, K.PLANS[p][0] + K.PLANS[p][1] - debut - .001) for p in N[i0:i1]) + ","
 if a.st: v += "%ssubtitles=%s:fontsdir=%s%s," % ("setpts=PTS+%.6f/TB," % debut if debut else "", os.path.abspath(a.ass), B + "/lib/bl/polices", ",setpts=PTS-%.6f/TB" % debut if debut else "")
 if a.taille != 1920: v += "scale=%d:-2:flags=lanczos," % a.taille
-v += "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"; dur = n / 24
-ENTREE = ["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", T + "/%05d.png"]; X = ["-vf", v, "-c:v", "libx264", "-preset", "veryfast" if a.rapide or a.brouillon else "slow", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+v += "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1"; dur = n / 24
+ENTREE = ["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", T + "/%05d.png"]; X = ["-vf", v, "-c:v", "libx264", "-preset", "veryfast" if a.rapide or a.brouillon else "slow", "-profile:v", "high", "-level", "4.1", "-refs", "4", "-g", "48", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
 if a.cible:
     d = (a.cible * 8e6 * .992 / dur - float(a.audio.rstrip("k")) * 1000) / 1000; Q = ["-b:v", "%dk" % d, "-maxrate", "%dk" % (d * 2.2), "-bufsize", "%dk" % (d * 3), "-passlogfile", T + "/passe"]
     subprocess.run(ENTREE + X + Q + ["-pass", "1", "-an", "-f", "null", "-"], check=True); Q += ["-pass", "2"]

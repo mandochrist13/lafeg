@@ -32,7 +32,7 @@ pause près) que le film [`bgfi-bourse-lumiere`](../bgfi-bourse-lumiere/), gard�
 | `A09` | 42,75 s | 2,25 s (54 images) | Le mur de casiers vitrés, sous le mot CONSERVATION : la plaque TITRE est rangée, la porte se ferme | 54 | 46 min |
 | `A10` | 45,00 s | 4,50 s (108 images) | La grande optique du phare rassemble les petites lumières : les OPC | 42 | 33 min |
 | `A11` | 49,50 s | 2,50 s (60 images) | La carte marine et ses trois routes : le conseil | 60 | 15 min |
-| `A12` | 52,00 s | 6,25 s (150 images) | La levée : 1 612 lampes sous le portique, une par milliard | 63 | 44 min |
+| `A12` | 52,00 s | 6,25 s (150 images) | La levée : 1 612 lampes sous le portique, une par milliard | 69 | 51 min |
 | `A13` | 58,25 s | 3,25 s (78 images) | Vingt étoiles de laiton dans la pierre du quai | 1 | 6 min |
 | `A14` | 61,50 s | 8,00 s (192 images) | Le navire BGFI Holding Corporation entre au port : 45,32 milliards | 25 | 14 min |
 | `A15` | 69,50 s | 2,75 s (66 images) | Vingt-quatre hublots, vingt-quatre tissus : 24 pays | 12 | 25 min |
@@ -41,7 +41,7 @@ pause près) que le film [`bgfi-bourse-lumiere`](../bgfi-bourse-lumiere/), gard�
 | `A18` | 82,25 s | 3,75 s (90 images) | Le jour se lève sur la côte | 38 | 51 min |
 | `A19` | 86,00 s | 10,00 s (240 images) | Vue du ciel, la côte devient le logo | aucune | calcul direct en Python |
 
-2304 images dans le film, 888 calculées en 3D, environ 8 h 47 de calcul sur une machine à quatre cœurs, sans carte graphique, occupée en même temps par
+2304 images dans le film, 894 calculées en 3D, environ 8 h 53 de calcul sur une machine à quatre cœurs, sans carte graphique, occupée en même temps par
 d'autres tâches. Les images sautées sont reconstruites à partir de leurs voisines (`tools/milieu.py`, `tools/milieu_eau.py`), et beaucoup de choses sont
 ajoutées en finition, sans calcul 3D : l'étoile et ses faisceaux, le ciel, les reflets des lampes, la brume. `A01`, `A04` et `A19` sont calculés
 directement en Python.

@@ -1,7 +1,7 @@
 """A12, toute la suite. Dans l'ordre, depuis $B (voir bf_a12.md) :
     venv/bin/python plans/bf_a12_film.py range 1-150 [--part k/n]     pendant le calcul : nettoie chaque image dès qu'elle arrive dans final/bf_a12/, range ses cinq lumières (final/bf_a12_c/%04d.npz), vide l'image brute
     venv/bin/python plans/bf_a12_film.py film 1-150 [--part k/n]      fini/bf_a12/fini_%04d.png : images calculées, et images sautées refaites à partir de leurs voisines (l'appareil ET la charge, corps solide, sont recalés)
-Une image calculée sur 2 jusqu'à 75, sur 3 ensuite (la charge monte jusqu'à la coupe), et quatre de plus : CLE."""
+Une image calculée sur 2 jusqu'à 75, sur 3 ensuite (la charge monte jusqu'à la coupe), et six de plus : CLE."""
 import sys, os, time, math, argparse
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, "..", "tools")]
 import numpy as np, cv2
@@ -9,7 +9,7 @@ from finish import read_exr, load_cam, frame_1080, save_png, cam_rays
 import milieu as MI, bf_a12_commun as P, bf_a12_fini as F
 from reproj import project
 R = os.path.normpath(os.path.join(H, "..")); f2, f4 = np.float16, np.float32; COUCHES = F.COUCHES
-CLE = sorted(set(range(1, 76, 2)) | set(range(78, 151, 3)) | {14, 16, 76, 79})                       # 14, 16, 76, 79 : calculées aussi (l'entrée du casque jaune dans le cadre, le coin du panier)
+CLE = sorted(set(range(1, 76, 2)) | set(range(78, 151, 3)) | {14, 16, 26, 76, 79, 82})                       # six de plus : l'entrée des deux casques dans le cadre (14, 16, 26), le coin du panier (76, 79, 82)
 def motion(X, a, b, h, w): x0, y0, _ = project(X, a, h, w); x1, y1, z = project(P.bouge_charge(X, a["t"], b["t"]), b, h, w); return x1 - x0, y1 - y0, z
 def pile(E): return np.concatenate([E[k] for k in COUCHES] + [E["alpha"][..., None], E["alb"][..., None]], -1).astype(f4), [(k, 3) for k in COUCHES] + [("alpha", 1), ("alb", 1)]
 MI.motion, MI._pile = motion, pile

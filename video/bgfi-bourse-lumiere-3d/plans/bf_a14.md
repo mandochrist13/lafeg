@@ -31,3 +31,5 @@ Les 51 couches finales de A14, A15 et A16 sont déjà calculées (`lib/bf_a14/16
 `bf_a14_film.py` s'arrête et dit ce qui manque s'il n'a pas toutes les couches ; il refait de lui-même les images plus vieilles que la finition ou que les couches.
 
 Ne pas passer par `tools/suite.py` ni `tools/suivi.py` : il n'y a pas d'images à recaler deux par deux.
+
+Dernière retouche, une petite lueur vive entre la main et la hanche : `venv/bin/python plans/bf_a16_main.py 1-167 bf_a14` (reprend les images de `fini/bf_a14` sur place, une seule fois).

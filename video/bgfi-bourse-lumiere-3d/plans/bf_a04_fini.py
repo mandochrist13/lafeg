@@ -102,7 +102,8 @@ def pur(f, W, H):
     im = bloom(im, .11, (2, 7, 24, 70), 30); im = vignette(im, .18); im = im + (max(0., (t - 25.72) / .26) ** 2.2 * np.array([.55, .62, .70], f4)); return to_display(im, "AgX - Medium High Contrast", 2.45)
 VILLES6 = float(os.environ.get("VILLES6", "1.8"))
 def _efface(v):
-    """la petite ville posée juste après « Congo » (Oyo) se lisait comme une virgule"""
-    h, w = v.shape[:2]; x, y = (15.94 - L0) / (L1 - L0) * w, (B1 + 1.18) / (B1 - B0) * h; r = int(.24 / (L1 - L0) * w); q = v[int(y) - r:int(y) + r, int(x) - r:int(x) + r, 0]; q *= 0
+    """quatre lumières qui se lisaient avec les noms : Oyo, posée juste après « Congo » comme une virgule ; un point sur le « g » ; et deux torchères en pleine mer, sous le « é » et au-dessus du « o » de « équatoriale »"""
+    h, w = v.shape[:2]
+    for lo, la, ra in ((15.94, -1.18, .24), (15.34, -1.03, .12), (5.54, 3.45, .30), (6.82, 3.14, .20)): x, y = (lo - L0) / (L1 - L0) * w, (B1 - la) / (B1 - B0) * h; r = int(ra / (L1 - L0) * w); q = v[int(y) - r:int(y) + r, int(x) - r:int(x) + r, 0]; q *= 0
 def NUEE(l): return ((.35 + 1.5 * l) ** 1.6)[..., None].astype(f4) * np.array([.0150, .0235, .0420], f4)
 def _g(x): return cv2.GaussianBlur(x, (0, 0), 2)
