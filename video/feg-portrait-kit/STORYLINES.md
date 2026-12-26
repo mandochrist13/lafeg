@@ -7,7 +7,7 @@ d'information à liseré, pastilles et épingles sur cartes, en-tête d'acte, na
 ## 1. « Le bâtisseur » (retenu, construit)
 
 Le film s'ouvre sur un paradoxe, comme la référence. Une forteresse dans la nuit, que l'on dit imprenable :
-Colas Gabon, filiale de Bouygues. Un homme en a pris le contrôle. Puis vient son nom. La question suit :
+Colas Gabon, filiale de Bouygues. (v3 : « Un homme en a pris le contrôle » est retiré.) Puis vient son nom. La question suit :
 comment un entrepreneur aux débuts modestes en arrive-t-il là ? On remonte le temps sur trois lignes aux
 couleurs du drapeau, qui se tissent en drapeau en 1959. On reprend ensuite dans l'ordre : la route rouge et
 le camion-citerne de Mika Transports, le chantier de Mika Services, Lambaréné en 2009, l'arche de la Holding

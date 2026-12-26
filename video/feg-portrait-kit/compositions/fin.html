@@ -1,5 +1,5 @@
 <template>
-  <!-- Épilogue : « Un nom qui suffit à lui-même ». Les cartes du film forment un mur, elles se décollent une à
+  <!-- Épilogue : « Un nom qui se suffit à lui-même ». Les cartes du film forment un mur, elles se décollent une à
        une et il ne reste que le nom ; puis le portrait officiel et le logo de la FEG.
        Long : d'abord le miroir (« n'a pas besoin du miroir d'un autre pour se définir ») : le reflet devient
        celui d'un autre, puis le miroir s'efface et l'homme reste seul dans la lumière. -->
@@ -103,19 +103,19 @@
       <div class="card fi-card" style="left: 730px; top: 118px"><span class="k">né en</span><span class="t">1959</span></div>
       <div class="card fi-card" style="left: 1210px; top: 150px"><span class="k">des débuts modestes</span><span class="t">Mika Transports</span></div>
       <div class="card fi-card" style="left: 196px; top: 420px"><span class="k">hydrocarbures · BTP</span><span class="t">Mika Services</span></div>
-      <div class="card fi-card" style="left: 704px; top: 410px"><span class="k">fêtes de l'indépendance</span><span class="t">Lambaréné · 2009</span></div>
+      <div class="card fi-card" style="left: 704px; top: 410px"><span class="k">une série de chantiers</span><span class="t">Lambaréné · 2009</span></div>
       <div class="card fi-card" style="left: 1250px; top: 450px"><span class="k">une seule bannière</span><span class="t">Holding A.C.K.</span></div>
       <div class="card fi-card" style="left: 170px; top: 712px"><span class="k">le nouveau visage de la capitale</span><span class="t">Libreville</span></div>
       <div class="card fi-card" style="left: 760px; top: 700px"><span class="k">recommandations en 2026</span><span class="t">258</span></div>
       <div class="card fi-card feg" style="left: 1236px; top: 690px"><span class="k">à la tête de la FEG</span><span class="t">Le patron<br />des patrons</span></div>
     </div>
     <div id="fi-name" class="card bare">
-      <span id="fi-nk" class="k">un nom qui suffit à lui-même</span>
+      <span id="fi-nk" class="k">un nom qui se suffit à lui-même</span>
       <span id="fi-nt" class="t">Alain-Claude Kouakoua</span>
     </div>
     <div id="fi-photo"><img src="assets/img/president-medaillon.png" alt="Alain-Claude Kouakoua, président de la FEG" /></div>
     <div id="fi-end" class="card bare" style="left: 860px; top: 300px">
-      <span id="fi-ek" class="k">un nom qui suffit à lui-même</span>
+      <span id="fi-ek" class="k">un nom qui se suffit à lui-même</span>
       <span class="t">Alain-Claude<br />Kouakoua</span>
       <span class="s">Président de la Fédération<br />des Entreprises du Gabon</span>
     </div>
@@ -128,7 +128,6 @@
       var tl = gsap.timeline({ paused: true });
       var long = S.has("fi.miroir");
       if (long) {
-        document.getElementById("fi-nk").textContent = "un nom qui suffit désormais à lui-même";
         document.getElementById("fi-ek").textContent = "un modèle pour les entrepreneurs de demain";
       }
       var cards = document.querySelectorAll(".fi-card");
@@ -194,7 +193,7 @@
       });
       var tName = tPeel + 0.7;
       K.blurIn(tl, "#fi-nt", tName - 0.25, 0.5, 16);
-      K.blurIn(tl, "#fi-nk", Math.max(S.A("fi.nom") - 0.5, tPeel + 0.4), 0.45);
+      K.blurIn(tl, "#fi-nk", Math.max(S.A("fi.nom") - 0.65, tPeel + 0.4), 0.45);
       // le portrait officiel et le logo
       var tEnd = S.A("fi.endcard");
       K.out(tl, "#fi-name", tEnd - 0.3, 0.3);

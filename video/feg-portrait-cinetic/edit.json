@@ -60,18 +60,7 @@
   "line": "filiale du groupe Bouygues",
   "role": "contexte",
   "readable": 331,
-  "read_until": 474,
-  "carry": "la ligne de lecture",
-  "motion": "type"
- },
- {
-  "frame": 474,
-  "kind": "action",
-  "label": "Un homme en a pris le contrôle.",
-  "line": "Un homme en a pris le contrôle.",
-  "role": "bascule",
-  "readable": 480,
-  "read_until": 643,
+  "read_until": 494,
   "carry": "la ligne de lecture",
   "motion": "type"
  },
@@ -353,17 +342,17 @@
   "line": "Alain-Claude Kouakoua",
   "role": "nom",
   "readable": 3557,
-  "read_until": 3649,
+  "read_until": 3645,
   "carry": "la ligne de lecture",
   "motion": "type"
  },
  {
-  "frame": 3649,
+  "frame": 3645,
   "kind": "brand",
-  "label": "Un nom qui suffit à lui-même.",
-  "line": "Un nom qui suffit à lui-même.",
+  "label": "Un nom qui se suffit à lui-même.",
+  "line": "Un nom qui se suffit à lui-même.",
   "role": "signature",
-  "readable": 3655,
+  "readable": 3651,
   "read_until": 3793,
   "carry": "la ligne de lecture",
   "motion": "type"

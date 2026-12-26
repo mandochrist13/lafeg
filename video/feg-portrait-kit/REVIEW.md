@@ -10,6 +10,38 @@ Deux films, une seule boîte à outils (`video/feg-portrait-kit`) :
 Scénario retenu : « Le bâtisseur » (`STORYLINES.md`), forme décrite dans `SPEC.md`. Les deux autres pistes
 (« Les huit pierres », « La route rouge ») sont décrites mais pas construites.
 
+## Version 3, prudente (26 décembre 2026)
+
+Pourquoi : aucune preuve que la vente de Colas Gabon soit close, et les mots « marchés publics » et « fêtes
+tournantes » rappellent au Gabon une affaire de fonds détournés (sources : `video/feg-portrait-3d/REVIEW.md`,
+« À valider », points 1, 2 et 11). Durées, musique et scènes gardent leur place.
+
+| Film | Avant | Maintenant |
+| --- | --- | --- |
+| Court | « Un homme en a pris le contrôle. » | retiré ; la musique respire de 8,0 à 11,8 s. La porte s'ouvre au même moment qu'avant (9,87 s) |
+| Long | L03, « Ce que beaucoup tenaient pour impensable… » | retiré ; à l'image, de 10,6 à 16,1 s : « 2026. La Holding ACK signe le rachat de Colas Gabon ». L04 commence 1 s plus tôt (16,1 s) |
+| Long | L13 et L14, fêtes tournantes et marchés publics | « En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire. » (prise C06 du court), à 75,7 s |
+| Long | feux d'artifice et documents tamponnés | cinq pictogrammes de chantier (grue, barrière, casque, cône, pelle) et « une série de chantiers », de 80,7 à 84,4 s, sur la musique seule. Aucun ouvrage précis n'est montré |
+| Les deux | carte du final « fêtes de l'indépendance » | « une série de chantiers » |
+| Les deux | « Un nom qui suffit (désormais) à lui-même » | « Un nom qui se suffit à lui-même » (prise N12 du film 3D), voix, image et sous-titres |
+
+- Les quatre phrases refaites sortent de `tools/voix_v3.py`, qui part des prises d'origine (historique git).
+- Repères déplacés : `fo.homme`, `fo.ctrl` et `fo.signe` sont comptés depuis la fin de la phrase précédente ;
+  `lb.chantiers` remplace `lb.fetes`, `lb.marches` et `lb.decroche`.
+- « Un modèle pour les entrepreneurs gabonais de demain » reste à la même place.
+
+À VALIDER (v3) :
+
+1. L'image garde l'homme qui entre dans la forteresse COLAS GABON (court et long), comme la variante prudente du
+   film 3D. Sans la phrase, est-ce que cette image vous convient ?
+2. Dans le court, « Cet homme, c'est Alain-Claude Kouakoua » suit maintenant « … Bouygues » : c'est l'image qui
+   présente l'homme.
+3. Le titre de l'acte I, en haut à gauche, dit toujours « L'impensable ».
+4. À écouter : les raccords de voix (court, 7,7 s et 60,4 s ; long, 75,7 s et 218,6 s) et les passages où la
+   musique est seule (long, 10,1 à 16,1 s et 79,5 à 87,3 s).
+
+<!--MESURES-->
+
 ## Version 2 (décembre 2026)
 
 Demandes : installer Cinetic v3 et s'en servir pour mieux animer, surtout les transitions ; montrer la
@@ -245,7 +277,7 @@ Peu nombreux, chacun sur une action visible (`sfx` dans `tools/film.json`) :
 
 La version libre ajoute :
 
-- les feux d'artifice de Lambaréné et les marchés tamponnés ;
+- les pictogrammes de chantier de Lambaréné (v3 ; avant : feux d'artifice et marchés tamponnés) ;
 - la scène de la Vᵉ République ;
 - la liste cochée de Libreville ;
 - le cercle tracé au stylo sur le 27 juin et le sceau FEG ;
@@ -308,11 +340,10 @@ Provenance : Pixabay et bruitages maison (`assets/sfx/CREDITS.md`).
     correspondance, à contester avec la licence.
 11. **Cartes** : les fonds de carte viennent d'OpenStreetMap (ODbL) et de Natural Earth. Le crédit est affiché
     en bas à droite des deux scènes de carte.
-12. **Feux d'artifice** (Lambaréné, version libre) : ils illustrent les fêtes de l'indépendance. La SPEC
-    écartait les particules décoratives ; celles-ci sont gardées parce qu'elles racontent la fête.
+12. **Feux d'artifice** (Lambaréné, version libre) : retirés en v3, avec les mots « fêtes tournantes ».
 13. **Son** : mesuré, pas écouté. Une écoute au casque est recommandée avant diffusion, surtout pour l'intro
     très douce de la musique, le niveau des bruitages et les deux coupes de la voix sur 1959 (C04 dans le
-    court, L09 dans le long), faites dans la voix existante.
+    court, L09 dans le long), faites dans la voix existante. Pour la v3, voir plus haut.
 
 ## Rendus
 

@@ -229,9 +229,8 @@ LINES = [
     dict(text="que l'on croit imprenables.", groups=["que l'on croit", "imprenables."], at=[2.28, 2.78],
          until=4.04, out="fade"),
     dict(text="Colas Gabon", at=[4.55], until=5.42),
-    dict(text="filiale du groupe Bouygues", groups=["filiale du", "groupe Bouygues"], at=[5.42, 6.54], until=7.90),
-    dict(text="Un homme en a pris le contrôle.", groups=["Un homme", "en a pris", "le contrôle."],
-         at=[7.90, 8.68, 9.82], until=10.72, out="fade"),
+    dict(text="filiale du groupe Bouygues", groups=["filiale du", "groupe Bouygues"], at=[5.42, 6.54], until=8.24,
+         out="fade"),  # puis la musique seule, jusqu'au portrait
     dict(text="Alain-Claude Kouakoua", at=[12.99], until=14.98, out="roll"),
     dict(text="le patron des patrons", roll=(14.98, 15.22), until=16.80, out="fade"),
     dict(text="Né en 1959", groups=["Né en", "1959"], at=[17.72, 17.95], until=20.25, out="fade"),
@@ -255,9 +254,9 @@ LINES = [
          at=[53.12, 53.71], until=55.19),
     dict(text="258 recommandations en 2026", groups=["258 recommandations", "en 2026"], at=[55.19, 56.29],
          until=58.97, out="fade"),
-    dict(text="Alain-Claude Kouakoua", at=[59.19], until=60.82),
-    dict(text="Un nom qui suffit à lui-même.", groups=["Un nom", "qui suffit", "à lui-même."],
-         at=[60.82, 61.16, 61.70], until=63.22, out="roll"),
+    dict(text="Alain-Claude Kouakoua", at=[59.19], until=60.75),
+    dict(text="Un nom qui se suffit à lui-même.", groups=["Un nom", "qui se suffit", "à lui-même."],
+         at=[60.75, 61.15, 61.77], until=63.22, out="roll"),
     dict(text="Alain-Claude Kouakoua", roll=(63.22, 63.48), until=99.0, out="hold"),
 ]
 
@@ -433,7 +432,7 @@ def draw_org(c, t, with_man=False):
 
 
 def org_light(rgb, t):
-    """« le contrôle » : la lumière part du point et touche Colas."""
+    """La lumière part du point et touche Colas."""
     k = pulse(t, 10.00, 5 / 60, 18 / 60)
     if k <= 0:
         return rgb
@@ -1395,10 +1394,10 @@ EDIT_BEATS = [
     (3006, "result", "Logo FEG", "les points du logo", "hold"),
     (3543, "effect", "Coupe en gros pixels vers le médaillon", "les blocs de pixels", "cut"),
 ]
-LINE_KIND = ["context", "action", "context", "context", "action", "result", "result", "context", "action", "action",
+LINE_KIND = ["context", "action", "context", "context", "result", "result", "context", "action", "action",
              "result", "context", "result", "action", "result", "result", "result", "result", "result", "result",
              "action", "result", "brand", "brand", "brand"]
-LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "bascule", "nom", "titre", "date", "étape", "étape",
+LINE_ROLE = ["accroche", "accroche", "contexte", "contexte", "nom", "titre", "date", "étape", "étape",
              "étape", "date et lieu", "preuve", "étape", "preuve", "chantier", "chantier", "chantier", "preuve",
              "titre", "rôle", "preuve", "nom", "signature", "nom"]
 

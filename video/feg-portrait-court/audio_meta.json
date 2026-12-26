@@ -57,8 +57,8 @@
   },
   "C02": {
    "path": "assets/voice/C02.wav",
-   "duration": 6.403,
-   "text": "Colas Gabon, filiale du puissant groupe français Bouygues. Un homme en a pris le contrôle.",
+   "duration": 3.4,
+   "text": "Colas Gabon, filiale du puissant groupe français Bouygues.",
    "words": [
     {
      "text": "Colas",
@@ -98,42 +98,7 @@
     {
      "text": "Bouygues.",
      "start": 2.95,
-     "end": 3.32
-    },
-    {
-     "text": "Un",
-     "start": 3.32,
-     "end": 3.71
-    },
-    {
-     "text": "homme",
-     "start": 3.71,
-     "end": 4.1
-    },
-    {
-     "text": "en",
-     "start": 4.1,
-     "end": 4.13
-    },
-    {
-     "text": "a",
-     "start": 4.14,
-     "end": 4.41
-    },
-    {
-     "text": "pris",
-     "start": 4.41,
-     "end": 4.68
-    },
-    {
-     "text": "le",
-     "start": 4.68,
-     "end": 4.75
-    },
-    {
-     "text": "contrôle.",
-     "start": 5.29,
-     "end": 5.64
+     "end": 3.18
     }
    ]
   },
@@ -684,7 +649,7 @@
   "C10": {
    "path": "assets/voice/C10.wav",
    "duration": 3.183,
-   "text": "Alain-Claude Kouakoua. Un nom qui suffit à lui-même.",
+   "text": "Alain-Claude Kouakoua. Un nom qui se suffit à lui-même.",
    "words": [
     {
      "text": "Alain-Claude",
@@ -698,32 +663,37 @@
     },
     {
      "text": "Un",
-     "start": 1.68,
-     "end": 1.84
+     "start": 1.61,
+     "end": 1.75
     },
     {
      "text": "nom",
-     "start": 1.84,
-     "end": 2.02
+     "start": 1.75,
+     "end": 1.97
     },
     {
      "text": "qui",
-     "start": 2.02,
-     "end": 2.2
+     "start": 2.01,
+     "end": 2.13
+    },
+    {
+     "text": "se",
+     "start": 2.13,
+     "end": 2.27
     },
     {
      "text": "suffit",
-     "start": 2.2,
-     "end": 2.55
+     "start": 2.29,
+     "end": 2.63
     },
     {
      "text": "à",
-     "start": 2.56,
-     "end": 2.62
+     "start": 2.63,
+     "end": 2.75
     },
     {
      "text": "lui-même.",
-     "start": 2.62,
+     "start": 2.75,
      "end": 3.15
     }
    ]
@@ -810,7 +780,8 @@
   }
  ],
  "manual_fixes": {
-  "C10": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier",
-  "C04": "v2 : coupé après « cinquante-neuf, » (1,40 s, fondu de 0,12 s), d'après l'enveloppe du fichier ; 1959 n'est plus rattaché à la République. Original : 3,767 s."
+  "C10": "v3 : la deuxième phrase est N12 du film 3D (« Un nom qui se suffit à lui-même. »), -0.9 dB. Même durée.",
+  "C04": "v2 : coupé après « cinquante-neuf, » (1,40 s, fondu de 0,12 s), d'après l'enveloppe du fichier ; 1959 n'est plus rattaché à la République. Original : 3,767 s.",
+  "C02": "v3 : coupée après « Bouygues. » (3,40 s, dans le silence). Original : 6,403 s."
  }
 }

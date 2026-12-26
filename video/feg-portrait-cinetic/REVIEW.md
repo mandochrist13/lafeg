@@ -2,6 +2,22 @@
 
 Revue du 20 décembre 2026, sur les fichiers exportés.
 
+## Version prudente (26 décembre 2026)
+
+Même demande que pour le court et le long (`video/feg-portrait-kit/REVIEW.md`, « Version 3, prudente ») :
+
+- « Un homme en a pris le contrôle. » est retiré de la voix et de l'image. « filiale du groupe Bouygues » reste
+  jusqu'à 8,24 s, puis la musique est seule jusqu'à 11,8 s.
+- La dernière phrase devient « Un nom qui se suffit à lui-même. » (voix du court, mots recalés : 60,75 · 61,15 · 61,77 s).
+- Rien d'autre ne change : plans, musique, bruitages, durée.
+
+**À valider en priorité** : de 8,3 à 10,5 s, l'image montre encore le point orange (M. Kouakoua) couper le lien
+entre Bouygues et Colas, puis prendre la place de Bouygues. Sans un mot, elle dit toujours qu'il a pris la suite.
+Elle est gardée parce que la demande portait sur la voix et les textes. Si la vente n'est pas close, mieux vaut
+la changer avant de diffuser.
+
+<!--MESURES-->
+
 ## Livrables
 
 | Fichier | Format | Taille |
@@ -80,7 +96,7 @@ Les fenêtres « calmes » restent aux mêmes endroits, car elles sont calculée
   (`coarse_cut` ×2, `bands`, `bands_y`, `Front`, `PixelPass`, envol vers le logo FEG).
 - **Images consécutives** aux passages modifiés : sauts, impulsions Mika, onde du Gabon, point orange de la
   FEG, comptage vert, resserrement final, mention de la musique. Aucun saut ni accroc.
-- **Sans le son** : le film promet (une forteresse imprenable, un homme en prend le contrôle), prouve (de
+- **Sans le son** : le film promet (une forteresse imprenable, un homme entre en scène), prouve (de
   débuts modestes à Mika, Lambaréné, la Holding ACK et les routes de Libreville) et conclut (la FEG, 258
   recommandations, son nom).
 - **À la largeur d'un téléphone** (390 px) : la ligne de lecture se lit bien ; les sous-lignes de Mika sont

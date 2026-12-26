@@ -59,8 +59,7 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | Il y a des forteresses | 1,00 | 2,28 |
 | que l'on croit imprenables. | 2,28 | 4,04 |
 | Colas Gabon | 4,55 | 5,42 |
-| filiale du groupe Bouygues | 5,42 | 7,90 |
-| Un homme en a pris le contrôle. | 7,90 | 10,72 |
+| filiale du groupe Bouygues | 5,42 | 8,24 |
 | Alain-Claude Kouakoua | 12,99 | 14,98 |
 | le patron des patrons | 14,98 | 16,80 |
 | Né en 1959 | 17,72 | 20,25 |
@@ -80,8 +79,8 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | À la tête de la FEG | 50,31 | 53,12 |
 | il porte la voix des entreprises | 53,12 | 55,19 |
 | 258 recommandations en 2026 | 55,19 | 58,97 |
-| Alain-Claude Kouakoua | 59,19 | 60,82 |
-| Un nom qui suffit à lui-même. | 60,82 | 63,22 |
+| Alain-Claude Kouakoua | 59,19 | 60,75 |
+| Un nom qui se suffit à lui-même. | 60,75 | 63,22 |
 | Alain-Claude Kouakoua (signature) | 63,22 | fin |
 
 « Né en 1959 » reste une date de naissance : aucun lien n'est fait avec la République (née en 1960).
@@ -91,7 +90,7 @@ avec la voix. Deux sous-lignes en TextOffice, plus petites, précisent les méti
 | Plan | Secondes | Images | Ce qui se passe | Raccord vers le plan suivant |
 | --- | --- | --- | --- | --- |
 | 1. Forteresse | 0,00–4,10 | 0–246 | Six rangées de points montent un rempart. À 3,00 s, les murs se soudent. | `coarse_cut` (cases de 96 px), 4,10–4,40 s |
-| 2. Colas | 4,40–10,45 | 264–627 | Logo Colas Gabon, puis Bouygues qui s'y relie. À 8,29 s, un point orange apparaît (« Un homme ») et coupe le lien à 8,99 s. Bouygues sort, la lumière touche Colas. | `bands` verticales alternées, ordonnées depuis le trait coupé, 10,45–10,85 s |
+| 2. Colas | 4,40–10,45 | 264–627 | Logo Colas Gabon, puis Bouygues qui s'y relie. À 8,29 s, un point orange apparaît et coupe le lien à 8,99 s. Bouygues sort, la lumière touche Colas. | `bands` verticales alternées, ordonnées depuis le trait coupé, 10,45–10,85 s |
 | 3. Portrait et route | 10,85–25,90 | 651–1554 | Médaillon (`président2.png`) et nom. À 13,2 s, 48 patrons convergent de tout le cadre en anneau (15,04 s). À 16,85 s, le portrait redevient un point et l'anneau se déroule en route. Onde orange à 18,46 s (naissance). Trois sauts posés sur les demi-temps (21,27 · 21,59 · 21,91 s). À 22,28 s, le point trace la route. | continu : même composition, le logo Mika entre dans le cadre |
 | 4. Mika | 25,90–29,48 | 1554–1769 | Élan du point dans le dôme de Mika Services (26,40 s). Le logo se révèle en cercle depuis le point. Deux impulsions marine coulent vers le dôme, sur les temps 28,22 et 28,86 s. | `Front` orange qui part du dôme, 29,48–29,98 s |
 | 5. Gabon | 29,98–35,80 | 1799–2148 | Carte du Gabon en points. Lambaréné (31,52 s). L'onde verte gagne tout le pays (32,62–35,1 s). | `PixelPass` depuis Lambaréné, 35,80–36,20 s |

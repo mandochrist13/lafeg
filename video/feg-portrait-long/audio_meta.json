@@ -122,83 +122,6 @@
     }
    ]
   },
-  "L03": {
-   "path": "assets/voice/L03.wav",
-   "duration": 5.522,
-   "text": "Ce que beaucoup tenaient pour impensable, un homme l'a accompli : en prendre le contrôle.",
-   "words": [
-    {
-     "text": "Ce",
-     "start": 0.05,
-     "end": 0.1
-    },
-    {
-     "text": "que",
-     "start": 0.15,
-     "end": 0.3
-    },
-    {
-     "text": "beaucoup",
-     "start": 0.3,
-     "end": 0.74
-    },
-    {
-     "text": "tenaient",
-     "start": 0.85,
-     "end": 1.14
-    },
-    {
-     "text": "pour",
-     "start": 1.14,
-     "end": 1.38
-    },
-    {
-     "text": "impensable,",
-     "start": 1.38,
-     "end": 2.13
-    },
-    {
-     "text": "un",
-     "start": 2.13,
-     "end": 2.26
-    },
-    {
-     "text": "homme",
-     "start": 2.26,
-     "end": 2.75
-    },
-    {
-     "text": "l'a",
-     "start": 2.26,
-     "end": 3.1
-    },
-    {
-     "text": "accompli",
-     "start": 3.1,
-     "end": 3.52
-    },
-    {
-     "text": "en",
-     "start": 3.56,
-     "end": 3.61
-    },
-    {
-     "text": "prendre",
-     "start": 3.61,
-     "end": 3.94
-    },
-    {
-     "text": "le",
-     "start": 3.94,
-     "end": 4.02
-    },
-    {
-     "text": "contrôle.",
-     "start": 4.03,
-     "end": 4.58
-    }
-   ]
-  },
   "L04": {
    "path": "assets/voice/L04.wav",
    "duration": 4.961,
@@ -864,160 +787,63 @@
   },
   "L13": {
    "path": "assets/voice/L13.wav",
-   "duration": 3.875,
-   "text": "Deux mille neuf. Lambaréné accueille les fêtes tournantes de l'indépendance.",
+   "duration": 4.611,
+   "text": "En deux mille neuf, à Lambaréné, le pays découvre son savoir-faire.",
    "words": [
     {
-     "text": "Deux",
-     "start": 0.11,
-     "end": 0.495
+     "text": "En",
+     "start": 0.03,
+     "end": 0.14
+    },
+    {
+     "text": "deux",
+     "start": 0.14,
+     "end": 0.483
     },
     {
      "text": "mille",
-     "start": 0.495,
-     "end": 0.88
+     "start": 0.483,
+     "end": 0.827
     },
     {
-     "text": "neuf.",
-     "start": 0.88,
-     "end": 1.265
+     "text": "neuf,",
+     "start": 0.827,
+     "end": 1.17
     },
     {
-     "text": "Lambaréné",
-     "start": 1.265,
-     "end": 1.65
+     "text": "à",
+     "start": 1.17,
+     "end": 1.24
     },
     {
-     "text": "accueille",
-     "start": 1.65,
-     "end": 2.05
+     "text": "Lambaréné,",
+     "start": 1.24,
+     "end": 2.24
     },
     {
-     "text": "les",
-     "start": 2.12,
-     "end": 2.25
-    },
-    {
-     "text": "fêtes",
-     "start": 2.25,
-     "end": 2.5
-    },
-    {
-     "text": "tournantes",
-     "start": 2.5,
-     "end": 2.99
-    },
-    {
-     "text": "de",
-     "start": 3.0,
-     "end": 3.1
-    },
-    {
-     "text": "l'indépendance.",
-     "start": 3.1,
-     "end": 3.87
-    }
-   ]
-  },
-  "L14": {
-   "path": "assets/voice/L14.wav",
-   "duration": 5.79,
-   "text": "Ses entreprises y décrochent une série de marchés publics, qui révèlent au pays tout entier l'étendue de son savoir-faire.",
-   "words": [
-    {
-     "text": "Ses",
-     "start": 0.0,
-     "end": 0.18
-    },
-    {
-     "text": "entreprises",
-     "start": 0.5,
-     "end": 0.84
-    },
-    {
-     "text": "y",
-     "start": 0.84,
-     "end": 0.9
-    },
-    {
-     "text": "décrochent",
-     "start": 0.9,
-     "end": 1.49
-    },
-    {
-     "text": "une",
-     "start": 1.5,
-     "end": 1.66
-    },
-    {
-     "text": "série",
-     "start": 1.68,
-     "end": 2.0
-    },
-    {
-     "text": "de",
-     "start": 2.0,
-     "end": 2.12
-    },
-    {
-     "text": "marchés",
-     "start": 2.12,
-     "end": 2.55
-    },
-    {
-     "text": "publics,",
-     "start": 2.55,
-     "end": 3.0
-    },
-    {
-     "text": "qui",
-     "start": 3.0,
-     "end": 3.09
-    },
-    {
-     "text": "révèlent",
-     "start": 3.2,
-     "end": 3.6
-    },
-    {
-     "text": "au",
-     "start": 3.6,
-     "end": 3.62
+     "text": "le",
+     "start": 2.27,
+     "end": 2.34
     },
     {
      "text": "pays",
-     "start": 3.7,
-     "end": 3.84
+     "start": 2.34,
+     "end": 2.54
     },
     {
-     "text": "tout",
-     "start": 3.84,
-     "end": 4.08
-    },
-    {
-     "text": "entier",
-     "start": 4.16,
-     "end": 4.48
-    },
-    {
-     "text": "l'étendue",
-     "start": 4.48,
-     "end": 4.92
-    },
-    {
-     "text": "de",
-     "start": 4.92,
-     "end": 4.98
+     "text": "découvre",
+     "start": 2.54,
+     "end": 2.91
     },
     {
      "text": "son",
-     "start": 5.02,
-     "end": 5.12
+     "start": 2.94,
+     "end": 3.09
     },
     {
      "text": "savoir-faire.",
-     "start": 5.12,
-     "end": 5.73
+     "start": 3.09,
+     "end": 3.85
     }
    ]
   },
@@ -2664,42 +2490,42 @@
   "L30": {
    "path": "assets/voice/L30.wav",
    "duration": 5.445,
-   "text": "Un nom qui suffit désormais à lui-même. Un modèle pour les entrepreneurs gabonais de demain.",
+   "text": "Un nom qui se suffit à lui-même. Un modèle pour les entrepreneurs gabonais de demain.",
    "words": [
     {
      "text": "Un",
-     "start": 0.0,
-     "end": 0.18
+     "start": 0.91,
+     "end": 1.05
     },
     {
      "text": "nom",
-     "start": 0.44,
-     "end": 0.46
+     "start": 1.05,
+     "end": 1.27
     },
     {
      "text": "qui",
-     "start": 0.71,
-     "end": 0.74
+     "start": 1.31,
+     "end": 1.43
+    },
+    {
+     "text": "se",
+     "start": 1.43,
+     "end": 1.57
     },
     {
      "text": "suffit",
-     "start": 0.74,
-     "end": 1.29
-    },
-    {
-     "text": "désormais",
-     "start": 1.29,
-     "end": 2.13
+     "start": 1.59,
+     "end": 1.93
     },
     {
      "text": "à",
-     "start": 2.13,
-     "end": 2.21
+     "start": 1.93,
+     "end": 2.05
     },
     {
      "text": "lui-même.",
-     "start": 2.21,
-     "end": 3.11
+     "start": 2.05,
+     "end": 2.45
     },
     {
      "text": "Un",
@@ -2988,6 +2814,8 @@
  ],
  "manual_fixes": {
   "L29": "temps de mots corrigés à la main (silence de tête mal calé par whisper), d'après l'enveloppe du fichier",
-  "L09": "v2 : « Comme la jeune République gabonaise, dont il porte les couleurs, » retiré (2,24 → 5,47 s remplacé par 0,40 s de silence, fondus de 50 et 20 ms) ; 1959 n'est plus rattaché à la République. Original : 7,575 s."
+  "L09": "v2 : « Comme la jeune République gabonaise, dont il porte les couleurs, » retiré (2,24 → 5,47 s remplacé par 0,40 s de silence, fondus de 50 et 20 ms) ; 1959 n'est plus rattaché à la République. Original : 7,575 s.",
+  "L13": "v3 : C06 du film court (-1.4 dB), à la place de L13 et L14.",
+  "L30": "v3 : N12 du film 3D (+0.2 dB) à la place de « Un nom qui suffit désormais à lui-même. » ; la suite est d'origine, à la même place."
  }
 }

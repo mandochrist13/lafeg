@@ -62,7 +62,7 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
    - **Sinon, diffusez la variante prudente** (les trois fichiers `…-variante-prudente…`) : c'est le même film, sans la phrase « Un homme en a pris le
      contrôle ». Elle dit toujours « un acte de souveraineté économique » (à 70 s), et la légende de 2026 écrit « La Holding ACK signe le rachat de
      Colas Gabon ». Pour moi, les deux restent valables avec un accord signé : est-ce que cela vous convient ?
-   - **Les trois portraits déjà livrés (court, long, cinétique) disent la même chose de Colas Gabon** : sans preuve, ne les diffusez pas non plus.
+   - Les trois autres portraits (court, long, cinétique) ont été corrigés le 26 décembre 2026 : ils ne le disent plus. **Ne diffusez plus leurs anciennes versions.**
 2. **Gardez-vous le passage « 2009, Lambaréné » ?** (de 32 à 37 s) La voix dit « En 2009, à Lambaréné, le pays découvre son savoir-faire ». La biographie
    parle, elle, d'une « série de marchés publics » obtenus « lors des fêtes tournantes de l'indépendance ». Au Gabon, ces fêtes rappellent une affaire connue :
    en 2014, un audit de l'État cite celles de 2003 à 2009 pour des fonds détournés [5] ; en août 2015, la police judiciaire convoque 38 chefs
@@ -70,7 +70,7 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
    - Je n'ai rien trouvé qui vise M. Kouakoua ni ses sociétés. Mais je n'ai pas vu la liste entière : les articles ne nomment que sept entreprises, dont Colas
      Gabon, alors filiale de Bouygues.
    - J'ai donc écrit « une série de chantiers » à l'image, sans parler de marchés ni de fêtes. Est-ce que cela vous convient ainsi ?
-   - Le portrait long, déjà livré, dit encore ces mots à voix haute : faut-il le reprendre ?
+   - Le portrait long, qui disait ces mots à voix haute, est corrigé de la même façon (26 décembre 2026).
 3. L'accord de M. Kouakoua sur le film, et celui de l'auteur de sa photo officielle.
 4. **Qui signe le film ?** Il parle à la fois du président de la FEG et de ses sociétés privées. Est-ce que cela convient à la FEG ?
 5. **L'homme sur le seuil** (à 66 s) : un homme de dos, dans la porte d'un fort ouvert sur la mer. Pour certains, cette image peut rappeler le départ des
@@ -89,8 +89,8 @@ Le son a été contrôlé par mesures, par courbes et par reconnaissance vocale 
    exacte du front de mer, je peux corriger. L'état des chantiers sur les plaques vient de la presse [8 à 12] : est-il à jour ?
 10. **Ce qui est inventé** : le camion et ses lettres MIKA TRANSPORTS, le rouleau compresseur, la foule, la maquette, les 258 feuilles et la table. Y a-t-il un
     élément que vous préférez voir remplacé par une image réelle ?
-11. La dernière phrase est corrigée ici : « Un nom qui se suffit à lui-même ». Les quatre vidéos déjà livrées (court, long, cinétique, extrait) gardent
-    l'ancienne, sans « se » : faut-il les corriger ?
+11. La dernière phrase est corrigée ici : « Un nom qui se suffit à lui-même ». Le court, le long et le cinétique sont corrigés aussi
+    (26 décembre 2026) ; seul l'extrait de 24,5 s garde l'ancienne, sans « se ».
 
 **À la publication**
 

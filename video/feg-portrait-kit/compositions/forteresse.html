@@ -1,6 +1,7 @@
 <template>
   <!-- Ouverture : la forteresse que l'on croit imprenable (Colas Gabon, filiale de Bouygues). Un homme
-       s'avance, la porte s'ouvre. Version longue : « impensable », « pas une simple opération financière »,
+       s'avance, la porte s'ouvre. Version longue : « 2026. La Holding ACK signe le rachat de Colas Gabon » (texte seul,
+       sans voix : la vente n'est pas dite close), « pas une simple opération financière »,
        « un acte de souveraineté économique » (le fanion prend les couleurs du Gabon). -->
   <style>
     #root {
@@ -70,8 +71,9 @@
       <span class="x lg"><span class="logo"><img src="assets/img/logos/colas.png" alt="Colas" /></span><span class="logo"><img src="assets/img/logos/bouygues.png" alt="Bouygues" /></span></span>
     </div>
     <div id="fo-c3" class="card bare" style="left: 150px; top: 150px">
-      <span class="k">ce que beaucoup tenaient pour</span>
-      <span class="t w">impensable</span>
+      <span class="k">2026</span>
+      <span class="t w">La Holding ACK</span>
+      <span class="s">signe le rachat de Colas Gabon</span>
     </div>
     <div id="fo-op" class="chip" style="left: 1236px; top: 382px">Une simple opération financière<i id="fo-strike" style="position: absolute; left: 10px; right: 10px; top: 50%; height: 3px; background: #d5532a; transform-origin: 0 50%"></i></div>
     <div id="fo-c4" class="card feg" style="left: 150px; top: 140px">
@@ -179,11 +181,11 @@
       K.out(tl, "#fo-c1", S.A("fo.colas") - 0.3);
       // « Colas Gabon, filiale du puissant groupe français Bouygues »
       K.card(tl, "#fo-c2", S.A("fo.colas") - 0.05);
-      // « un homme… en a pris le contrôle »
+      // l'homme s'avance vers la porte (musique seule)
       var tMan = S.A("fo.homme") - 0.25;
-      if (S.has("fo.imp")) {
-        K.out(tl, "#fo-c2", S.A("fo.imp") - 0.45);
-        K.card(tl, "#fo-c3", S.A("fo.imp") - 0.3);
+      if (S.has("fo.signe")) {
+        K.out(tl, "#fo-c2", S.A("fo.signe") - 0.45);
+        K.card(tl, "#fo-c3", S.A("fo.signe") - 0.3);
       }
       var walk = Math.max(1.2, tCtrl - tMan - 0.1);
       tl.to("#fo-man", { opacity: 1, duration: 0.3, ease: "power1.out" }, tMan);
