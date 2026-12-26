@@ -1,6 +1,6 @@
 """retouche_n1.py <dossier d'origine> <dossier de sortie> [images a-b,c…] — corrections de n1 sur les images finies (les images brutes n'existent plus). À appliquer UNE fois.
   1. jambage() : images 1 à 53, l'intérieur droit de l'arche était noir et se lisait comme un trou ; il reçoit sa propre pierre (lib/n1/passage_coul.png), projetée par la caméra, au ton des claveaux voisins, plus sombre vers la porte.
-  2. ombre()   : images 50 à 96, dans l'ombre des contreforts, le bas restait bleu et le haut rose, séparés par la limite crénelée du soleil ; la marche devient un dégradé jusqu'à la porte et sur le flanc du contrefort (la muraille est un plan : l'endroit est exact).
+  2. ombre()   : images 41 à 96 (dose douce de 41 à 55), dans l'ombre des contreforts, le bas restait bleu et le haut rose, séparés par la limite crénelée du soleil ; la marche devient un dégradé jusqu'à la porte et sur le flanc du contrefort (la muraille est un plan : l'endroit est exact).
   3. coin()    : images paires 24 à 36, éclat blanc dans le coin haut droit, une image sur deux ; la pierre des voisines le remplace.
 (Les deux petits oiseaux des images 45 à 62 restent : les effacer sur une partie seulement des images les ferait clignoter. Le fil orange sur l'arête droite de l'arche reste aussi : c'est le jambage, qui fait face au soleil.)"""
 import sys, os; sys.dont_write_bytecode = True
@@ -64,9 +64,9 @@ def facteurs():
             for i in range(len(F)): k = np.exp(-.5 * ((np.array(F)[ok] - F[i]) / 3.5) ** 2) + 1e-12; S[i, c] = (R[ok, c] * k[:, None]).sum(0) / k.sum()
     json.dump({f: S[i].round(5).tolist() for i, f in enumerate(F)}, open(q, "w")); return {f: S[i] for i, f in enumerate(F)}
 def ombre(im, p, d, P, f, haut=2.6):
-    dose = float(doux((f - 49) / 7.0))
+    dose = float(doux((f - 40) / 16.0))
     if dose <= 0: return im
-    global FACT; FACT = FACT or facteurs(); r = FACT[f]; x, z = P[..., 0], P[..., 2]; o = doux((128 - clair(im)) / 34 + .5); v = au_dessus(x, z, f); e = arche(P); libre = ~contreforts(p, d, .0, .02, .04, 25); hors = e > np.where(z > G.ZS, G.ANN + .03, 0.); out = im.copy()      # jusqu'à la porte, sans toucher les claveaux
+    global FACT; FACT = FACT or facteurs(); r = FACT[max(f, 50)]; x, z = P[..., 0], P[..., 2]; o = doux((128 - clair(im)) / 34 + .5); v = au_dessus(x, z, f); e = arche(P); libre = ~contreforts(p, d, .0, .02, .04, 25); hors = e > np.where(z > G.ZS, G.ANN + .03, 0.); out = im.copy()      # jusqu'à la porte, sans toucher les claveaux
     t = (-G.CF_X - p[0]) / d[..., 0]; Q = p + t[..., None] * d; prof = (G.YW - Q[..., 1]) / G.CF_P; flanc = (t > 0) & (prof > 0) & (prof < 1) & (Q[..., 2] > .3) & (Q[..., 2] < G.CF_Z[0] + (G.CF_Z[1] - G.CF_Z[0]) * (1 - prof))      # flanc intérieur du contrefort gauche : la hauteur de l'ombre s'y trouve en suivant le rayon du soleil jusqu'au mur
     k = (G.YW - Q[..., 1]) / G.SOLEIL[1]; vf = au_dessus(Q[..., 0] + k * G.SOLEIL[0], Q[..., 2] + k * G.SOLEIL[2], f); bas = (z > .35) & (z < 6.9)
     for zone, v_, rr in ((libre & (x > -5.42) & (x < 0) & hors & bas & ~flanc, v, r[0]), (flanc, vf, r[0]), (libre & (x > 7.6) & (x < 14) & bas, v, r[1])):

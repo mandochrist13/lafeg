@@ -16,6 +16,7 @@ Chaque outil lit un dossier, écrit dans un autre et s'applique **une seule fois
 | n1 | `tools/retouche_n1.py E S` | 1 à 96 | Intérieur de l'arche, ombre des contreforts, éclat dans un coin |
 | n4 | `plans/n4_blanc.py fini/n4` | 75 à 77 | Le passage du blanc vers la brume de n5 |
 | n5 | `tools/retouche_n5.py E S`, puis `tools/retouche_n5b.py E S` | 42 à 122 | Sillage, pont, bancs de sable, arrivée des aigrettes |
+| n5 | `tools/retouche_n5_brume.py fini/n5 fini/n5` | 1 à 5 | Les cimes sortent de la brume en cinq images, au lieu d'apparaître d'un coup à la coupe |
 | n9a | `tools/retouche_n9a.py E <calcul> S` | 1 à 107 | Point clair au col de l'homme |
 
 Ensuite seulement : `legendes.py n5 n6 n10b` (les dates à l'image), puis `./controle_final.sh <plan> 1-N` : images manquantes ou répétées, régularité, éclairs

@@ -1,15 +1,14 @@
-"""n8_pose.py <calcul> <fenêtre> <sortie> <images a-b ou a,b,c> rivets | x0,y0,x1,y1 [montée a-b] [descente c-d]
+"""n8_pose.py <calcul> <fenêtre> <sortie> <images a-b ou a,b,c> rivets | x0,y0,x1,y1
 Pose dans les images calculées (EXR) de la maquette une fenêtre recalculée avec plus de tirages : les reflets trop fins (rivets, petits arbres de laiton) ne s'allument plus au hasard.
   rivets       : seulement autour des deux rivets de la plaque de la vue A (disque de 13 pixels, bord fondu)
-  x0,y0,x1,y1  : toute la fenêtre (0 à 1, y vers le bas, comme BORD), bord fondu sur 28 pixels ; « montée 46-51 » et « descente 83-87 » : la dose change en douceur entre ces images."""
+  x0,y0,x1,y1  : toute la fenêtre (0 à 1, y vers le bas, comme BORD), bord fondu sur 28 pixels."""
 import sys, os, numpy as np, OpenEXR
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [H + "/plans", H + "/tools"]
 import n8_commun as C
 from n8_fini import projette
 from finish import read_exr
-A, R, S, I, Q = sys.argv[1:6]; reste = sys.argv[6:]; q = C.PLAQUES["a"]; a, i = np.radians(q["cap"]), np.radians(q["inc"])
+A, R, S, I, Q = sys.argv[1:6]; q = C.PLAQUES["a"]; a, i = np.radians(q["cap"]), np.radians(q["inc"])
 images = [f for m in I.split(",") for f in (range(int(m.split("-")[0]), int(m.split("-")[1]) + 1) if "-" in m else [int(m)])]
-def entre(mot): return [float(v) for v in reste[reste.index(mot) + 1].split("-")] if mot in reste else None
 def rivet(f, sx, h, w): p = projette(f, (np.array([*q["c"], .0021]) + np.array([np.cos(a), -np.sin(a), 0]) * sx * (q["L"] / 2 - .0016) + np.array([0, 0, q["l"] * np.sin(i) * .5])) / C.K); return p[0] * w - .5, p[1] * h - .5
 def masque(f, h, w):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -22,8 +21,6 @@ def masque(f, h, w):
     if y0 > 0: m *= lisse((yy - y0 * h - 5) / 28)
     if x1 < 1: m *= lisse((x1 * w - 5 - xx) / 28)
     if y1 < 1: m *= lisse((y1 * h - 5 - yy) / 28)
-    if entre("montée"): u, v = entre("montée"); m *= lisse((f - u) / (v - u))
-    if entre("descente"): u, v = entre("descente"); m *= 1 - lisse((f - u) / (v - u))
     return m
 os.makedirs(S, exist_ok=True)
 for f in images:

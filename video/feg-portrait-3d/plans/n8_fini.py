@@ -2,7 +2,7 @@
 import json, os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ICI, os.path.join(ICI, "..", "tools")]
 from finish import *
-import n8_commun as C
+import n8_commun as C, reproj
 GRAIN, GRAIN_P4 = .009, .0079; f4 = np.float32; _c = {}
 EXPO = {"a": -0.95, "b": -0.95, "c": 0.0}                                  # exposition de chaque vue (diaphragmes)
 JOUR = {"a": .50, "b": .50, "c": .50}                                       # plan éclairci entre n7 et p4 (diaphragmes) ; vue C : le gain s'en va pendant la descente, la jonction avec le plan 4 ne change pas
@@ -19,7 +19,7 @@ def courbe(im, T=TABLE):
     _c1 = lambda v: np.interp(v, np.linspace(0, 1, 4096), T).astype(np.float32); y = np.maximum(im@np.float32([.2126, .7152, .0722]), 1e-4)[..., None]; return (.5*_c1(im)+.5*np.minimum(im*_c1(y)/y, 1)).clip(0, 1)
 def fini(E, cam, f, d):
     global GRAIN; GRAIN = .009+(GRAIN_P4-.009)*float(C.pas(f, 97, C.LAST))    # le grain rejoint celui du plan 4 avant la coupe
-    rgb = E["rgb"]; h, w = rgb.shape[:2]; v = C.vue(f); x = C.fondu(f); rgb = fanal(rgb, f) if v == "c" and f <= 101 else rivets(rgb, f, d) if v == "b" else rgb
+    rgb = E["rgb"]; h, w = rgb.shape[:2]; v = C.vue(f); x = C.fondu(f); rgb = reflets(rgb, f, d) if v != "a" else rgb; rgb = fanal(rgb, f) if v == "c" and f <= 101 else rivets(rgb, f, d) if v == "b" else rgb
     rgb = bloom(rgb, .05, clip=6.0); rgb = vignette(rgb, .18 if v == "a" else .30); rgb = aberration(rgb, .5*w/1600); j = 1-C.pas(f, 90, 104) if v == "c" else 1.0
     rgb = rgb*(2**(j*(JOUR[v]+APPOINT[v]*appoint(E, d, v, f, h, w))))[..., None]; im = pied(to_display(rgb, exposure=EXPO[v]), j)
     if v == "a": im = courbe(im**1.13, TABLE_A); y = im@f4([.2126, .7152, .0722]); o = (np.clip(1-y/.34, 0, 1)**1.5)[..., None]; return (im*(1+o*f4([-.09, .005, .16]))).clip(0, 1)      # ombres un peu plus froides, clartés inchangées
@@ -71,6 +71,34 @@ def rivets(rgb, f, d):
         x, y = _rivet(f, sx, h, w); a, b = int(x)-20, int(y)-20; yy, xx = np.mgrid[b:b+42, a:a+42].astype(f4); m = (k*np.clip((14-np.hypot(xx-x, yy-y))/5, 0, 1))[..., None].astype(f4)
         moy = np.mean([cv2.remap(q, f4(xx-x+u), f4(yy-y+v), cv2.INTER_LINEAR) for q, u, v in (_c["riv", g][n] for g in G)], 0); out[b:b+42, a:a+42] = out[b:b+42, a:a+42]*(1-m)+moy*m
     return out
+_ov = lambda v, n: .5*(cv2.morphologyEx(cv2.morphologyEx(v, cv2.MORPH_OPEN, n), cv2.MORPH_CLOSE, n)+cv2.morphologyEx(cv2.morphologyEx(v, cv2.MORPH_CLOSE, n), cv2.MORPH_OPEN, n))
+def _calcul(f, d):
+    """image calculée f : couleur, position (ciel au loin), caméra ; gardée en mémoire tant qu'une voisine en a besoin."""
+    if ("im", f) not in _c:
+        if "cams" not in _c: _c["cams"] = {int(k): v for k, v in json.load(open(d+"/cams.json")).items()}
+        E = read_exr("%s/%04d.exr" % (d, f)); _c["im", f] = (E["rgb"].astype(f4), reproj.fill_pos(E, _c["cams"][f])[0], E["pos"][..., 2])
+        for k in [k for k in _c if k[0] == "im" and abs(k[1]-f) > 9]: del _c[k]
+    return _c["im", f]
+TABLIER = np.radians(-14.6)                                                # direction du tablier au droit de la travée (radians)
+def reflets(rgb, f, d):
+    """vues B et C : les petits arbres et les mâts de laiton étincelaient au hasard (des reflets plus fins qu'un pixel, trop peu de tirages ; la moyenne de tools/suite.py écarte les voisines dont la couleur
+    diffère, donc les laissait passer). Là où un petit point clair change d'une image à l'autre, la lumière devient la moyenne simple de neuf images recalées. Jamais sur la pince, la travée ni la plaque."""
+    v = C.vue(f); a, b = (31, 69) if v == "b" else (70, 107); dose = 1.0 if v == "b" else 1-C.pas(f, 82, 87); h, w = rgb.shape[:2]
+    if dose <= 0: return rgb
+    yy, xx = np.mgrid[0:h, 0:w].astype(f4); P = _calcul(f, d)[1]; S, Z = [], np.zeros((h, w), f4); l = f4([.2126, .7152, .0722])
+    for g in range(max(a, f-4), min(b, f+4)+1):
+        R_, _, z = _calcul(g, d); x, y, _ = reproj.project(P, _c["cams"][g], h, w); x, y = [xx*(i == 0)+yy*(i == 1)+cv2.GaussianBlur(cv2.medianBlur(f4(np.clip(q, -90, 90)), 5), (0, 0), 6) for i, q in enumerate((x-xx, y-yy))]
+        S.append(cv2.remap(R_, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)); Z = np.maximum(Z, cv2.remap(f4(z > .0145), x, y, cv2.INTER_LINEAR))
+    n = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)); vu = lambda q: f4(255*(np.maximum(q@l, 0)/(np.maximum(q@l, 0)+.36))**(1/2.2)); D = [cv2.GaussianBlur(q-_ov(q, n), (0, 0), .8) for q in map(vu, S)]; bat = np.max(D, 0)-np.min(D, 0)
+    m = cv2.GaussianBlur(cv2.dilate(f4(bat > 9), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))), (0, 0), 2.5)
+    if v == "b":                                                            # ni la pince et la travée (tout ce qui dépasse 14,5 mm, plus haut que les cocotiers, et l'emplacement de la travée), ni la plaque
+        X, Y = P[..., 0]-C.SITE["b"][0], P[..., 1]-C.SITE["b"][1]; c_, s_ = np.cos(TABLIER), np.sin(TABLIER); U, V = X*c_+Y*s_, Y*c_-X*s_; Z = np.maximum(Z, f4((np.abs(U) < (.029 if f < 62 else .021)) & (np.abs(V) < (.0118 if f < 62 else .0095)))*(f < 66)); q = C.PLAQUES["b"]; a_, i = np.radians(q["cap"]), np.radians(q["inc"]); dr, av = np.array([np.cos(a_), -np.sin(a_), 0]), np.array([np.sin(a_), np.cos(a_), 0]); o = np.array([*q["c"], .002])
+        K = [projette(f, (o+dr*sx*q["L"]/2+av*sy*q["l"]/2*np.cos(i)+np.array([0, 0, q["l"]*np.sin(i)*(sy > 0)]))/C.K) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        if all(p is not None for p in K): u = np.zeros((h, w), f4); cv2.fillConvexPoly(u, np.int32(np.array(K)*(w, h)*16), 1.0, cv2.LINE_AA, 4); Z = np.maximum(Z, u)
+        m = m*(1-np.clip(1.5*cv2.GaussianBlur(cv2.dilate(Z, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))), (0, 0), 3), 0, 1))
+    else: m = m*np.clip((xx/w-.25)/.03, 0, 1)*np.clip((.83-xx/w)/.03, 0, 1)*np.clip((yy/h-.19-.13*np.clip((.45-xx/w)/.03, 0, 1))/.03, 0, 1)*np.clip((.56-yy/h)/.03, 0, 1)      # la rive seule : les grands cocotiers du premier plan et la grue, au-dessus, se dédoubleraient
+    moy = np.mean(S, 0); k = [cv2.GaussianBlur(_ov(np.maximum(q@l, 0).astype(f4), n), (0, 0), 3)+.004 for q in (rgb, moy)]; moy = moy*np.clip(k[0]/k[1], .5, 2)[..., None]      # l'ombre de la pince passe sur les pelouses : la lumière d'ensemble reste celle de l'image
+    m = np.clip(m*dose, 0, 1)[..., None]; _c["reflets"] = m; return rgb*(1-m)+moy*m
 def pirogue(f):
     """place de la pirogue de la maquette à l'image (part de la largeur, de la hauteur)."""
     return projette(f, (*C.PIROGUE[0], .9))
