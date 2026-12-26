@@ -16,11 +16,10 @@ Chaque outil lit un dossier, écrit dans un autre et s'applique **une seule fois
 | n1 | `tools/retouche_n1.py E S` | 1 à 96 | Intérieur de l'arche, ombre des contreforts, éclat dans un coin |
 | n4 | `plans/n4_blanc.py fini/n4` | 75 à 77 | Le passage du blanc vers la brume de n5 |
 | n5 | `tools/retouche_n5.py E S`, puis `tools/retouche_n5b.py E S` | 42 à 122 | Sillage, pont, bancs de sable, arrivée des aigrettes |
-| n6 | `tools/retouche_n6_bords.py E T`, puis `tools/retouche_n6.py E S T` | paires, 2 à 28 | Lettres et pierre déchirées dans les images déduites |
 | n9a | `tools/retouche_n9a.py E <calcul> S` | 1 à 107 | Point clair au col de l'homme |
 
 Ensuite seulement : `legendes.py n5 n6 n10b` (les dates à l'image), puis `./controle_final.sh <plan> 1-N` : images manquantes ou répétées, régularité, éclairs
 (méthode ITU-R BT.1702) et filets au ras de l'image (`tools/bords.py`).
 
-Pourquoi ce contrôle des bords : une première version de la retouche de n6 laissait une ligne blanche d'un pixel sur sept images. Une retouche peut
+Pourquoi ce contrôle des bords : la retouche de n6, abandonnée depuis au profit d'images calculées, avait laissé une ligne blanche d'un pixel sur sept images. Une retouche peut
 toujours créer un défaut neuf ; chacune a été relue par un regard extérieur, agrandie, avant et après.

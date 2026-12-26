@@ -160,11 +160,10 @@ pose(M, "fx", filt(pitch(son("souffle-grave-1"), .9), 40, 1600), N5 - .10, -13, 
 M.put("amb", suit(filt(seg(son("vent-altitude", repli="vent-atacama"), N5, N6 + .04, .10, .04), 70, 3500), [(0, 3), (1.6, 1), (5, -2)]), N5, 0)
 M.put("amb", suit(filt(seg(son("fleuve", repli="eau-port"), N5 + 1.2, N6 + .04, .9, .04), 150, 5000), [(0, -12), (1.8, 3), (3.9, 4)]), N5 + 1.2, 0)
 M.put("amb", suit(filt(seg(son("oiseaux-fleuve", repli="foret-tutu"), N5 + .2, N6 + .04, .5, .04), 400, 9000), [(0, -8), (2.5, 0), (4.9, 1)]), N5 + .2, 0)
-# la fête, très loin, quand la brume s'ouvre (fanfare de rue et marché, trois demi-tons plus haut pour s'accorder avec la musique) : le vent la porte par bouffées
-M.etq = "fanfare"; FETE = N5 + 1.783; x = filt(son("fanfare-rue", .87, 3.5), 420, 2300, 2); x = x + .22 * filt(son("fanfare-rue", .87, 3.5), 90, 180); x = np.pad(fade(x, .25, .10), ((0, int(.4 * SR)), (0, 0)))
-x = room(pan(x, -.18), 2.6, .62, 1900, .05)[:int((N6 + .04 - FETE) * SR)]; b_ = np.arange(len(x)) / SR; x = fade(x, .02, .05) * db(1.8 * np.sin(2 * np.pi * .55 * b_ - 1.2) + 1.0 * np.sin(2 * np.pi * 1.3 * b_))[:, None]
-M.put("amb", suit(x, [(0, -9), (.30, 2), (.80, 2), (1.0, -3), (2.35, 1), (2.65, 6), (3.30, 6), (3.34, -40)]), FETE, 0)
-M.etq = "foule_fete"; M.put("amb", suit(room(filt(seg(son("foule-dehors", 2), FETE, N6 + .04, .8, .04), 320, 1900), 2.4, .5, 1900)[:int((N6 + .04 - FETE) * SR)], [(0, -16), (1.4, -8), (2.35, -7), (2.7, -3), (3.30, -3), (3.34, -40)]), FETE, 0)
+# un chantier, très loin sur la rive, quand la brume s'ouvre : quelques coups et un moteur, portés par l'eau (jusqu'au 26/12 : une fanfare et une foule de fête ; la légende ne parle plus de fête, mais de chantiers)
+RIVE = N5 + 1.783; dur_ = N6 + .04 - RIVE; cz = lambda a, d: son("chantier-poznan", a, d); x = np.zeros((int(dur_ * SR) + 1, 2)); q = fade(cz(2.35, 2.75), .5, .30); x[:len(q)] += q
+q = fade(cz(14.85, .95), .30, .10); a_ = int(2.42 * SR); q = q[:len(x) - a_]; x[a_:a_ + len(q)] += q                                         # après la dernière parole, deux coups plus clairs
+M.etq = "chantier_rive"; M.put("amb", suit(room(pan(filt(x, 260, 2600, 2), -.22), 2.4, .55, 2100, .05)[:int(dur_ * SR)], [(0, -10), (.60, 2), (2.30, 1), (2.55, -1), (3.24, -1), (3.30, -40)]), RIVE, 0)
 M.etq = None
 # ---------------------------------------------------------------- n6 huit plaques, puis la neuvième : clac sur les demi-temps
 K = commun("n6", IMPACTS=[1.596, 1.915, 2.234, 2.553, 2.872, 3.191, 3.511, 3.830], IMPACT_ENTETE=4.468)

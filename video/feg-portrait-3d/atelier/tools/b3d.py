@@ -415,7 +415,9 @@ def cycles(spp=16, bounces=(6, 3, 3, 4, 8), clamp_indirect=8.0, blur=0.0, denois
     r.engine = "CYCLES"
     c.device = "CPU"
     c.samples = spp
-    c.use_adaptive_sampling = False
+    ad = os.environ.get("ADAPT")  # « seuil,minimum » : les zones calmes s'arrêtent au minimum de tirages, seuls les reflets fins vont jusqu'à --spp
+    c.use_adaptive_sampling = bool(ad)
+    if ad: c.adaptive_threshold, c.adaptive_min_samples = float(ad.split(",")[0]), int(ad.split(",")[1])
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = bounces
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = clamp_indirect

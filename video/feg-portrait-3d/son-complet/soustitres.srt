@@ -27,7 +27,7 @@ Le patron des patrons.
 Pour le comprendre, il faut remonter le temps.
 
 8
-00:00:21,260 --> 00:00:23,000
+00:00:21,260 --> 00:00:22,950
 Né en 1959,
 
 9

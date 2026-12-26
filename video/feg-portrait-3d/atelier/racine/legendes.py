@@ -16,8 +16,8 @@ for _p, _k in json.load(open(B + "/son2/montage.json"))["plans"]: DEB[_p] = (_n 
 X0, BAS = 96, 942 - 60                                             # marge de gauche ; bas du texte
 H = 84                                                             # hauteur d'un chiffre
 CREME = (.960, .905, .800)                                         # crème des tambours, en lumière (rouge, vert, bleu)
-L1, L2 = ("Medium", 37), ("Regular", 34)                           # police et taille des petites lignes
-ECART, INTER, DESC = 27, 45, 6                                     # chiffres → première ligne (entre la base et le haut des capitales) ; entre lignes ; sous la dernière ligne
+L1, L2 = ("Medium", 46), ("Medium", 42)                            # police et taille des petites lignes (37 et 34 jusqu'au 26/12 : trop petites sur un téléphone tenu droit)
+ECART, INTER, DESC = 30, 57, 7                                     # chiffres → première ligne (entre la base et le haut des capitales) ; entre lignes ; sous la dernière ligne
 LMAX = .24                                                        # lumière la plus forte tolérée derrière le texte (le reste est assombri en douceur, comme un coin de cadre)
 PLUS = .52                                                        # assombrissement le plus fort du grand dégradé : dans une brume claire et unie, plus fort se lirait comme une colline ou une fumée
 OBT = .5                                                           # durée d'ouverture (comme les plans)
@@ -25,12 +25,13 @@ OBT = .5                                                           # durée d'ou
 # ---------------------------------------------------------------- instants (secondes du film). marche : (seconde, année) ; le dernier point est le déclic
 LEG = {
     "A": dict(plans=["n5"], chiffres=(31.93, 32.10, None, None), glisse=(36.62, 36.95, "B"), marche=[(32.42, 1959), (32.53, 1961), (32.63, 1967.5), (32.74, 1981), (32.83, 1993.5), (32.90, 2001.5), (32.965, 2005.8), (33.01, 2007), (33.062, 2008), (33.12, 2009)],
-              lignes=[("Lambaréné, fêtes de l’indépendance", 33.10, 33.30), ("une série de marchés publics", 33.14, 33.34)], depart=(36.50, 36.70), base=2),      # 62 signes en 3,4 s : le plus long que permet le plan
+              lignes=[("Lambaréné", 33.10, 33.30), ("une série de chantiers", 33.14, 33.34)], depart=(36.50, 36.70), base=2),      # « fêtes de l'indépendance » et « marchés publics », mots de la biographie, retirés le 26/12 : côte à côte, ils rappellent une affaire connue au Gabon (éditions 2002 à 2008)
     "B": dict(plans=["n6"], chiffres=(None, None, 38.70, 38.93), bas=16, marche=[(37.30, 2009), (37.53, 2010), (37.74, 2011), (37.95, 2012)], lignes=[], depart=(38.70, 38.93), base=0),      # partis avant que la tablette ne monte derrière eux
-    "C": dict(plans=["n10b"], chiffres=(66.55, 66.73, 69.75, 70.00), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
-              lignes=[("La Holding ACK prend le contrôle de Colas Gabon", 67.10, 67.36)], depart=(69.75, 70.00), base=1, bas=10)}
+    "C": dict(plans=["n10b"], chiffres=(66.84, 66.96, 69.75, 70.00), marche=[(66.75, 2012), (66.84, 2013.2), (66.94, 2016.5), (67.04, 2021), (67.12, 2023.8), (67.18, 2025), (67.25, 2026)],
+              lignes=[("La Holding ACK signe le rachat de Colas Gabon", 67.10, 67.36)], depart=(69.75, 70.00), voile=(69.75, 70.45), base=1, bas=10)}
 # « glisse » (A) : pendant que ses lignes s'effacent, « 2009 » descend à la place qu'il a dans le plan suivant ; il traverse la coupe sans s'éteindre et repart de là vers 2012.
 # « bas » : pixels de moins dans la marge du bas (B : pour dégager la tablette d'inox ; C : pour rester dans la mer, sous l'écume). « base » : nombre de lignes réservées sous les chiffres. B (n6) n'en a pas : les chiffres sont au ras de la marge, sous la tablette où tombent les plaques.
+# « voile » (C) : le coin assombri derrière le texte s'en va plus lentement que lui ; parti en cinq images avec les mots, il éclaircissait la plage d'un coup, dans une image presque fixe.
 _loi = {k: _pchip(v["marche"]) for k, v in LEG.items()}
 
 def annee(k, t):
@@ -52,7 +53,7 @@ def etat(plan, image):
     if k is None: return None
     a, b, c, d = LEG[k]["chiffres"]; o = _f(t, a, b) * (1 - (0.0 if c is None else lisse(t, c, d))); d0, d1 = LEG[k]["depart"]
     L = [(x, lisse(t, u, v) * (1 - lisse(t, d0, d1))) for x, u, v in LEG[k]["lignes"]]
-    return (k, t, o, L, (LEG[k]["base"], BAS + LEG[k].get("bas", 0))) if o > .002 or any(q > .002 for _, q in L) else None
+    return (k, t, o, L, (LEG[k]["base"], BAS + LEG[k].get("bas", 0))) if o > .002 or any(q > .002 for _, q in L) or d0 <= t < LEG[k].get("voile", (0, 0))[1] else None
 
 # ---------------------------------------------------------------- les chiffres : un tambour déroulé (0 à 9 vers le bas), en couverture 0 à 1, quatre fois plus fin en hauteur
 SS = 4; PASY = 1.2 * H; RAY = 10 * PASY / (2 * math.pi)            # mêmes proportions que les tambours de n2 : pas de 1,2 chiffre
@@ -112,6 +113,8 @@ def applique(plan, image, img):
         if a <= 0: continue
         g, b, _ = ligne(x, i); y = yb + i * INTER - b - y0; w = min(g.shape[1], x1 - X0 + 8); z = C[y:y + g.shape[0], X0 - 8:X0 - 8 + w]; z[:] = np.maximum(z[:g.shape[0]], (g[:, :w] * a * (.97, .90)[i])[:z.shape[0]])
         large = max(large, X0 + 4 * PASX + (X0 + g.shape[1] - 32 - X0 - 4 * PASX) * a); force = max(force, a)
+    vo = LEG[k].get("voile")
+    if vo and t >= LEG[k]["depart"][0]: force = 1 - lisse(t, *vo); large = max([X0 + 4 * PASX] + [X0 + ligne(x, i)[0].shape[1] - 32 for i, (x, _) in enumerate(L)])
     z = img[y0:942, :x1]; I = _lin[z]                              # lumière, bleu vert rouge
     pet = lambda a, s: cv2.GaussianBlur(cv2.resize(a, (x1 // 4, (942 - y0 + 3) // 4), interpolation=cv2.INTER_AREA), (0, 0), s / 4, borderType=cv2.BORDER_REPLICATE); gr = lambda a: cv2.resize(a, (x1, 942 - y0), interpolation=cv2.INTER_CUBIC)
     lum = I @ np.array([.0722, .7152, .2126], np.float32); fond = np.maximum(pet(lum, 34), .8 * pet(lum, 7)); yy, xx = np.mgrid[0:fond.shape[0], 0:fond.shape[1]].astype(np.float32) * 4

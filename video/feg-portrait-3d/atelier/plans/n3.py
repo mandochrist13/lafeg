@@ -172,8 +172,9 @@ base = np.stack([.016*W_*np.sin(U*2)+.010*np.sin(W_*5+U*3)*U, -lg*U*(1+.10*W_), 
 for k_, (ku, kw, am, om) in enumerate(((7.5, .9, .075, 15.), (13., -1.4, .032, 27.))):
     for fn in (np.sin, np.cos):
         d_ = am*U**.8*fn(ku*U+kw*W_); q_ = base+np.stack([d_, .20*d_*U, .55*d_*np.sin(U*2+k_)], -1); b_ = mt.shape_key_add(name="onde%d%s" % (k_, fn.__name__)); b_.data.foreach_set("co", q_.astype(np.float32).ravel()); b_.slider_min = -1; FK.append((b_, om, fn))
+q_ = base.copy(); q_[..., 0] += .20*U**.7; DH = mt.shape_key_add(name="dehors"); DH.data.foreach_set("co", q_.astype(np.float32).ravel())      # le vent l'écarte du camion entre les images 120 et 129 : sans cela, sa pointe traversait la dernière bouteille, bien visible aux images 135 et 136
 for f_ in range(0, LAST+2):
-    fo = min(1.15, float(K.vitesse(f_))/5.2)
+    fo = min(1.15, float(K.vitesse(f_))/5.2); t_ = min(1, max(0, (f_-120)/9)); DH.value = t_*t_*(3-2*t_); DH.keyframe_insert("value", frame=f_)
     for b_, om, fn in FK: ph_f = om*f_/24*(.55+.45*fo)+1.3*math.sin(f_/24*2.1); b_.value = float(np.clip(fo*(math.cos(ph_f) if fn is np.sin else -math.sin(ph_f)), -1, 1)); b_.keyframe_insert("value", frame=f_)
 # ================================================================ lumière
 CIEL = os.environ.get("CIEL", "qwantani_dawn_puresky"); AZ_CIEL = {"qwantani_dawn_puresky": 124.8, "syferfontein_0d_clear_puresky": 124.8}.get(CIEL, 124.8)

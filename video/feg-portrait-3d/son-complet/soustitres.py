@@ -59,12 +59,12 @@ def fixe(debut_texte, a=None, b=None):
 fixe("chantier après", DEB["p4"]+.08, DEB["p4"]+1.57); fixe("le nouveau visage", DEB["p4"]+1.61, DEB["p4"]+4.30)
 fixe("258 recommandations", DEB["n9b"]+.01); R[next(i for i, r in enumerate(R) if r[2].startswith("il porte"))][1] = round(DEB["n9b"]-.03, 2)
 # point 6 : à ces coupes, le sous-titre du plan qui finit s'éteint avec la dernière image de ce plan (fondu compris)
-for c in (9.000, 18.250, 66.375, 72.750):
+for c in (9.000, 18.250, 22.958, 66.375, 72.750):
     for r in R:
         if r[0] < c-.2 and r[1] > c: r[1] = int(c*100)/100
 # lisibilité : un groupe trop court prend sur le blanc qui suit, sans passer une de ces coupes
 for i in range(len(R)-1):
-    m = max(.80, len(R[i][2])/17); lim = min([R[i+1][0]-.04]+[int(c*100)/100 for c in (9.000, 18.250, 66.375, 72.750) if c > R[i][0]+.2]); R[i][1] = round(max(R[i][1], min(R[i][0]+m, lim)), 2)
+    m = max(.80, len(R[i][2])/17); lim = min([R[i+1][0]-.04]+[int(c*100)/100 for c in (9.000, 18.250, 22.958, 66.375, 72.750) if c > R[i][0]+.2]); R[i][1] = round(max(R[i][1], min(R[i][0]+m, lim)), 2)
 police = next(os.path.join(r, n) for r, _, N in os.walk(H+"/../son/police/") for n in N if "Medium" in n and n.lower().endswith((".ttf", ".otf"))) if os.path.isdir(H+"/../son/police") else None
 T = 74; ft = ImageFont.truetype(police, 1000) if police else None
 t = lambda s, k: "%d:%02d:%05.2f" % (s//3600, s//60 % 60, s % 60) if k == "ass" else ("%02d:%02d:%06.3f" % (s//3600, s//60 % 60, s % 60)).replace(".", ",")

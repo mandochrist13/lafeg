@@ -92,9 +92,12 @@ def maj(sc, dg=None):
 
 bpy.app.handlers.frame_change_pre.append(maj)
 
-# ================================================================ des gens travaillent ici : chaises tirées, lunettes, crayons, tasses
-ch = ph_model("dining_chair_02")["dining_chair_02"]; co = np.empty(len(ch.data.vertices) * 3, np.float32); ch.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3); dos = 1 if co[co[:, 2] > .8, 1].mean() > 0 else -1; CHAISE = collection("chaise", [ch])
-for x, y, a in ((-1.34, -15.7, 14), (-1.16, -12.4, -7), (-1.52, -9.3, 31), (-1.13, -6.7, 5), (1.36, -14.9, -11), (1.22, -11.6, 9), (1.17, -10.75, -4), (1.60, -7.9, -34), (1.15, -5.6, 6)): instance(CHAISE, (x, y, .001), math.radians((90 if x < 0 else -90) * dos + a), 1.0, "chaise")
+# ================================================================ des gens travaillent ici : lunettes, crayons, tasses ; et des chaises de conseil, toutes rangées contre la table, à intervalles égaux
+# (le 26/12 : les neuf chaises tirées de travers, avec deux dossiers sur leurs assises, se lisaient « la chaise vide » ; sans aucune chaise, la table perdait sa hauteur et devenait un tapis)
+ch = ph_model("dining_chair_02")["dining_chair_02"]; co = np.empty(len(ch.data.vertices) * 3, np.float32); ch.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3); dos = 1 if co[co[:, 2] > .8, 1].mean() > 0 else -1; CHAISE = collection("chaise", [ch]); print("INFO chaise : profondeur %.2f à %.2f, largeur %.2f, haut %.2f" % (co[:, 1].min(), co[:, 1].max(), np.ptp(co[:, 0]), co[:, 2].max()))
+RANG = [float(y) for y in np.arange(*[float(q) for q in os.environ.get("RANG", "-17.2,-4.9,1.5").split(",")])]; XCH = float(os.environ.get("XCH", "1.04")); r_ = np.random.default_rng(26)
+for y in RANG:
+    for s_ in (-1, 1): instance(CHAISE, (s_ * (XCH + r_.normal(0, .008)), y + r_.normal(0, .015), .001), math.radians((90 if s_ < 0 else -90) * dos + r_.normal(0, 1.1)), 1.0, "chaise")
 st = ph_model("stationery_supplies"); lu = ph_model("round_spectacles")["round_spectacles"]
 def poser_objet(o, x, y, z, rz, rx=0., s=1.):
     link(o); o.location, o.rotation_euler, o.scale = (x, y, z), (rx, 0, rz), (s,) * 3; return o
@@ -104,13 +107,6 @@ def centre(o):
 O_ = K.OBJETS; ZF = K.ZT + .0009                                     # sur une feuille
 for o, k in ((lu, "lunettes"), (st["stationery_supplies_pencil_new_a"], "crayon"), (st["stationery_supplies_pen_fancy"], "stylo")): poser_objet(centre(o), O_[k][0], O_[k][1], ZF, math.radians(O_[k][2]))
 poser_objet(centre(st["stationery_supplies_pencil_used"]), -.805, -13.75, K.ZT + .0002, math.radians(82))
-KRAFT, VERT, BLANCS = material("chemise_kraft", (.46, .33, .19), .72), material("chemise_verte", (.13, .19, .15), .66), material("liasse", (.74, .71, .64), .7)
-def dossier(x, y, a, mat, ep=.011):
-    """chemise cartonnée posée sur l'assise d'une chaise"""
-    bpy.context.view_layer.update(); z = S.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, y, .72)), Vector((0, 0, -1)))[1].z; e = link(bpy.data.objects.new("dossier", None)); e.location, e.rotation_euler[2] = (x, y, z + .001), a
-    L = [box("chemise", (.245, .320, .0014), (0, 0, .0007), mat, .0006, 1), box("liasse", (.210, .297, ep), (.004, -.003, .0016 + ep / 2), BLANCS, .0008, 1), box("chemise", (.245, .320, .0014), (.003, .002, ep + .0065), mat, .0006, 1)]; L[1].rotation_euler[2] = .012; L[2].rotation_euler = (0, -.030, .02)
-    for o in L: o.parent = e
-dossier(-1.18, -12.40, .20, KRAFT); dossier(1.38, -14.88, 1.42, VERT, .017)
 CERAM = material("faience", (.80, .79, .75), .22, Coat_Weight=.4, Coat_Roughness=.06); CAFE = material("cafe", (.018, .008, .004), .12)
 def tour(prof, n=40): pr = np.asarray(prof, float); a = np.arange(n) * math.tau / n; V = np.concatenate([np.stack([r * np.cos(a), r * np.sin(a), np.full(n, z)], -1) for r, z in pr]); return V, np.array([(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(pr) - 1) for j in range(n)])
 def tasse(x, y, a):

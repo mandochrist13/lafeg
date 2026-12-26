@@ -60,12 +60,12 @@
   "declic": 33.12,
   "lignes": [
    {
-    "texte": "Lambaréné, fêtes de l’indépendance",
+    "texte": "Lambaréné",
     "debut": 33.1,
     "pose": 33.3
    },
    {
-    "texte": "une série de marchés publics",
+    "texte": "une série de chantiers",
     "debut": 33.14,
     "pose": 33.34
    }
@@ -93,7 +93,7 @@
   "plan": "n10b",
   "de": 2012,
   "a": 2026,
-  "chiffres_arrivent": 66.55,
+  "chiffres_arrivent": 66.84,
   "roulement": 66.75,
   "crans": [
    66.829,
@@ -114,7 +114,7 @@
   "declic": 67.25,
   "lignes": [
    {
-    "texte": "La Holding ACK prend le contrôle de Colas Gabon",
+    "texte": "La Holding ACK signe le rachat de Colas Gabon",
     "debut": 67.1,
     "pose": 67.36
    }

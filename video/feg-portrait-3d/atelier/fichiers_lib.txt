@@ -821,7 +821,13 @@
 770588 ./n9b/toile.png
 437202 ./n9b/vol.npz
 5940128 ./n9c/ciel.npy
-1055316 ./n9c/cote.npz
+1362699 ./n9c/cote.npz
+1197802 ./n9c/cote_a.npz
+1100943 ./n9c/cote_b.npz
+1198578 ./n9c/cote_c.npz
+1355244 ./n9c/cote_d.npz
+1364772 ./n9c/cote_e.npz
+1362699 ./n9c/cote_f.npz
 104251568 ./n9c/feuilles.pc2
 1011350 ./n9c/lignes.png
 449028 ./n9c/maillage.npz

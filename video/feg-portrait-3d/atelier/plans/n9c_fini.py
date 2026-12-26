@@ -23,7 +23,7 @@ def dehors(cam, H, W, f):
     R, o = cam_rays(cam, H, W); R = R.astype(f4); y = np.maximum(R[..., 1], .1); u, v = R[..., 0] / y, R[..., 2] / y; mu = (R @ K.SOLEIL.astype(f4)).clip(-1, 1); th = np.degrees(np.arccos(mu))
     C = cv2.remap(_pays["ciel"], ((u + .40) / .80 * 1199).astype(f4), ((.50 - v) / .55 * 824).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * V_("CIELP", 1.7); g = (C @ LUM)[..., None]; C = np.maximum(g + (C - g) * V_("SATC", 1.42), 0)
     kh = np.exp(-(np.maximum(v, 0) / V_("BRUMEH", .045)) ** 1.25)[..., None] * V_("BRUMEK", .80); C = C * (1 - kh) + BRUME * kh; C = C + (SOL ** .7 * V_("LUEUR", 1.1))[None, None] * np.exp(-(th / V_("LUEURA", 4.5)) ** 1.2)[..., None]
-    if "cote" not in _pays: z = np.load(DN + "/cote.npz"); _pays["cote"] = {"rgb": z["rgb"].astype(f4), "al": z["al"].astype(f4) / 255, "rive": z["rive"], **{k: float(z[k]) for k in ("U", "VH", "P", "OZ", "DEC", "LIGNE")}}
+    if "cote" not in _pays: z = np.load(os.environ.get("COTE_NPZ", DN + "/cote.npz")); _pays["cote"] = {"rgb": z["rgb"].astype(f4), "al": z["al"].astype(f4) / 255, "rive": z["rive"], **{k: float(z[k]) for k in ("U", "VH", "P", "OZ", "DEC", "LIGNE")}}
     return disque(cote(C, u, v, f).astype(f4), max(V_("FLOUP", 1.9) * W / 1600, K.flou_loin(f, W)))
 
 

@@ -178,6 +178,7 @@ def arbres(z, o, nom, garde=1.0):
         m = lichen("lichen%d" % i, a, b); tige = bmo("t", M["laiton"], ("t", (0, 0, -.5), (0, 0, .75), .07, 7), lisse=True)
         for k in range(2):
             h = touffe(i*2+k, m); ti = tige.copy(); ti.data = tige.data.copy(); me = h.data; n0, l0, p0 = len(me.vertices), len(me.loops), len(me.polygons); bm = bmesh.new(); bm.from_mesh(me); a0 = len(bm.faces); bm.from_mesh(ti.data); bm.faces.ensure_lookup_table(); [setattr(f_, "material_index", 1) for f_ in bm.faces[a0:]]; bm.to_mesh(me); bm.free(); me.materials.append(M["laiton"]); obs.append(h)
+    if nom == "a": T[np.hypot(T[:, 0]+94.08, T[:, 1]-9.21) < .5, 2] = -400.0      # un arbre de laiton nu, seul au ras du bord gauche (images 1 à 18), dont le reflet vacillait : rangé sous la table, sans toucher aux tirages au sort des autres
     obs += [ramure(k) for k in range(2)]; n = len(T); pk = r.choice(10, n, p=(.16, .16, .15, .15, .10, .10, .05, .05, .04, .04)); sc = T[:, 3]*K*np.exp(r.normal(.06, .26, n)); scatter("arb"+nom, obs, np.c_[T[:, 0]*K+o[0], T[:, 1]*K+o[1], T[:, 2]*K], np.c_[r.normal(0, .08, (n, 2)), r.random(n)*6.28], np.c_[sc*r.uniform(.85, 1.15, n), sc*r.uniform(.85, 1.15, n), sc*r.uniform(.85, 1.2, n)], pk); print("INFO arbres", nom, n)
 def autos(z, o, nom):
     q = z["autos"]

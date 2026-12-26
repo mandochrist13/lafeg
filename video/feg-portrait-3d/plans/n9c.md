@@ -90,3 +90,7 @@ Contrôle des flashs : `tools/clignotements.py` suit la méthode des normes (UIT
 - **Arrivée** : l'appareil se relève de 2,8 degrés de plus entre les images 52 et 71 (`RELEVE` dans `n9c_commun.py`) ; l'arc de la porte, qui touchait la bande noire, entre en entier dans le cadre et y reste jusqu'à la coupe. Images 52 à 77 recalculées.
 - **Tasse** du bord droit retirée (images 41 à 48 recalculées) : le flou de vitesse la déchirait.
 - **Numéros** des deux feuilles voisines de la page de titre recouverts (`numeros()` dans `n9c_fini.py`) : à 8 pixels, ils passaient pour une poussière.
+
+## Après la revue du film entier (26/12)
+- **Chaises.** Neuf chaises tirées de travers, vides, avec deux dossiers posés sur leurs assises : un regard neuf y a vu « la chaise vide », image de l'absent. Sans aucune chaise, la table perd sa hauteur et devient un tapis (essayé). Elles sont donc toutes là, rangées contre la table, neuf de chaque côté, à 1,5 m l'une de l'autre (`RANG`, `XCH`, `n9c.py`) ; plus de dossiers dessus. Images 32 à 77 recalculées : les premières chaises entrent dans le cadre à l'image 33 (`out/n9c_visible.py`).
+- **Côte plus proche.** `n9c_cote.py` la voit maintenant de 150 m et de 30 m de haut (300 et 25 avant) : plage et forêt tiennent dans la porte à peu près à l'échelle du plan suivant, et la mer n'est plus qu'une bande au pied de l'homme. Valeurs par défaut du fichier : `LARGE=-150 HAUT=30 LIGNE=-.125 COLLINES=.85 AIRL=.52 VERDURE=.99,1.17,1.12`.
