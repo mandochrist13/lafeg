@@ -66,3 +66,20 @@ Trois relectures du brouillon (un regard de client et de conformité, un de gran
 | A16 | Les deux chiffres de la phase 2 restaient trop peu de temps ; la charge ressemblait à des projecteurs | Affichés 0,65 s plus tôt ; lampes ambrées |
 | A17 | Texte gris sur béton gris ; notre lampe semblait éteinte | Contraste d'au moins 6 pour 1 ; lampe allumée |
 | A19 | La phrase sur les risques était la plus petite de la page | En tête des mentions, plus grande, affichée dès 87,4 s |
+
+### Les images définitives, relues une à une
+
+Deux relecteurs neufs ont ensuite regardé, image par image, les quatorze premiers plans terminés, et un troisième a vérifié leurs
+quatorze remarques. Aucune n'était bloquante ; treize sont corrigées, et les plans concernés ont été recalculés :
+
+| Plan | Relevé | Corrigé |
+|---|---|---|
+| A02 | Sur le banc, la tête de l'enfant avait l'air d'avoir deux oreilles de lapin | Une vraie coiffure, de la même teinte que celle du parent |
+| A02 | Quelques pixels en pointillés au bord d'un poteau, sur cinq images | Laissé tel quel : invisible sans agrandir |
+| A03 | Pendant le glissement de côté, chaque lampe de la côte devenait trois points alignés ; un faisceau coupé net sur deux images | Une lampe, un point ; le faisceau s'éteint en douceur |
+| A04 | Le bord bleu de la Terre en marches d'escalier ; des lampes groupées par deux sur une des six routes | Bord lisse ; un écart régulier sur les six routes |
+| A05 | Une image sur deux, les fenêtres du rez-de-chaussée se mouchetaient ; une bande de six pixels au bord gauche | Fenêtres calmes ; bande effacée |
+| A14 | Le sillage du bateau pilote, trait bleu vif, et son reflet coupé au carré ; le montant de la cabine en pointillés ; une ligne claire d'un pixel en haut à droite | Un sillage gris comme l'écume de l'étrave ; montant et ligne effacés |
+| A14 | Les hublots passaient sans le texte que l'on lit juste après, au plan A15 | « Souscripteurs de 24 pays » est peint aussi dans ce plan |
+| A17 | Des lampes près des parois s'allumaient et s'éteignaient d'une image à l'autre | Plus aucun saut de lampe |
+| A18, A19 | Le toit du bâtiment du phare se devinait dans le carré vert du logo | Il se fond dans la brume avant que l'image devienne le logo |

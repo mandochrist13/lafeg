@@ -47,12 +47,11 @@ def fini(E, cam, f, d):
     if Iq.max() > .5: im += w.lampes(A.LMAT[Iq > .5], g3(A.LMAT, Iq, SODIUM)[Iq > .5], gros=.3)
     if Ip.max() > 0: im += w.lampes(A.PROJ[Ip > 0], g3(A.PROJ, Ip * .16, PROJC)[Ip > 0], gros=.5)
     vis = D[tuple(np.clip([int(bord(cam, A.PH3, H, W)[1]), int(bord(cam, A.PH3, H, W)[0])], 0, [H - 1, W - 1]))] if 0 < bord(cam, A.PH3, H, W)[0] < W else 0; Ie = 600 + 9000 * fo + 3000 * fa; im += w.lampes(A.PH3[None], (Ie * K.BLANC)[None], gros=1.2)
-    # flou de filé des lampes : trois positions pendant l'obturation
-    for u in (-.17, 0., .17):
-        p, c, foc = A.camera(t + u / K.FPS); fw = (c - p) / np.linalg.norm(c - p); r = np.cross(fw, (0, 0, 1.)); r /= np.linalg.norm(r); up = np.cross(r, fw); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = r, up, -fw, p; c2 = dict(cam, matrix=M.tolist()); im += points(c2, H, W, LP[vue], g3(LP, I, K.CHAUD)[vue], D, .10, tol=3.0) / 3
-        if Ir.max() > 0: im += points(c2, H, W, A.LMAT, g3(A.LMAT, Ir * .16, SODIUM), D, .22, tol=3.0) / 3
-        if Ip.max() > 0: im += points(c2, H, W, A.PROJ, g3(A.PROJ, Ip * .10, PROJC), D, .5, tol=3.0) / 3
-    im += faisceaux(cam, H, W, A.PH3, an, D, force=.50, portee=900., air=3200.); x, y, z = bord(cam, A.PH3, H, W)
+    # les lampes elles-mêmes : un point net par lampe, comme les fenêtres et comme leur unique reflet (trois copies pendant l'ouverture donnaient trois points alignés pendant le travelling)
+    im += points(cam, H, W, LP[vue], g3(LP, I, K.CHAUD)[vue], D, .10, tol=3.0)
+    if Ir.max() > 0: im += points(cam, H, W, A.LMAT, g3(A.LMAT, Ir * .16, SODIUM), D, .22, tol=3.0)
+    if Ip.max() > 0: im += points(cam, H, W, A.PROJ, g3(A.PROJ, Ip * .10, PROJC), D, .5, tol=3.0)
+    im += faisceaux(cam, H, W, A.PH3, an, D, force=.50, portee=900., air=3200., passe=True); x, y, z = bord(cam, A.PH3, H, W)
     if -200 < x < W + 200 and z > 0: im += etoile(H, W, x, y, (46 + 60 * fo + 22 * fa) * s, .55 + .9 * fo + .3 * fa, halo=.30)
     u = (t - 19.14) / .36
     if u > 0: a_, l = nuee(W, H, 0, 330 * (1 - u), 1.0, -3.4 + 6.4 * u ** .8, file=(0, -330 * .5 / 24 / .36, 0)); a_ = 1 - (1 - a_) * (1 - float(pas(u, .45, .88))); im = im * (1 - a_[..., None]) + a_[..., None] * (((.35 + 1.5 * l) ** 1.6)[..., None].astype(f4) * (np.array([.0150, .0235, .0420], f4) * 1.4 + np.array([.010, .006, .003], f4) * (1 - u) * ville))

@@ -134,6 +134,10 @@ def ligne(im, cam, A, B, larg, coul, D=None):
     h, w = im.shape[:2]; a, b = bord(cam, A, h, w), bord(cam, B, h, w); x0, x1 = max(0, int(min(a[0], b[0])) - 3), min(w, int(max(a[0], b[0])) + 4); y0, y1 = max(0, int(min(a[1], b[1])) - 3), min(h, int(max(a[1], b[1])) + 4)
     if x0 >= x1 or y0 >= y1: return
     Y, X = np.mgrid[y0:y1, x0:x1] + .5; vx, vy = b[0] - a[0], b[1] - a[1]; q = np.clip(((X - a[0]) * vx + (Y - a[1]) * vy) / (vx * vx + vy * vy + 1e-9), 0, 1); e = np.hypot(X - a[0] - q * vx, Y - a[1] - q * vy); l = larg / a[2] * cam["fx"] * w; k = (np.clip(max(l, 1) / 2 + .5 - e, 0, 1) * min(1, l))[..., None].astype(f4); im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - k) + k * np.asarray(coul, f4)
+def _pays(x, z):
+    """couverture (0..1) du texte peint au-dessus des hublots, « Souscripteurs de 24 pays », sur le flanc du navire"""
+    if "pays" not in _c: p, x0, x1, z0, z1 = N.textures()["pays"]; a = cv2.imread(p, 0).astype(f4) / 255; k = 20.0; _c["pays"] = (np.pad(cv2.resize(a, (int((x1 - x0) * k), int((z1 - z0) * k)), interpolation=cv2.INTER_AREA), 2), x0, z1, k)
+    a, x0, z1, k = _c["pays"]; return cv2.remap(cv2.GaussianBlur(a, (0, 0), .8), ((x - x0) * k + 1.5).astype(f4), ((z1 - z) * k + 1.5).astype(f4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 def coque(plan, t, O):
     """(h, w, 4) le navire éclairé comme à l'instant t, prémultiplié"""
     A = AMB[plan]; x = O["P"][..., 0]; fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); on = allumage(t) if plan == "a14" else np.ones(N.N_LAMPES); xs = np.linspace(-30, 95, 500); k = np.exp(-((xs[:, None] - N.LAMPES_NOM[:, 0]) / 2.6) ** 2) + 1e-9; q = (k * on).sum(1) / k.sum(1); q = np.where(xs < N.NOM_X[0] - 7, 1.0, q); p = np.interp(x, xs, q).astype(f4) * f4(A["lampe"] * _env("K_LAMPE", 1.0)); cl = O["L"]["ciel"]
@@ -141,6 +145,9 @@ def coque(plan, t, O):
     lp = O["L"]["lampes"]; so = f4(_env("K_SATIN", .55)) * (1 - _pas(O["plus"]["m"].mean(-1), .06, .22)).astype(f4)[..., None]; lp = lp * (1 - so) + so * lp.mean(-1, keepdims=True) * f4(1.15) * (K.CHAUD / K.CHAUD.mean()).astype(f4)      # lampe chaude sur peinture bleue : le satin du vernis renvoie la couleur de la lampe, la tôle ne verdit pas
     if plan == "a16": cl = cl * np.array((.80, 1.0, 1.36), f4) * f4(1.45)            # à l'aube, le ciel derrière nous est encore froid : la coque garde son bleu
     im = cl * g + lp * p[..., None] + O["L"]["etoile"] * (tache(O["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; 
+    if plan == "a14":                                                                # le texte que A15 montre de près : même peinture crème que le nom, sans lampe pour l'éclairer
+        q = (_pays(x, O["P"][..., 2]) * (O["P"][..., 1] < -5)).astype(f4)[..., None]
+        if q.max() > 0: E_ = cv2.GaussianBlur(im.mean(-1), (0, 0), 1.2 * im.shape[1] / 1600) / np.maximum(cv2.GaussianBlur(O["plus"]["m"].mean(-1), (0, 0), 1.2 * im.shape[1] / 1600), .02); im = im * (1 - q) + q * (E_[..., None] * f4(_env("K_PAYS", .36)) * np.array((.94, .99, 1.07), f4))
     if plan == "a14":                                                                # la vague d'étrave monte un peu sur la tôle ; un mince liseré remué tout le long
         z = O["P"][..., 2]; b = .6 * _bruit(x * .42 - 1.4 * t, z * 1.9 + .8 * t) + .4 * _bruit(x * 1.3 - 4.0 * t, z * 3.7 + 1.1 * t); b2 = _bruit(x * .16 - .5 * t, z * .3); av = np.maximum(80.2 - x, -3); H_ = (.46 * np.exp(-((av - 1.6) / 2.6) ** 2) + .15 * np.exp(-((av - 8) / 6.0) ** 2) + .05) * (.55 + .9 * b2); m = _pas((H_ - z) / .30, 0, 1) * _pas(b + .22 * np.exp(-((av - 1.5) / 4.0) ** 2), .40, .66) * (av > -2.6) * O["alpha"]; m = (m * .85).astype(f4)[..., None]; im = im * (1 - m) + m * ecume(plan, t)
     sec = _pas(O["P"][..., 2], -.07, .07).astype(f4) if plan == "a14" else np.where(O["P"][..., 1] < 12.5, _pas(O["P"][..., 2], -.07, .07), 1).astype(f4)      # sous la flottaison, c'est l'eau qu'on voit
@@ -178,13 +185,23 @@ def mer(plan, t, cam, h, w, libre, NV, PL):
                 x, z = Pl[..., 0] + r[..., 0] * s, Pl[..., 2] + r[..., 2] * s; ok = ((r[..., 1] > .02) & (z < 45) & (x > -95)) * (1 - _pas(x - N.etrave(z), -.4, 1.6)).astype(f4)
             elif typ == "quai":                                                       # A16 : le mur du quai (y = 14, haut de 3 m) ; son bord s'efface en douceur, sinon chaque facette d'eau ferait un point
                 s = np.maximum((14.0 - Pl[..., 1]) / ry_, 0); ok = ((r[..., 1] > .02) & (Pl[..., 1] < 13.9)) * (1 - _pas(Pl[..., 2] + r[..., 2] * s, 1.6, 5.0)).astype(f4)
-            else: s = -Pl[..., 1] / ry_; ok = (r[..., 1] > .02) & (s > 0) & (np.abs(Pl[..., 0] + r[..., 0] * s) < 8); s = np.maximum(s, 0)
+            else: s = -Pl[..., 1] / ry_; ok = ((r[..., 1] > .02) & (s > 0)) * (1 - _pas(np.abs(Pl[..., 0] + r[..., 0] * s), 5.7, 7.0)).astype(f4); s = np.maximum(s, 0)      # la coque va de -5,6 à 6 m : au-delà, plus de reflet (coupé net, celui du sillage faisait un carré)
             H_ = W3 + D * s[..., None].astype(f4)
             if typ != "pilote": H_[..., 2] = np.clip(H_[..., 2], .35, 2.7 if typ == "quai" else 99)              # juste au pied de la coque, lire la tôle et non l'eau : pas de fil de ciel
             v = _echant(lo, cam, H_, h, w, typ != "pilote") * ok[..., None]; c = c * (1 - v[..., 3:]) + v[..., :3]
         acc = acc + c * (F * q)[..., None]; pw = pw + q
     im = acc / pw[..., None]; fo, te = humeur(plan, t); im = im + A["mer"] * te * f4(fo / .25); im = im * (1 - ec[..., None]) + ec[..., None] * ecume(plan, t); S[y0:y1][se] = im; return S, bas, e
 # ---------------------------------------------------------------- tout ensemble
+def _menage(O, cam, h, w):
+    """bateau pilote : efface le montant de la vitre, large d'un pixel, qui se brisait en pointillés devant la cabine éclairée ; rend au sillage le gris de l'écume (il renvoyait le bleu du ciel et faisait un trait vif)"""
+    a, b = (bord(cam, Q._vers(np.array([(-.67, -1.16, z)]), O["pose"])[0], h, w) for z in (1.9, 3.2)); L = {k: v.copy() for k, v in O["L"].items()}; e = w / 1600; r = max(2.0, 3.2 * e)
+    if a[2] > 1 and 8 < a[0] < w - 8 and abs(a[1] - b[1]) > 4:
+        for y in range(max(0, int(min(a[1], b[1]))), min(h, int(max(a[1], b[1])) + 1)):
+            xc = a[0] + (y + .5 - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) - .5; i, j = int(xc - r), int(xc + r) + 1
+            if i < 1 or j > w - 2 or min(O["L"]["lampes"][y, i].mean(), O["L"]["lampes"][y, j].mean()) < .10: continue
+            u = np.linspace(0, 1, j - i + 1, dtype=f4)[:, None]
+            for v in L.values(): v[y, i:j + 1] = v[y, i] * (1 - u) + v[y, j] * u
+    k = (_pas(-O["P"][..., 0], 5.55, 5.70) * _env("K_SILLAGE", 1.0)).astype(f4)[..., None]; return dict(O, L=L, sillage=k)      # tout ce qui est derrière le tableau arrière est de l'écume
 def dehors(plan, t, cam, h, w, libre):
     """ce qu'on verrait sans la salle"""
     A = AMB[plan]; d, o = cam_rays(cam, h, w); a_, b_ = K.eclat(t); jn = "navire14" if plan == "a14" else "navire16"; ON, OP = objet(jn, t, cam, h, w), objet("pilote", t, cam, h, w) if plan == "a14" else None; fond = ciel(plan, d, t) + etoiles(plan, t, cam, h, w, max(a_, b_)); air = ciel(plan, np.stack([d[..., 0], d[..., 1], np.full_like(d[..., 0], .02)], -1), t, True) * f4(.85)
@@ -193,7 +210,7 @@ def dehors(plan, t, cam, h, w, libre):
         I = coque(plan, t, ON)
         if plan == "a16": I[..., :3] += eclaire(ON["monde"], ON["plus"]["n"], ON["plus"]["m"], grappe(t)[2], _env("W_GRAPPE", 9000.), K.CHAUD) * I[..., 3:]
         Dn = np.linalg.norm(ON["monde"] - o, axis=-1).astype(f4); v = vo(Dn); I[..., :3] = I[..., :3] * (1 - v) + air * v * I[..., 3:]; NV = (I, ON["pose"]); Pn = np.where(I[..., 3] > .02, Dn, 1e7).astype(f4)
-    if OP: fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); q = OP["L"]["ciel"] * g + OP["L"]["lampes"] * f4(_env("K_PILOTE", 1.0)) + OP["L"]["etoile"] * np.array((.42, .36, .34), f4) * (tache(OP["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; PL = (np.dstack([q, OP["alpha"]]).astype(f4), OP["pose"])
+    if OP: OP = _menage(OP, cam, h, w); fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); q = OP["L"]["ciel"] * g + OP["L"]["lampes"] * f4(_env("K_PILOTE", 1.0)) + OP["L"]["etoile"] * np.array((.42, .36, .34), f4) * (tache(OP["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; E_ = ecume(plan, t); k = OP["sillage"]; q = q * (1 - k) + k * q.mean(-1, keepdims=True) * E_ / E_.mean(); PL = (np.dstack([q, OP["alpha"]]).astype(f4), OP["pose"])
     S, bas, e = mer(plan, t, cam, h, w, libre, NV, PL); Dm = (o[2] / np.maximum(-d[..., 2], 1e-5)).astype(f4); v = vo(np.minimum(Dm, 3e4)); S = S * (1 - v) + air * v
     if not e.vide:
         on = allumage(t) if plan == "a14" else np.ones(N.N_LAMPES); M = C.matrice(C.navire(plan, t)); Pl = Q._vers(N.LAMPES_NOM, M); S += e.lampes(Pl, (on * _env("W_REFLET", 7.0) * A["lampe"])[:, None] * K.CHAUD, gros=.25)
@@ -250,9 +267,17 @@ def vivant(SA, cam, h, w, t):
     F = M.astype(f4); lire = lambda c: cv2.remap(c.astype(f4), (X - dx).astype(f4), (Y - dy).astype(f4), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); fa = np.clip(lire(F * a), 0, 1); al = al.copy(); al[z] = fa + (1 - fa) * a[r, v]; L = {}
     for nom, c in SA["L"].items(): c = c.copy(); o = c[z][hb, i]; c[z] = np.maximum(lire(o * F[..., None]), 0) + (1 - fa)[..., None] * o[r, v]; L[nom] = c
     return dict(SA, L=L, alpha=al)
+def _lisiere(SA, w):
+    """au bord droit, sous le haut du cadre, une ligne d'un pixel s'allumait et s'éteignait toutes les douze images (vue d'une seule des deux images calculées) : le bois du cadre y prend la couleur de ce qui est juste à gauche"""
+    e = w / 1600; y0, y1, x0, n = int(24 * e), int(56 * e), int(1544 * e), max(3, int(14 * e)); al = SA["alpha"].copy(); L = {k: v.copy() for k, v in SA["L"].items()}
+    for y in range(y0, y1):
+        if al[y, x0 - n:x0].min() < .6: continue
+        al[y, x0:] = al[y, x0 - n:x0].mean()
+        for v in L.values(): v[y, x0:] = v[y, x0 - n:x0].mean(0)
+    return dict(SA, alpha=al, L=L)
 def image(plan, t, w=1600, h=670, sans=()):
     """image linéaire de l'instant t"""
-    A = AMB[plan]; u = C.avance(plan, t); cam = C.camera(u, w, h); SA = vivant(objet("salle", u, cam, h, w), cam, h, w, t) if "salle" not in sans else None; libre = np.ones((h, w), f4) if SA is None else np.clip(1 - SA["alpha"], 0, 1); im = dehors(plan, t, cam, h, w, libre)
+    A = AMB[plan]; u = C.avance(plan, t); cam = C.camera(u, w, h); SA = vivant(objet("salle", u, cam, h, w), cam, h, w, t) if "salle" not in sans else None; SA = _lisiere(SA, w) if SA is not None and plan == "a14" else SA; libre = np.ones((h, w), f4) if SA is None else np.clip(1 - SA["alpha"], 0, 1); im = dehors(plan, t, cam, h, w, libre)
     if SA is None: return im
     im = im + voile(cam, h, w, t, ciel(plan, np.array([[(0, 1, .15)]], f4), t, True)[0, 0])
     lu = SA["L"]["lampes"].mean(-1, keepdims=True); bois = (lu + (SA["L"]["lampes"] - lu) * f4(_env("BOIS_SAT", .74))) * f4(_env("BOIS", .85))      # bois patiné : moins orange, un peu plus sombre (remarque du réalisateur sur A09)

@@ -1,7 +1,7 @@
 """Finition du plan A07 : la passe (bf_a07_fond) floue derrière la vitre, chaque lampe en rond de lumière ; à la fin la mise au point s'en va et les trois feux verts deviennent un seul grand rond, à la place du cadran de A08."""
 import sys, os, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from finish import *; import bf_commun as K, bf_passe as B, bf_a07_commun as C, bf_a05_fini as P5; from bf_reflets import distance
+from finish import *; import bf_commun as K, bf_passe as B, bf_a07_commun as C, bf_a05_fini as P5; from bf_reflets import distance; P5._MI.POIDS = None      # la bande de vitres de A05 n'est pas ici
 GRAIN = .010; f4 = np.float32; EXPO = float(os.environ.get("EXPO", ".3")); X_FEUX = float(os.environ.get("X_FEUX", ".66")); R_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 

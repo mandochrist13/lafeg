@@ -86,12 +86,13 @@ def pur(f, W, H):
     G = np.zeros((H, W, 3), f4)
     for i, (k, p) in enumerate(FIL.items()):
         if ("f", k) not in _m: _m[("f", k)] = trace(p)
-        Y, lg = _m[("f", k)]; pas = 36.0; N = int(lg / pas) + 1; dep = 19.75 + .13 * i; tete = (t - dep) / 2.55; av = s5(min(tete, 1)) * lg if tete < 1 else lg; r = np.random.default_rng(50 + i); q = (np.arange(N + 40) * pas + 62 * (t - dep)) % (max(lg, 1) + pas); ok = (q < av) & (q > 0) & (q < lg); j = q[ok] / lg * (len(Y) - 1); P = np.stack([np.interp(j, np.arange(len(Y)), Y[:, c]) for c in range(3)], -1); e = (.7 + .6 * r.random(N + 40))[ok] * pas_(lg - q[ok], 0, 60) * pas_(q[ok], 0, 50); xx, yy, v = projette(P, cam, base, W, H); z = np.linalg.norm(P - cam, axis=1)
+        Y, lg = _m[("f", k)]; tour = lg + 27.0; N = max(6, int(round(tour / 27.0))); dep = 19.75 + .13 * i; tete = (t - dep) / 2.55; av = s5(min(tete, 1)) * lg if tete < 1 else lg; r = np.random.default_rng(50 + i); q = (np.arange(N) * (tour / N) + 62 * (t - dep)) % tour; ok = (q < av) & (q > 0) & (q < lg); j = q[ok] / lg * (len(Y) - 1); P = np.stack([np.interp(j, np.arange(len(Y)), Y[:, c]) for c in range(3)], -1); e = (.7 + .6 * r.random(N))[ok] * pas_(lg - q[ok], 0, 60) * pas_(q[ok], 0, 50); xx, yy, v = projette(P, cam, base, W, H); z = np.linalg.norm(P - cam, axis=1)
         for x_, y_, e_, v_, z_ in zip(xx, yy, e, v, z):
             if not v_ or not (-30 < x_ < W + 30 and -30 < y_ < H + 30): continue
             sg = max(1.15 * s, 1.75 * s * 1900 / z_); Rr = int(9 * sg) + 2; x0, x1, y0, y1 = max(0, int(x_) - Rr), min(W, int(x_) + Rr + 1), max(0, int(y_) - Rr), min(H, int(y_) + Rr + 1)
             if x0 >= x1 or y0 >= y1: continue
             r2 = (np.arange(x0, x1) + .5 - x_)[None] ** 2 + (np.arange(y0, y1) + .5 - y_)[:, None] ** 2; G[y0:y1, x0:x1] += ((np.exp(-r2 / (sg * sg)) * 2.6 + np.exp(-r2 / (3.4 * sg) ** 2) * .10) * e_)[..., None] * np.array([1.0, .62, .28], f4)
+    ci_ = cv2.GaussianBlur(hit.astype(f4), (0, 0), 1.0 * s); lis = (4 * ci_ * (1 - ci_))[..., None]; im = im * (1 - lis) + cv2.GaussianBlur(im, (0, 0), .85 * s) * lis        # le bord de la Terre, sans marches d'escalier
     im = im + G * fin
     # l'étoile, à Douala
     xd, yd, _ = projette(ll2xyz(np.array([D[0]]), np.array([D[1]])), cam, base, W, H); fo, fa = K.eclat(t); mont = s5((t - 19.7) / 1.0); ch = s5((t - 25.05) / .95); im = im + etoile(H, W, float(xd[0]), float(yd[0]), (66 + 62 * fo + 26 * fa + 900 * ch ** 2.2) * s * (.4 + .6 * mont), (.62 + .75 * fo + .25 * fa) * mont + 1.6 * ch, halo=.30 + .5 * ch)

@@ -30,8 +30,16 @@ def disque(im, d):
     n = int(d) + 3 | 1; Y, X = np.mgrid[:n, :n] - n // 2; k = np.clip(d / 2 + .5 - np.hypot(X, Y), 0, 1).astype(np.float32); return cv2.filter2D(im, -1, k / k.sum(), borderType=cv2.BORDER_REPLICATE)
 
 
+def coiffure(im, cam, cf):
+    """l'enfant assis entre ses parents : coiffure ronde. Floues, les deux couettes du modèle dessinaient deux oreilles sur une tête étroite. Deux ellipses posées sur la vraie tête (repère du banc), teinte prise au même instant sur la tête du père, flou de l'arrière-plan."""
+    H, W = im.shape[:2]; YM, PL = 12.2, .90; c, s = math.cos(-.06), math.sin(-.06); Y, X = np.mgrid[:H, :W].astype(np.float32)
+    def ellipse(q, rx, rz): x, y, z = bord(cam, (1.94 + c * q[0] - s * q[1], YM - .30 + s * q[0] + c * q[1], PL + q[2]), H, W); k = cam["fx"] * W / z; return np.clip((1 - np.sqrt(((X - x) / (rx * k)) ** 2 + ((Y - y) / (rz * k)) ** 2)) * min(rx, rz) * k + .5, 0, 1).astype(np.float32)
+    m = disque(np.maximum(ellipse((.075, -.09, .598), .128, .128), ellipse((.086, -.10, .510), .078, .100)), cf)[..., None]; px, py, _ = bord(cam, (1.462, YM - .30, PL + .718), H, W); return im * (1 - m) + im[int(py) - 4:int(py) + 5, int(px) - 3:int(px) + 4].reshape(-1, 3).mean(0) * m
+
+
 def fini(E, cam, f, d):
     f = f % 1000; im = E["rgb"].copy(); H, W = im.shape[:2]; a = E["alpha"]; a = a if a.ndim == 3 else a[..., None]; t = K.temps("a02", f); fo, fa = K.eclat(t); D = distance(E, cam); cf = 36.8 * W / 1920; loin = np.clip((D - 5) / 2, 0, 1); loin = cv2.GaussianBlur(np.where(np.isfinite(loin), loin, 1).astype(np.float32), (0, 0), .8 * W / 1600)[..., None]
+    im = coiffure(im, cam, .86 * cf)
     a = a * (1 - loin) + cv2.GaussianBlur(a.astype(np.float32), (0, 0), 2.6 * W / 1600).reshape(H, W, 1) * loin                       # bords flous : la couverture, elle, n'est pas débruitée
     R, o = cam_rays(cam, H, W); el = R[..., 2] / np.hypot(R[..., 0], R[..., 1]); az = np.arctan2(R[..., 0], R[..., 1]); g = np.clip(el / .16, 0, 1)[..., None]; ciel = (1 - g) * np.array((.0125, .0215, .0420), np.float32) + g * np.array((.0030, .0062, .0165), np.float32)
     rng = np.random.default_rng(12); st = np.zeros((H, W, 3), np.float32)

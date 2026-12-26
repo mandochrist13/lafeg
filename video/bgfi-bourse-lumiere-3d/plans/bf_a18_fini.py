@@ -103,6 +103,12 @@ def glisse(t): return doux(t, 83.3, 84.9)
 def couches(E, d_, f):
     if "sol" in E: return E["rgb"], E["sol"]
     p = "%s/couches/%04d.exr" % (d_, f); return E["rgb"], (read_exr(p)["rgb"] if os.path.exists(p) else np.zeros_like(E["rgb"]))
+def toit(L_, P, v, t, w):
+    """le toit du bâtiment du phare se fond dans la brume pendant que l'image devient le logo : le pavé vert ne garde que des arbres et de la brume"""
+    k = doux(t, 84.1, 85.1)
+    if k <= 0: return L_
+    s = w / 1600; x, y, _ = K.MAISON; m = 1 - pas_(np.maximum(np.abs(P[..., 0] - x - 21.4) - 23.3, np.abs(P[..., 1] - y - 4.2) - 7.7), .5, 3.5); m = cv2.GaussianBlur(cv2.dilate(m.astype(f4), np.ones((5, 5), np.uint8)), (0, 0), 2.0 * s)
+    a = ((1 - m) * (v > 12)).astype(f4); fond = cv2.GaussianBlur((L_ * a[..., None]).astype(f4), (0, 0), 34 * s) / np.maximum(cv2.GaussianBlur(a, (0, 0), 34 * s), 1e-3)[..., None]; m = (m * k * f4(.92))[..., None]; return (L_ * (1 - m) + fond * m).astype(f4)
 def photo(E, cam, f, d_, avec_etoile=True, retour=None):
     """le plan sans étoile ni voile final si avec_etoile est faux"""
     h, w = E["rgb"].shape[:2]; t = K.temps(f); al = np.clip(E["alpha"], 0, 1).astype(f4); P = E["pos"] if E.get("suite") else RP.fill_pos(E, cam)[0]; ci, so = couches(E, d_, f); gc, gs, zf, ex = jour(t); o = np.asarray(cam["matrix"], f4)[:3, 3]; rays, _ = cam_rays(cam, h, w); k0 = o[2] / -rays[..., 2]; X, Y = (o[0] + rays[..., 0] * k0).astype(f4), (o[1] + rays[..., 1] * k0).astype(f4); pied = float(o[2]) / (cam["fx"] * w)
@@ -114,7 +120,7 @@ def photo(E, cam, f, d_, avec_etoile=True, retour=None):
     y1 = int(np.nonzero(mc.any(0))[0].max()) + 2 if mc.any() else 0; Lm, cm = np.zeros((h, w, 3), f4), np.zeros((h, w), f4)
     if y1 > 2: a, b = M.mer(f, t, X[:, :y1], Y[:, :y1], pied, np.where(dehors[:, :y1, None], .06, terre[:, :y1]), Ec, Es, so_mer[:, :y1], E_CIEL * gc / math.pi); Lm[:, :y1], cm[:, :y1] = a, b
     c = np.where(dehors, 1.0, cm * (bord & (v < 7.4))); c = np.maximum(c, (1 - al) * (v < 3)); gm = np.where(dehors[..., None], .06, 0); L_ = terre * (1 - c[..., None]) + Lm * c[..., None]; L_ = np.where(dehors[..., None] & (v > 7)[..., None], terre * 0 + .01, L_)
-    Pm = np.where((c > .5)[..., None], Q, P); L_, T = brume(L_, Pm, cam, t, gc, gs, zf); nuit = .75 * (1 - doux(t, 82.5, 84.0)); L_ = L_ + (a_l + af) * (.55 + .45 * nuit)
+    Pm = np.where((c > .5)[..., None], Q, P); L_, T = brume(L_, Pm, cam, t, gc, gs, zf); L_ = toit(L_, P, v, t, w); nuit = .75 * (1 - doux(t, 82.5, 84.0)); L_ = L_ + (a_l + af) * (.55 + .45 * nuit)
     an = K.angle(t); FX = ET.faisceaux(cam, h // 2, w // 2, (0, 0, C.H_FEU), an, force=mel(.22, 1.0, nuit), portee=420., air=4000.); L_ = L_ + cv2.resize(FX, (w, h), interpolation=cv2.INTER_LINEAR) * (1 if avec_etoile else 1 - doux(t, 85.2, 86.0))
     if K.temps(f) < 85.0: L_ = RP.motion_blur(L_.astype(f4), Pm.astype(f4), K.cam(f - 1, w, h), K.cam(f + 1, w, h), .4, 11, 80 * w / 1600)
     L_ = bloom(L_, .045); L_ = aberration(vignette(L_, .16 * (1 - doux(t, 84.6, 85.6))), .4); y = np.clip(to_display(L_.astype(f4), "AgX - Medium High Contrast", ex), 0, 1).astype(f4)

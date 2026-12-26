@@ -16,6 +16,11 @@ def proche(D, al):
 def ecran(D, al):
     """distance de ce qui cache les faisceaux. Cycles tire la position au hasard sur les bords et derrière les vitres : la médiane 5 x 5 la rend calme (la plus proche 3 x 3 cernait les objets de marches d'escalier noires et faisait fourmiller les vitres)"""
     return cv2.medianBlur(np.where((al > .5) & (D < 1e6), D, 1e7).astype(f4), 5)
+import milieu as _MI
+def _vitres(wa, wb, t):
+    """images refaites entre deux voisines (tools/milieu.py) : derrière les vitres du rez-de-chaussée, Cycles tire la position au hasard, sur le verre ou sur la pièce ; choisir la voisine « la plus proche » y donnait un fourmillement une image sur deux. Dans cette bande, on mélange simplement les deux."""
+    h, w = wa.shape; m = np.zeros((h, w), f4); m[int(.4975 * h):int(.6400 * h), int(.5338 * w):int(.9325 * w)] = 1; m = cv2.GaussianBlur(m, (0, 0), 2 * w / 1600); return wa * (1 - m) + (1 - t) * m, wb * (1 - m) + t * m
+_MI.POIDS = _vitres
 _n = {}; NAPPES = float(os.environ.get("NAPPES", ".25"))
 def nappes(H, W, t):
     """air pas tout à fait égal, de très peu : au-delà le faisceau moucheté a l'air d'une fumée"""
@@ -52,7 +57,13 @@ def decor(E, cam, t, ouv=0.0, vert=0.0, petits=True, etoiles=1.0):
     P, I, R, F = feux(t, ouv, vert); e = Eau(cam, H, W, t, eau, force=C.FORCE, rug=C.RUG); ro, ve = I[:, 0] > 5 * I[:, 1], I[:, 1] > 2 * I[:, 0]; ch = ~(ro | ve); J = I * F[:, None]; im = im + e.lampes(P[ch], J[ch], gros=.12) + doux(e.lampes(P[ro], J[ro], gros=.12), .50) + doux(e.lampes(P[ve], J[ve], gros=.12), .50)
     if petits: im = im + allumes(cam, H, W, P, I, D, R)
     return im + rayons(cam, H, W, t, ecran(D, al), al) * C.depart(t) * nappes(H, W, t)[..., None], D
+def lisiere(im, n=8):
+    """images refaites entre deux voisines : au ras du bord gauche, une seule des deux voisines a vu le décor, et le faisceau ne l'éclaire pas comme à cet instant. On accorde la clarté de ces quelques colonnes, une par une, à celle des colonnes qui les touchent."""
+    g = lambda a: cv2.GaussianBlur(a.astype(f4)[:, None], (1, 121), sigmaX=1, sigmaY=20)[:, 0]; ref = g(im[:, n:n + 8].mean((1, 2))); im = im.copy()
+    for x in range(n): im[:, x] *= np.clip(ref / np.maximum(g(im[:, x].mean(1)), 1e-5), .3, 3)[:, None]
+    return im
 def fini(E, cam, f, d):
+    if f % 2 == 0 and f < 132: E = dict(E, rgb=lisiere(E["rgb"]))
     t = C.T(f); H, W = E["rgb"].shape[:2]; im, D = decor(E, cam, t); w = C.blanc(t)
     if w > 0: Y, X = np.mgrid[:H, :W].astype(f4); r = np.hypot(X - W * .80, Y - H * .10) / W; im = im * (1 + 5 * w) + (w ** 2 * 14 * np.exp(-r * 1.2) + w * 1.6 * np.exp(-r * 2.6))[..., None] * K.BLANC.astype(f4)
     im = bloom(im.astype(f4), .12, (2, 6, 20, 70), 40); return to_display(vignette(im, .2), "AgX - Medium High Contrast", EXPO)

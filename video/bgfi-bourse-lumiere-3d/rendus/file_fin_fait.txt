@@ -1,3 +1,8 @@
 ./apres.sh 'NICE=0 ./rendu.sh bf_a18 37-113 4 1600x670 12 4500' ./suite_a18.sh
 REFAIRE=1 venv/bin/python tools/pur.py bf_a04 84-156 1920x804 fini/bf_a04 2
 venv/bin/python plans/bf_a13_film.py 1-78 epreuves/bf_a13_v3 final/bf_a13_v 1920x804 && ./ranger.sh final/bf_a13_v bf_a13 1-78
+venv/bin/python plans/bf_a14_film.py a15 1-66 final/bf_a15_v --jobs 2 && ./ranger.sh final/bf_a15_v bf_a15 1-66
+venv/bin/python plans/bf_a14_film.py a14 1-192 final/bf_a14_v --jobs 2 && ./ranger.sh final/bf_a14_v bf_a14 1-192
+./finir_a17.sh
+venv/bin/python plans/bf_a14_film.py a16 1-168 final/bf_a16_v --jobs 2 && ./ranger.sh final/bf_a16_v bf_a16 1-168
+REFAIRE=1 venv/bin/python tools/pur.py bf_a04 1-156 1920x804 fini/bf_a04 2 > out/bf_a04_refinir.log 2>&1

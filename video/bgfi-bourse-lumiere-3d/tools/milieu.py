@@ -4,6 +4,7 @@ import numpy as np, cv2
 from finish import cam_rays
 from reproj import motion, warp, grid, SIG_R
 LOIN = 60000.0
+POIDS = None              # fonction (wa, wb, t) -> (wa, wb), posée par la finition d'un plan : zones où l'on mélange les deux voisines au lieu de choisir la plus proche
 def _pos(E, cam):
     P = E["pos"]; h, w = P.shape[:2]; ciel = np.abs(P).sum(-1) < 1e-6
     if ciel.any(): d, o = cam_rays(cam, h, w); d = d / np.linalg.norm(d, axis=-1, keepdims=True); P = np.where(ciel[..., None], o + d * LOIN, P)
@@ -36,7 +37,7 @@ def milieu(Ea, ca, Eb, cb, ct, t=.5, it=8):
         return _voir(X, x, y), nn(P), nn(ciel.astype(np.uint8)) > 0, bz, ok, bc, N
     a, Pa, ca_, za, ka, sa, N = fetch(Ea, ca); b, Pb, cb_, zb, kb, sb, _ = fetch(Eb, cb)
     near = np.clip((zb - za) / np.maximum(.03 * np.minimum(za, zb), 1e-4), -1, 1) * np.minimum(1, 4 * np.minimum(ka, kb)); near = np.where(sa != sb, 0, near)
-    wa = (ka * np.where(sa & ~sb, .02, 1) + 1e-3) * (1 - t) * (1 + .95 * near); wb = (kb * np.where(sb & ~sa, .02, 1) + 1e-3) * t * (1 - .95 * near); X = (a * wa[..., None] + b * wb[..., None]) / (wa + wb)[..., None]
+    wa = (ka * np.where(sa & ~sb, .02, 1) + 1e-3) * (1 - t) * (1 + .95 * near); wb = (kb * np.where(sb & ~sa, .02, 1) + 1e-3) * t * (1 - .95 * near); wa, wb = (wa, wb) if POIDS is None else POIDS(wa, wb, t); X = (a * wa[..., None] + b * wb[..., None]) / (wa + wb)[..., None]
     c = np.clip(np.maximum(ka, kb) * 2 - .1, 0, 1).astype(np.float32)
     if (c < .5).any():
         G = lambda q: np.concatenate([(lambda u: u[..., None] if u.ndim == 2 else u)(cv2.GaussianBlur(q[..., i:i + 3], (0, 0), 1.1)) for i in range(0, q.shape[-1], 3)], -1) if q.ndim == 3 else cv2.GaussianBlur(q, (0, 0), 1.1); f = G(X.astype(np.float32) * c[..., None]) / np.maximum(G(c), 1e-3)[..., None]; X = X * c[..., None] + f * (1 - c[..., None])
