@@ -131,7 +131,7 @@ for k in ("camera", "diffuse", "glossy", "transmission", "volume_scatter"): seta
 lampe.data.use_shadow = lune.data.use_shadow = True
 def lueur():
     """la lentille de A10, vue dans la vitre"""
-    m, out = nu("lueur_ronde"); c = N_(m, "ShaderNodeTexImage", {"Vector": uvco(m)}); c.image = bpy.data.images.load(f_("a09_lueur.png")); c.image.colorspace_settings.name = "Non-Color"; c.extension = "CLIP"; pr = N_(m, "ShaderNodeValue").outputs[0]; pr.default_value = 0.; e = N_(m, "ShaderNodeEmission", {0: c.outputs[0], 1: pr}); m.node_tree.links.new(e.outputs[0], out); m.cycles.emission_sampling = "NONE"
+    m, out = nu("lueur_ronde"); c = N_(m, "ShaderNodeTexImage", {"Vector": uvco(m)}); c.image = bpy.data.images.load(f_("a09_lueur.png")); c.image.colorspace_settings.name = "Non-Color"; c.extension = "CLIP"; pr = N_(m, "ShaderNodeValue").outputs[0]; pr.default_value = 0.; e = N_(m, "ShaderNodeEmission", {0: c.outputs[0], 1: pr}); s_ = N_(m, "ShaderNodeAddShader", {0: e.outputs[0], 1: N_(m, "ShaderNodeBsdfTransparent").outputs[0]}); m.node_tree.links.new(s_.outputs[0], out); m.cycles.emission_sampling = "NONE"      # la lueur s'ajoute : hors du halo, le carré est transparent (opaque, il cachait à notre plaque et à son cadre les panneaux qui les éclairent)
     o = mesh("lueur_ronde", [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], m); o.data.uv_layers.new(name="uv").data.foreach_set("uv", np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float32).ravel()); return reflet_seul(o), pr
 LU, K_LU = lueur(); LU.rotation_mode = "XYZ"
 def lien(o, recoit, nom, sauf=False):

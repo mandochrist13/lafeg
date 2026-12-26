@@ -6,7 +6,10 @@ Par ordre d'importance. Les preuves de chaque point sont dans [`recit/faits.md`]
 
 1. **La part du public dans le capital.** Votre texte de novembre disait 10 %. Depuis l'assemblée du 30 novembre 2026, c'est
    11,43 %. Le film dit donc « **plus de** dix pour cent » et affiche « **+ de** 10 % ». Donnez-vous votre accord écrit pour cette
-   formule, ou préférez-vous le chiffre exact ?
+   formule, ou préférez-vous le chiffre exact ? Un point reste ouvert : la décision de la Bourse du 3 décembre autorise les nouvelles
+   actions à partir du 21 décembre, « sous réserve » de deux conditions, la non-opposition de la COSUMAF et une preuve du
+   Dépositaire Central Unique ; or le bulletin du 24 décembre affiche encore l'ancienne part, 3,85 %. Ces deux conditions sont-elles
+   levées, et depuis quelle date ?
 2. **« Plus de 1 600 milliards de francs CFA, à travers 20 opérations de référence. »** Aucune source publique ne donne ces
    chiffres : ils viennent de vous. Pouvez-vous envoyer la liste des vingt opérations, avec les montants, les dates et le total ?
 3. **Les trois mentions de fin**, demandées par les règles de la COSUMAF pour toute communication d'une société de bourse, sont
@@ -15,21 +18,25 @@ Par ordre d'importance. Les preuves de chaque point sont dans [`recit/faits.md`]
      BVMAC écrivent « BGFI BOURSE », votre dépliant de 2025 « BGFIBourse SA » : quel est le nom exact de l'agrément ?
    - « Un investissement financier comporte des risques : la valeur des titres peut monter comme baisser. »
    - « Communication à caractère promotionnel »
-4. **Le conseil et les OPC.** Avez-vous l'autorisation de la COSUMAF pour le conseil et pour la distribution d'OPC ? Le film ne montre
-   pas BGFIBourse en train de gérer un fonds, et n'en nomme aucun.
+4. **Le conseil et les OPC.** Avez-vous l'autorisation de la COSUMAF pour le conseil et pour la distribution d'OPC ? Le film ne nomme
+   aucun fonds. Au plan A10, deux professionnels, sans aucun signe d'une société, règlent la lentille « OPC » en haut du phare :
+   acceptez-vous cette image, alors que les fonds sont gérés par une société de gestion et non par vous ?
 5. **Le contrôle avant diffusion.** Votre responsable de la conformité et BGFI Holding Corporation veulent-ils voir le film ? Faut-il
    l'envoyer à la COSUMAF ? Comptez dans ce cas au moins dix jours ouvrés. Trois plans à leur montrer en premier : la carte où
-   s'écrit BVMAC (A04), le bâtiment inventé qui porte le nom de la COSUMAF (A05), la plaque d'agrément (A07).
+   votre étoile, celle du logo, brille sur Douala pendant que s'écrit BVMAC (A04), le bâtiment inventé qui porte le nom de la COSUMAF (A05), la plaque d'agrément (A07).
 6. **Le slogan « Votre partenaire pour l'avenir »** est celui du groupe. Le gardez-vous pour BGFIBourse ?
 7. **« Taux de souscription : 125,17 % »** reprend votre texte ; les communiqués officiels écrivent « taux de couverture ».
    Gardez-vous votre mot ?
 
 ## Ce qui a changé dans la voix
 
-Une seule phrase : « le public détient désormais **plus de** dix pour cent du capital ». Les deux mots viennent de la même voix, pris
+Une seule phrase a changé de mots : « le public détient désormais **plus de** dix pour cent du capital ». Les deux mots viennent de la même voix, pris
 dans une autre phrase (« plus de mille six cents milliards »), puis collés. Le raccord a été contrôlé par la mesure (hauteur de la
-voix, niveau, spectre), pas à l'oreille : **à écouter une fois**. La phrase
-d'origine reste dans l'ancien projet : `../bgfi-bourse-lumiere/assets/voice/L09b.wav`.
+voix, niveau, spectre), pas à l'oreille : **à écouter une fois** (vers 80 s). La
+phrase d'origine reste dans l'ancien projet : `../bgfi-bourse-lumiere/assets/voice/L09b.wav`.
+
+Une autre phrase respire un peu plus : après « des entreprises et des États », la pause dure 0,35 s de plus, pour que l'usine
+s'allume juste après « des usines » et non sur « des routes ». Aucun mot n'est touché. **À écouter une fois** aussi (vers 15,5 s).
 
 Les phrases déjà corrigées en novembre n'ont pas bougé : « intermédiaire » au lieu de « guide », « bévémaque », rien après « la
 Cosumaf », « plus de mille six cents milliards » et « vingt opérations de référence », les deux phases.

@@ -19,27 +19,27 @@ chaque épargne est une petite lumière.
 Seule, elle brille peu.
 
 6
-00:00:12,330 --> 00:00:14,840
-Réunies, ces lumières financent les projets
+00:00:12,100 --> 00:00:13,850
+Réunies, ces lumières financent
 
 7
-00:00:14,880 --> 00:00:17,200
-des entreprises et des États :
+00:00:13,890 --> 00:00:16,540
+les projets des entreprises et des États :
 
 8
-00:00:17,350 --> 00:00:19,500
+00:00:16,580 --> 00:00:19,500
 des usines, des routes, des logements.
 
 9
-00:00:19,930 --> 00:00:20,790
-Elles se rencontrent
+00:00:19,870 --> 00:00:21,970
+Elles se rencontrent sur la Bourse commune
 
 10
-00:00:20,830 --> 00:00:23,400
-sur la Bourse commune aux six pays de la CEMAC :
+00:00:22,010 --> 00:00:23,540
+aux six pays de la CEMAC :
 
 11
-00:00:23,440 --> 00:00:25,240
+00:00:23,580 --> 00:00:25,240
 la BVMAC, à Douala.
 
 12
@@ -51,11 +51,11 @@ Pour y accéder, il faut un intermédiaire agréé
 par le régulateur, la COSUMAF.
 
 14
-00:00:32,080 --> 00:00:34,130
+00:00:32,080 --> 00:00:34,390
 Cet intermédiaire, c’est BGFIBourse,
 
 15
-00:00:34,170 --> 00:00:37,000
+00:00:34,430 --> 00:00:37,000
 la société de bourse du groupe BGFIBank.
 
 16
@@ -63,11 +63,11 @@ la société de bourse du groupe BGFIBank.
 Elle est agréée depuis 2006.
 
 17
-00:00:39,580 --> 00:00:40,920
+00:00:39,580 --> 00:00:41,060
 Elle transmet et exécute
 
 18
-00:00:40,960 --> 00:00:42,750
+00:00:41,100 --> 00:00:42,750
 vos ordres d’achat et de vente,
 
 19
@@ -92,11 +92,11 @@ et accompagne les entreprises et les États
 
 24
 00:00:54,180 --> 00:00:55,390
-qui lèvent des fonds :
+qui lèvent des fonds :
 
 25
 00:00:55,550 --> 00:00:58,290
-plus de 1 600 milliards de francs CFA,
+plus de 1 600 milliards de francs CFA,
 
 26
 00:00:58,340 --> 00:01:01,210
@@ -112,7 +112,7 @@ de BGFI Holding Corporation,
 
 29
 00:01:05,150 --> 00:01:06,750
-la maison mère du groupe :
+la maison mère du groupe :
 
 30
 00:01:06,820 --> 00:01:09,500
@@ -127,12 +127,12 @@ auprès de souscripteurs de 24 pays.
 Puis, en 2026,
 
 33
-00:01:13,830 --> 00:01:15,750
+00:01:13,830 --> 00:01:15,900
 une deuxième augmentation de capital
 
 34
-00:01:15,790 --> 00:01:18,670
-a mobilisé plus de 100 milliards de francs CFA :
+00:01:15,940 --> 00:01:18,670
+a mobilisé plus de 100 milliards de francs CFA :
 
 35
 00:01:18,720 --> 00:01:20,140
@@ -140,9 +140,9 @@ le public détient désormais
 
 36
 00:01:20,190 --> 00:01:22,250
-plus de 10 % du capital.
+plus de 10 % du capital.
 
 37
 00:01:22,620 --> 00:01:25,910
-BGFIBourse : votre partenaire pour l’avenir.
+BGFIBourse : votre partenaire pour l’avenir.
 

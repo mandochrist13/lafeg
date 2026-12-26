@@ -1,4 +1,4 @@
-"""mix.py [--sortie mix.wav] : bande son de « Le port, la nuit » (94,0 s, 48 kHz stéréo, −16 LUFS, crête vraie ≤ −1,5 dBTP).
+"""mix.py [--sortie mix.wav] : bande son de « Le port, la nuit » (96,0 s, 48 kHz stéréo, −16 LUFS, crête vraie ≤ −1,5 dBTP).
 Voix (jamais retouchée, sauf niveau) + musique montée (musique.flac) + sons vrais posés sur les gestes de l'image (gestes.json, relevé par gestes.py dans les plans eux-mêmes).
 Écrit aussi les pistes séparées (pistes/voix, musique, effets, ambiances : leur somme redonne le mixage avant limiteur) et la liste des événements (pistes/evenements.json) lue par controle.py.
 Les niveaux sont des niveaux ressentis (LUFS) : la voix parle vers −17, un effet net vers −26, un effet discret vers −34, un fond vers −40."""
@@ -10,7 +10,7 @@ import pyloudnorm as pyln
 sys.path.insert(0, H + "/../plans")
 import bf_commun as K
 T0 = time.time(); ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=H + "/mix.wav"); ap.add_argument("--lufs", type=float, default=-16.0); ap.add_argument("--solo", default="", help="effets seuls : n'écrit que la piste demandée"); A = ap.parse_args()
-DUR = 94.0; G = json.load(open(H + "/gestes.json")); M = Table(DUR); g = np.random.default_rng(7); D = {k: v[0] for k, v in K.PLANS.items()}; F = {k: v[0] + v[1] for k, v in K.PLANS.items()}
+DUR = 96.0; G = json.load(open(H + "/gestes.json")); M = Table(DUR); g = np.random.default_rng(7); D = {k: v[0] for k, v in K.PLANS.items()}; F = {k: v[0] + v[1] for k, v in K.PLANS.items()}
 VOIX_ = "/home/user/lafeg/video/bgfi-bourse-lumiere/assets/voice/"
 # ================================================================ instruments vrais : une lame, une languette, accordées sur la musique (si mineur)
 NOTES = json.load(open(SONS + "/notes/notes.json"))
@@ -125,7 +125,7 @@ M.lit(filt(son("mer-loin"), 100, 2600), 80.0, 84.4, -34, 1.2, 1.2, None, "la mer
 # ================================================================ voix
 w = np.zeros((M.n, 2)); PHR = []; FADER = dict(L01=-1.0)                      # dB : la première phrase sort du silence, elle paraît plus forte
 for q, t in K.VOIX.items():
-    x = lit(H + "/L09b_plus.wav" if q == "L09b" else VOIX_ + q + ".wav"); i = int(round(t * SR)); x = x[:M.n - i]; w[i:i + len(x)] += x * db(FADER.get(q, 0)); PHR.append((q, t, t + len(x) / SR))
+    x = lit(H + {"L09b": "/L09b_plus.wav", "L03": "/L03_pause.wav"}[q] if q in ("L09b", "L03") else VOIX_ + q + ".wav"); i = int(round(t * SR)); x = x[:M.n - i]; w[i:i + len(x)] += x * db(FADER.get(q, 0)); PHR.append((q, t, t + len(x) / SR))
 mt = pyln.Meter(SR); w *= db(-17.0 - mt.integrated_loudness(w))             # aucun autre réglage : ni filtre, ni compression, ni salle
 # ================================================================ musique : elle respire entre les phrases, elle porte le final
 mu = lit(H + "/musique.flac")[:M.n]; mu = np.pad(mu, ((0, M.n - len(mu)), (0, 0)))

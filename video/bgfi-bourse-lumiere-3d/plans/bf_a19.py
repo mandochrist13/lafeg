@@ -1,6 +1,6 @@
-"""Plan bf_a19 « Le logo » (86,00 → 94,00 s, 192 images) : finition pure (numpy, cv2, Pillow), 1920 x 1080. La brume du matin blanchit tout sauf deux rectangles, les deux pavés du logo ; ils glissent et prennent exactement la place du logo officiel, posé tel quel.
+"""Plan bf_a19 « Le logo » (86,00 → 96,00 s, 240 images) : finition pure (numpy, cv2, Pillow), 1920 x 1080. La brume du matin blanchit tout sauf deux rectangles, les deux pavés du logo ; ils glissent et prennent exactement la place du logo officiel, posé tel quel.
 
-    venv/bin/python plans/bf_a19.py 1-192 [dossier de sortie] [--sans-mentions]      # fini_%04d.png ; --sans-mentions : la page sans les trois lignes du règlement
+    venv/bin/python plans/bf_a19.py 1-240 [dossier de sortie] [--sans-mentions]      # fini_%04d.png ; --sans-mentions : la page sans les trois lignes du règlement
     page(t, mentions=True)      : la page seule (logo, deux lignes, trois lignes) à l'instant t du film ; indépendante de tout le reste
     voile(im, t, …)             : la brume et les deux pavés ; sert aussi aux dernières images de bf_a18 (même calcul, donc même image de part et d'autre de la coupe)
 Image de départ : lib/bf_a18/photos/%04d.png (le plan A18 sans étoile, images 85 à 114, écrites par bf_a18_film.py photos)."""
@@ -26,8 +26,8 @@ ETO = (1828.0, 154.0)                                                  # centre 
 BLEU, ARDOISE, GRIS = (0, 84, 146), (58, 72, 84), (74, 86, 96)
 DEVISE = ("Votre partenaire pour l’avenir", C.TENOR, 67, BLEU, 597, 86.40)            # texte, police, corps, couleur, ligne de base, instant
 LIGNE = ("La société de bourse du groupe BGFIBank", C.LATO, 41, ARDOISE, 673, 87.00)
-# La phrase sur le risque : règle de la COSUMAF (instruction 02-23, article 2) : une taille au moins égale à celle du texte courant, et mise en évidence. Elle est donc plus grande que les autres lignes.
-MENTIONS = [("Un investissement financier comporte des risques :", 782, 54, ARDOISE), ("la valeur des titres peut monter comme baisser.", 847, 54, ARDOISE), ("BGFIBourse, société de bourse agréée par la COSUMAF sous le n° MFAC-SB-002/2006", 934, 39, GRIS), ("Communication à caractère promotionnel", 986, 39, GRIS)]      # texte, ligne de base, corps, couleur
+# La phrase sur le risque : règle de la COSUMAF (instruction 02-23, article 2) : une taille au moins égale à celle du texte courant, et mise en évidence. Elle est donc plus grande que les autres lignes, et que les sous-titres ; aucune ligne n'est plus petite que les noms de la carte. La page tient 10 s : les trente mots du règlement restent 7,6 s au moins.
+MENTIONS = [("Un investissement financier comporte des risques :", 778, 63, ARDOISE), ("la valeur des titres peut monter comme baisser.", 850, 63, ARDOISE), ("BGFIBourse, société de bourse agréée par la COSUMAF sous le n° MFAC-SB-002/2006", 932, 45, GRIS), ("Communication à caractère promotionnel", 990, 45, GRIS)]      # texte, ligne de base, corps, couleur
 T_MENTIONS = 87.40
 def decal(mentions): return 0 if mentions else 70                      # sans les trois lignes, le bloc redescend au centre de la page
 def texte(txt, police, corps, coul, base, cx=W / 2, S=4):
@@ -110,7 +110,7 @@ def image(f, mentions=True):
     return page(t, mentions)
 def ecrire_png(p, im, bruit_=0.0): cv2.imwrite(p, (np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 3])
 if __name__ == "__main__":
-    A = [a for a in sys.argv[1:] if not a.startswith("--")]; mentions = "--sans-mentions" not in sys.argv and not os.environ.get("SANS_MENTIONS"); r = A[0] if A else "1-192"; F = [int(x) for x in r.split(",")] if "-" not in r else list(range(int(r.split("-")[0]), int(r.split("-")[1]) + 1)); out = A[1] if len(A) > 1 else C.RACINE + "/epreuves/bf_a19" + ("" if mentions else "_sans"); os.makedirs(out, exist_ok=True); prec, cle = None, None
+    A = [a for a in sys.argv[1:] if not a.startswith("--")]; mentions = "--sans-mentions" not in sys.argv and not os.environ.get("SANS_MENTIONS"); r = A[0] if A else "1-240"; F = [int(x) for x in r.split(",")] if "-" not in r else list(range(int(r.split("-")[0]), int(r.split("-")[1]) + 1)); out = A[1] if len(A) > 1 else C.RACINE + "/epreuves/bf_a19" + ("" if mentions else "_sans"); os.makedirs(out, exist_ok=True); prec, cle = None, None
     for f in F:
         t = C.temps("a19", f); stable = t > T_MENTIONS + 1.6
         if stable and prec is not None: im = prec

@@ -1,4 +1,4 @@
-"""film_bf.py [--brouillon] [--son son3/mix.wav] [--st] --sortie x.mp4 [--taille 1920|1280|960|640] [--crf 18] [--cible Mo] [--de a03 --a a05] : assemble le film BGFIBourse « Le port, la nuit » (94,0 s, 2256 images) d'après plans/bf_commun.py.
+"""film_bf.py [--brouillon] [--son son3/mix.wav] [--st] --sortie x.mp4 [--taille 1920|1280|960|640] [--crf 18] [--cible Mo] [--de a03 --a a05] : assemble le film BGFIBourse « Le port, la nuit » (96,0 s, 2304 images) d'après plans/bf_commun.py.
 Images : fini/bf_<plan>/fini_%04d.png. En brouillon, une image manquante est remplacée par l'épreuve la plus proche de ce plan (epreuves/bf_<plan>/, epreuves/bf_<plan>_mvt/), ou par un carton gris au nom du plan ; le nom du plan est alors écrit dans la bande noire.
 --st incruste son3/soustitres.ass (--ass : un autre fichier)."""
 import argparse, os, re, shutil, subprocess, sys, tempfile

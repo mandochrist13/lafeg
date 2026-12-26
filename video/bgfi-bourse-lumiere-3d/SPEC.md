@@ -1,6 +1,6 @@
 # « Le port, la nuit » : le découpage
 
-Film BGFIBourse en 3D réaliste. 94 s, 2256 images à 24 images/s, image 2,39:1 (1920 × 804 dans 1920 × 1080), dix-neuf plans.
+Film BGFIBourse en 3D réaliste. 96 s, 2304 images à 24 images/s, image 2,39:1 (1920 × 804 dans 1920 × 1080), dix-neuf plans.
 Même voix et mêmes faits que le film « lumière » de novembre 2026 ; toutes les images sont nouvelles.
 
 ## L'idée
@@ -66,7 +66,7 @@ rive (A03), à bord du bateau pilote (A07), dans la grappe que lève la grue (A1
 | **A16** La même fenêtre, à l'aube | 72,25 s | 7,00 s | Puis, en 2026, une deuxième augmentation de capital a mobilisé plus de cent milliards de francs CFA : | La même salle, une heure plus tard ; les volets tournent ; la grappe descend dans la cale | Phase 2 : 2026, augmentation de capital ; 100,836 milliards FCFA mobilisés ; Taux de souscription : 125,17 % |
 | **A17** Un sur dix | 79,25 s | 3,00 s | le public détient désormais plus de dix pour cent du capital. | On s'élève au-dessus du pont : soixante-dix conteneurs, huit seulement pleins de lampes, et la nôtre est là | + de 10 % du capital détenu par le public |
 | **A18** Une seule étoile reste | 82,25 s | 3,75 s | BGFIBourse : votre partenaire pour l'avenir. | Le jour est levé ; vue du ciel, la côte, la mer bleue, la terre verte ; l'étoile ralentit et s'arrête | |
-| **A19** Le logo | 86,00 s | 8,00 s | (musique) | Le logo officiel, tel quel, puis les mentions | Votre partenaire pour l'avenir ; La société de bourse du groupe BGFIBank ; mentions légales |
+| **A19** Le logo | 86,00 s | 10,00 s | (musique) | Le logo officiel, tel quel, puis les mentions | Votre partenaire pour l'avenir ; La société de bourse du groupe BGFIBank ; mentions légales |
 
 ## Le son
 

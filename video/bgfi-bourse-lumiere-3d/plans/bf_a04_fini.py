@@ -73,7 +73,7 @@ def pur(f, W, H):
     t = K.temps("a04", f); te, six = terre(); cam, cib, haut, fov = camera(t); d, base = vue(cam, cib, haut, fov, W, H); s = W / 1600
     b = d @ cam; disc = b * b - (cam @ cam - R * R); hit = (disc > 0) & (b < 0); X = cam + d * np.where(hit, -b - np.sqrt(np.maximum(disc, 0)), 0)[..., None]; n = X / R; lon, lat = np.degrees(np.arctan2(n[..., 1], n[..., 0])), np.degrees(np.arcsin(n[..., 2].clip(-1, 1))); S6 = te.fin(six, lon, lat) * hit; cp, dk = cap(X); ra = rayons(cp, dk, t) * hit
     v0, l0 = te.vil, te.jour; g = (.35 + .85 * _g(six))[..., None]
-    if "vil6" not in _m: _m["vil6"] = np.concatenate([te.vil[..., :1] * (.28 + .92 * six[..., None]), te.vil[..., 1:]], -1).astype(f4); _m["jour6"] = ((te.jour * (1.5 + 2.6 * six[..., None]) + (six[..., None] * np.array([.34, .40, .40], f4) + np.array([.030, .038, .046], f4))) * (1 - te.mer[..., None]) + te.jour * te.mer[..., None] * .55).astype(f4)
+    if "vil6" not in _m: _m["vil6"] = np.concatenate([te.vil[..., :1] * (.28 + .92 * six[..., None]), te.vil[..., 1:]], -1).astype(f4); _efface(_m["vil6"]); _m["jour6"] = ((te.jour * (1.5 + 2.6 * six[..., None]) + (six[..., None] * np.array([.34, .40, .40], f4) + np.array([.030, .038, .046], f4))) * (1 - te.mer[..., None]) + te.jour * te.mer[..., None] * .55).astype(f4)
     te.vil, te.jour = _m["vil6"], _m["jour6"]; T_.LUNE = 1.7
     # textes peints sur la Terre et lumière des lampes : ajoutés à la surface, donc sous l'air et les nuages
     L = textes(); cr, ci, h, fv = camera(TREF); _, br = vue(cr, ci, h, fv, 8, 4); x, y, vis = projette(X, cr, br, 1600, 670); mx, my = (x * SS - .5).astype(f4), (y * SS - .5).astype(f4); lire_ = lambda k: cv2.remap(L[k], mx, my, cv2.INTER_AREA if W < 1600 else cv2.INTER_LINEAR, borderValue=0) * (vis & hit); C = np.zeros((H, W), f4); fond = np.zeros((H, W), f4); nu = 1 - .86 * s5((t - 23.05) / .5); fin = 1 - s5((t - 25.22) / .34)
@@ -81,7 +81,7 @@ def pur(f, W, H):
     if t > 23.0: C += lire_("titre") * s5((t - 23.08) / .30) * (1 + 1.2 * math.exp(-max(t - 23.26, 0) / .3)) * fin * 1.15; C += lire_("douala") * s5((t - 24.02) / .25) * (1 + 1.0 * math.exp(-max(t - 24.2, 0) / .3)) * fin * 1.1
     halo_t = cv2.GaussianBlur(C, (0, 0), 7 * s) * .30 + cv2.GaussianBlur(C, (0, 0), 24 * s) * .22
     ep = (C * .60)[..., None] * np.array([.90, .96, 1.0], f4) + halo_t[..., None] * np.array([.20, .34, .60], f4) * .22 + (ra * (.020 + .075 * (1 - te.fin(te.mer, lon, lat)) * (.5 + .9 * S6)))[..., None] * K.BLANC.astype(f4)
-    im, base, hit = image(te, cam, cib, haut, fov, W, H, lune=(.10, -.75, .55), epargne=ep.astype(f4))
+    im, base, hit = image(te, cam, cib, haut, fov, W, H, lune=(.10, -.75, .55), epargne=ep.astype(f4), doux=VILLES6)
     # les six files
     G = np.zeros((H, W, 3), f4)
     for i, (k, p) in enumerate(FIL.items()):
@@ -100,5 +100,9 @@ def pur(f, W, H):
     if u < 1.15:
         a, l = nuee(W, H, 0, 60 * u, 1.0 + 1.25 * u * (1 + u), 2.6 - 6.2 * s5(u / 1.12) ** .8, file=(0, 60 * .5 / 24, 1.25 * (1 + 2 * u) / (1 + 1.25 * u * (1 + u)) * .5 / 24)); im = im * (1 - a[..., None]) + a[..., None] * NUEE(l)
     im = bloom(im, .11, (2, 7, 24, 70), 30); im = vignette(im, .18); im = im + (max(0., (t - 25.72) / .26) ** 2.2 * np.array([.55, .62, .70], f4)); return to_display(im, "AgX - Medium High Contrast", 2.45)
+VILLES6 = float(os.environ.get("VILLES6", "1.8"))
+def _efface(v):
+    """la petite ville posée juste après « Congo » (Oyo) se lisait comme une virgule"""
+    h, w = v.shape[:2]; x, y = (15.94 - L0) / (L1 - L0) * w, (B1 + 1.18) / (B1 - B0) * h; r = int(.24 / (L1 - L0) * w); q = v[int(y) - r:int(y) + r, int(x) - r:int(x) + r, 0]; q *= 0
 def NUEE(l): return ((.35 + 1.5 * l) ** 1.6)[..., None].astype(f4) * np.array([.0150, .0235, .0420], f4)
 def _g(x): return cv2.GaussianBlur(x, (0, 0), 2)

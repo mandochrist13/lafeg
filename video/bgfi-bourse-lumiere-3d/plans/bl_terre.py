@@ -23,6 +23,12 @@ class Terre:
         s.mer = ((s.jour[..., 2] > s.jour[..., 0] * 1.5) & (s.jour.max(2) < .05)).astype(np.float32); s.mer = cv2.GaussianBlur(s.mer, (0, 0), 1.2)
     def fin(s, im, lon, lat):
         h, w = im.shape[:2]; return cv2.remap(im, ((lon - L0) / (L1 - L0) * w - .5).astype(np.float32), ((B1 - lat) / (B1 - B0) * h - .5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    def fin_doux(s, im, lon, lat, sig=.60, px=(-.8, 0., .8), py=9):
+        """lecture de la carte sur toute la surface du pixel (filtre gaussien, sig pixel) et non en un seul point : vue de biais, la carte a jusqu'à huit points par pixel en hauteur, et les petites villes s'éteignaient et se rallumaient plusieurs fois par seconde"""
+        gx, gy = ([np.clip(np.gradient(a, axis=k), -.5, .5) for a in (lon, lat)] for k in (1, 0)); o, n = 0., 0.
+        for y in np.linspace(-1., 1., py):
+            for x in px: p = math.exp(-(x * x + y * y) / (2 * sig * sig)); o = o + p * s.fin(im, lon + gx[0] * x + gy[0] * y, lat + gx[1] * x + gy[1] * y); n += p
+        return o / n
     def nuages(s, lon, lat):
         h, w = s.nu.shape; v = cv2.remap(s.nu, ((lon + 10) / 52 * w - .5).astype(np.float32), ((32 - lat) / 52 * h - .5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         e = np.minimum(np.minimum(lon + 10, 42 - lon), np.minimum(lat + 20, 32 - lat)); return v * np.clip(e / 3, 0, 1).astype(np.float32)
@@ -69,12 +75,15 @@ def etoiles(base, W, H, psf=.60):
 VILLES, LUNE, AIR = 2.6, 1., 1.
 
 
-def image(t, cam, cible, haut, fov, W=1600, H=670, lune=(-.35, -.55, .75), epargne=None):
+def image(t, cam, cible, haut, fov, W=1600, H=670, lune=(-.35, -.55, .75), epargne=None, doux=0.):
     d, base = vue(cam, cible, haut, fov, W, H); b = (d @ cam); c = cam @ cam - R * R; disc = b * b - c; hit = (disc > 0) & (b < 0); s_ = np.where(hit, -b - np.sqrt(np.maximum(disc, 0)), 0)
     P = cam + d * s_[..., None]; n = P / R; lon = np.degrees(np.arctan2(n[..., 1], n[..., 0])); lat = np.degrees(np.arcsin(n[..., 2].clip(-1, 1)))
     e = np.minimum(np.minimum(lon - L0, L1 - lon), np.minimum(lat - B0, B1 - lat)); w = np.clip(e / 1.5, 0, 1)[..., None].astype(np.float32)
     jour = t.fin(t.jour, lon, lat) * w + t.monde(t.mj, lon, lat) * (1 - w); v2 = t.fin(t.vil, lon, lat); mn = t.monde(t.mn, lon, lat); vil = v2[..., :1] * w + np.clip(mn[..., :1] - .05, 0, 1) * (1 - w); ch = v2[..., 1:]
     cv = np.array([1, .52, .20], np.float32) * (1 - ch) + np.array([1, .80, .55], np.float32) * ch
+    if doux:                                                                            # villes lues sur toute la surface du pixel ; doux : leur force (la moyenne les affaiblit)
+        if getattr(t, "_v3", (0,))[0] is not t.vil: q = t.vil[..., 1:]; t._v3 = (t.vil, cv2.GaussianBlur((t.vil[..., :1] * (np.array([1, .52, .20], np.float32) * (1 - q) + np.array([1, .80, .55], np.float32) * q)).astype(np.float32), (0, 0), .9))
+        vil = t.fin_doux(t._v3[1], lon, lat) * w * doux + vil * cv * (w < 1) * (1 - w); cv = 1.
     mer = t.fin(t.mer, lon, lat)[..., None] * w; lu = np.asarray(lune, np.float64); lu /= np.linalg.norm(lu); nl = np.clip(n @ lu, 0, 1)[..., None].astype(np.float32)
     sol = jour * np.array([.40, .62, 1.0], np.float32) * (.006 + .030 * nl) * LUNE
     hv = lu - d; hv /= np.linalg.norm(hv, axis=-1, keepdims=True); sp = np.clip((n * hv).sum(-1), 0, 1)[..., None]; sol = sol + mer * (sp ** 260 * .10 + sp ** 40 * .012) * np.array([.62, .80, 1.0], np.float32)

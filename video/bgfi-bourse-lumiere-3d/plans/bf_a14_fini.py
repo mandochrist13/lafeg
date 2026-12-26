@@ -96,14 +96,17 @@ def allumage(t):
             o.append(s + .05)
         _c["ti"] = np.array(o)
     return C.montee(t, _c["ti"], .07) * (1 + .35 * np.exp(-np.maximum(t - _c["ti"], 0) / .25))
-def haut_du(k):
+def premier(k, t):
+    """le faisceau de 61,8 s, dans A14 seulement : douze secondes plus tard, dans A16, il revient à la hauteur des autres"""
+    return k % 8 == 0 and t < 69.5
+def haut_du(k, t):
     """hauteur (degrés) du faisceau k : celui de 61,8 s passe au-dessus du nom, sur les conteneurs ; c'est celui de 63,3 s qui le révèle"""
-    return C.ELEV + (2.7 if k % 8 == 0 else 0)
+    return C.ELEV + (2.7 if premier(k, t) else 0)
 def rayons(cam, h, w, t, D, force, div=.62, r0=.55, g=.55, portee=1500., air=2600., faible=.80):
     """les faisceaux dans l'air (même dessin que bf_etoile.faisceaux, un seul calcul par faisceau visible, chacun à sa hauteur) ; D : distance de ce qui les cache"""
     d, o = cam_rays(cam, h, w); d = d.astype(np.float64); p = C.PHARE; w0 = np.asarray(o, float) - p; r = C.rayon(t); out = np.zeros((h, w)); D = np.minimum(D, 1e7)
     for k in range(8):
-        a_, e = r + k * math.pi / 4, math.radians(haut_du(k)); a = np.array([math.sin(a_) * math.cos(e), math.cos(a_) * math.cos(e), math.sin(e)]); b = d @ a; d0 = d @ w0; e0 = float(a @ w0); den = np.maximum(1 - b * b, 1e-5); s = np.clip((e0 - b * d0) / den, 0, None); u = np.maximum(b * s - d0, 0); q = w0 + u[..., None] * d - s[..., None] * a; q2 = (q * q).sum(-1); rho = r0 + s * math.tan(math.radians(div))
+        a_, e = r + k * math.pi / 4, math.radians(haut_du(k, t)); a = np.array([math.sin(a_) * math.cos(e), math.cos(a_) * math.cos(e), math.sin(e)]); b = d @ a; d0 = d @ w0; e0 = float(a @ w0); den = np.maximum(1 - b * b, 1e-5); s = np.clip((e0 - b * d0) / den, 0, None); u = np.maximum(b * s - d0, 0); q = w0 + u[..., None] * d - s[..., None] * a; q2 = (q * q).sum(-1); rho = r0 + s * math.tan(math.radians(div))
         if float((q2 / rho ** 2).min()) > 9: continue
         L = np.minimum(rho * math.sqrt(math.pi) / np.sqrt(den), 400.); hg = (1 - g * g) / (1 + g * g + 2 * g * b) ** 1.5; vis = np.clip((D - u) / np.maximum(rho, .5) * .5 + .5, 0, 1) * (.02 + .98 * _pas(u, 58, 110)); out += (1.0 if k % 2 == 0 else faible ** 2) * np.exp(-q2 / rho ** 2) / (math.pi * rho ** 2) * L * hg * np.exp(-s / portee - u / air) * vis * (1 - _pas(s, 205, 262))      # il s'éteint avant de toucher l'eau
     return (out * force)[..., None].astype(f4) * K.BLANC.astype(f4)
@@ -111,9 +114,9 @@ def tache(P, t):
     """éclairement du flanc par les faisceaux qui passent : une tache nette et un large halo d'air mouillé"""
     d = (P - C.PHARE.astype(f4)).astype(f4); az = np.degrees(np.arctan2(d[..., 0], d[..., 1])); s = np.hypot(d[..., 0], d[..., 1]); el = np.degrees(np.arctan2(d[..., 2], s)); r = np.zeros(az.shape, f4); n = 5
     for k in range(8):
-        p = 1.0 if k % 2 == 0 else .74; e_ = haut_du(k); m = np.abs((az - f4(math.degrees(C.rayon(t) + k * math.pi / 4)) + 180) % 360 - 180) < 52        # à plus de 52 degrés du faisceau il ne reste rien
+        p = 1.0 if k % 2 == 0 else .74; e_ = haut_du(k, t); bas = not premier(k, t); m = np.abs((az - f4(math.degrees(C.rayon(t) + k * math.pi / 4)) + 180) % 360 - 180) < 52        # à plus de 52 degrés du faisceau il ne reste rien
         if not m.any(): continue
-        az_, el_ = az[m], el[m] - f4(e_); v, h1, h2 = np.zeros(len(az_), f4), np.exp(-(el_ / f4(2.0 if k else 1.25)) ** 2), f4(.085 if k else .03) * np.exp(-(el_ / f4(4.5)) ** 2)
+        az_, el_ = az[m], el[m] - f4(e_); v, h1, h2 = np.zeros(len(az_), f4), np.exp(-(el_ / f4(2.0 if bas else 1.25)) ** 2), f4(.085 if bas else .03) * np.exp(-(el_ / f4(4.5)) ** 2)
         for j in range(n): da = (az_ - f4(math.degrees(C.rayon(t + ((j + .5) / n - .5) / 48) + k * math.pi / 4)) + 180) % 360 - 180; v += np.exp(-(da / f4(1.7)) ** 2) * h1 + np.exp(-np.abs(da) / f4(5.5)) * h2
         r[m] += f4(p / n) * v
     return r
