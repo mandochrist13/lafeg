@@ -1,0 +1,196 @@
+"""Finition de A14 (« L'entrée ») et de A16 (« La même fenêtre, à l'aube »). Blender n'a calculé que des couches de lumière à quelques instants (bf_a14_rade.py, bf_a14_salle.py, rangées par bf_a14_ranger.py) ;
+ici, à chaque image : recalage exact entre deux clés, ciel, mer et ses reflets, faisceaux, lampes du nom qui s'allument une à une, volets, salle par-dessus.
+    image(plan, t, w, h) → image linéaire (h, w, 3)          fini(E, cam, f, d) : interface de tools/fini.py (E n'est pas lu)          film : plans/bf_a14_film.py"""
+import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from finish import *
+import bf_commun as K, bf_a14_commun as C, bf_a14_ranger as G, bf_a14_recale as Q, bf_volets as V, bf_navire as N, bf_pilote as BP
+from bf_etoile import faisceaux, bord
+from bf_reflets import Eau, points
+f4 = np.float32; GRAIN = .010; _c = {}
+def _env(n, d): return float(os.environ.get(n, d))
+def _pas(x, a, b): t = np.clip((np.asarray(x) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+AMB = {"a14": dict(expo=.35, brume=2600., mer=np.array((.0012, .0032, .0052), f4), force=.16, salle=1.0, rampe=1.0, lampe=1.7, etoile=1.0, faisceau=3.2),
+       "a16": dict(expo=.28, brume=6500., mer=np.array((.0040, .0060, .0070), f4), force=.36, salle=1.0, rampe=.90, lampe=.85, etoile=.55, faisceau=1.4)}
+def _lit(im, x, y, bord=cv2.BORDER_REPLICATE):
+    """cv2.remap, pour des listes de points aussi bien que pour des images"""
+    if x.ndim == 2: return cv2.remap(im, x.astype(f4), y.astype(f4), cv2.INTER_LINEAR, borderMode=bord)
+    n = len(x); m = max(1, -(-n // 1024)); a, b = np.zeros(m * 1024, f4), np.zeros(m * 1024, f4); a[:n], b[:n] = x, y; r = cv2.remap(im, a.reshape(m, 1024), b.reshape(m, 1024), cv2.INTER_LINEAR, borderMode=bord); return r.reshape((m * 1024,) + r.shape[2:])[:n]
+# ---------------------------------------------------------------- ciel
+def _hdr(nom, flou):
+    if (nom, flou) not in _c:
+        d = os.path.join(K.LIB, "hdri", nom); p = sorted(os.path.join(d, x) for x in os.listdir(d) if x.endswith((".hdr", ".exr")))[0] if os.path.isdir(d) else d; im = np.maximum(cv2.imread(p, cv2.IMREAD_UNCHANGED)[..., 2::-1].astype(f4), 0); W = im.shape[1]
+        if flou: im = cv2.resize(np.minimum(im, 30), (1024, 512), interpolation=cv2.INTER_AREA); im = cv2.GaussianBlur(np.concatenate([im[:, -64:], im, im[:, :64]], 1), (0, 0), 5.0)[:, 64:-64]
+        _c[nom, flou] = im
+    return _c[nom, flou]
+def humeur(plan, t):
+    """(force, teinte) du ciel : A14 monte à peine ; A16 passe du bleu rosé à l'orangé"""
+    c = C.CIELS[plan]; a = np.array(c["teinte"], f4)
+    if plan == "a14": u = (t - C.T14) / C.D14; return c["force"] * (1 + .10 * u), a
+    u = float(_pas(t, C.T16 - .5, C.T16 + C.D16 + .5)); return c["force"] * (.78 + .34 * u), a * ((1 - u) * np.array((.84, .97, 1.16), f4) + u * np.array((1.06, 1.0, .95), f4))
+def ciel(plan, d, t, flou=False):
+    """couleur du ciel dans les directions d (..., 3)"""
+    im = _hdr(C.CIELS[plan]["nom"], flou); H, W = im.shape[:2]; a = math.radians(C.rot_ciel(plan)); x, y, z = -d[..., 0], d[..., 1], np.abs(d[..., 2]) if flou else d[..., 2]; X, Y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a); u = (-np.arctan2(Y, X) / (2 * math.pi) + .5) * W - .5; v = (.5 - np.arctan2(z, np.hypot(X, Y)) / math.pi) * H - .5
+    if ("b", id(im)) not in _c: _c["b", id(im)] = np.concatenate([im[:, -4:], im, im[:, :4]], 1)
+    fo, te = humeur(plan, t); return _lit(_c["b", id(im)], u + 4, v) * f4(fo) * te
+_g = np.random.default_rng(41); _S = dict(az=_g.uniform(-.62, .62, 46), el=np.arcsin(_g.uniform(.012, .30, 46)), m=_g.pareto(1.6, 46), h=_g.random(46), c=_g.random(46))
+def etoiles(plan, t, cam, h, w, a):
+    """les dernières étoiles : dans A16 elles s'effacent une à une ; a : force d'un faisceau qui passe"""
+    S = _S; d = np.stack([np.sin(S["az"]) * np.cos(S["el"]), np.cos(S["az"]) * np.cos(S["el"]), np.sin(S["el"])], -1); I = np.minimum(.35 + .5 * S["m"], 3.0) * _pas(S["el"], .01, .12) * (1 + .22 * np.sin(t * (7 + 5 * S["h"]) + 40 * S["c"])); f = 1.0 if plan == "a14" else .60 * (1 - _pas(t, 72.6 + 4.6 * S["h"], 73.3 + 4.6 * S["h"])); I = I * f * (.030 if plan == "a14" else .16) * (1 - .4 * a); col = np.stack([.78 + .30 * S["c"], np.full(46, .92), 1.12 - .28 * S["c"]], -1); o = np.asarray(cam["matrix"])[:3, 3]; k = cam["fx"] * w / 1e4; return points(cam, h, w, o + d * 1e4, I[:, None] * col / k ** 2 * 3.0, None, .0)
+# ---------------------------------------------------------------- ce que la caméra voit dehors
+def _cle(jeu, k, w):
+    if ("cle", jeu, k, w) not in _c:
+        Z = G.lire(jeu, k, w)
+        if Z is None: return None
+        q = [x for x in _c if x[0] == "cle" and x[1] == jeu and abs(x[2] - k) > 1]; [_c.pop(x) for x in q]; pose = None if jeu in ("salle", "a15") else _pose(jeu, Z["t"]); _c["cle", jeu, k, w] = dict(Q.cle(Z["L"], Z["alpha"], Z["pos"], Z["cam"], pose, {"n": Z["normal"], "m": Z["mat"]} if jeu == "navire16" else {"m": Z["mat"]} if jeu == "navire14" else {}), t=Z["t"])
+    return _c["cle", jeu, k, w]
+def _pose(jeu, t):
+    if jeu == "panier16": x, y, z, a, b = C.panier(t); return C.matrice((x, y, a), z)
+    if jeu == "pilote": E = C.pilote(t); O = BP.monde(np.array([(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1.)]), E); M = np.eye(4); M[:3, 3] = O[0]; M[:3, :3] = (O[1:] - O[0]).T; return M
+    return C.matrice(C.navire("a14" if jeu == "navire14" else "a16", t))
+def objet(jeu, t, cam, h, w):
+    """couches d'un objet (navire, bateau pilote, salle) à l'instant t, recalées entre les deux clés calculées les plus proches ; None s'il n'est pas (encore) calculé"""
+    T = G.CLES[jeu]; dispo = [k for k in range(len(T)) if all(G.existe(jeu, k, c, w) for c in G.COUCHES)]
+    if not dispo: return None
+    a = max([k for k in dispo if T[k] <= t + 1e-6], default=dispo[0]); b = min([k for k in dispo if T[k] >= t - 1e-6], default=dispo[-1]); I, J = _cle(jeu, a, w), _cle(jeu, b, w); u = 0.0 if a == b else (t - T[a]) / (T[b] - T[a]); pose = None if jeu in ("salle", "a15") else _pose(jeu, t); R = Q.entre(I, J, u, cam, pose, h, w); R["pose"] = pose; R["monde"] = Q._vers(R["P"], pose).astype(f4); return R
+def allumage(t):
+    """quand le faisceau de 63,3 s atteint chacune des vingt lampes du nom, elle s'allume ; elle ne s'éteint plus"""
+    if "ti" not in _c:
+        o = []
+        for x, y, z in N.LAMPES_NOM:
+            s = 63.30
+            for _ in range(6): p = C.matrice(C.navire("a14", s)) @ np.array((x, y, 3.5, 1)); a = C.rayon(s); d = (C._az(p) - a) % (math.pi / 4); d = d - math.pi / 4 if d > math.pi / 8 else d; s += d / (math.pi / 6)
+            o.append(s + .05)
+        _c["ti"] = np.array(o)
+    return C.montee(t, _c["ti"], .07) * (1 + .35 * np.exp(-np.maximum(t - _c["ti"], 0) / .25))
+def haut_du(k):
+    """hauteur (degrés) du faisceau k : celui de 61,8 s passe au-dessus du nom, sur les conteneurs ; c'est celui de 63,3 s qui le révèle"""
+    return C.ELEV + (2.7 if k % 8 == 0 else 0)
+def rayons(cam, h, w, t, D, force, div=.62, r0=.55, g=.55, portee=1500., air=2600., faible=.80):
+    """les faisceaux dans l'air (même dessin que bf_etoile.faisceaux, un seul calcul par faisceau visible, chacun à sa hauteur) ; D : distance de ce qui les cache"""
+    d, o = cam_rays(cam, h, w); d = d.astype(np.float64); p = C.PHARE; w0 = np.asarray(o, float) - p; r = C.rayon(t); out = np.zeros((h, w)); D = np.minimum(D, 1e7)
+    for k in range(8):
+        a_, e = r + k * math.pi / 4, math.radians(haut_du(k)); a = np.array([math.sin(a_) * math.cos(e), math.cos(a_) * math.cos(e), math.sin(e)]); b = d @ a; d0 = d @ w0; e0 = float(a @ w0); den = np.maximum(1 - b * b, 1e-5); s = np.clip((e0 - b * d0) / den, 0, None); u = np.maximum(b * s - d0, 0); q = w0 + u[..., None] * d - s[..., None] * a; q2 = (q * q).sum(-1); rho = r0 + s * math.tan(math.radians(div))
+        if float((q2 / rho ** 2).min()) > 9: continue
+        L = np.minimum(rho * math.sqrt(math.pi) / np.sqrt(den), 400.); hg = (1 - g * g) / (1 + g * g + 2 * g * b) ** 1.5; vis = np.clip((D - u) / np.maximum(rho, .5) * .5 + .5, 0, 1) * (.02 + .98 * _pas(u, 58, 110)); out += (1.0 if k % 2 == 0 else faible ** 2) * np.exp(-q2 / rho ** 2) / (math.pi * rho ** 2) * L * hg * np.exp(-s / portee - u / air) * vis * (1 - _pas(s, 205, 262))      # il s'éteint avant de toucher l'eau
+    return (out * force)[..., None].astype(f4) * K.BLANC.astype(f4)
+def tache(P, t):
+    """éclairement du flanc par les faisceaux qui passent : une tache nette et un large halo d'air mouillé"""
+    d = P - C.PHARE.astype(f4); az = np.arctan2(d[..., 0], d[..., 1]); s = np.hypot(d[..., 0], d[..., 1]); el = np.degrees(np.arctan2(d[..., 2], s)); r = 0
+    for k in range(8):
+        n = 5; p = 1.0 if k % 2 == 0 else .74
+        for j in range(n): a = C.rayon(t + ((j + .5) / n - .5) / 48) + k * math.pi / 4; da = np.degrees((az - a + math.pi) % (2 * math.pi) - math.pi); e_ = haut_du(k); r = r + p / n * (np.exp(-(da / 1.7) ** 2 - ((el - e_) / (2.0 if k else 1.25)) ** 2) + (.085 if k else .03) * np.exp(-np.abs(da) / 5.5 - ((el - e_) / 4.5) ** 2))
+    return r.astype(f4)
+def ecume(plan, t):
+    """couleur de l'écume : tout le ciel, presque gris"""
+    c = (ciel(plan, np.array([[(.1, .2, .97), (.6, .3, .7), (-.5, -.5, .7), (.3, -.9, .3)]], f4), t, True)).mean((0, 1)); return (.55 * c + .45 * c.mean()) * f4(.85)
+def grappe(t):
+    """la grappe de cent une lampes à l'instant t : positions (monde), intensités, cinq foyers pour éclairer ce qui l'entoure"""
+    if "grappe" not in _c: p = os.path.join(C.LIB, "panier_lampes.npy"); L = np.load(p).astype(float) if os.path.exists(p) else np.stack(np.meshgrid(np.linspace(-5.6, 5.6, 13), np.linspace(-.9, .9, 2), .4 + .6 * np.arange(4)), -1).reshape(-1, 3)[:101]; g = np.random.default_rng(3); _c["grappe"] = (L - (0, 0, .17), g.uniform(.75, 1.25, len(L)), g.random(len(L)))
+    L, f, ph = _c["grappe"]; M = _pose("panier16", t); f = f * (1 + .05 * np.sin(9 * t + 40 * ph)); F = np.stack([np.linspace(-4.8, 4.8, 5), np.zeros(5), np.full(5, 1.2)], -1); return Q._vers(L, M), f, Q._vers(F, M)
+def eclaire(P3, n, m, F, watts, coul):
+    """lumière de quelques foyers sur un décor déjà calculé (position, normale, couleur mate), sans bruit ni ombre portée"""
+    r = 0
+    for q in F: d = (q - P3).astype(f4); d2 = (d * d).sum(-1) + .6; r = r + np.maximum((d * n).sum(-1), 0) / (d2 * np.sqrt(d2))
+    return m * (r * f4(watts / len(F) / (4 * np.pi) / np.pi))[..., None] * np.asarray(coul, f4)
+def ligne(im, cam, A, B, larg, coul, D=None):
+    """câble : trait fin et net entre deux points du monde"""
+    h, w = im.shape[:2]; a, b = bord(cam, A, h, w), bord(cam, B, h, w); x0, x1 = max(0, int(min(a[0], b[0])) - 3), min(w, int(max(a[0], b[0])) + 4); y0, y1 = max(0, int(min(a[1], b[1])) - 3), min(h, int(max(a[1], b[1])) + 4)
+    if x0 >= x1 or y0 >= y1: return
+    Y, X = np.mgrid[y0:y1, x0:x1] + .5; vx, vy = b[0] - a[0], b[1] - a[1]; q = np.clip(((X - a[0]) * vx + (Y - a[1]) * vy) / (vx * vx + vy * vy + 1e-9), 0, 1); e = np.hypot(X - a[0] - q * vx, Y - a[1] - q * vy); l = larg / a[2] * cam["fx"] * w; k = (np.clip(max(l, 1) / 2 + .5 - e, 0, 1) * min(1, l))[..., None].astype(f4); im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - k) + k * np.asarray(coul, f4)
+def coque(plan, t, O):
+    """(h, w, 4) le navire éclairé comme à l'instant t, prémultiplié"""
+    A = AMB[plan]; x = O["P"][..., 0]; fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); on = allumage(t) if plan == "a14" else np.ones(N.N_LAMPES); xs = np.linspace(-30, 95, 500); k = np.exp(-((xs[:, None] - N.LAMPES_NOM[:, 0]) / 2.6) ** 2) + 1e-9; q = (k * on).sum(1) / k.sum(1); q = np.where(xs < N.NOM_X[0] - 7, 1.0, q); p = np.interp(x, xs, q).astype(f4) * f4(A["lampe"] * _env("K_LAMPE", 1.0)); cl = O["L"]["ciel"]
+    if plan == "a14": lettre = _pas(O["plus"]["m"].mean(-1), .10, .45) * _pas(x, N.NOM_X[0] - 2, N.NOM_X[0] - 1) * (O["P"][..., 2] < 8) * (O["P"][..., 1] < -5); cl = cl * (1 - f4(.55) * lettre * np.clip(1 - np.interp(x, xs, q), 0, 1).astype(f4))[..., None]      # le nom peint reste discret tant que ses lampes dorment
+    lp = O["L"]["lampes"]; so = f4(_env("K_SATIN", .55)) * (1 - _pas(O["plus"]["m"].mean(-1), .06, .22)).astype(f4)[..., None]; lp = lp * (1 - so) + so * lp.mean(-1, keepdims=True) * f4(1.15) * (K.CHAUD / K.CHAUD.mean()).astype(f4)      # lampe chaude sur peinture bleue : le satin du vernis renvoie la couleur de la lampe, la tôle ne verdit pas
+    if plan == "a16": cl = cl * np.array((.80, 1.0, 1.36), f4) * f4(1.45)            # à l'aube, le ciel derrière nous est encore froid : la coque garde son bleu
+    im = cl * g + lp * p[..., None] + O["L"]["etoile"] * (tache(O["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; 
+    if plan == "a14":                                                                # la vague d'étrave monte un peu sur la tôle ; un mince liseré remué tout le long
+        z = O["P"][..., 2]; b = .6 * _bruit(x * .42 - 1.4 * t, z * 1.9 + .8 * t) + .4 * _bruit(x * 1.3 - 4.0 * t, z * 3.7 + 1.1 * t); b2 = _bruit(x * .16 - .5 * t, z * .3); av = np.maximum(80.2 - x, -3); H_ = (.46 * np.exp(-((av - 1.6) / 2.6) ** 2) + .15 * np.exp(-((av - 8) / 6.0) ** 2) + .05) * (.55 + .9 * b2); m = _pas((H_ - z) / .30, 0, 1) * _pas(b + .22 * np.exp(-((av - 1.5) / 4.0) ** 2), .40, .66) * (av > -2.6) * O["alpha"]; m = (m * .85).astype(f4)[..., None]; im = im * (1 - m) + m * ecume(plan, t)
+    sec = _pas(O["P"][..., 2], -.07, .07).astype(f4) if plan == "a14" else np.where(O["P"][..., 1] < 12.5, _pas(O["P"][..., 2], -.07, .07), 1).astype(f4)      # sous la flottaison, c'est l'eau qu'on voit
+    return np.dstack([im * sec[..., None], O["alpha"] * sec]).astype(f4)
+# ---------------------------------------------------------------- la mer du port
+_TAPS = np.array([(0, 0), (.62, .35), (-.62, -.35), (.2, -1.0), (-.2, 1.0), (1.25, -.45), (-1.25, .45), (1.0, 1.2), (-1.0, -1.2)]); _POIDS = np.array([1.0, .85, .85, .7, .7, .5, .5, .4, .4])
+def _echant(im4, cam, P, h, w, long=False):
+    """image (h, w, 4) lue là où la caméra voit les points P ; long : l'objet (le navire) continue hors du cadre, on prolonge le bord"""
+    x, y, _ = Q.R.project(P.astype(f4), cam, h, w); return _lit(im4, np.clip(x, 1, w - 2) if long else x, y, cv2.BORDER_CONSTANT)
+def etrave_ondes(e, plan, t):
+    """vague d'étrave modeste et bande remuée le long de la coque : penchent l'eau avant les reflets ; rend l'écume (0..1)"""
+    M = C.matrice(C.navire(plan, t)); Pl = np.stack([e.X, e.Y, np.zeros_like(e.X)], -1); L = Q._depuis(Pl, M); x, y = L[..., 0], L[..., 1]; av = 80.5 - x; ex = np.abs(y) - N.demi(x, np.zeros_like(x)); ex = np.where(av < 0, np.hypot(np.maximum(-av, 0), y), ex); u = 1.0 if plan == "a14" else 0.0; g = np.sign(y); vx, vy = M[0, 0], M[1, 0]      # sens de la marche
+    A = u * .10 * np.exp(-np.maximum(av, 0) / 42) * _pas(av, -1.5, 4) * (av < 120); z = 0
+    for k, q in ((0, 1.0), (1, .62), (2, .36)): v = (ex - .235 * np.maximum(av, 0) + k * 4.4 - .4) / (1.25 + .012 * np.maximum(av, 0)); z = z + q * np.exp(-v * v) * v
+    nl = np.stack([.23 * np.ones_like(g), g * .97], -1); nx, ny = nl[..., 0] * M[0, 0] + nl[..., 1] * M[0, 1], nl[..., 0] * M[1, 0] + nl[..., 1] * M[1, 1]; s = A * z * 2.0; e.su += (s * (nx * e.cx + ny * e.cy)).astype(f4); e.sv += (s * (-nx * e.cy + ny * e.cx)).astype(f4); b = np.exp(-np.maximum(ex, 0) / 1.6) * (x > -90) * (ex > -1.0); e.vu *= (1 + 2.5 * u * b).astype(f4)
+    r = _bruit(e.X * .9 - 3.0 * t * vx * .9, e.Y * .9 - 3.0 * t * vy * .9) if u else 0; m = np.exp(-(np.maximum(ex, 0) / (.75 + .030 * np.maximum(av, 0))) ** 2) * np.exp(-np.maximum(av, 0) / 16) * _pas(av, -1.6, 1.0); m2 = np.exp(-(np.maximum(ex, 0) / .7) ** 2) * .30 * (av > 0) * (x > -90); r = .55 * r + .45 * (_bruit(e.X * 2.6 - 7.8 * t * vx, e.Y * 1.3 - 7.8 * t * vy) if u else 0); return np.clip((m * .95 + m2) * u * _pas(r, .42, .70), 0, .9).astype(f4)
+def _bruit(X, Y):
+    if "br" not in _c: g = np.random.default_rng(9); _c["br"] = sum(cv2.resize(np.pad(g.random((n, n)).astype(f4), ((0, 1), (0, 1)), "wrap"), (257, 257), interpolation=cv2.INTER_CUBIC)[:256, :256] * p for n, p in ((8, .4), (24, .35), (64, .25)))
+    b = np.pad(_c["br"], ((0, 2), (0, 2)), "wrap"); return cv2.remap(b, np.mod(X * 8, 256).astype(f4), np.mod(Y * 8, 256).astype(f4), cv2.INTER_LINEAR)
+def mer(plan, t, cam, h, w, libre, NV, PL):
+    """(h, w, 3) la mer, et sa couverture. libre : part de chaque pixel qui voit dehors ; NV, PL : (image éclairée (h, w, 4), pose) du navire et du bateau pilote, pour leurs reflets"""
+    A = AMB[plan]; d, o = cam_rays(cam, h, w); bas = np.clip(-d[..., 2] / .0012, 0, 1); masque = bas * (libre > .004); e = Eau(cam, h, w, t, masque, force=A["force"], vent=.55, rug=.045); S = np.zeros((h, w, 3), f4)
+    if e.vide: return S, bas, e
+    ec = etrave_ondes(e, plan, t); y0, y1 = e.y0, e.y1; se = e.eau > .004; g = lambda q: q[se]; cx, cy, ct, st, su0, sv0, du, dv, X, Y, ec = (g(q) for q in (e.cx, e.cy, e.ct, e.st, e.su, e.sv, np.sqrt(e.vu), np.sqrt(e.vv), e.X, e.Y, ec)); W3 = np.stack([X, Y, np.zeros_like(X)], -1).astype(f4); Vx, Vy, Vz = cx * ct, cy * ct, st; acc, pw = 0, 0
+    corps = []
+    for im4, pose, typ in [q for q in ((*PL, "pilote") if PL else None, (*NV, "navire") if NV else None) if q]:
+        lo = cv2.GaussianBlur(im4, (0, 0), .8 * w / 1600); corps.append((lo, np.asarray(pose, f4), typ, Q._depuis(W3, pose)))
+    for (a, b), p in zip(_TAPS, _POIDS):
+        su, sv = su0 + f4(a) * du, sv0 + f4(b) * dv; nx, ny = -su * cx + sv * cy, -su * cy - sv * cx; nn = 1 / np.sqrt(nx * nx + ny * ny + 1); co = (Vx * nx + Vy * ny + Vz) * nn; q = f4(p) * np.maximum(co / nn, .004); co = np.clip(co, .004, 1); rx, ry, rz = 2 * co * nx * nn - Vx, 2 * co * ny * nn - Vy, np.abs(2 * co * nn - Vz) + 1e-4; F = .02 + .98 * (1 - co) ** 5; D = np.stack([rx, ry, rz], -1).astype(f4); c = ciel(plan, D, t, True)
+        for lo, M, typ, Pl in corps[::-1]:                                           # du plus loin au plus proche
+            r = D @ M[:3, :3]; ry_ = np.maximum(r[..., 1], 1e-3)
+            if typ == "navire":
+                s = (-12.0 - Pl[..., 1]) / ry_
+                for _ in range(3): x, z = Pl[..., 0] + r[..., 0] * s, Pl[..., 2] + r[..., 2] * s; s = np.maximum((-N.demi(np.clip(x, -89, 88), np.clip(z, 0, 13)) - Pl[..., 1]) / ry_, 0)
+                x, z = Pl[..., 0] + r[..., 0] * s, Pl[..., 2] + r[..., 2] * s; ok = (r[..., 1] > .02) & (z < 45) & (x > -95) & (x < N.etrave(z) + .5)
+            else: s = -Pl[..., 1] / ry_; ok = (r[..., 1] > .02) & (s > 0) & (np.abs(Pl[..., 0] + r[..., 0] * s) < 8); s = np.maximum(s, 0)
+            H_ = W3 + D * s[..., None].astype(f4)
+            if typ == "navire": H_[..., 2] = np.maximum(H_[..., 2], .35)              # juste au pied de la coque, lire la tôle et non l'eau : pas de fil de ciel
+            v = _echant(lo, cam, H_, h, w, typ == "navire") * ok[..., None]; c = c * (1 - v[..., 3:]) + v[..., :3]
+        acc = acc + c * (F * q)[..., None]; pw = pw + q
+    im = acc / pw[..., None]; fo, te = humeur(plan, t); im = im + A["mer"] * te * f4(fo / .25); im = im * (1 - ec[..., None]) + ec[..., None] * ecume(plan, t); S[y0:y1][se] = im; return S, bas, e
+# ---------------------------------------------------------------- tout ensemble
+def dehors(plan, t, cam, h, w, libre):
+    """ce qu'on verrait sans la salle"""
+    A = AMB[plan]; d, o = cam_rays(cam, h, w); a_, b_ = K.eclat(t); jn = "navire14" if plan == "a14" else "navire16"; ON, OP = objet(jn, t, cam, h, w), objet("pilote", t, cam, h, w) if plan == "a14" else None; fond = ciel(plan, d, t) + etoiles(plan, t, cam, h, w, max(a_, b_)); air = ciel(plan, np.stack([d[..., 0], d[..., 1], np.full_like(d[..., 0], .02)], -1), t, True) * f4(.85)
+    vo = lambda D: (1 - np.exp(-D / f4(A["brume"]))).astype(f4)[..., None]; NV = PL = None; Pn = np.full((h, w), 1e7, f4)
+    if ON:
+        I = coque(plan, t, ON)
+        if plan == "a16": I[..., :3] += eclaire(ON["monde"], ON["plus"]["n"], ON["plus"]["m"], grappe(t)[2], _env("W_GRAPPE", 9000.), K.CHAUD) * I[..., 3:]
+        Dn = np.linalg.norm(ON["monde"] - o, axis=-1).astype(f4); v = vo(Dn); I[..., :3] = I[..., :3] * (1 - v) + air * v * I[..., 3:]; NV = (I, ON["pose"]); Pn = np.where(I[..., 3] > .02, Dn, 1e7).astype(f4)
+    if OP: fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); q = OP["L"]["ciel"] * g + OP["L"]["lampes"] * f4(_env("K_PILOTE", 1.0)) + OP["L"]["etoile"] * np.array((.42, .36, .34), f4) * (tache(OP["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; PL = (np.dstack([q, OP["alpha"]]).astype(f4), OP["pose"])
+    S, bas, e = mer(plan, t, cam, h, w, libre, NV, PL); Dm = (o[2] / np.maximum(-d[..., 2], 1e-5)).astype(f4); v = vo(np.minimum(Dm, 3e4)); S = S * (1 - v) + air * v
+    if not e.vide:
+        on = allumage(t) if plan == "a14" else np.ones(N.N_LAMPES); M = C.matrice(C.navire(plan, t)); Pl = Q._vers(N.LAMPES_NOM, M); S += e.lampes(Pl, (on * _env("W_REFLET", 7.0) * A["lampe"])[:, None] * K.CHAUD, gros=.25)
+        if PL: X = [BP.monde(np.array(f[0]), C.pilote(t))[0] for f in BP.FEUX.values()]; J = np.array([f[1] for f in BP.FEUX.values()]) * np.array((.06, .30, .06, 1.2))[:, None]; S += e.lampes(np.array(X), J, gros=.12)
+    im = fond * (1 - bas[..., None]) + S * bas[..., None]
+    if NV: im = im * (1 - NV[0][..., 3:]) + NV[0][..., :3]
+    if PL: im = im * (1 - PL[0][..., 3:]) + PL[0][..., :3]; Dp = np.where(PL[0][..., 3] > .3, np.linalg.norm(OP["monde"] - o, axis=-1), 1e7).astype(f4)
+    D = np.minimum(Pn, Dp) if PL else Pn; F = 0
+    if NV:
+        L = Q._vers(N.LAMPES_NOM + np.array((0, .25, -.10)), C.matrice(C.navire(plan, t))); on = allumage(t) if plan == "a14" else np.ones(N.N_LAMPES); F = points(cam, h, w, L, (on * 5.0 * A["lampe"])[:, None] * K.CHAUD, D, .10, tol=3.0); T = [np.array(v[0]) for v in N.FEUX.values()]; J = np.array([v[1] for v in N.FEUX.values()]); F = F + points(cam, h, w, Q._vers(np.array(T), C.matrice(C.navire(plan, t))), J * f4(1.6), D, .12, tol=3.0)
+        if plan == "a16": F = F + points(cam, h, w, Q._vers(N.HUBLOTS, C.matrice(C.navire(plan, t))), np.tile(K.CHAUD * 9.0, (24, 1)), D, .30, tol=3.0)
+    if PL: F = F + points(cam, h, w, np.array([BP.monde(np.array(f[0]), C.pilote(t))[0] for f in BP.FEUX.values()]), np.array([f[1] for f in BP.FEUX.values()]) * np.array((1, 1, .35, 1.6))[:, None], Dp, [f[2] for f in BP.FEUX.values()], tol=.6)
+    if plan == "a16":                                                                # la grappe descend, pendue au chariot du portique
+        OG = objet("panier16", t, cam, h, w); G_, fg, FO = grappe(t); M = _pose("panier16", t); gris = air.mean((0, 1)) * .22; k_ = _env("K_GRAPPE", 1.0)
+        for sx in (-.55, .55):
+            for sy in (-.35, .35): A_ = Q._vers(np.array([(sx, sy, 4.35)]), M)[0]; B_ = A_ + np.array((sx * .8, sy, 0)); B_[2] = C.Z_CHARIOT; ligne(im, cam, A_, B_, .05, gris)
+        if OG: fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); q = OG["L"]["ciel"] * g + OG["L"]["lampes"] * f4(1.0 * k_) + OG["L"]["etoile"] * (tache(OG["monde"], t) * f4(A["etoile"] * _env("K_ETOILE", 9.0)))[..., None]; dg = np.linalg.norm(OG["monde"] - o, axis=-1); vu = (dg < Pn + 1.0) * OG["alpha"]; im = im * (1 - vu[..., None]) + q * (vu / np.maximum(OG["alpha"], 1e-3))[..., None]
+        im = im + points(cam, h, w, G_, (fg * 5.5 * k_)[:, None] * K.CHAUD, Pn, .11, tol=2.0)
+    if plan == "a16":                                                                # la cale rayonne quand la grappe y entre : l'air humide au-dessus de la travée prend la couleur des lampes
+        q = Q._vers(np.array([(C.X_TRAVEE, 0.0, 11.6)]), C.matrice(C.navire(plan, t))); x_, y_, _ = Q.R.project(q.astype(f4), cam, h, w); gy_, gx_ = np.mgrid[0:h, 0:w].astype(f4); e_ = w / 1600; dx, dy = (gx_ - x_[0]) / (92 * e_), (gy_ - y_[0]) / e_; dedans = float(_pas(C.panier(t)[2], 17.5, 10.5)); lu = np.exp(-dx * dx) * np.where(dy < 0, np.exp(dy / 58), np.exp(-(dy / 16) ** 2)); im = im + (lu * dedans * _env("K_CALE", .30))[..., None].astype(f4) * (K.CHAUD * (1, .95, .9)).astype(f4)
+    im = im + F; dm = np.where(bas > .5, Dm, 1e7).astype(f4); im = im + rayons(cam, h, w, t, np.minimum(D, dm), A["faisceau"] * _env("K_RAYON", 1.0)); return im.astype(f4)
+def voile(cam, h, w, t, air):
+    """la vitre : un mince film de sel et de buée, collé au plan incliné du verre (il avance avec la salle) ; presque rien, sauf quand l'étoile passe dessus"""
+    d, o = cam_rays(cam, h, w); z0 = C.ZS + C.VITRE_Z0; s = (C.VITRE_Y + C.PENTE * (o[2] - z0) - o[1]) / np.maximum(d[..., 1] - C.PENTE * d[..., 2], .05); X, Z = (o[0] + s * d[..., 0]).astype(f4), (o[2] + s * d[..., 2] - z0).astype(f4); L = C.VITRE_Z1 - C.VITRE_Z0; bas, haut = np.exp(-np.maximum(Z, 0) / .22), np.exp(-np.maximum(L - Z, 0) / .16); cote = np.exp(-np.abs(X - C.MONTANT) / .10)
+    film = .35 + .9 * _pas(_bruit(X * .55 + 3.1, Z * .9), .38, .72) + .5 * _bruit(X * 2.3, Z * 5.1 + X * .6); sel = _pas(_bruit(X * 41, Z * 41), .66, .80) * _pas(_bruit(X * 1.7 + 5, Z * 1.7), .40, .70); a_, b_ = K.eclat(t, .20, .5); lueur = air * f4(.020) + K.BLANC.astype(f4) * f4(.0032 * (a_ + .55 * b_)); return (film * (.7 + .8 * bas + .6 * haut + .6 * cote) + .9 * sel * (.4 + bas)).astype(f4)[..., None] * lueur * f4(_env("K_VOILE", .40))
+def image(plan, t, w=1600, h=670, sans=()):
+    """image linéaire de l'instant t"""
+    A = AMB[plan]; u = C.avance(plan, t); cam = C.camera(u, w, h); SA = objet("salle", u, cam, h, w) if "salle" not in sans else None; libre = np.ones((h, w), f4) if SA is None else np.clip(1 - SA["alpha"], 0, 1); im = dehors(plan, t, cam, h, w, libre)
+    if SA is None: return im
+    im = im + voile(cam, h, w, t, ciel(plan, np.array([[(0, 1, .15)]], f4), t, True)[0, 0])
+    lu = SA["L"]["lampes"].mean(-1, keepdims=True); bois = (lu + (SA["L"]["lampes"] - lu) * f4(_env("BOIS_SAT", .74))) * f4(_env("BOIS", .85))      # bois patiné : moins orange, un peu plus sombre (remarque du réalisateur sur A09)
+    a_, b_ = K.eclat(t, .20, .5); fo, te = humeur(plan, t); g = f4(fo / C.CIELS[plan]["force"]) * te / np.array(C.CIELS[plan]["teinte"], f4); L = SA["L"]; cl = L["ciel"] if plan == "a14" else L.get("aube", L["ciel"]); im = im * libre[..., None] + cl * g * f4(A["salle"] * _env("K_SALLE", 1.0)) + bois * f4(A["rampe"] * _env("K_RAMPE", 1.0)) + L["etoile"] * f4((a_ + .55 * b_) * A["etoile"] * _env("K_SALLE_ETOILE", .05)); return V.poser(im.astype(f4), cam, plan, t, gain=A["rampe"] * _env("K_RAMPE", 1.0))
+def developper(im, plan):
+    im = bloom(im.astype(f4), .10, (2, 6, 20, 70), 40); return to_display(vignette(im, .16), "AgX - Medium High Contrast", AMB[plan]["expo"] + _env("EXPO", 0))
+def fini(E, cam, f, d): return developper(image("a14", K.temps("a14", f), *reversed(E["rgb"].shape[:2])), "a14")
+if __name__ == "__main__":
+    import time; plan = sys.argv[1]; w, h = (int(x) for x in sys.argv[3].split("x")); o = sys.argv[4] if len(sys.argv) > 4 else os.path.join(K.RACINE, "epreuves", "bf_" + plan); os.makedirs(o, exist_ok=True)      # essai : bf_a14_fini.py a14 63.5,65,68 960x402 [dossier]
+    for t in (float(x) for x in sys.argv[2].split(",")): t0 = time.time(); im = image(plan, t, w, h, os.environ.get("SANS", "").split(",")); p = os.path.join(o, "t%05.2f_%d.png" % (t, w)); cv2.imwrite(p, (developper(im, plan)[..., ::-1] * 255 + .5).astype(np.uint8)); print(p, "%.1f s" % (time.time() - t0), flush=True)
