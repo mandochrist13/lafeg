@@ -1,11 +1,12 @@
 # Crédits et sources
 
-Les plans sont numérotés de `01` à `24`, dans l'ordre du film (voir [`SPEC.md`](SPEC.md)).
+Les plans sont numérotés de `01` à `28`, dans l'ordre du film (voir [`SPEC.md`](SPEC.md)).
 
 ## À recopier dans la description de la vidéo
 
-> Musique : « Clothe the Fields With Plenty », Axletree, via Free Music Archive, licence Creative Commons Attribution 4.0
-> (https://creativecommons.org/licenses/by/4.0/). Musique coupée et mixée pour ce film.
+> Musique : « Clothe the Fields With Plenty », Axletree, via Free Music Archive
+> (https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/), licence Creative Commons Attribution 4.0
+> (https://creativecommons.org/licenses/by/4.0/). Musique modifiée pour ce film : coupée, mixée, un balafon ajouté.
 >
 @@MENTIONS@@
 >
@@ -18,22 +19,25 @@ personnages du film n'existent pas.
 
 | Élément | Source |
 |---|---|
-| Photo du président (plan 24) | `public/images/président2.png`, photo officielle, montrée comme un tirage, avec son fond d'origine. Aucune retouche ; son visage n'est jamais recréé en 3D. |
-| Logo (plan 24) | `video/feg-portrait-kit/assets/img/feg-logo.png`, le logo de la FEG, en relief, sans déformation. |
-| Pages montrées (plans 13 à 16) | `platform.lafeg.ga`, capturées le 28 décembre 2026 : l'accueil, le Guide numérique, la CVthèque, les salles. Cadrées ; aucun mot n'y est ajouté. |
-| Formulaire « Ex: Charles » (plan 22) | L'Espace Membres FEG, page publique de demande d'accès, capturée le 28 décembre 2026. |
-| Textes et dates | Les deux documents de suivi remis par la FEG et la presse, vérifiés dans [`recit/faits.md`](recit/faits.md). |
-| Contour du Gabon (planche, plans 20 à 22) | [Natural Earth](https://www.naturalearthdata.com/), domaine public ; percé en points pour ce film. |
+| Photo du président (plan 27) | `public/images/président2.png`, photo officielle, montrée comme un tirage, avec son fond d'origine. Aucune retouche ; son visage n'est jamais recréé en 3D. |
+| Logo (plan 27) | `video/feg-portrait-kit/assets/img/feg-logo.png`, le logo de la FEG, en relief, sans déformation. |
+| Pages montrées (plans 13 à 16) | `platform.lafeg.ga` et les sites qu'elle ouvre (Guide numérique, CVthèque, salles), capturés le 28 décembre 2026. Pages allégées pour le film : logo, publicités, nom de la société et prix de la salle masqués ; aucun mot n'y est ajouté. |
+| Formulaire « Ex: Charles » (plan 25) | L'Espace Membres FEG, page publique de demande d'accès, capturée le 28 décembre 2026. |
+| Textes et dates | Les documents remis par la FEG (deux suivis d'activités, la synthèse du Haut Conseil pour l'Investissement, la Déclaration de Libreville), les communiqués officiels et la presse, vérifiés dans [`recit/faits.md`](recit/faits.md). |
+| Contour du Gabon (planche, plans 23 à 25) | [Natural Earth](https://www.naturalearthdata.com/), domaine public ; percé en points pour ce film. |
 
-Les institutions sont écrites en toutes lettres : aucun logo, aucun bâtiment officiel, aucune personne réelle recréée.
+Les institutions sont seulement nommées, en toutes lettres ou par leur sigle : aucun de leurs logos, aucun bâtiment officiel, aucune personne réelle recréée.
 
 ## Décors, matières et objets
+
+La colonne « Plans » donne les plans dont la scène peut utiliser l'élément ; il n'y est pas toujours visible.
 
 | Plans | Type | Élément | Auteur | Licence |
 |---|---|---|---|---|
 @@ELEMENTS@@
 
-La planche, la chaise percée, la table, la salle, l'atelier, le mur d'outils, les copeaux, les papiers et la photo encadrée sont modélisés pour ce film.
+La planche, la chaise percée, la table, la salle, l'atelier, le mur d'outils, les copeaux, les papiers et la photo encadrée sont modélisés pour ce film, comme les jouets
+de bois (le camion, le cargo, les trois contrôleurs), le sapin de lattes et la guirlande. Le camion et le cargo ne copient aucune marque.
 
 **Personnages** : corps de [MakeHuman / MPFB](https://static.makehumancommunity.org/) (CC0), vêtements du même projet ou faits pour le film. Aucun ne
 représente une personne réelle ; on les voit de dos, de loin ou d'en haut.
@@ -42,21 +46,22 @@ représente une personne réelle ; on les voit de dos, de loin ou d'en haut.
 
 | Police | Où | Droits |
 |---|---|---|
-| Hyundai Sans Head Office | Textes de la bande du haut, sous-titres, carton du président | Police de la charte de la FEG (`public/Police Feg/`), comme dans les films précédents |
-| Écriture au crayon et à la craie | Notes sur la planche, ardoises | Libre (SIL Open Font License 1.1) |
+| Hyundai Sans Head Office | Textes de la bande du haut, sous-titres, carton « FEG » sur la table, page du président, page des vœux, image de couverture | Fournie par la FEG (`public/Police Feg/`), comme dans les films précédents. Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG** |
+| Caveat (The Caveat Project Authors) | Écriture à la main : notes sur la planche, ardoises, feuille de route, panneaux de bois, formulaires | Libre (SIL Open Font License 1.1) |
+| Inter (The Inter Project Authors) | Faux texte imprimé, volontairement illisible, des trois formulaires (plan 20) | Libre (SIL Open Font License 1.1) |
 
 ## Musique
 
 | Titre | Auteur | Licence | Page | Ce qui a été changé |
 |---|---|---|---|---|
-| Clothe the Fields With Plenty | Axletree (album *Music From A Hampshire Farm*) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/> | Quatre passages montés sur le film, coupés net au clic de la lampe ; le niveau baisse quand la voix parle ; un balafon ajouté |
+| Clothe the Fields With Plenty | Axletree (album *Music From A Hampshire Farm*) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/> | Passages coupés et montés sur le film, arrêt net au clic de la lampe ; le niveau baisse quand la voix parle ; un balafon ajouté |
 
-**Balafon, marimba et kalimba** : Versilian Community Sample Library, Versilian Studios, CC0 1.0, <https://github.com/sgossner/VCSL>, accordés sur la musique (ré majeur).
+**Balafon, marimba, kalimba et cloches à main** : Versilian Community Sample Library, Versilian Studios, CC0 1.0, <https://github.com/sgossner/VCSL>, accordés sur la musique (ré majeur).
 
 ## Voix
 
-Voix de synthèse (Gemini, voix « Algenib » pour le menuisier). Le texte est écrit pour ce film. Les phrases du président sont lues par le menuisier, jamais
-imitées.
+Deux voix de synthèse, celle du menuisier et celle de la voisine. Le texte est écrit pour ce film. Les phrases du président sont lues par
+le menuisier : la voix du président n'est jamais imitée.
 
 ## Bruitages et ambiances
 

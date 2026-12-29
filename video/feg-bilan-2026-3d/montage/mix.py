@@ -7,7 +7,8 @@ from outils import *
 import pyloudnorm as pyln
 from edl import PLANS, VOIX, VOISINE, debuts
 T0 = time.time(); ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=HM + "/mix.wav"); ap.add_argument("--lufs", type=float, default=-16.); ap.add_argument("--sans-musique", action="store_true"); ap.add_argument("--voix", default=HM); ap.add_argument("--pistes", default=HM + "/pistes"); A = ap.parse_args()
-D, DUR = debuts(); M = Table(DUR); g = np.random.default_rng(7); P = lambda p, t: D[p][0] + t; FIN = lambda p: D[p][0] + D[p][1]; SR = outils.SR
+D, DUR = debuts(); AJOUT = D["f13_dernier"][0] - D["f12_juin"][0] - D["f12_juin"][1]; V1 = lambda t: t if t < 102.54 else t + AJOUT      # version 2 : quatre mesures ajoutées après f12_juin ; V1(t) = où tombe maintenant l'instant t de la version 1
+M = Table(DUR); g = np.random.default_rng(7); P = lambda p, t: D[p][0] + t; FIN = lambda p: D[p][0] + D[p][1]; SR = outils.SR
 G = dict(json.load(open(HM + "/gestes.json"))) if os.path.exists(HM + "/gestes.json") else {}
 def phrase(debut):
     """début et fin (s dans le film) de la phrase dite qui commence ainsi"""
@@ -23,7 +24,7 @@ def sn(nom, a=0., d=None, vieux=None):
         if os.path.exists(q): UTIL.add(os.path.relpath(q, outils.H)); x = lit(q); return x[int(a * SR):int((a + d) * SR)] if d else x[int(a * SR):]
         MANQUE.append(nom + " (remplacé par %s)" % vieux); return son(vieux, a, d)
     MANQUE.append(nom); return np.zeros((SR, 2))
-MARQUES = {k: v for f_ in ("atelier", "dehors") if os.path.exists("%s/sons-%s.json" % (outils.SONS, f_)) for k, v in json.load(open("%s/sons-%s.json" % (outils.SONS, f_))).items()}
+MARQUES = {k: v for f_ in ("atelier", "dehors", "v2") if os.path.exists("%s/sons-%s.json" % (outils.SONS, f_)) for k, v in json.load(open("%s/sons-%s.json" % (outils.SONS, f_))).items()}
 def marque(nom, cle, defaut): return MARQUES.get(nom, {}).get(cle, defaut)      # repères relevés dans le son par le preneur de son (traversée du bois, début de coupe…)
 DOUX = 6500                                                                # l'aigu de la perceuse, adouci (premier ordre)
 def perce(t, i, niv, nom="", avant=.56):
@@ -96,6 +97,15 @@ def eclats():
     return [((q["image_f12c"] - 1) / 24, q["vague"] - 1, q["micro"] - 1) for q in E["eclats"]]
 GA = [57, 59, 62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86]                  # si la ré mi fa♯ : juste partout
 for k, (q, v_, m) in enumerate(eclats()): lame(T3 + q, [57, 59, 62, 64, 69, 71, 74, 76, 81, 83, 86, 88][v_ + m], -30 + 4 * k / 39, -.6 + 1.2 * m / 7, .28, 1.6, "quarante notes pour quarante recommandations" if k == 0 else "", "marimba" if k % 3 else "balafon_soft", .9)
+# ---- les mesures : les jouets de bois du menuisier ; chaque chose arrivée sonne une des notes des recommandations
+t = P("f12d_route", 0); atelier("f12d_route"); SO, AR = ge("f12d_sortie", 2.6), ge("f12d_arret", 6.2)
+M.pose(fade(sn("jouet-roule", 0, SO + .12, "glisse-bois"), .06, .12), t, -29, 0., "un petit camion de bois roule sur la feuille"); d_ = max(0., SO - 3 * .6545); M.pose(fade(filt(sn("jouet-roule", d_, min(4. - d_, AR - SO + .05), "glisse-bois"), None, 2600, 1), .10, .90), t + SO - .03, -30.5, 0., "il quitte la feuille : les roues de bois continuent"); M.pose(fade(filt(sn("jouet-sciure", 0, AR - SO + .05, "copeaux"), None, 3200, 1), .10, .90), t + SO - .03, -35, 0., "dans la sciure")      # d_ : trois tours de roue plus tôt, donc en phase
+M.pose(sn("jouet-arret", 0, None, "objet-outils-bois"), t + AR, -26, marque("jouet-arret", "attaque", None), "il s'arrête à Libreville"); lame(cale(t + SO), 62, -25, -.2, .32, 2.6, "la route continue pour de vrai : sa note"); lame(cale(t + AR), 64, -23, .15, .32, 2.6, "arrivé : la note suivante")
+t = P("f12e_bateau", 0); atelier("f12e_bateau"); Q_ = ge("f12e_quai", 3.2); M.pose(fade(filt(sn("vague-copeaux", 0, None, "copeaux"), None, 3500, 1), .08, .3), t + .05, -32, 0., "une mer de copeaux"); M.pose(sn("quai", 0, None, "charniere"), t + Q_, -25, marque("quai", "attaque", None), "le petit cargo touche le quai"); lame(cale(t + Q_), 69, -23, .1, .32, 2.6, "arrivé par la mer : sa note")
+t = P("f12f_feuille", 0); atelier("f12f_feuille")
+for i, q in enumerate(ge("f12f_glisse", [.90, 1.25, 1.55])): M.pose(pan(sn("feuille-glisse-%d" % (i + 1), 0, None, "papier-feuille"), -.35 + .35 * i), t + q, -31, None, "les feuilles glissent l'une vers l'autre" if i == 0 else "")
+for i, q in enumerate(ge("f12f_tocs", [1.45, 1.95])): M.pose(sn("toc-%d" % (i + 1), 0, None, "cale-2"), t + q, -26, marque("toc-%d" % (i + 1), "attaque", None), "les contrôleurs se rejoignent : toc, toc" if i == 0 else ""); lame(cale(t + q, .10), (66, 69)[i], -27, -.15 + .3 * i, .3, 2., "", "marimba", .8)
+q = ge("f12f_une", 3.05); M.pose(sn("feuille-aligne", 0, None, "papier-pile"), t + q, -26, marque("feuille-aligne", "attaque", None), "trois feuilles n'en font plus qu'une"); lame(cale(t + q), 71, -23, 0, .34, 2.8, "sa note, la plus haute")
 atelier("f13_dernier"); t = P("f13_dernier", 0); M.lit(filt(sn("perceuse-tourne", 6, None, "treuil"), None, DOUX, 1), t, t + 6.62, -38.5, .1, .14, None, "la perceuse, une dernière fois"); M.pose(fade(sn("perceuse-arret", 0, None, "treuil"), .10, .3), t + 6.48, -34.5, 0., "le moteur s'arrête"); L13 = ge("f13_lumiere", 5.16); perce(t + 5.0, 3, -26, "le dernier trou")
 lame(cale(t + L13), 62, -19, 0, .36, 3.4, "sa note : la même qu'au début"); lame(cale(t + L13) + .004, 74, -24, 0, .36, 3.4)
 t = P("f14_lampe", 0); C = ge("f14_clic", 2.1); M.lit(sn("nuit-loin", 0, None, "foret-tutu"), t, FIN("f15_gabon"), -38, .05, .3, [(t, 0), (t + C, 0), (t + C + .5, 5), (t + C + 3, 3), (FIN("f15_gabon") - 8, 0), (FIN("f15_gabon"), -4)], "il ne reste que la nuit"); M.lit(son("lampe-bourdonnement"), t, t + C + .02, -44, .02, .02, None, ""); M.pose(sn("chainette", 0, None, "interrupteur-lampe"), t + C, -25, None, "la chaînette : clic")
@@ -109,20 +119,47 @@ lame(cale(t + 13.5), 69, -29, 0, .4, 3., "et la FEG ?", "marimba", .7)
 t = P("f17_table", 0); M.lit(sn("salle-soir", 0, None, "salle-rumeur"), t, FIN("f17_table") + .9, -34, .05, 1.2, None, "une grande tablée, le soir"); a_ = marque("chaise-glisse", "arret", 1.146); x_ = sn("chaise-glisse", 0, None, "objet-outils-bois"); n_ = niveau(x_, .2); i_ = int((a_ - .03) * SR); k_ = int(.03 * SR); c1, c2 = x_[:i_ + k_].copy(), x_[i_:].copy(); c1[-k_:] *= np.linspace(1, 0, k_)[:, None]; c2[:k_] *= np.linspace(0, 1, k_)[:, None]
 M.pose(c1, t + ge("f17_arrivee", 6.2), -30 + niveau(c1, .2) - n_, a_, "la chaise glisse", fen=.2); M.pose(c2, t + ge("f17_arrivee", 6.2), -20 + niveau(c2, .2) - n_, .03, "et prend sa place", fen=.2)
 t = P("f18_charles", 0); M.lit(sn("mer-salle", 3), t, FIN("f18_charles"), -40, .1, .1, None, "la mer, le soir")
-t = P("f19_place", 0); M.lit(sn("matin", 0, None, "oiseaux-matin"), t, DUR, -36, .3, 2.0, [(t, 0), (P("f20_president", 0), -2), (P("f20_president", 13), -4), (DUR - 2, -8)], "le matin"); M.lit(sn("salle-jour", 3, None, "salle-rumeur"), t, FIN("f19_place"), -41, .3, .3, None, ""); M.pose(sn("voyant", 0, None, "micro-touche"), t + ge("f19_voyant", 5.8), -28, None, "votre micro s'allume"); lame(cale(t + ge("f19_voyant", 5.8)), 69, -26, 0, .3, 2.4, "", "marimba"); M.pose(sn("chaise-craque", 0, None, "objet-outils-bois"), t + ge("f19_assis", 8.35), -28, None, "on s'assoit", fen=.2)
+t = P("f19_place", 0); M.lit(sn("matin", 0, None, "oiseaux-matin"), t, FIN("f20_president") + .12, -36, .3, .15, [(t, 0), (P("f20_president", 0), -2), (P("f20_president", 13), -4)], "le matin"); M.lit(sn("salle-jour", 3, None, "salle-rumeur"), t, FIN("f19_place"), -41, .3, .3, None, ""); M.pose(sn("voyant", 0, None, "micro-touche"), t + ge("f19_voyant", 5.8), -28, None, "votre micro s'allume"); lame(cale(t + ge("f19_voyant", 5.8)), 69, -26, 0, .3, 2.4, "", "marimba"); M.pose(sn("chaise-craque", 0, None, "objet-outils-bois"), t + ge("f19_assis", 8.35), -28, None, "on s'assoit", fen=.2)
+# ---- la nuit du réveillon : l'atelier, le quartier au loin, la lampe qui écrit 2027
+t = P("f21_voeux", 0); L21 = ge("f21_lampe", 1.30); M.lit(sn("nuit-loin", 5, None, "foret-tutu"), t, DUR, -38, .10, 2.5, None, "la nuit du réveillon"); M.pose(sn("torche", 0, None, "interrupteur-lampe"), t + L21 - .02, -27, None, "clic : la petite lampe")
+if os.path.exists(outils.SONS + "/fete-loin.wav"): M.lit(sn("fete-loin"), t, DUR, -36.5, .6, 3., None, "le quartier fait la fête, au loin")
+if os.path.exists(outils.SONS + "/feux-loin.wav"):
+    x_ = sn("feux-loin"); C_ = marque("feux-loin", "bouquets", []); N_ = marque("feux-loin", "coups", []) + marque("feux-loin", "doubles", []); B_ = ge("f21_feux", [])
+    if C_ and B_:                                                          # un coup sourd par bouquet vu dans la fenêtre, un peu en retard sur la lumière, comme tout ce qui est loin
+        for i, q in enumerate(B_): c_ = C_[i % len(C_)]; suiv = min([v_ for v_ in N_ if v_ > c_ + .4] or [len(x_) / SR]); M.pose(pan(fade(x_[int(max(0, c_ - .05) * SR):int(min(suiv - .05, c_ + 3.) * SR)], .02, .6), -.35), t + q + .55, -28, .05, "un feu d'artifice, au loin" if i == 0 else "", fen=.4)
+    else: M.lit(x_, t, DUR, -37, .1, 2.5, None, "un feu d'artifice, très loin")
+    if B_ and os.path.exists(outils.SONS + "/feux-clairs.wav"):            # la même chose par la fenêtre : le claquement et la pluie d'or, ce qu'un téléphone laisse passer
+        y_, K_ = sn("feux-clairs"), marque("feux-clairs", "bouquets", [])
+        for i, (q, c_) in enumerate(zip(B_, K_)): suiv = min([v_ for v_ in K_ if v_ > c_ + .4] or [len(y_) / SR]); M.pose(fade(y_[int(max(0, c_ - .05) * SR):int(min(suiv - .05, c_ + 3.) * SR)], .02, .6), t + q + .55, -29 if q < 12 else -37, .05, "sa pluie d'or" if i == 0 else "", fen=.4)
+for m_, q, n_ in ((50, 0, -23), (57, .03, -25), (62, .06, -24), (66, .09, -26), (69, .12, -27), (74, .15, -27)): lame(MUS["accord_2027"] + q, m_, n_, -.2 + .08 * (q / .03), .42, 3.6, "2027 s'allume : tous les points d'un coup" if q == 0 else "", "marimba")
+for i, q in enumerate(ge("f21_textes", [2.4, 7.9, 9.4])): lame(cale(t + q), (69, 71, 74)[i % 3], -30, .1, .4, 2.6, "les mots s'écrivent" if i == 0 else "", "marimba", .7)
+# deux joueurs sur le même balafon, comme dans les orchestres de xylophones du pays : la main grave en trois-trois-deux, la main aiguë dans les trous ; un accord du morceau par temps ; ils s'effacent pour la voisine et s'éteignent avant la dernière seconde
+AC_ = [(62, 69, 66), (62, 66, 71), (64, 69, 71), (57, 69, 71), (57, 64, 69), (62, 66, 69), (62, 66, 69), (57, 61, 64), (62, 66, 69), (62, 66, 69), (62, 64, 69), (62, 66, 69)]; TF = [x for x in TB if x > MUS["accord_2027"] - .1]
+DOS = ([0, 1.0, 1.7, 1.9, 3.3, 3.5, 4.4, 5.3, 5.5, 7.0, 7.3, 7.7, 7.9, 9.0, 9.2, 10.6, 12.7], [-29, -28, -28, -32, -32, -29, -28.5, -29, -35, -35, -28, -27, -30.5, -30, -26, -27, -35])      # niveau selon l'instant du plan : plus bas sous chaque phrase, plus présent dans les trous
+for k, (b_, e_) in enumerate(zip(TF, TF[1:])):
+    if k >= len(AC_): break
+    for s_ in range(4):
+        q, c_ = k % 2 * 4 + s_, AC_[k]; t_ = b_ + (e_ - b_) * s_ / 4 + g.normal(0, .006); n_ = np.interp(t_ - t, *DOS) + g.normal(0, .7)
+        if q in (0, 3, 6): lame(t_, c_[{0: 0, 3: 1, 6: 2}[q]], n_ + .5, -.22, .34, 2.4, "le balafon de fête, à deux" if k == 0 and s_ == 0 else "", "balafon_soft", .9)
+        else: lame(t_, {1: c_[1] + 12, 2: c_[2] + 12, 4: c_[1] + 12, 5: c_[0] + 24, 7: c_[2] + 12}[q], n_ - 1.5, .24, .34, 2.2, "", "balafon_soft", .9)
+lame(TF[len(AC_)], 74, -31, 0., .42, 3.2, "", "marimba", .8)
+for t0_, notes_, n_ in ((MUS["accord_2027"], (74, 81, 86, 90), -29.5), (MUS["accord_final"], (74, 78, 81, 86, 90), -28.5), (TF[len(AC_)] + .02, (86,), -37)):      # un éclat de petites cloches quand 2027 s'allume, et au dernier accord
+    for i, m_ in enumerate(notes_): lame(t0_ + .05 * i, m_, n_ - .6 * i, .1 + .08 * i, .45, 3.4, "des petites cloches" if i == 0 and t0_ == MUS["accord_2027"] else "", "handchimes", .9)
 # ================================================================ voix
 mt = pyln.Meter(SR); w = lit(A.voix + "/voix.wav")[:M.n]; w = np.pad(w, ((0, M.n - len(w)), (0, 0))); w *= db(-17. - mt.integrated_loudness(w)); v = lit(A.voix + "/voisine.wav")[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
-v = salle(filt(filt(v, 180, 3000, 2), None, 3600, 1), .7, .18, 1800, .006, 9)[:M.n]; v *= db(-19.5 - niveau(v, .4)); cle = w + v * db(5)      # la voisine, derrière le mur : sourde, mais on la comprend
+i_ = int((P("f21_voeux", 0) - .5) * SR); v1, v2 = v.copy(), v.copy(); v1[i_:] = 0; v2[:i_] = 0; v1 = salle(filt(filt(v1, 180, 3000, 2), None, 3600, 1), .7, .18, 1800, .006, 9)[:M.n]; v1 *= db(-19.5 - niveau(v1, .4)); v2 = salle(filt(filt(v2, 170, 5200, 1), None, 6500, 1), .6, .14, 2400, .006, 9)[:M.n]; v2 = v2 * db(-16.5 - niveau(v2, .4)) if np.abs(v2).max() > 0 else v2; v = v1 + v2; cle = w + v * db(5); cle2 = w + v1 * db(5) + v2      # cle2 : la réplique du dernier soir compte pour ce qu'elle est (comptée plus forte, la musique lui laissait trop peu de place)
+#     # la voisine : derrière le mur, sourde, mais on la comprend ; à la fenêtre, le dernier soir, plus proche
 # ================================================================ musique
 mu = np.zeros((M.n, 2))
 if not A.sans_musique and os.path.exists(HM + "/musique.flac"): mu = lit(HM + "/musique.flac")[:M.n]; mu = np.pad(mu, ((0, M.n - len(mu)), (0, 0)))
 niv = lambda y, d: -.691 + 10 * np.log10(signal.fftconvolve((pondere(y) ** 2).sum(1), np.ones(int(d * SR)) / int(d * SR), "same").clip(0)[::480] + 1e-12)
 if np.abs(mu).max() > 0:                                                    # le morceau va de −43 à −10 LUFS : on le ramène vers la courbe voulue (niveau sans voix), lentement, en gardant ses élans
-    CIBLE = [(0, -28.5), (4.6, -28.5), (5.4, -31), (15.5, -30), (18, -27.5), (32, -27), (47, -26.5), (68, -26), (83, -25.5), (85.5, -23.5), (89.5, -23.5), (91, -24.7), (102, -24.5), (109, -24), (112.1, -21), (116.8, -26), (119.0, -21), (120.6, -17), (121.0, -14.5), (122.4, -15.5), (124.0, -18.5), (128.3, -19), (128.8, -16), (132, -18), (134.5, -20.5), (137, -22), (141, -24), (144.5, -25), (154, -24), (167, -24), (168.3, -19), (DUR, -20)]
+    AV, A7, AF = MUS["accord_vision"], MUS["accord_2027"], MUS["accord_final"]
+    CIBLE = [(V1(t_), v_) for t_, v_ in [(0, -28.5), (4.6, -28.5), (5.4, -31), (15.5, -30), (18, -27.5), (32, -27), (47, -26.5), (68, -26), (83, -25.5), (85.5, -23.5), (89.5, -23.5), (91, -24.7), (102, -24.5)]] + [(104, -23.5), (V1(102.6) - 1.5, -23.5)] + [(V1(t_), v_) for t_, v_ in [(103.5, -24.5), (109, -24), (112.1, -21), (116.8, -26), (119.0, -21), (120.6, -17), (121.0, -14.5), (122.4, -15.5), (124.0, -18.5), (128.3, -19), (128.8, -16), (132, -18), (134.5, -20.5), (137, -22), (141, -24), (144.5, -25), (154, -24), (167, -24)]] + [(AV, -18), (AV + 3.5, -20.5), (A7 - 1.6, -23), (A7 - .4, -21), (A7, -15), (A7 + 1.6, -16.5), (A7 + 4., -20), (AF - .4, -20.5), (AF, -18), (DUR, -20)]
     tt = np.arange(M.n // 480 + 1) * .01; src = niv(mu, 4.)[:len(tt)]; src = np.pad(src, (0, len(tt) - len(src)), "edge"); q_ = np.interp(tt, *zip(*CIBLE)) - src; z_ = src > -60; q_ = np.interp(tt, tt[z_], q_[z_]).clip(-9, 15)
     k_ = np.exp(-.5 * (np.arange(-300, 301) / 110.) ** 2); q_ = np.convolve(np.pad(q_, 300, "edge"), k_ / k_.sum(), "valid"); mu = mu * db(np.interp(np.arange(M.n) / SR, tt, q_))[:, None]
-    for a_ in (MUS.get("grand_accord", 120.778), 128.545): i_, j_ = int((a_ - .05) * SR), int((a_ + 1.1) * SR); lo = filt(mu[i_ - SR:j_ + SR], None, 90)[SR:SR + j_ - i_]; mu[i_:j_] -= lo * (.40 * np.hanning(j_ - i_) ** .3)[:, None]      # les deux coups graves : adoucis
-    sous_ = np.interp(np.arange(len(niv(mu, 1.2))) * .01, [0, 118.5, 119.5, 123.5, 125, 134, 137, DUR], [-26, -26, -22.5, -22.5, -24, -24, -26, -26])      # sous la voix, la musique vise -26 LUFS ; moins bas au grand accord et devant la table, où elle porte l'image
+    for a_ in (MUS["grand_accord"], MUS["accord_table"], AV, A7): i_, j_ = int((a_ - .05) * SR), int((a_ + 1.1) * SR); lo = filt(mu[i_ - SR:j_ + SR], None, 90)[SR:SR + j_ - i_]; mu[i_:j_] -= lo * (.40 * np.hanning(j_ - i_) ** .3)[:, None]      # les coups graves : adoucis
+    sous_ = np.interp(np.arange(len(niv(mu, 1.2))) * .01, [0, V1(118.5), V1(119.5), V1(123.5), V1(125), V1(134), V1(137), AV - 1., AV, A7 - 1., A7, DUR], [-26, -26, -22.5, -22.5, -24, -24, -26, -26, -24.5, -24.5, -23.5, -23.5])      # sous la voix, la musique vise -26 LUFS ; moins bas au grand accord et devant la table, où elle porte l'image
     red = np.clip(niv(mu, 1.2) - sous_, 1., 11.) * np.maximum(parle(cle, avance=.22), 0); red = suiveur(red, .16, .80); mu = mu * db(-np.interp(np.arange(M.n), np.arange(len(red)) * 480, red))[:, None]
 def creux(pts, r):
     """gain (dB) en creux : [(début, fin, dB)], bords adoucis sur r secondes"""
@@ -133,9 +170,9 @@ ph = lambda x, av, ap_, d: (phrase(x)[0] - av, phrase(x)[1] + ap_, d)
 if np.abs(mu).max() > 0: mu = mu * creux([ph("Tous les points", .19, .16, -3.5), ph("c’est un pays", .29, .25, -5), (phrase("à réserver")[0] - .17, phrase("Du temps rendu")[1] + .16, -3), ph("des outils", .18, .15, -2), ph("Plus de mille", .14, .11, -3), ph("et chacune", .19, .15, -3)], .15)
 BRUITS = [ph("Tous les points", .19, .16, -4), (phrase("Le tout sans")[0] - .06, phrase("Du temps rendu")[1] + .16, -4)]
 if np.abs(mu).max() > 0:                                                    # le dernier accord s'éteint un peu plus lentement que dans le morceau (la salle le prolonge)
-    i_ = int(170.6 * SR); d_ = mu[i_:].copy(); v_ = salle(np.concatenate([d_, np.zeros((SR, 2))]), 5.5, 1., 3000, .012, 12)[:len(d_)]; n_i = lambda y, a, b: np.sqrt((y[int((a - 170.6) * SR):int((b - 170.6) * SR)] ** 2).mean()) + 1e-9
-    v_ *= n_i(d_, 171.6, 172.1) / n_i(v_, 172.2, 172.6) * db(-3.5); mu[i_:] += v_ * np.interp(np.arange(len(v_)) / SR, [0, .6, 1.7], [0, 0, 1])[:, None]
-amb, fx = baisse(filt(M.bus["ambiances"], 26), cle, 4.), baisse(filt(M.bus["effets"], 26) * creux(BRUITS, .06), cle, 2.5, .06, .30, .03); tout = amb + fx + mu; GAIN = [gains_voix(amb, tout, cle, 10., .08, .05), gains_voix(fx, tout, cle, 6., .0, .06), gains_voix(mu, tout, cle, 7., .10, .09, .40)]; amb, fx, mu = (degage(x, q) for x, q in zip((amb, fx, mu), GAIN))
+    F0 = AF + 2.5; i_ = int(F0 * SR); d_ = mu[i_:].copy(); v_ = salle(np.concatenate([d_, np.zeros((SR, 2))]), 5.5, 1., 3000, .012, 12)[:len(d_)]; n_i = lambda y, a, b: np.sqrt((y[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9
+    v_ *= n_i(d_, 1., 1.5) / n_i(v_, 1.6, 2.) * db(-3.5); mu[i_:] += v_ * np.interp(np.arange(len(v_)) / SR, [0, .6, 1.7], [0, 0, 1])[:, None]
+amb, fx = baisse(filt(M.bus["ambiances"], 26), cle, 4.), baisse(filt(M.bus["effets"], 26) * creux(BRUITS, .06), cle, 2.5, .06, .30, .03); tout = amb + fx + mu; GAIN = [gains_voix(amb, tout, cle2, 10., .08, .05), gains_voix(fx, tout, cle2, 6., .0, .06), gains_voix(mu, tout, cle2, 7., .10, .09, .40)]; amb, fx, mu = (degage(x, q) for x, q in zip((amb, fx, mu), GAIN))
 # ================================================================ sortie
 vo = w + v; mix = vo + amb + fx + mu; gain = A.lufs - mt.integrated_loudness(mix)
 for _ in range(3): y, _r = limiteur(mix * db(gain), -1.7); gain += A.lufs - mt.integrated_loudness(y)

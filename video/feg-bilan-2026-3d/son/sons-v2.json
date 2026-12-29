@@ -1,0 +1,258 @@
+{
+ "jouet-roule": {
+  "source": "« Wooden Wagon, Wooden Surface » (vraies roues de bois sur du bois), « Wood Sticks - Foley », « Wooden Spoon and Bowl », « Wood Foley - Hollow Flat Surface », « Drag Wood Box on Wood Floor »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Wagons ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "un vrai chariot à roues de bois roulant sur du bois, relu 2,75 fois plus vite (la taille du jouet), coupé sous 170 Hz et passé dans la résonance d'un établi et d'un petit bois creux frappés ; une grêle légère de touches de baguettes pour le grain ; l'essieu : quatre touches minuscules par tour de roue ; vitesse constante de 13,4 cm par seconde (roue de 14 mm de rayon : un tour toutes les 0,655 s, comme à l'image) ; peut se couper ou se prolonger n'importe où",
+  "duree": 4.0,
+  "attaque": 0.0,
+  "tour": 0.6545,
+  "essieu": [
+   0.054,
+   0.702,
+   1.358,
+   2.017,
+   2.676,
+   3.327,
+   3.982
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "jouet-sciure": {
+  "source": "« Wooden Wagon, Wooden Surface » (vraies roues de bois sur du bois), « Wood Sticks - Foley », « Wooden Spoon and Bowl », « Wood Foley - Hollow Flat Surface », « Drag Wood Box on Wood Floor », « Crush Leaves and Twigs », « Straw or Brush Rattles and Crackles »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Wagons ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_3",
+  "fait": "le même camion, même vitesse : le bois est assourdi (coupé au-dessus de 800 Hz), l'essieu aussi ; dessous, un crissement fin et continu (feuilles et brindilles écrasées, égalisées, relues 1,9 fois plus vite) et des copeaux qui cassent de loin en loin ; les roues restent en phase avec « jouet-roule » si on le pose 2,542 s après lui (l'instant où le camion quitte la feuille)",
+  "duree": 4.0,
+  "attaque": 0.0,
+  "tour": 0.6545,
+  "essieu": [
+   0.001,
+   0.136,
+   0.779,
+   1.444,
+   2.092,
+   2.754,
+   3.405
+  ],
+  "decalage_en_phase": 2.542,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "jouet-arret": {
+  "source": "« Wood Foley - Hollow Flat Surface », « Wooden Spoon and Bowl », « Wood Sticks - Foley », « Scrape or Sweep Wood Surface », « Crush Leaves and Twigs »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_3",
+  "fait": "un petit choc de bois creux et une cuillère de bois sur un bol, ensemble (la caisse bute sur ses axes) ; puis quatre touches de baguettes de plus en plus faibles (58, 92, 128 et 205 ms après) : les planchettes liées qui bougent d'un rien ; un souffle de sciure dessous",
+  "duree": 0.5,
+  "attaque": 0.01,
+  "planchettes": [
+   0.068,
+   0.102,
+   0.138,
+   0.215
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feuille-glisse-1": {
+  "source": "« paper folding and unfolding » (Freesound 704523), « Scrape or Sweep Wood Surface »",
+  "auteur": "lawrencefish ; USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/lawrencefish/sounds/704523/ ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "une feuille qu'on fait glisser à plat (48,20 à 48,55 s), débarrassée de ses petits craquements, le geste refait (départ franc, arrêt net), plus claire quand elle va plus vite ; dessous, un bois frotté, très sourd, 13 dB plus bas : l'établi ; la plus courte et la plus vive",
+  "duree": 0.6,
+  "attaque": 0.01,
+  "arret": 0.56,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feuille-glisse-2": {
+  "source": "« paper folding and unfolding » (Freesound 704523), « Scrape or Sweep Wood Surface »",
+  "auteur": "lawrencefish ; USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/lawrencefish/sounds/704523/ ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "une feuille qu'on fait glisser à plat (49,05 à 49,50 s), débarrassée de ses petits craquements, le geste refait (départ franc, arrêt net), plus claire quand elle va plus vite ; dessous, un bois frotté, très sourd, 13 dB plus bas : l'établi ; relue 8 % plus lentement : plus lente, plus grave",
+  "duree": 0.75,
+  "attaque": 0.01,
+  "arret": 0.7,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feuille-glisse-3": {
+  "source": "« paper folding and unfolding » (Freesound 704523), « Scrape or Sweep Wood Surface », « Paper Shuffle and Stack » (Freesound 182889)",
+  "auteur": "lawrencefish ; USC Cinema / Sunset Editorial ; moose13088",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/lawrencefish/sounds/704523/ ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://freesound.org/people/moose13088/sounds/182889/",
+  "fait": "une feuille qu'on fait glisser à plat (69,40 à 70,20 s), débarrassée de ses petits craquements, le geste refait (départ franc, arrêt net), plus claire quand elle va plus vite ; dessous, un bois frotté, très sourd, 13 dB plus bas : l'établi ; la plus longue : elle prend son élan, puis touche les autres d'un tout petit bord à la fin ; AU CONTRÔLE : raccourcie de 0,89 à 0,50 s (on garde l'élan jusqu'à 0,37 s, puis fondu croisé de 70 ms vers le petit bord de la fin), parce que la troisième feuille ne bouge à l'image que de 2,67 à 3,04 s : posée par son attaque mesurée (0,078 s) à 2,67 s, elle touche les autres à 3,04 s",
+  "duree": 0.5,
+  "attaque": 0.01,
+  "arret": 0.447,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feuille-aligne": {
+  "source": "« Paper Shuffle and Stack » (Freesound 182889), « paper folding and unfolding » (Freesound 704523), « Wood Foley - Hollow Flat Surface »",
+  "auteur": "moose13088 ; lawrencefish ; USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/moose13088/sounds/182889/ ; https://freesound.org/people/lawrencefish/sounds/704523/ ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "trois tranches de papier tapées sur une table (5,12, 36,81 et 43,94 s), posées à 0, 3 et 7 ms : un seul coup sec ; un rien de bois creux dessous (l'établi) ; les feuilles se tassent aussitôt après, 20 dB plus bas",
+  "duree": 0.4,
+  "attaque": 0.01,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "toc-1": {
+  "source": "« Wooden Sticks », « Wooden Spoon and Bowl », « Wood Foley - Hollow Flat Surface »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "deux baguettes de bois dur (1,79 s) et une cuillère de bois sur un bol (6,02 s), relues 1,50 et 2,05 fois plus vite pour la taille des figurines ; un rien de bois creux (l'établi) 14 dB plus bas ; un seul contact",
+  "duree": 0.3,
+  "attaque": 0.01,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "toc-2": {
+  "source": "« Wooden Sticks », « Wooden Spoon and Bowl », « Wood Foley - Hollow Flat Surface »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "la même paire de baguettes et un autre coup de cuillère (10,38 s), relus 1,335 et 1,80 fois plus vite : deux demi-tons au-dessous de « toc-1 »",
+  "duree": 0.3,
+  "attaque": 0.01,
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "vague-copeaux": {
+  "source": "« Crush Leaves and Twigs », « Straw or Brush Rattles and Crackles », « General Rustling »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_3 ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_1",
+  "fait": "trois froissements secs (feuilles et brindilles, paille, bruissement) mis à niveau égal et mêlés, qui montent, passent de gauche à droite et retombent ; plus clairs au sommet (0,75 à 2,8 kHz) ; dessus, des copeaux un à un, les derniers roulent jusqu'à 3,8 s",
+  "duree": 4.0,
+  "attaque": 1.85,
+  "sommet": 1.85,
+  "retombe": [
+   2.3,
+   3.8
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "quai": {
+  "source": "« Wood Foley - Hollow Flat Surface », « Wooden Spoon and Bowl », « Wood Sticks - Foley », « Scrape or Sweep Wood Surface » ; « thin metal plate against wood, stone and metal » (Freesound 145122) ; « Metal clicks; several takes »",
+  "auteur": "USC Cinema / Sunset Editorial ; qubodup",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://freesound.org/people/qubodup/sounds/145122/ ; https://archive.org/details/SSE_Library_MECHANICAL",
+  "fait": "un choc de bois creux et une cuillère de bois sur un bol, adoucis (coupés au-dessus de 2,5 kHz) : toc doux ; une petite cale qui suit à 98 ms ; puis la charnière : quatre touches d'une plaque de métal mince et d'un déclic, remontées de 6 à 15 demi-tons, à 48, 145, 243 et 338 ms (les battements de la charnière à l'image), de 11 à 23 dB sous le toc",
+  "duree": 0.8,
+  "attaque": 0.01,
+  "laiton": [
+   0.058,
+   0.155,
+   0.253,
+   0.348
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feux-loin": {
+  "source": "« Linden, Randburg, South Africa - New Year 2017 » (radio aporee, aporee_34483_39643) ; « Fireworks - 2019 - Colares, Portugal » (radio aporee, aporee_42325_48260)",
+  "auteur": "Neville Smithers ; Carlos Santos",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_34483_39643 ; https://archive.org/details/aporee_42325_48260",
+  "fait": "huit coups lointains de la nuit du nouvel an à Johannesburg, pris un à un avec leur vraie traîne de ville, fond d'insectes et de rumeur retiré, relus 6 à 20 % plus lentement ; dessous, 5 dB plus bas, huit coups d'un feu de village (Colares) pour le corps ; le tout coupé doucement au-dessus de 330 à 420 Hz (l'air, le mur, la fenêtre fermée), avec quelques renvois de façades faits du coup lui-même et une traîne de réverbération ; deux crépitements étouffés (Colares) ; aucune voix, aucune musique, aucun sifflement. Posé au début du plan, cinq coups tombent 0,55 s après les cinq bouquets de f21_voeux (images 8, 84, 218, 246, 306) ; rien ne tombe entre 5,3 et 7,8 s (la réplique de la voisine) ; AU CONTRÔLE : trois détonations de la prise ne sont pas dans « coups » et le sont dans « doubles » (4,36 s, aussi forte que 4,01 ; 10,42 s, petite ; 11,28 s)",
+  "duree": 16.0,
+  "attaque": 0.84,
+  "coups": [
+   0.84,
+   2.35,
+   4.01,
+   7.8,
+   9.59,
+   10.76,
+   13.26,
+   14.55
+  ],
+  "plus_forts": [
+   9.59,
+   4.01,
+   13.26
+  ],
+  "bouquets": [
+   0.84,
+   4.01,
+   9.59,
+   10.76,
+   13.26
+  ],
+  "crepitements": [
+   [
+    4.51,
+    5.26
+   ],
+   [
+    11.36,
+    12.56
+   ]
+  ],
+  "doubles": [
+   4.36,
+   10.42,
+   11.28
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "fete-loin": {
+  "source": "« Medium party crowd in large living room » (SSE Library: CROWDS) ; « Linden, Randburg, South Africa - New Year 2017 » (radio aporee, aporee_34483_39643)",
+  "auteur": "USC Cinema / Sunset Editorial ; Neville Smithers",
+  "licence": "CC0 1.0 (USC) ; domaine public, Public Domain Mark 1.0 (Neville Smithers)",
+  "page": "https://archive.org/details/SSE_Library_CROWDS ; https://archive.org/details/aporee_34483_39643",
+  "fait": "une vraie fête dans une maison, deux passages superposés (l'un relu 5,5 % plus vite : plus aucune phrase ne tient), et entre 2,2 et 12 s les cris de joie d'une rue de Johannesburg la nuit du nouvel an, 8 dB plus bas ; coupé doucement au-dessus de 1200 Hz (la fenêtre fermée), à peine d'air autour ; montée de 1,2 s, sortie de 1,8 s ; 16 s et non 14, parce que le plan fait 15,5 s ; AU CONTRÔLE : quatre voix seules qui sortaient de la foule de 7 à 11 dB (vers 6,4, 8,5, 12,6 et 13,6 s) ramenées à 5 dB au plus, au curseur, puis crête remise à -3 dBFS",
+  "duree": 16.0,
+  "attaque": 0.0,
+  "cris": [
+   2.2,
+   12.1
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "jouet-trajet": {
+  "source": "« Wooden Wagon, Wooden Surface » (vraies roues de bois sur du bois), « Wood Sticks - Foley », « Wooden Spoon and Bowl », « Wood Foley - Hollow Flat Surface », « Drag Wood Box on Wood Floor », « Crush Leaves and Twigs », « Straw or Brush Rattles and Crackles », « Scrape or Sweep Wood Surface »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Wagons ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_1 ; https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_3",
+  "fait": "les trois sons du camion joués par le même moteur, d'un seul tenant, sur les instants de f12d_route : bois et papier jusqu'à 2,54 s (les roues avant quittent la feuille), à demi dans la sciure jusqu'à 3,38 s (les roues arrière), puis dans la sciure ; il freine à partir de 5,25 s (l'essieu ralentit avec les roues) et s'arrête à 6,17 s, avec le petit choc et les planchettes",
+  "duree": 6.95,
+  "attaque": 0.0,
+  "tour": 0.6545,
+  "sciure": [
+   2.542,
+   3.375
+  ],
+  "frein": 5.25,
+  "arret": 6.167,
+  "essieu": [
+   0.047,
+   0.711,
+   1.362,
+   2.013,
+   2.676,
+   3.32,
+   3.967,
+   4.634,
+   5.292
+  ],
+  "relu": "29 décembre 2026 : licence lue sur chaque page, copies identiques aux fichiers publiés (empreintes md5, sauf Freesound), mesures et spectre contrôlés ; pas écouté par une oreille humaine"
+ },
+ "feux-clairs": {
+  "source": "« Linden, Randburg, South Africa - New Year 2017 » (radio aporee, aporee_34483_39643) ; « Fireworks - 2019 - Colares, Portugal » (radio aporee, aporee_42325_48260)",
+  "auteur": "Neville Smithers ; Carlos Santos",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_34483_39643 ; https://archive.org/details/aporee_42325_48260",
+  "fait": "la couche claire de « feux-loin » : les cinq mêmes coups de Johannesburg, gardés entre 300 et 2 600 Hz, et, une demi-seconde après chacun, un crépitement du feu de Colares relu 16 à 28 % plus lentement (700 à 5 200 Hz), avec une courte traîne ; mêmes instants que « feux-loin » : les deux se posent ensemble au début du plan",
+  "duree": 16.0,
+  "attaque": 0.84,
+  "bouquets": [
+   0.84,
+   4.01,
+   9.59,
+   10.76,
+   13.26
+  ]
+ }
+}

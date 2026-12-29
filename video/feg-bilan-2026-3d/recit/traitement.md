@@ -1,6 +1,6 @@
-# « Apportez votre chaise » — récit définitif (28 décembre 2026)
+# « Apportez votre chaise » — récit de la version 1 (28 décembre 2026)
 
-> Document de travail, écrit avant la fabrication. Les textes définitifs sont dans `SPEC.md`, `montage/edl.py` (la voix) et `montage/etiquettes.py` (l'écran).
+> Document de travail de la **version 1**, écrit avant la fabrication. La version 2 a changé la phrase où Charles se présente, et ajouté la vision de la FEG et quatre plans. Les textes définitifs sont dans `SPEC.md`, `montage/edl.py` (la voix) et `montage/etiquettes.py` (l'écran).
 
 ## En une phrase
 Un menuisier de Libreville raconte son année : chaque soir, il a percé la même planche, pendant que la Fédération des Entreprises du Gabon allait d'une table à l'autre. Ses voisins se demandaient ce qu'il fabriquait ; lui se demandait ce qu'elle fabriquait. Lui, une chaise. Elle, une table. Chacun y vient avec sa chaise. Et lui, c'est Charles, l'exemple écrit en gris dans le formulaire de la FEG : alors, suivez l'exemple.
@@ -13,7 +13,7 @@ Un menuisier de Libreville raconte son année : chaque soir, il a percé la mêm
 - Le président ferme le film : vraie photo, en couleur, plein jour, plus un mot après lui.
 - Les secrets (dossier de chaise, dessin du Gabon, logo) ne se voient pas avant le plan 15 : pas de logo sur les cartons, en-têtes des pages hors de l'écran, pas de bord de planche arrondi, pas de chaise percée dans l'atelier ni dans la salle.
 
-## Voix (texte enregistré, prise Algenib-1 ; place exacte de chaque phrase : montage/edl.py ; les plans 15 et 16 sont un seul plan, f15_gabon)
+## Voix (texte enregistré ; place exacte de chaque phrase : montage/edl.py ; les plans 15 et 16 sont un seul plan, f15_gabon)
 1. (une voisine, derrière le mur) Mais qu'est-ce qu'il fabrique ?
 2. Toute l'année 2026, à Libreville, mes voisins se sont posé la question. Le jour, les commandes. Le soir, toujours la même planche. Un point après l'autre.
 3. La Fédération des Entreprises du Gabon, elle, allait d'une table à l'autre. Un point après l'autre. Et moi, je me demandais ce qu'elle fabriquait.
@@ -43,7 +43,7 @@ Un menuisier de Libreville raconte son année : chaque soir, il a percé la mêm
 - 7 (au crayon, sur la planche) : « 29 septembre · Fiche unique, ANPI » ; « CAF INVEST » ; « 18 août · NL-CONSULTING » ; « Forum de l'ANPI » ; « 27 octobre · Kimba Connect » et, plus petit, « avec le ministère de l'Économie numérique · 14 start-up »
 - 8 : « platform.lafeg.ga »
 - 9, 10, 11 (à la craie, sur l'ardoise de l'atelier) : « Guide numérique » ; « CVthèque » ; « Salles »
-- 12 : « 4 au 10 juin · Haut Conseil pour l'Investissement » ; « 25 juin · feuille de route approuvée en Conseil des ministres » ; « 27 juin · Gabon Economic Forum · 40 recommandations »
+- 12 : « 4 au 11 juin · Haut Conseil pour l'Investissement » ; « 25 juin · feuille de route approuvée en Conseil des ministres » ; « 27 juin · Gabon Economic Forum · 40 recommandations »
 - 13 (au crayon) : « 24 décembre · accord Gouvernement - FEG »
 - 17 : « Plus de mille entreprises »
 - 20 : « Alain-Claude Kouakoua, président de la FEG » ; dates des deux citations, 27 juin et 4 décembre 2026 ; puis « Rejoignez la FEG en 2027 », « www.lafeg.ga », « (+241) 065 81 57 38 », et en petit « À nos membres, à nos partenaires : merci. »

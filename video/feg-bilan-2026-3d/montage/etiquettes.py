@@ -1,13 +1,18 @@
-"""etiquettes.py : les repères écrits du film (date · rendez-vous), dans la bande noire du haut, police de la FEG. ETI = (plan, début, fin (s depuis le début du plan, None = fin du plan ; peut déborder sur les suivants), date ou None, texte). pose(img, t) : img BGR uint8 1920x1080, t = seconde du film."""
+"""etiquettes.py : les repères écrits du film (date · rendez-vous), dans la bande noire du haut, police de la FEG. ETI = (plan, début, fin (s depuis le début du plan, None = fin du plan ; peut déborder sur les suivants), date (et qui décide) en doré ou None, texte en blanc ou None). pose(img, t) : img BGR uint8 1920x1080, t = seconde du film."""
 import os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from edl import debuts
 PO = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"; OR, CR = (217, 172, 108), (242, 236, 224); C = 41; Y = 72
-ETI = [("f04_charniere", 2.90, 6.40, "20 janvier", "CNFE, Comité National de Facilitation des Échanges"), ("f04c_texte", .42, 11.0, "22 septembre", "Guichet unique du commerce extérieur, au siège de la FEG"),
+ETI = [("f01_meche", -.30, 4.60, "Vœux 2027", "Fédération des Entreprises du Gabon"),      # le film sert de vœux : on le sait dès la première image, celle que montrent les messageries
+       ("f04_charniere", 2.90, 6.40, "20 janvier", "CNFE, Comité National de Facilitation des Échanges"), ("f04c_texte", .42, 11.0, "22 septembre", "Guichet unique du commerce extérieur, au siège de la FEG"),
        ("f05b_table", .20, None, "7 octobre", "réunion sur la réforme de la SEEG"), ("f06b_table", .20, None, "21 août", "BEAC", "7 octobre", "Banque mondiale"),
        ("f07_points", 6.60, 9.95, "15 au 17 décembre", "Journées de l’économie circulaire"), ("f07_points", 10.20, 12.45, "décembre 2025", "Forum des créateurs d’avenir"), ("f07_points", 12.65, None, "27 octobre", "14 start-up récompensées, avec l’État"),
-       ("f08_mur", 2.95, 18.3, None, "platform.lafeg.ga"), ("f12_juin", 1.60, 5.20, "4 au 10 juin", "travaux du Haut Conseil pour l’Investissement"), ("f12_juin", 5.37, 10.05, "22 juin", "rapport remis par la FEG", "25 juin", "feuille de route approuvée"), ("f12_juin", 10.35, None, "27 juin", "Gabon Economic Forum : 40 recommandations"),
-       ("f13_dernier", .60, 7.20, None, "accord-cadre pour le Plan national de croissance et de développement 2026-2030"), ("f17_table", 4.45, None, None, "Plus de mille entreprises membres de la FEG")]
+       ("f08_mur", 2.95, 18.3, None, "platform.lafeg.ga"), ("f12_juin", 1.60, 5.20, "4 au 11 juin", "travaux du Haut Conseil pour l’Investissement"), ("f12_juin", 5.37, 10.05, "22 juin", "rapport remis par la FEG", "25 juin", "feuille de route approuvée"), ("f12_juin", 10.35, None, "27 juin", "Gabon Economic Forum : 40 recommandations"),
+       ("f12d_route", .90, None, "18 septembre, Conseil des ministres", "projets de loi : CNT ; fer à béton de Nkok, droit réduit à 2 %"),      # le fer à béton : troisième recommandation du Haut Conseil reprise en Conseil (projet de budget 2027)
+       ("f12e_bateau", .10, 95 / 24 + 1.80, "25 juin, Conseil des ministres", "projet de loi régularisant la CNNII ; brigades mixtes de contrôle"),      # une seule étiquette pour deux plans : elle passe la coupe
+       ("f12f_feuille", 1.95, None, "22 octobre, Gouvernement", "Déclaration unique des salaires, avec la FEG"),
+       ("f13_dernier", .60, 7.20, None, "accord-cadre pour le Plan national de croissance et de développement 2026-2030"), ("f17_table", 4.45, None, None, "Plus de mille entreprises membres de la FEG"),
+       ("f21_voeux", 10.90, None, "À nos membres, à nos partenaires : merci.", None)]      # le merci de la version 1 ; il reste jusqu’à la dernière image, celle qui tient lieu de carte de vœux
 _c = {}
 
 
@@ -27,7 +32,7 @@ def actives(t):
     D, _ = debuts(); o = []
     for p, a, b, *m in ETI:
         d, n = D[p]; a, coupe = d + a, b is None; b = d + n if coupe else d + b
-        if a <= t < b: s = lambda x: max(0., min(1., x)) ** 2 * (3 - 2 * max(0., min(1., x))); o.append((tuple(m), s((t - a) / .30) * (1. if coupe else s((b - t) / .25))))
+        if a <= t < b - .001: s = lambda x: max(0., min(1., x)) ** 2 * (3 - 2 * max(0., min(1., x))); o.append((tuple(m), s((t - a) / .30) * (1. if coupe else s((b - t) / .25))))
     return o
 
 

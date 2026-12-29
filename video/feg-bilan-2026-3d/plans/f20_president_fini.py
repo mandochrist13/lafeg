@@ -25,7 +25,8 @@ def couches():
     a = toile(); texte(a, "Gabon Economic Forum, 27 juin 2026", -.264, .0150, "Regular"); C["date1"] = a
     a = toile(); texte(a, "Aux entrepreneurs, 4 décembre 2026", -.232, .0150, "Regular"); C["date2"] = a
     a = toile(); L = Image.open(LOGO).convert("RGBA"); h = int(LH * K); L = L.resize((int(h * L.width / L.height), h), Image.LANCZOS); x, y = px(LX, LZ); a.alpha_composite(L, (int(x - L.width / 2), int(y - L.height / 2))); C["logo"] = a
-    a = toile(); texte(a, "Rejoignez la FEG en 2027", -.062, .0232, "Bold"); texte(a, "+241 65 81 57 38", -.113, .0205); texte(a, "www.lafeg.ga", -.160, .0205); texte(a, "À nos membres, à nos partenaires :", -.222, .0150); texte(a, "merci, et bonne année 2027.", -.252, .0150); C["fin"] = a
+    for n, t, z, cap, gr in VISION: a = toile(); texte(a, t, z, cap, gr); C[n] = a
+    a = toile(); (x0, y0), (x1, y1) = px(LX - .045, -.1665), px(LX + .045, -.1677); ImageDraw.Draw(a).rectangle((x0, y0, x1, y1), fill=VERT + (255,)); texte(a, "Rejoignez la FEG en 2027", -.205, .0180, "Bold"); texte(a, "+241 65 81 57 38   ·   www.lafeg.ga", -.246, .0165); C["fin"] = a
     for i, (_, _, t, z, cap) in enumerate(MOTS): a = toile(); texte(a, t, z, cap); C["mot%d" % i] = a
     R = {}
     for k, v in C.items(): q = np.asarray(v, np.float32) / 255; q = q.copy(); q[..., :3] *= q[..., 3:]; R[k] = q
@@ -59,7 +60,7 @@ def fini(E, cam, f, d):
     for n, al in (("nom", monte(t, *T["nom"])), ("date1", monte(t, *T["date1"])), ("date2", monte(t, *T["date2"]))) + tuple(("mot%d" % i, monte(t, q[0], q[1], .35)) for i, q in enumerate(MOTS)):
         if al <= 0: continue
         r = cv2.GaussianBlur(warp(_C[n], cam, M, H, W)[..., 3], (0, 0), W / 2400.)[..., None]; im = im * (1 - r * al) + np.float32(SOLEIL) * np.clip(im / np.maximum(cv2.GaussianBlur(im, (0, 0), W / 60.), .05), .9, 1.08) * r * al
-    for n, al in (("logo", monte(t, T["logo"], d=.8)), ("fin", monte(t, T["fin"], d=.7))):
+    for n, al in [("logo", monte(t, T["logo"], d=.8)), ("fin", monte(t, T["fin"], d=.7))] + [(q[0], monte(t, T[q[0]], d=.5)) for q in VISION]:
         if al <= 0: continue
         r = warp(_C[n], cam, M, H, W); im = im * (1 - r[..., 3:] * al) + r[..., :3] * g * al
     return np.clip(im, 0, 1)

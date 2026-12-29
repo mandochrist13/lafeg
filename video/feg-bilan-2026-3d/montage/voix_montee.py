@@ -18,6 +18,9 @@ REPRISE = {"Puis son forum :": ("juin-Algenib-1.wav", 16.74, 17.48), "quarante r
            "Alain-Claude Kouakoua,": ("nom-lite-2.wav", 5.90, 6.765)}      # la première prise disait « Kouakou » : le « a » final manquait (relecture du son, S01)
 
 
+REPRISE.update({v_[4]: ("../" + PRISE[v_[4]], v_[2], v_[3]) for v_ in VOIX if v_[4] in PRISE})      # phrases de la version 2
+
+
 def accorde(r, ref):
     """filtre doux (± 4 dB, tiers d'octave) et gain qui ramènent la prise r au timbre moyen de la prise ref"""
     from scipy import signal
@@ -27,7 +30,8 @@ D, T = debuts(); x = lit(H + "voix/prises/film-Algenib-1.wav"); NEUF = {}
 for q_ in {v[0] for v in REPRISE.values()}: NEUF[q_], g_ = accorde(lit(H + "voix/prises/" + q_), x); print("reprise", q_, "gain moyen %.1f dB, de %.1f à %.1f" % (np.median(g_), g_.min(), g_.max()))
 y = np.zeros(int((T + 1) * SR), np.float32); av, ap = .045, .11
 for i, (p, r, a, b, _) in enumerate(VOIX):
-    a0 = max(a - av, (VOIX[i - 1][3] + .02) if i else 0); b0 = min(b + ap, (VOIX[i + 1][2] - .02) if i + 1 < len(VOIX) else len(x) / SR); s = x[int(a0 * SR):int(b0 * SR)].copy()
+    av_, ap_ = [v_ for v_ in VOIX[:i] if v_[4] not in PRISE], [v_ for v_ in VOIX[i + 1:] if v_[4] not in PRISE]      # voisines dans la même prise
+    a0 = max(a - av, (av_[-1][3] + .02) if av_ else 0); b0 = min(b + ap, (ap_[0][2] - .02) if ap_ else len(x) / SR); s = x[int(a0 * SR):int(b0 * SR)].copy()
     if _ in REPRISE:
         q, a, b = REPRISE[_]; a0, b0 = max(0., a - av), b + ap; s = NEUF[q][int(a0 * SR):int(b0 * SR)].copy()
         if _.startswith("quarante"):                                        # l'attaque du « qua » dépasse le reste de 10 dB : on l'égalise (rapport 2,5) puis on remonte la phrase
@@ -59,4 +63,6 @@ for (t0, t1, x_), m_ in zip(FEN, M_):
     if abs(d) >= 3: print("   %6.2f  %+.1f dB  %s" % (t0, d, x_))
 n = int(.012 * SR); g = np.convolve(np.pad(g, n, "edge"), np.hanning(2 * n + 1) / np.hanning(2 * n + 1).sum(), "valid"); y = y * 10 ** (g / 20); A_ = np.array(APRES); print("phrases après : %.1f à %.1f (écart-type %.1f)" % (A_.min(), A_.max(), A_.std())); y = (y * min(1., .89 / np.abs(y).max())).astype(np.float32)
 SO = os.environ.get("SORTIE_VOIX", H + "montage/")
-ecrit(SO + "voix.wav", y); v = lit(H + "voix/essais/voisine-%s.wav" % (sys.argv[1] if len(sys.argv) > 1 else "Gacrux")); z = np.zeros_like(y); k = int((D[VOISINE[0]][0] + VOISINE[1]) * SR); z[k:k + len(v)] += v; ecrit(SO + "voisine.wav", z); print("voix %.1f s, crête %.2f" % (T, np.abs(y).max()))
+ecrit(SO + "voix.wav", y); z = np.zeros_like(y)
+for p, r, q_, fin_, _ in VOISINE: v = lit(H + q_); k = int((D[p][0] + r) * SR); v = v[:len(z) - k]; z[k:k + len(v)] += v
+ecrit(SO + "voisine.wav", z); print("voix %.1f s, crête %.2f" % (T, np.abs(y).max()))

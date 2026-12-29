@@ -1,0 +1,9 @@
+"""f12e_bateau_temps.py : les instants et les cotes de f12e_bateau (lus par la scène ET par la finition). Image = secondes x 24."""
+CHOC = 77                 # le cargo touche le quai (3,2 s) ; tout le trajet se cale dessus
+DERNIERE = 103            # 95 images + 8 de marge
+TRAJET = .270             # chemin parcouru de l'image 1 au choc (m)
+ELAN = .30                # part de vitesse qui reste au moment du choc (0 : il s'arrête sans choc)
+X_QUAI = .060             # place du milieu du cargo quand il touche le quai (m, depuis l'ancre)
+Y_BATEAU, CAP, FLOTTE = .0, -5.0, .0070     # ligne suivie au quai, cap (degrés ; négatif : l'étrave vient un peu vers nous), hauteur de la quille au-dessus du bois (il est porté par les copeaux)
+PENTE_CAP = -.0875        # tangente du cap : il avance droit devant lui
+QUAI_Y = (-.052, .150)    # bout proche et bout lointain du quai
