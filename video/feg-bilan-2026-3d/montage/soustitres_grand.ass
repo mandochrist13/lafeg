@@ -1,0 +1,79 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: V,Hyundai Sans Head Office,77,&H00F4F6F8,&H00F4F6F8,&H00000000,&H00000000,0,0,0,0,100,100,0.2,0,1,0,0,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:03.52,0:00:05.42,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}{\i1}« Mais qu’est-ce qu’il fabrique ? »
+Dialogue: 0,0:00:05.47,0:00:07.70,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Toute l’année 2026, à Libreville,
+Dialogue: 0,0:00:07.74,0:00:09.82,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}mes voisins se sont posé la question.
+Dialogue: 0,0:00:09.87,0:00:11.39,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Le jour, les commandes.
+Dialogue: 0,0:00:11.57,0:00:14.03,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Le soir, toujours la même planche.
+Dialogue: 0,0:00:14.17,0:00:15.80,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un point après l’autre.
+Dialogue: 0,0:00:16.40,0:00:18.43,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}La Fédération des Entreprises du Gabon, elle,
+Dialogue: 0,0:00:18.47,0:00:20.76,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}allait d’une table à l’autre.
+Dialogue: 0,0:00:21.12,0:00:22.97,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un point après l’autre.
+Dialogue: 0,0:00:23.07,0:00:25.77,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et moi, je me demandais ce qu’elle fabriquait.
+Dialogue: 0,0:00:26.37,0:00:28.07,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Eh bien, elle parlait de moi.
+Dialogue: 0,0:00:28.22,0:00:29.62,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mes charnières,
+Dialogue: 0,0:00:30.00,0:00:31.40,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}qui arrivent par la mer.
+Dialogue: 0,0:00:32.40,0:00:33.58,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Autour du Guichet unique,
+Dialogue: 0,0:00:33.63,0:00:37.08,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}des gens du métier ont dit comment on importe vraiment.
+Dialogue: 0,0:00:37.12,0:00:38.67,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}L’administration a écouté.
+Dialogue: 0,0:00:38.72,0:00:40.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Le texte a été corrigé.
+Dialogue: 0,0:00:41.37,0:00:42.78,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Parce qu’ils étaient là.
+Dialogue: 0,0:00:44.12,0:00:45.25,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mon courant,
+Dialogue: 0,0:00:45.65,0:00:47.58,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}avec la réforme de l’électricité.
+Dialogue: 0,0:00:48.75,0:00:49.90,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mon crédit,
+Dialogue: 0,0:00:50.27,0:00:52.97,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}avec la banque centrale et la Banque mondiale.
+Dialogue: 0,0:00:53.22,0:00:55.94,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mes papiers, avec la nouvelle Fiche unique.
+Dialogue: 0,0:00:56.27,0:00:59.09,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mes économies : apprendre à investir.
+Dialogue: 0,0:00:59.27,0:01:00.67,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mes copeaux, même :
+Dialogue: 0,0:01:00.72,0:01:03.17,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}la responsabilité des entreprises.
+Dialogue: 0,0:01:03.22,0:01:05.62,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}De mes idées, avec les créateurs d’avenir,
+Dialogue: 0,0:01:05.67,0:01:07.12,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}puis Kimba Connect.
+Dialogue: 0,0:01:09.14,0:01:11.20,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et puis elle fabriquait, elle aussi :
+Dialogue: 0,0:01:11.25,0:01:12.39,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}des outils.
+Dialogue: 0,0:01:13.39,0:01:14.70,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un Guide numérique :
+Dialogue: 0,0:01:15.14,0:01:16.46,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}une loi à vérifier,
+Dialogue: 0,0:01:16.55,0:01:17.78,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}une banque à trouver.
+Dialogue: 0,0:01:18.34,0:01:20.51,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une CVthèque, réservée aux membres :
+Dialogue: 0,0:01:20.59,0:01:22.76,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}du stagiaire à l’ingénieur.
+Dialogue: 0,0:01:23.09,0:01:25.21,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Des salles, à réserver en ligne.
+Dialogue: 0,0:01:25.55,0:01:27.50,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Le tout sans quitter l’établi.
+Dialogue: 0,0:01:27.55,0:01:29.29,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Du temps rendu au métier.
+Dialogue: 0,0:01:29.59,0:01:31.20,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}En juin, avec l’État,
+Dialogue: 0,0:01:31.24,0:01:32.48,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}elle a coprésidé les travaux
+Dialogue: 0,0:01:32.52,0:01:34.40,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}du Haut Conseil pour l’Investissement.
+Dialogue: 0,0:01:34.44,0:01:36.20,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Son président a remis le rapport ;
+Dialogue: 0,0:01:36.24,0:01:37.97,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}trois jours après, le Conseil des ministres
+Dialogue: 0,0:01:38.01,0:01:39.65,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}approuvait la feuille de route.
+Dialogue: 0,0:01:39.70,0:01:42.21,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Puis son forum : quarante recommandations.
+Dialogue: 0,0:01:43.01,0:01:44.32,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et le 24 décembre,
+Dialogue: 0,0:01:44.36,0:01:47.56,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}le Gouvernement et la FEG ont signé un accord-cadre,
+Dialogue: 0,0:01:47.86,0:01:49.91,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}ouvert à toutes les entreprises.
+Dialogue: 0,0:01:50.91,0:01:52.85,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Ce soir-là, j’ai éteint la lampe.
+Dialogue: 0,0:01:55.01,0:01:57.16,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un point, tout seul, ça ne dit rien.
+Dialogue: 0,0:01:59.46,0:02:00.94,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Tous les points ensemble,
+Dialogue: 0,0:02:01.76,0:02:02.85,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}c’est un pays.
+Dialogue: 0,0:02:04.22,0:02:05.60,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Voilà ce que je fabriquais :
+Dialogue: 0,0:02:05.64,0:02:06.61,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}une chaise.
+Dialogue: 0,0:02:07.46,0:02:08.44,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et la FEG ?
+Dialogue: 0,0:02:08.81,0:02:09.91,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une table.
+Dialogue: 0,0:02:10.01,0:02:12.29,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Plus de mille entreprises autour,
+Dialogue: 0,0:02:12.91,0:02:15.15,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}et chacune a apporté sa chaise.
+Dialogue: 0,0:02:16.46,0:02:17.52,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Moi, c’est Charles.
+Dialogue: 0,0:02:17.56,0:02:19.67,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Je suis l’exemple, écrit en gris,
+Dialogue: 0,0:02:19.71,0:02:21.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}dans le formulaire de la FEG.
+Dialogue: 0,0:02:22.51,0:02:24.45,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Les rendez-vous, eux, sont vrais.
+Dialogue: 0,0:02:24.96,0:02:26.84,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Alors, suivez l’exemple.
+Dialogue: 0,0:02:27.16,0:02:29.67,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}En 2027, on parlera encore de vous.
+Dialogue: 0,0:02:29.71,0:02:31.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Autant que ce soit avec vous.
+Dialogue: 0,0:02:32.46,0:02:33.84,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Apportez votre chaise.

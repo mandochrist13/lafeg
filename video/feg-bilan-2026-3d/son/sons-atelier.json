@@ -1,0 +1,274 @@
+{
+ "rabot": {
+  "source": "Work With Sounds (musées européens du travail) : « Planing (lutherie) », atelier de luthier à Bruxelles",
+  "auteur": "Work With Sounds / La Fonderie",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_Planinglutherie.ogg",
+  "fait": "coup de rabot à 28,35 s, milieu prolongé de 0,56 s par le coup suivant (31,2 s, même planche, même fer), souffle de la pièce retiré (-11 dB), graves de roulement coupés sous 75 Hz, corps du bois relevé vers 200 Hz, image stéréo un peu resserrée",
+  "duree": 2.351,
+  "attaque": 0.01,
+  "debut_coupe": 0.257,
+  "fin_coupe": 2.005
+ },
+ "rabot-2": {
+  "source": "Work With Sounds (musées européens du travail) : « Planing (lutherie) », atelier de luthier à Bruxelles",
+  "auteur": "Work With Sounds / La Fonderie",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_Planinglutherie.ogg",
+  "fait": "coup de rabot entier à 23,6 s, sans montage : le fer chante en entrant dans le bois ; creux du milieu relevé de 5 dB, souffle retiré (-11 dB), graves coupés sous 75 Hz, corps du bois relevé vers 200 Hz",
+  "duree": 2.12,
+  "attaque": 0.01,
+  "debut_coupe": 0.328,
+  "fin_coupe": 1.724
+ },
+ "perceuse-tourne": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne)",
+  "auteur": "Work With Sounds / Werstas",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg",
+  "fait": "marche à vide de la perceuse (61,4 à 70,2 s, prolongée sur elle-même), ralentie de 7 %, sifflement des pignons (800 Hz) baissé de 5 dB, graves de la pièce coupés, aigus un peu relevés, niveau égalisé ; largeur faite avec un autre moment du même régime ; légère respiration de niveau et de vitesse à chaque tour de courroie (3 par seconde) ; boucle parfaite, la fin rejoint le début",
+  "duree": 12.015,
+  "attaque": 0.0
+ },
+ "perceuse-mord": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "la mèche entre (51,7 s), force puis sort (77,4 à 78,7 s) ; marche à vide retirée de 5 dB pour se poser sur « perceuse-tourne » ; ralentie de 7 % ; très bas dessous, de vraies fibres de bois qu'on arrache (-12 dB) et les vibrations de la machine en charge",
+  "duree": 3.6,
+  "attaque": 0.01,
+  "sortie": 2.45
+ },
+ "perceuse-mord-2": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "morsure courte d'un seul tenant (51,7 à 53,2 s), pour f02b (contact 1,9 s, sortie 3,2 s) ; même traitement que « perceuse-mord »",
+  "duree": 2.3,
+  "attaque": 0.01,
+  "sortie": 1.32
+ },
+ "perceuse-perce-1": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "morsure prise à 51.7 s, vitesse x0.95, marche à vide retirée de 5 dB ; à la fin le bois cède : un vrai éclat de bois (USC), puis la mèche tourne libre un instant ; très bas, fibres de bois et vibrations de la machine",
+  "duree": 1.127,
+  "attaque": 0.01,
+  "traversee": 0.91
+ },
+ "perceuse-perce-2": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "morsure prise à 29.8 s, vitesse x0.90, marche à vide retirée de 5 dB ; à la fin le bois cède : un vrai éclat de bois (USC), puis la mèche tourne libre un instant ; très bas, fibres de bois et vibrations de la machine",
+  "duree": 0.968,
+  "attaque": 0.01,
+  "traversee": 0.74
+ },
+ "perceuse-perce-3": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "morsure prise à 77.6 s, vitesse x1.00, marche à vide retirée de 5 dB ; à la fin le bois cède : un vrai éclat de bois (USC), puis la mèche tourne libre un instant ; très bas, fibres de bois et vibrations de la machine",
+  "duree": 1.14,
+  "attaque": 0.01,
+  "traversee": 0.91
+ },
+ "perceuse-perce-4": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne) + « Wood Splinters and Creaks », « Wood Carving » (USC / Sunset Editorial)",
+  "auteur": "Work With Sounds / Werstas ; USC Cinema / Sunset Editorial",
+  "licence": "CC BY 4.0 ; CC0 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg ; https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "morsure prise à 29.0 s, vitesse x1.05, marche à vide retirée de 5 dB ; à la fin le bois cède : un vrai éclat de bois (USC), puis la mèche tourne libre un instant ; très bas, fibres de bois et vibrations de la machine",
+  "duree": 0.905,
+  "attaque": 0.01,
+  "traversee": 0.66
+ },
+ "perceuse-arret": {
+  "source": "Work With Sounds (musées européens du travail) : « IMA geared head drill press » (perceuse à colonne)",
+  "auteur": "Work With Sounds / Werstas",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WWS_IMAGearedHeadDrillPress.ogg",
+  "fait": "l'interrupteur au pied (79,9 s), puis la broche ralentit jusqu'à s'arrêter ; ralentie de 7 %, la descente raccourcie de 5,5 à 3 s sans changer la hauteur (rubberband), souffle retiré (-8 dB), petits chocs d'atelier effacés, déclic baissé de 5 dB, fin relevée de 3 dB",
+  "duree": 3.054,
+  "attaque": 0.01
+ },
+ "crayon-trait": {
+  "source": "« Drawing number 16 » (dessin sur papier) + « Writing » (stylo sur papier, table)",
+  "auteur": "mareehensey ; emily.weisiger (radio aporee)",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_25815_29880 ; https://archive.org/details/aporee_16612_19563",
+  "fait": "le bout touche la feuille (246,2 s du second), puis un seul trait sur papier épais (2,5 à 3,0 s du premier) ; graves de la table adoucis, aigus du papier relevés, souffle et bourdon retirés",
+  "duree": 0.608,
+  "attaque": 0.01
+ },
+ "crayon-ecrit": {
+  "source": "« Violin Builder Carving A Viola » (crayon sur l'établi d'un luthier, micros de contact) + « Drawing number 16 » (dessin sur papier)",
+  "auteur": "kathrin grenzdörffer ; mareehensey (radio aporee)",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_39263_44874 ; https://archive.org/details/aporee_25815_29880",
+  "fait": "deux gestes du même crayon mis bout à bout (54,9 à 55,4 s puis 51,6 à 52,2 s) : huit petits traits ; bourdon coupé, souffle retiré (-18 dB), grain du papier calé sur chaque trait (-4 dB)",
+  "duree": 1.166,
+  "attaque": 0.01
+ },
+ "cale": {
+  "source": "« Scrape or Sweep Wood Surface », « Wood Sticks - Foley », « Wood Foley - Hollow Flat Surface »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "un glissement de bois sur bois (0,4 s), puis la cale se pose : deux petits bois secs ensemble et un rebond ; souffle de bande retiré",
+  "duree": 0.85,
+  "attaque": 0.01,
+  "pose": 0.397
+ },
+ "cale-2": {
+  "source": "« Wood Sticks - Foley », « Scrape or Sweep Wood Surface »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "deux petits morceaux de bois qui se touchent (37,7 et 46,0 s), un minuscule rebond ; souffle de bande retiré",
+  "duree": 0.36,
+  "attaque": 0.01
+ },
+ "telephone-pose": {
+  "source": "« Wood Foley - Hollow Flat Surface », « Wood Sticks - Foley », « Scrape or Sweep Wood Surface » (USC) ; « Glass cup pick up put down on wood table » (Freesound 218333)",
+  "auteur": "USC Cinema / Sunset Editorial ; SpliceSound",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://freesound.org/people/SpliceSound/sounds/218333/",
+  "fait": "un choc mat de bois creux et un petit bois sec posés ensemble (le logement), la touche dure d'un verre posé sur du bois au-dessus de 900 Hz (la coque), un seul rebond 62 ms après ; souffle retiré",
+  "duree": 0.48,
+  "attaque": 0.01,
+  "rebond": 0.072
+ },
+ "chaise-glisse": {
+  "source": "« Wooden Chair », « Drag Large Object Over Wood », « Wood Foley - Hollow Flat Surface », « Wood Sticks - Foley »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Creaks ; https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "deux raclements d'une vraie chaise de bois raccordés (3,0 à 4,0 s et 4,4 à 4,8 s), un peu de bois traîné dessous pour le plancher, puis l'arrêt : un choc mat et un petit rebond ; grondement sous 190 Hz retiré, à peine d'air de pièce",
+  "duree": 1.62,
+  "attaque": 0.01,
+  "arret": 1.146
+ },
+ "chaise-craque": {
+  "source": "« Quiet Wooden Creak », « Wood Foley - Hollow Flat Surface », « Bed or Chair Movement »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/GOLD_TAPE_27_Creaks ; https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "le poids qui se pose (choc de bois ralenti et assourdi, un peu de tissu), puis trois craquements de bois de plus en plus petits (33,6 s, 43,6 s et 61,6 s) montés d'un ou deux tons ; souffle de bande et grondement retirés",
+  "duree": 1.6,
+  "attaque": 0.01,
+  "craque": 0.11
+ },
+ "charniere": {
+  "source": "« Metal clicks; several takes » ; « thin metal plate against wood, stone and metal » (Freesound 145122) ; « Wood Foley - Hollow Flat Surface »",
+  "auteur": "USC Cinema / Sunset Editorial ; qubodup",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_MECHANICAL ; https://freesound.org/people/qubodup/sounds/145122/ ; https://archive.org/details/Red_Library_Foley_Props_4",
+  "fait": "un déclic de métal et deux chocs d'une plaque de métal mince, remontés de 3 à 13 demi-tons pour la taille d'une charnière (l'arête, puis le plat 9 ms après), un rien de bois creux dessous (l'établi) ; deux rebonds à 86 et 137 ms, 9 et 16 dB plus bas",
+  "duree": 0.52,
+  "attaque": 0.01,
+  "rebonds": [
+   0.096,
+   0.147
+  ]
+ },
+ "prise": {
+  "source": "« TOOLS PLACED ON WOODEN SURFACE » (Freesound 242548) ; « thin metal plate against wood, stone and metal » (Freesound 145122) ; « Paper falling on the ground 01 » (Freesound 686705)",
+  "auteur": "BathroomCrooner ; qubodup ; Janijs",
+  "licence": "CC BY 4.0 (BathroomCrooner) ; CC0 1.0 (qubodup, Janijs)",
+  "page": "https://freesound.org/people/BathroomCrooner/sounds/242548/ ; https://freesound.org/people/qubodup/sounds/145122/ ; https://freesound.org/people/Janijs/sounds/686705/",
+  "fait": "deux petits outils posés sur une table de bois, remontés de quatre demi-tons (la fiche, en deux temps), deux touches de métal mince très faibles (les broches), puis le câble : trois contacts mous d'un même outil qui se couche et un frottement de papier presque muet",
+  "duree": 0.72,
+  "attaque": 0.01,
+  "cable": 0.215
+ },
+ "toucher": {
+  "source": "« Glass cup pick up put down on wood table » (Freesound 218333)",
+  "auteur": "SpliceSound",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/SpliceSound/sounds/218333/",
+  "fait": "des doigts qui prennent un verre (4,24 à 4,36 s), remontés de quatre demi-tons, assourdis au-dessus de 2600 Hz, chute rapide, avec un rien de contact de verre 20 dB plus bas",
+  "duree": 0.2,
+  "attaque": 0.01
+ },
+ "chainette": {
+  "source": "« Foley Chains », « Wood Foley - Hollow Flat Surface », « Footsteps; turning off several light switches » ; « Metallic Twist Lamp On and Off » (Freesound 643561)",
+  "auteur": "USC Cinema / Sunset Editorial ; el_boss",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_4 ; https://archive.org/details/SSE_Library_MECHANICAL ; https://freesound.org/people/el_boss/sounds/643561/",
+  "fait": "une chaîne de bruiteur remontée de quatre demi-tons et coupée sous 2200 Hz (les petites billes) pendant 0,14 s, le déclic sec d'un interrupteur de lampe et la bascule métallique d'une douille ensemble, puis quatre tintements qui s'éteignent",
+  "duree": 0.8,
+  "attaque": 0.15
+ },
+ "ampoule": {
+  "source": "« electrical_hum_01 » (Freesound 320871)",
+  "auteur": "joedeshon",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/joedeshon/sounds/320871/",
+  "fait": "bourdonnement électrique ralenti de 60 à 50 Hz (le courant du Gabon) : il chante donc à 100 Hz et ses multiples, comme une ampoule ; le souffle est réduit en moyennant 8 périodes successives ; 50 Hz presque retiré ; boucle parfaite de 10 s ; à poser très bas",
+  "duree": 9.999,
+  "attaque": 0.0,
+  "boucle": true
+ },
+ "torche": {
+  "source": "« Footsteps; turning off several light switches », « Wood Sticks - Foley »",
+  "auteur": "USC Cinema / Sunset Editorial",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_MECHANICAL ; https://archive.org/details/Red_Library_Foley_Props_2",
+  "fait": "un interrupteur remonté de sept demi-tons, raccourci à 60 ms, graves et aigus retirés ; à poser presque inaudible",
+  "duree": 0.12,
+  "attaque": 0.01
+ },
+ "copeaux": {
+  "source": "« Wood Sticks - Foley », « Wood Foley - Hollow Flat Surface » (USC) ; « Paper falling on the ground 01 » (Freesound 686705)",
+  "auteur": "USC Cinema / Sunset Editorial ; Janijs",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_4 ; https://freesound.org/people/Janijs/sounds/686705/",
+  "fait": "dix-sept petites chutes : éclats de bois d'abord (petits bois secs remontés de 5 à 13 demi-tons), puis des touches de papier très fin pour les copeaux qui s'enroulent ; deux frôlements de papier dessous",
+  "duree": 1.05,
+  "attaque": 0.01
+ },
+ "copeaux-2": {
+  "source": "« Wood Sticks - Foley », « Wood Foley - Hollow Flat Surface » (USC) ; « Paper falling on the ground 01 » (Freesound 686705)",
+  "auteur": "USC Cinema / Sunset Editorial ; Janijs",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2 ; https://archive.org/details/Red_Library_Foley_Props_4 ; https://freesound.org/people/Janijs/sounds/686705/",
+  "fait": "treize petites chutes, surtout des copeaux légers (petits bois secs remontés de 5 à 13 demi-tons), puis des touches de papier très fin pour les copeaux qui s'enroulent ; deux frôlements de papier dessous",
+  "duree": 1.05,
+  "attaque": 0.01
+ },
+ "copeau-pose": {
+  "source": "« Paper Throw Into Air(fuller) 2 » (Freesound 389442) ; « Paper falling on the ground 01 » (Freesound 686705)",
+  "auteur": "RossBell ; Janijs",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/RossBell/sounds/389442/ ; https://freesound.org/people/Janijs/sounds/686705/",
+  "fait": "une feuille qui retombe (contact mou), son froissement léger qui se détend, une dernière touche très faible ; aucun clic ; à poser très bas",
+  "duree": 0.42,
+  "attaque": 0.01
+ },
+ "toucher-2": {
+  "source": "« Glass cup pick up put down on wood table » (Freesound 218333)",
+  "auteur": "SpliceSound",
+  "licence": "CC0 1.0",
+  "page": "https://freesound.org/people/SpliceSound/sounds/218333/",
+  "fait": "des doigts qui prennent un verre (7,15 à 7,26 s), remontés de deux demi-tons, assourdis au-dessus de 2600 Hz, chute rapide, avec un rien de contact de verre 22 dB plus bas",
+  "duree": 0.2,
+  "attaque": 0.01
+ },
+ "jour-passe": {
+  "source": "souffle fabriqué pour ce film",
+  "auteur": "—",
+  "licence": "aucun droit extérieur",
+  "page": "—",
+  "fait": "bruit filtré dans une bande qui monte de 95 à 310 Hz puis redescend, en cloche, de gauche à droite",
+  "duree": 1.2,
+  "attaque": 0.42
+ }
+}

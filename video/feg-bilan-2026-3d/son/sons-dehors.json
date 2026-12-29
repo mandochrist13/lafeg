@@ -1,0 +1,118 @@
+{
+ "nuit": {
+  "source": "3Q85+4CP, Koforidua, Ghana - Winds, Crickets and Frogs at night, Ghana - Binaural + Juaben Municipal District, Ashanti Region, Ghana - Tranquil ambience at Bobiri forest, Ghana.",
+  "auteur": "Samuel Kudjodzi ; prise de Rosalind Adutwumwaah pour la forêt de Bobiri",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_61718_71002 + https://archive.org/details/aporee_73298_85653",
+  "fait": "insectes : de 6 à 50 s, seulement au-dessus de 1,95 kHz, tout ce qui dépasse 8,7 kHz retiré (un sifflement électrique), les plus aigus adoucis de 5,5 dB, le grillon le plus proche ramené dans le groupe ; dessous, l'air dans les feuilles de la seconde prise (536 à 580 s, sous 1,95 kHz), car la première porte des voix lointaines dans cette zone ; niveau tenu ; la fin est fondue dans le début, le fichier se répète sans raccord",
+  "duree": 40.8,
+  "attaque": 1.3811
+ },
+ "nuit-loin": {
+  "source": "3Q85+4CP, Koforidua, Ghana - Winds, Crickets and Frogs at night, Ghana - Binaural + Juaben Municipal District, Ashanti Region, Ghana - Tranquil ambience at Bobiri forest, Ghana.",
+  "auteur": "Samuel Kudjodzi ; prise de Rosalind Adutwumwaah pour la forêt de Bobiri",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_61718_71002 + https://archive.org/details/aporee_73298_85653",
+  "fait": "le fichier « nuit » entendu de l'intérieur : aigus retenus en pente douce à partir de 2,6 kHz, image resserrée, un peu de pièce de bois (0,45 s) ; se répète sans raccord",
+  "duree": 40.8,
+  "attaque": 0.0936
+ },
+ "salle-jour": {
+  "source": "7 Av. du Trône, 75011 Paris, France - Restaurant - Lunchtime - Jan2024",
+  "auteur": "raphaelr",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_62693_72129",
+  "fait": "de 308 à 345 s : le seul long passage sans couverts ni voix qui se détache ; grave de la rue retiré sous 125 Hz, niveau tenu, voix les plus proches ramenées dans le groupe, un peu de pièce ajouté (1,1 s) ; la fin est fondue dans le début, le fichier se répète sans raccord",
+  "duree": 33.8,
+  "attaque": 0.0013
+ },
+ "mer-salle": {
+  "source": "Longboat Key Beach, Longboat Key, Florida, USA - Longboat Key Beach + Longboat Key Beach Dune, Longboat Key, Florida, USA - Longboat Key Beach Dune",
+  "auteur": "Pierrot Desperes",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_52771_60290 + https://archive.org/details/aporee_52772_60291",
+  "fait": "petites vagues du soir (1,6 à 29,5 s puis 44 à 75 s, fondues), et tout bas la même plage prise de la dune (4 à 60 s) dans les creux ; voie droite remise à l'endroit, grave du vent retiré, aigus retenus comme par une vitre (−6 dB au-dessus de 900 Hz, pente douce à 7 kHz), un peu de pièce ; se répète sans raccord",
+  "duree": 51.4,
+  "attaque": 0.1448
+ },
+ "voyant-2": {
+  "source": "MECHSwtch_Footsteps; turning off several light switches (SSE_Library_MECHANICAL) + microphone touch.wav",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud) + DETONsith",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_MECHANICAL + https://freesound.org/people/DETONsith/sounds/623010/",
+  "fait": "variante plus ronde : déclics à 3,10 s (appui) et 4,45 s (retour, 112 ms après), relus plus vite, éteints court ; dessous, un doigt qui touche le pied d'un vrai micro ; très petite pièce",
+  "duree": 0.409,
+  "attaque": 0.01
+ },
+ "matin": {
+  "source": "Longboat Key Beach, Longboat Key, Florida, USA - Longboat Key Beach + Juaben Municipal District, Ashanti Region, Ghana - Active Birds, Distant Insects and Calm Winds at Bobiri Butterfly Sanctuary, Ghana + Apenkwa Last stop, Koforidua, Ghana - Apenkwa Dawn Chorus 2025 Recording, Ghana.",
+  "auteur": "Pierrot Desperes ; Samuel Kudjodzi, prises d'Abigail Baffoe (oiseaux de Bobiri) et d'Emmanuel Baffoe (aube à Apenkwa)",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_52771_60290 + https://archive.org/details/aporee_70008_81545 + https://archive.org/details/aporee_67204_77743",
+  "fait": "trois prises superposées : petites vagues (44 à 75 s puis 1,6 à 16 s), oiseaux de la forêt de Bobiri (346 à 384 s, entre 0,95 et 5 kHz, stridulation des insectes retirée) et chœur d'aube d'Apenkwa (62 à 100 s, entre 1,5 et 6,3 kHz, mis au loin) ; se répète sans raccord",
+  "duree": 34.0,
+  "attaque": 0.0042
+ },
+ "rapport-glisse": {
+  "source": "R18-33-Drag Wood Box on Wood Floor (Red_Library_Foley_Props_2) + R17-18-Sliding Objects on Wood Surface (Red_Library_Creaks) + Hardcover book hitting table + Paper Shuffle and Stack.aif",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud) + nyxlitten + moose13088",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2 + https://archive.org/details/Red_Library_Creaks + https://freesound.org/people/nyxlitten/sounds/824382/ + https://freesound.org/people/moose13088/sounds/182889/",
+  "fait": "fabriqué avec quatre bruits vrais : une boîte de bois tirée sur du bois, avec son vrai arrêt (21,2 à 22,3 s, relue un tiers plus vite), le grain fin d'un objet lisse glissé sur une table (6,0 à 6,36 s, ralenti), le tout freiné et assourdi ; à 0,69 s un vrai livre relié se couche à plat (4,5 s), un souffle de feuilles ; petite pièce",
+  "duree": 1.25,
+  "attaque": 0.0219,
+  "arret": 0.69
+ },
+ "papiers": {
+  "source": "R17-54-Turning Magazine Pages (Red_Library_Foley_Props_2) + turn_paper_sheet.wav + R22-42-Moving Wood Objects in Room (Red_Library_Foley_Props_3) + Glass cup pick up put down on wood table.wav + R30-23-Pour Liquid from Bottle to Glass (Red_Library_Foley_Props_5)",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud) + vibe_crc + SpliceSound",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2 + https://freesound.org/people/vibe_crc/sounds/59879/ + https://archive.org/details/Red_Library_Foley_Props_3 + https://freesound.org/people/SpliceSound/sounds/218333/ + https://archive.org/details/Red_Library_Foley_Props_5",
+  "fait": "monté avec cinq gestes vrais : une page tournée (0,9 à 1,8 s), une seconde plus lente à 1,3 s, un siège de bois qu'on tire sur le plancher à 2,3 s, avec ses appuis (14,4 à 15,8 s de la prise), un verre posé sur le bois à 3,9 s (le choc du bois et, très bas, le tintement d'un second verre), une feuille remise à plat à 4,6 s ; ronflement et souffle des prises retirés, même petite salle pour tous",
+  "duree": 6.0,
+  "attaque": 0.01,
+  "page_2": 1.24,
+  "chaise": 2.33,
+  "verre": 3.86,
+  "feuille": 4.62
+ },
+ "voiture-passe": {
+  "source": "TRUCK VAN & SUV/VEHTruck_Van by_CS_USC (SSE_Library_VEHICLES)",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud)",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_VEHICLES",
+  "fait": "un seul passage (la prise de 10,8 à 14,3 s environ), relu 8 % plus vite ; entendu de l'atelier : le grave passe le mur, le souffle des pneus ne s'ouvre qu'au moment où la voiture coupe la fenêtre, un peu de pièce ; ronflement du secteur retiré ; va de gauche à droite ; au plus près à 1,30 s : c'est l'instant à caler sur les phares (« attaque » donne cet instant)",
+  "duree": 3.2,
+  "attaque": 1.3
+ },
+ "voyant": {
+  "source": "MECHSwtch_Footsteps; turning off several light switches (SSE_Library_MECHANICAL) + microphone touch.wav",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud) + DETONsith",
+  "licence": "CC0 1.0",
+  "page": "https://archive.org/details/SSE_Library_MECHANICAL + https://freesound.org/people/DETONsith/sounds/623010/",
+  "fait": "le bouton d'un micro de table, fabriqué avec deux vrais déclics d'interrupteur (4,45 s et 3,84 s) relus plus vite pour les rendre petits, éteints court : l'appui, puis le retour du bouton 88 ms après ; dessous, un doigt qui touche le pied d'un vrai micro ; très petite pièce",
+  "duree": 0.409,
+  "attaque": 0.01
+ },
+ "tablier": {
+  "source": "R10-48-Light but Quick Steps on Ground (Red_Library_Footsteps_2) + R18-05-Put On and Take Off Coat (Red_Library_Foley_Props_2) + TOOLS PLACED ON WOODEN SURFACE",
+  "auteur": "USC Cinema / Sunset Editorial (archives numérisées par l'Université de Californie du Sud) + BathroomCrooner",
+  "licence": "CC0 1.0 + CC BY 4.0",
+  "page": "https://archive.org/details/Red_Library_Footsteps_2 + https://archive.org/details/Red_Library_Foley_Props_2 + https://freesound.org/people/BathroomCrooner/sounds/242548/",
+  "fait": "monté avec trois gestes vrais : deux pas légers sur un sol de terre (4,75 et 5,26 s), l'étoffe d'une manche (22,9 à 23,4 s), un outil de métal pris sur du bois et qui tinte (8,04 à 8,5 s, son tintement relevé de 9 dB, deux petits chocs avant) ; ronflement et souffle des prises retirés, petite pièce de bois",
+  "duree": 1.75,
+  "attaque": 0.01,
+  "pas_2": 0.49,
+  "outil": 1.115
+ },
+ "salle-soir": {
+  "source": "Rue de Manchester 25, 1080 Molenbeek-Saint-Jean, Belgique - a day of couscous, smiles and sunshine at cassonade + 6 Pl. du Président Thomas Wilson, 31000 Toulouse, France - le Byblos",
+  "auteur": "louisa.viret + kaoss012",
+  "licence": "domaine public (Public Domain Mark 1.0)",
+  "page": "https://archive.org/details/aporee_62742_72180 + https://archive.org/details/aporee_66813_77289",
+  "fait": "deux tablées superposées : un repas partagé (165,7 à 179,9 s puis 125,6 à 136,3 s, fondus ; le reste de la prise porte une musique d'ambiance, écarté), voix nombreuses et assiettes, personne devant le micro ; et une seconde tablée qui rit (159,3 à 182 s ; les rires sont entre 2,8 et 7,5 s du fichier) ; grave retiré, sifflement d'un appareil creusé, chocs d'assiettes ramenés dans le groupe, aigus adoucis de 3,5 dB, un peu de pièce (1,2 s) pour l'éloigner ; se répète sans raccord",
+  "duree": 19.7,
+  "attaque": 0.0,
+  "rires": 4.5
+ }
+}

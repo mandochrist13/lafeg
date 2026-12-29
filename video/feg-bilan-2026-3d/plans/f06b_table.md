@@ -1,0 +1,7 @@
+# f06b_table (3 s = 72 images, + 8)
+« … avec la banque centrale et la Banque mondiale… » La même cale, à la même place, sur la table de réunion, entre deux cartons de nom vus de dos, sans rien d'écrit. Une seconde cale arrive de la droite, monte sur la pente de la première : à deux elles font un bloc droit, à la bonne hauteur.
+- Repères : la seconde cale entre à 9, touche la première vers 20, est en place à 39 (1,6 s) ; plus rien ne bouge ensuite. 73 à 80 : images de sécurité.
+- Raccord : première image jumelle de la dernière de f06_cale (`CAM_CALE`, objectif 30, f/6,3). Le bloc fait 16,5 mm, exactement ce qui manquait au pied du bac de f06_cale.
+- Réglages : `SOL` ; course de la seconde cale : `reste(f)` (mm qui restent à parcourir).
+- 29 décembre (relecteur) : flou de bougé ajouté (`FLOU`, obturateur 180°) pour l'arrivée de la seconde cale. Version d'avant : epreuves/f04_essais/f06b_table_avant.py. `before=sans_memoire` (f04_commun.py) va avec le flou : sans lui une image peut sortir fausse quand l'objet s'arrête (vu dans f04_charniere).
+- CALCUL FINAL (29 décembre) : images 1-72 (1-73 au calcul). Lignes de file : `f06b_table 1-73 4 8` ; `bord f06b_table 9-41 8 @2 .03,.03,.10,.12` (essayé : rien de visible hors de la zone, la première cale y est aussi quand elle est poussée). La seconde cale entre dans le champ à 11, touche la première vers 19, est en place à 39. 1600x670, 12 échantillons : 43 s par image entière, 2,1 Go.
