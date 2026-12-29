@@ -15,6 +15,8 @@ Mesuré à 8 éch. : 22 à 25 s par image entière, 2,3 Go.
 - Épaule du bras levé : le tissu tassé se déchirait en éclats blancs ; `defroisse()` de f14_commun.py le lisse (Taubin, sans rétrécir) dans chaque pose.
 
 - L'ampoule allumée grouillait (la boule de lumière dans le verre changeait de forme à chaque image) : elle est dessinée en finition dans le profil du verre (`sans_boule()` de f02_decor.py, `boule()` de f02_fini_commun.py), avec la même force et la même couleur que la lampe ; elle meurt en braise rouge dans le verre.
+- L'ampoule pend à un fil (corrigé le 29/12 à 11 h) : `fil()` de f14_lampe_fini.py le dessine avant l'air et le halo, avec l'épaisseur (5,6 mm) et la teinte de celui calculé dans f02_nuit ; ce qui est plus près de la caméra le cache. Pour le voir partout, refaire la finition de tout le plan.
+- Le bras levé rejoint l'épaule (`raccord_bras.py`, ajouté à la scène le 29/12 à 11 h 02). Les images entières 59 à 71 calculées avant n'ont pas ce raccord : à côté des images refaites, un petit éclat bleu clignoterait à droite du cou. Les recalculer (`f14_lampe 59-71 2 8`, 7 images) avant la ligne « bord » 65-97 ; à partir de 73, aucune différence.
 
 ## Fichiers
 - `plans/f14_lampe.py` la scène, `plans/f14_lampe_fini.py` la finition (halo qui meurt avec l'ampoule, rayon de lune, poussière, exposition qui remonte : l'œil s'habitue), `plans/f14_commun.py` les temps, l'ampoule, la lune, la fenêtre, les poses.

@@ -1,15 +1,16 @@
 """film.py [--brouillon] [--son montage/mix.wav] [--st] --sortie x.mp4 [--taille 1920|1280|960] [--crf 18] [--cible Mo] [--de plan --a plan] [--noms] : assemble « Apportez votre chaise » (24 images/s) d'après montage/edl.py.
 Images : ../b3d/fini/<plan>/fini_%04d.png. En brouillon, une image absente est remplacée par l'épreuve la plus proche du même plan (../b3d/epreuves/<plan>, <plan>_mvt), ou par un carton. f12_juin = f12a + f12b + f12c mis bout à bout (MORCEAUX)."""
-import argparse, os, re, shutil, subprocess, sys, tempfile
+import argparse, collections, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; sys.path.insert(0, H)
 import cv2, numpy as np
 from edl import PLANS, IPS, debuts
 import etiquettes
 ap = argparse.ArgumentParser(); A = ap.add_argument
-A("--brouillon", action="store_true"); A("--son", default=H + "/mix.wav"); A("--st", action="store_true"); A("--ass", default=H + "/soustitres.ass"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--cible", type=float); A("--maxrate"); A("--preset"); A("--noms", action="store_true"); A("--sans", action="store_true", help="sans les repères écrits")
+A("--brouillon", action="store_true"); A("--son", default=H + "/mix.wav"); A("--st", action="store_true"); A("--ass", default=H + "/soustitres.ass"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--cible", type=float); A("--maxrate"); A("--preset"); A("--noms", action="store_true"); A("--mention"); A("--sans", action="store_true", help="sans les repères écrits")
 a = ap.parse_args(); D, TOT = debuts(); N = [p for p, _ in PLANS]; i0 = N.index(a.de) if a.de else 0; i1 = N.index(a.a) + 1 if a.a else len(N); debut = D[N[i0]][0]
 MORCEAUX = {"f12_juin": [("f12a", 117 / 24), ("f12b", 124 / 24), ("f12c", 75 / 24)]}           # plan du montage → plans calculés et leur durée (s)
-T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}
+T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}; SUITE = []      # SUITE : (image, instant) dans l'ordre ; les images partent directement vers ffmpeg, sans copie sur le disque
 def carton(p):
     q = "%s/%s.png" % (T, p)
     if not os.path.exists(q): im = np.zeros((1080, 1920, 3), np.uint8); im[138:942] = (42, 36, 32); cv2.putText(im, p, (620, 570), cv2.FONT_HERSHEY_SIMPLEX, 3, (160, 147, 138), 6, cv2.LINE_AA); cv2.imwrite(q, im)
@@ -31,21 +32,31 @@ for p in N[i0:i1]:
     for q, x in MORCEAUX.get(p, [(p, du)]): L += [(q, i + 1) for i in range(int(round(x * IPS)))]
     for i in range(k1 - k0):
         q = trouve(*L[min(i, len(L) - 1)]); t = (k0 + i) / IPS; n += 1
-        if q is None: continue
-        o = "%s/%05d.png" % (T, n)
-        if not a.sans and etiquettes.actives(t): cv2.imwrite(o, etiquettes.pose(cv2.imread(q), t), [cv2.IMWRITE_PNG_COMPRESSION, 1])
-        else: os.symlink(q, o)
+        if q is not None: SUITE.append((q, t))
 if manque: print("images absentes :", ", ".join("%s %d" % x for x in manque.items()))
 if manque and not a.brouillon: shutil.rmtree(T); sys.exit("film incomplet : rien n'est écrit")
 v = "scale=1920:1080:flags=bilinear,"
 if a.noms: v += ",".join("drawtext=text='%s  %%{pts\\:flt}':fontsize=26:fontcolor=0x7a8390:x=30:y=1040:enable='between(t,%.4f,%.4f)'" % (p, D[p][0] - debut, D[p][0] + D[p][1] - debut - .001) for p in N[i0:i1]) + ","
+if a.mention: v += "drawtext=fontfile=%s:text='%s':fontsize=22:fontcolor=0x9a9389:x=36:y=18," % ([H + "/polices/" + q for q in sorted(os.listdir(H + "/polices")) if q.endswith("Medium.ttf")][0], a.mention)      # « version de travail », en haut à gauche de la bande noire
 if a.st: v += "%ssubtitles=%s:fontsdir=%s%s," % ("setpts=PTS+%.6f/TB," % debut if debut else "", os.path.abspath(a.ass), H + "/polices", ",setpts=PTS-%.6f/TB" % debut if debut else "")
 if a.taille != 1920: v += "scale=%d:-2:flags=lanczos," % a.taille
 v += "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1"; dur = n / IPS
-E = ["ffmpeg", "-v", "error", "-y", "-framerate", str(IPS), "-i", T + "/%05d.png"]; X = ["-vf", v, "-c:v", "libx264", "-preset", a.preset or ("veryfast" if a.brouillon else "slow"), "-profile:v", "high", "-level", "4.1", "-refs", "4", "-g", "48", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+E = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1920x1080", "-framerate", str(IPS), "-i", "-"]; X = ["-vf", v, "-c:v", "libx264", "-preset", a.preset or ("veryfast" if a.brouillon else "slow"), "-profile:v", "high", "-level", "4.1", "-refs", "4", "-g", "48", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+def charge(x):
+    im = cv2.imread(x[0]); assert im is not None and im.shape == (1080, 1920, 3), x[0]
+    return (im if a.sans or not etiquettes.actives(x[1]) else etiquettes.pose(im, x[1])).tobytes()
+def lance(cmd):
+    P = subprocess.Popen(cmd, stdin=subprocess.PIPE); R = iter(SUITE); F = collections.deque()
+    with ThreadPoolExecutor(2) as ex:
+        for x in R:
+            F.append(ex.submit(charge, x))
+            if len(F) >= 6: P.stdin.write(F.popleft().result())
+        while F: P.stdin.write(F.popleft().result())
+    P.stdin.close()
+    if P.wait(): sys.exit("ffmpeg a échoué")
 if a.cible:
-    d = (a.cible * 8e6 * .992 / dur - float(a.audio.rstrip("k")) * 1000) / 1000; Q = ["-b:v", "%dk" % d, "-maxrate", "%dk" % (d * 2.2), "-bufsize", "%dk" % (d * 3), "-passlogfile", T + "/passe"]; subprocess.run(E + X + Q + ["-pass", "1", "-an", "-f", "null", "-"], check=True); Q += ["-pass", "2"]
+    d = (a.cible * 8e6 * .992 / dur - float(a.audio.rstrip("k")) * 1000) / 1000; Q = ["-b:v", "%dk" % d, "-maxrate", "%dk" % (d * 2.2), "-bufsize", "%dk" % (d * 3), "-passlogfile", T + "/passe"]; lance(E + X + Q + ["-pass", "1", "-an", "-f", "null", "-"]); Q += ["-pass", "2"]
 else: Q = ["-crf", str(a.crf)] + (["-maxrate", a.maxrate, "-bufsize", a.maxrate] if a.maxrate else [])
 S = ["-ss", "%.6f" % debut, "-i", a.son, "-map", "0:v", "-map", "1:a"] if os.path.exists(a.son) else []
-subprocess.run(E + S + X + Q + (["-af", "apad", "-c:a", "aac", "-b:a", a.audio, "-ar", "48000"] if S else []) + ["-movflags", "+faststart", "-t", "%.6f" % dur, a.sortie], check=True); shutil.rmtree(T)
+lance(E + S + X + Q + (["-af", "apad", "-c:a", "aac", "-b:a", a.audio, "-ar", "48000"] if S else []) + ["-movflags", "+faststart", "-t", "%.6f" % dur, a.sortie]); shutil.rmtree(T)
 print("%d images, %.2f s, %.1f Mo : %s" % (n, dur, os.path.getsize(a.sortie) / 1e6, a.sortie))

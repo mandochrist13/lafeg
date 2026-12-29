@@ -24,7 +24,9 @@ Repère de ch_atelier.py : sol z = 0, mur du fond y = 2,40, fenêtre du mur de g
 
 ## Réglages (variables d'essai)
 WATT 46 (ampoule), NUIT 34 (fenêtre), PHARE 780, CIEL 1, MX, MY, DIR 58 (place et sens du menuisier), FONDU, NOIR (drapeau « ombre_droite » : panneau invisible qui coupe l'ampoule vers les commandes ; ni la fenêtre ni les phares ne le voient). Finition : EXPO 1, HALO .010, POUS .8, SCIURE .9.
-On ne voit pas ce qu'il perce : son corps et son bras cachent le plateau.
+Corrigé le 29/12 à 11 h 10, dans la scène : il perce une planche d'okoumé brut de 60 cm (bois et mèche de f02b_perce) posée sur une cale ; sa main gauche est à plat dessus et n'en bouge pas quand le corps oscille (`pose_main()`, `bras()`). L'ampoule pend à un fil de 5,6 mm jusqu'au plafond, la lampe à pétrole est rangée sans son verre, qui traversait l'étagère, et l'ancien ne porte plus sa toque sous le chapeau. Les images calculées avant ne se mélangent pas avec les nouvelles : tout recalculer.
+En finition, `recompose_lent()` (moyenne de quatre recompositions décalées d'un quart de pixel) lisse le bord en escalier du menuisier, mais elle n'est pas branchée depuis 11 h 19 : 15 à 17 s de processeur par image pour un gain très faible en mouvement. Pour s'en servir, la renommer `recompose()` avant une ligne « refait ».
+Contrôlé le 29/12 à 11 h 30 avec cette scène : la main touche la planche sans la traverser de 1 à 164, et la planche, la mèche et le fil restent nets sur les images recomposées (3 et 155).
 
 ## Reprendre
 `./ep.sh f02_nuit 30,96,132 960x402 10` ; mouvement `./bout.sh f02_nuit 1-164 4`.

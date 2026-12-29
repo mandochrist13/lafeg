@@ -84,13 +84,17 @@ et il le dit lui-même. « Les rendez-vous, eux, sont vrais. » D'où l'invitati
 # ------------------------------------------------------------------ README
 J = {p: [p] for p, _ in PLANS}; J["f12_juin"] = ["f12a", "f12b", "f12c"]
 def compte(p):
-    vus, s = set(), 0.
+    """images calculées (en entier, ou dans la seule zone qui bouge) : les copies légères quand elles existent encore, sinon les journaux ; temps : tous les journaux de rendu du plan"""
+    n, s, D = 0, 0., dict(PLANS)[p]
     for q in J[p]:
-        for j in glob.glob("%s/out/%s_final*.log" % (B, q)):
+        vus = set()
+        for j in glob.glob("%s/out/%s_final*.log" % (B, q)) + glob.glob("%s/out/%s_bord*.log" % (B, q)):
             for l in open(j, errors="ignore"):
                 m = re.match(r"IMAGE (\S+) (\d+)(?:, couche \S+(?: \S+)*?)? : ([\d.]+) s", l)
-                if m: s += float(m.group(3)); vus.add((q, m.group(2)))
-    return len(vus), s
+                if m and m.group(1) == q: s += float(m.group(3)); vus.add(int(m.group(2)))
+        c = {int(x[:4]) for x in os.listdir("%s/final/%s_c" % (B, q)) if x.endswith(".npz")} if os.path.isdir("%s/final/%s_c" % (B, q)) else set()
+        n += len(c or vus)
+    return min(n, round(D * 24)), s
 h = lambda s: "%d h %02d" % divmod(round(s / 60), 60) if s >= 3570 else "%d min" % max(1, round(s / 60))
 L, tn, ts = [], 0, 0.
 for p, d in PLANS: n, s = compte(p); tn += n; ts += s; L.append("| **%s** `%s` | %s s | %s s | %d | %d | %s |" % (N[p], p, fr(DEB[p][0]), fr(d), round(d * 24), n, h(s)))
@@ -111,8 +115,9 @@ finis et étalonnés en Python, avec voix, musique, bruitages et sous-titres.
 |---|---|
 | `FEG-bilan-2026-apportez-votre-chaise.mp4` | Le film, version de référence |
 | `FEG-bilan-2026-apportez-votre-chaise-sous-titres.mp4` | Le même, sous-titré dans la bande noire du bas : pour un écran sans le son |
-| `FEG-bilan-2026-apportez-votre-chaise-whatsapp.mp4` | Copie sous-titrée légère, pour l'envoi par téléphone |
+| `FEG-bilan-2026-apportez-votre-chaise-whatsapp.mp4` | Copie sous-titrée légère (15 Mo), pour l'envoi par téléphone |
 | `FEG-bilan-2026-apportez-votre-chaise-couverture.jpg` | Image de couverture pour une publication ; sur WhatsApp, l'envoyer juste avant la vidéo |
+| `FEG-bilan-2026-apportez-votre-chaise.srt` | Les sous-titres seuls, à joindre sur une plateforme qui les accepte |
 
 ## Les plans
 
@@ -120,8 +125,8 @@ finis et étalonnés en Python, avec voix, musique, bruitages et sous-titres.
 |---|---|---|---|---|---|
 """ % ("%d min %02d" % divmod(round(DUR), 60), len(PLANS)) + "\n".join(L) + """
 
-%d images dans le film, %d calculées en 3D, environ %s de calcul sur une machine à quatre cœurs, sans carte graphique, occupée en même temps par
-d'autres tâches. Les images sautées sont reconstruites à partir de leurs voisines (`tools/milieu.py`).
+%d images dans le film, %d calculées en 3D (en entier, ou seulement là où quelque chose bouge), environ %s de calcul en tout, trois calculs à la
+fois sur une machine à quatre cœurs, sans carte graphique. Les autres images sont reconstruites à partir de leurs voisines (`tools/milieu.py`).
 
 ## Fichiers
 
@@ -141,6 +146,7 @@ mémoire, environ 40 Go de disque. Les matières, les objets et les sons se ret�
 fournis ici, et les scripts gardent des chemins de la machine de fabrication. Un plan se corrige sans refaire les autres. Une date ou un nom
 dans la bande du haut se change en quelques minutes (`montage/etiquettes.py`), sans recalcul 3D. Les textes de la dernière page (nom, phrases du
 président, téléphone, adresse) sont écrits à la finition : `plans/f20_president_fini.py` et `plans/f20_commun.py`, sans recalcul 3D non plus.
+Après une nouvelle finition des plans 04, 16, 19, 21 ou 22, repasser les petites retouches sans 3D, dans l'ordre donné en tête de `scripts/retouches_fin.py`.
 """ % (round(DUR * 24), tn, h(ts))
 # ------------------------------------------------------------------ CREDITS
 def elements():

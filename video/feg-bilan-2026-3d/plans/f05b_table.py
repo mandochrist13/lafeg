@@ -1,5 +1,5 @@
-"""f05b_table : la même fiche, à la même place, sur la table de réunion, le jour. L'ombre de quelqu'un qui passe glisse sur la table ; au fond un ventilateur tourne normalement, des gens travaillent.
-Images 1 à 80 (72 + 8). Première image : jumelle de la dernière de f05_prise. L'ombre touche la fiche de 28 à 40."""
+"""f05b_table : la même fiche, à la même place, sur la table de réunion, le jour. Au fond un ventilateur tourne normalement, des gens travaillent.
+Images 1 à 80 (72 + 8). Première image : jumelle de la dernière de f05_prise. Aucune baisse de lumière : le courant est là."""
 import sys, os
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")]
 from b3d import *
@@ -15,6 +15,8 @@ reflecteur(O, (-.20, -.34, .16), (-.02, -.01, .02), E("REF", (.55,))[0])        
 VE = ventilateur((.40, 3.35, 0), .10, 1.06, .225, (.86, .88, .86))
 from bl_gens import personne
 W_ = personne("homme_chemise", (-1.70, 2.6, 0), rz=math.pi, lampe=0, res="2k")["vide"]
+if not os.environ.get("PASSANT"):      # retiré le 29 décembre : son ombre couvrait toute la table un tiers de seconde et se lisait comme une coupure de courant, sous « réforme de la SEEG »
+    W_.hide_render = True
 cam = camera(30, 9.)
 def animate(f):                                                            # hélice : trois lobes fondus par la vitesse, dont le dessin dérive lentement (effet de roue de film) ; à ce pas-là il reste le même que l'on calcule toutes les images ou une sur quatre
     W_.location = (-1.70, 2.62 - 3.45 * (f - 1) / 71., .012 * abs(math.sin(f * .30))); cle(VE["tour"], -f * .075, f); VE["tete"].rotation_euler = (math.radians(-6), 0, math.radians(14 * math.sin((f - 20) * .030)))

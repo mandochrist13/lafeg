@@ -70,3 +70,48 @@ Les sources de chaque fait sont dans [`recit/faits.md`](recit/faits.md).
 - Mettre l'exemple « Charles » dans le formulaire d'adhésion du site, comme il l'est déjà dans l'Espace Membres : le spectateur y retrouverait le
   menuisier du film.
 - Ajouter après le film un vrai message du président, filmé ou enregistré, de dix secondes. Le film se termine sur sa photo et ses mots, sans sa voix.
+
+## La revue, avant l'envoi
+
+- **Quatre relecteurs neufs**, qui n'avaient pas fait le film, l'ont regardé plan par plan : 24 remarques. Quatre autres ont cherché à les contredire et en ont
+  ajouté 9. Trois correcteurs ont repris les plans, puis trois contrôleurs ont vérifié leur travail.
+- **Un moment a été retiré** : pendant la phrase sur la réforme de la SEEG, la lumière baissait et cela ressemblait à une coupure de courant.
+- **Les gestes rapides ont été recalculés** image par image là où un objet se dédoublait : la mèche de la perceuse, le crayon rouge sur le contrat, la
+  charnière qui se ferme, la cale qui glisse, la main vers la lampe, la grande salle quand la caméra recule, l'homme en bleu devant le mur de bois.
+- **Dernier contrôle des plans**, par six regards neufs : six défauts à corriger absolument, tous corrigés (dont un mot qui tremblait sur la planche, un
+  copeau qui disparaissait d'un coup, trois points clairs d'une seule image, une cale dédoublée), et vingt-trois défauts mineurs, corrigés pour la plupart ;
+  les autres sont dans la liste ci-dessous.
+- **Contrôle des fichiers livrés**, par deux autres regards neufs : les 23 raccords, chaque sous-titre des deux copies, chaque texte à l'image et la dernière
+  page sont justes. Le son a été mesuré (aucune phrase coupée), pas écouté par une personne : une écoute par la FEG reste utile.
+
+### Petits défauts connus, laissés tels quels
+
+Visibles à l'arrêt sur image, à peine en lecture normale :
+
+- 0:07 : par la fenêtre, la silhouette de la voisine se dédouble très légèrement.
+- 0:21 à 0:23 : dans la grande salle, le bord des nuques et des micros scintille un peu devant le ciel ; à droite, le fond flou ondule derrière la femme en vert.
+- 0:29 : la lame de la charnière s'assombrit une image, au moment où elle part.
+- 0:36 : au bord droit, la feuille floue qui entre dans l'image est un peu transparente.
+- 0:46 : un petit coin sombre en haut à gauche, un quart de seconde.
+- 0:54 à 1:01 : quand la mèche arrive ou repart, son ombre est coupée par une ligne droite pendant un dixième de seconde ; quelques éclats de bois s'effacent en l'air.
+- 1:18 et 1:22 : dans le fond flou, la tête du chef d'atelier s'amincit pendant trois images.
+- 1:30 et 1:32 : quelques points clairs d'une seule image.
+- 1:53 : la main qui redescend dans le noir est à moitié effacée pendant une image.
+- 2:09 : en haut à gauche, le bord de la table et le pied d'une chaise ondulent.
+- 2:27 : un fin liseré autour de la tête de la femme au chignon, à gauche.
+
+### Les mesures des fichiers livrés
+
+Mesurés dans les fichiers eux-mêmes par `scripts/controle_livraison.py` :
+
+| | Référence | Sous-titres | WhatsApp |
+|---|---|---|---|
+| Image | 1920 × 1080, 24 images/s | 1920 × 1080, 24 images/s | 1280 × 720, 24 images/s |
+| Images | 4 189 (174,54 s) | 4 189 (174,54 s) | 4 189 (174,54 s) |
+| Son | −16,0 LUFS, crête −1,4 dBTP | −16,0 LUFS, crête −1,4 dBTP | −16,0 LUFS, crête −1,1 dBTP |
+| Poids | 93,2 Mo | 93,2 Mo | 15,4 Mo |
+
+- Chaque image des trois fichiers a été comparée à l'image finie du plan : aucune ne manque, aucune ne vient d'un autre plan ou d'une ancienne version.
+- Les plans modifiés le dernier jour ont été repassés aux contrôles : pas d'éclair (règle des normes sur les flashs tenue), bandes noires à zéro, aucune image
+  manquante.
+- La lecture démarre tout de suite, sans attendre la fin du téléchargement.

@@ -20,7 +20,7 @@ def relit(p, cam):
     return M.au_relire(E, cam) if hasattr(M, "au_relire") else E                  # position corrigée par le plan (f07 : le blanc vu dans les trous suit la planche)
 def finit(f, E, cam):
     t = time.time(); F = None
-    if getattr(M, "BOUGE", False): from bouge import prepare; F = prepare(E, cam, D, f)      # flou de bougé de la caméra dans les passages rapides
+    if getattr(M, "BOUGE", False): from bouge import prepare; F = prepare(E, cam, D, f, **getattr(M, "BOUGE_OPT", {}))      # flou de bougé de la caméra dans les passages rapides
     im = M.fini(E, cam, f, D); im = F(im) if F else im; p = "%s/fini_%04d.png" % (O, f); save_png(p + ".tmp.png", frame_1080(im, f, getattr(M, "GRAIN", .013))); os.replace(p + ".tmp.png", p); print("FINI", A.plan, f, "%.1f s" % (time.time() - t), flush=True)
 CLE = sorted(set(range(a, b + 1, A.pas)) | {b}); sauteuse = lambda f: f not in CLE
 def saute(f, attendre=True):

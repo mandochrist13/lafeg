@@ -4,6 +4,8 @@ import numpy as np, cv2
 from finish import cam_rays
 from reproj import motion, warp, grid, SIG_R
 LOIN = 60000.0
+LUMIERE = False           # posé à True par la finition d'un plan dont la lumière change d'une image à l'autre (f12b : trois jours passent) : le bord d'un objet, que montre une seule voisine, est ramené à la lumière du mélange
+BANDE = False             # posé à True par la finition d'un plan où une silhouette un peu floue passe devant des lattes ou des montants nets (f03, f17, f19) : tools/milieu_bande.py
 POIDS = None              # fonction (wa, wb, t) -> (wa, wb), posée par la finition d'un plan : zones où l'on mélange les deux voisines au lieu de choisir la plus proche
 def _pos(E, cam):
     P = E["pos"]; h, w = P.shape[:2]; ciel = np.abs(P).sum(-1) < 1e-6
@@ -38,6 +40,10 @@ def net(Ea, ca, Eb, cb, ct, t=.5, it=8):
     a, Pa, ca_, za, ka, sa, N, da = fetch(Ea, ca); b, Pb, cb_, zb, kb, sb, _, db = fetch(Eb, cb)
     near = np.clip((zb - za) / np.maximum(.03 * np.minimum(za, zb), 1e-4), -1, 1) * np.minimum(1, 4 * np.minimum(ka, kb)); near = np.where(sa != sb, 0, near)
     wa = (ka * np.where(sa & ~sb, .02, 1) + 1e-3) * (1 - t) * (1 + .95 * near); wb = (kb * np.where(sb & ~sa, .02, 1) + 1e-3) * t * (1 - .95 * near); wa, wb = (wa, wb) if POIDS is None else POIDS(wa, wb, t); X = (a * wa[..., None] + b * wb[..., None]) / (wa + wb)[..., None]
+    if LUMIERE:
+        fa = wa / (wa + wb); d = np.clip(np.where(fa > 1 - t, (fa - (1 - t)) / t, (1 - t - fa) / (1 - t)), 0, 1)[..., None].astype(np.float32); deux = cv2.erode(((ka > .5) & (kb > .5) & (d[..., 0] < .3)).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)[..., None]
+        G = lambda q: cv2.GaussianBlur(q.astype(np.float32), (0, 0), w / 130.); A3, B3 = a[..., :3], b[..., :3]; mel = G((A3 * (1 - t) + B3 * t) * deux) + 1e-6; ra, rb = (np.clip(mel / (G(q * deux) + 1e-6), .01, 100.) for q in (A3, B3)); ra, rb = (np.where(G(deux.repeat(3, 2)) > 1e-3, r, 1) for r in (ra, rb))
+        X[..., :3] = X[..., :3] * (1 - d) + d * (A3 * ra * wa[..., None] + B3 * rb * wb[..., None]) / (wa + wb)[..., None]
     c = np.clip(np.maximum(ka, kb) * 2 - .1, 0, 1).astype(np.float32)
     if (c < .5).any():
         G = lambda q: np.concatenate([(lambda u: u[..., None] if u.ndim == 2 else u)(cv2.GaussianBlur(q[..., i:i + 3], (0, 0), 1.1)) for i in range(0, q.shape[-1], 3)], -1) if q.ndim == 3 else cv2.GaussianBlur(q, (0, 0), 1.1); g = G(c); f = G(X.astype(np.float32) * c[..., None]) / np.maximum(g, 1e-3)[..., None]

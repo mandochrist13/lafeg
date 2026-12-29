@@ -18,6 +18,7 @@ def bouge(f, q, V):                                                      # la ma
         P = np.asarray(G_.donnees("menuisier_lampe")[q + "/v"], float); W_[q] = (np.clip((P[:, 2] - 1.60) / .24, 0, 1) * ((P[:, 1] < -.16) | (P[:, 0] < -.125))) if q == "corps" else np.zeros(len(P))
     V = V.copy(); V[:, 2] -= .021 * tire(f) * W_[q] * max(0., 1 - etat(f)); return V
 H = Poses(K.POSES, MEN, DIR, etat, bouge); H.P["chemise"][:] = K.defroisse(H.P["chemise"], G_.donnees("menuisier_lampe")["chemise/f"], zone=lambda V: ((V[:, 0] < -.08) & (V[:, 2] > 1.30)).astype(float))      # épaule du bras levé : le tissu tassé se déchirait en éclats blancs
+from raccord_bras import raccorde; D_ = G_.donnees("menuisier_lampe"); H.P["corps"][:] = raccorde(H.P["corps"], H.P["chemise"], D_["corps/f"], D_["chemise/f"])      # le bras levé était un tube coupé à 8 cm de la manche : il rejoint maintenant l'épaule
 # ---- la douille à tirette, la chaînette (tenue, puis lâchée : elle se balance un peu)
 def courbe(f):
     s0 = AMPB - av * .0416 + Vector((0, 0, .084)); m = Vector((MAIN.x, MAIN.y, ZM - .021 * tire(f))); lib = max(0., f - TL) / 24.; pend = s0 - av * .006; pris = ease(f, T0 - 7, T0, "smooth") * (1 - ease(f, TL, TL + 5, "out")); os_ = math.exp(-1.6 * lib) * math.sin(lib * 7.6 + .5) * .030 * (f > TL); n = 9; L = .270

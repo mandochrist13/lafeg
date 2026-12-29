@@ -1,11 +1,13 @@
 """bouge.py : flou de bougé de la caméra (obturateur 180°) posé sur l'image finie, pour les plans dont le module de finition contient BOUGE = True. N'agit que dans les passages rapides : rien sous 4 px par image (sur 1600 de large, vitesse médiane), plein effet à 12 ; les moments lents, où l'on lit, restent nets.
    F = prepare(E, cam, D, f)  avant la finition (positions), puis im = F(im)"""
-import json, numpy as np, cv2
+import json, os, numpy as np, cv2
 import reproj as RP
 from finish import cam_rays
 _C = {}
 def prepare(E, cam, D, f, bas=4., haut=12., ouverture=.5):
-    if D not in _C: _C[D] = json.load(open(D + "/cams.json"))
+    if D not in _C or str(f - 1) not in _C[D] or str(f + 1) not in _C[D]:      # le fichier des caméras se remplit pendant le calcul : le relire tant qu'une voisine manque, sinon l'image reste nette entre des voisines floues
+        m = os.path.getmtime(D + "/cams.json")
+        if _C.get(D + "@") != m: _C[D] = json.load(open(D + "/cams.json")); _C[D + "@"] = m
     C = _C[D]; a, b = C.get(str(f - 1)), C.get(str(f + 1)); n = (a is not None) + (b is not None); a, b = a or cam, b or cam
     P = E["pos"].astype(np.float32); h, w = P.shape[:2]; vide = np.abs(P).sum(-1) < 1e-6
     if vide.any(): d, o = cam_rays(cam, h, w); P = np.where(vide[..., None], o + d / np.linalg.norm(d, axis=-1, keepdims=True) * 6e4, P).astype(np.float32)

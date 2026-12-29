@@ -10,13 +10,15 @@ f03_salle 1-241 4 8
 f17_table 1-181 4 8
 f08_mur 1-109 4 8
 f11_salles 1-157 4
+# (fait, versé dans f01_meche) f01b_meche 19-80 1 12
+# 06:10, revue : dans f01, la poussière du rai de lumière se figeait à partir de 99 (images fondues) : on calcule toutes les images
+f01_meche 97-121 1 12
 f02b_perce 1-109 4 8
-f02_nuit 1-157 4 8
 f14_lampe 1-97 2 8
 f19_place 1-241 4 8
 f04_charniere 1-89 4
 f04b_mer 1-65 4 8
-f09_guide 1-121 4
+# f09_guide 1-121 4 (refait le 29 à 11:40, tête du menuisier lisible)
 f10_cv 1-117 4
 f18_charles 1-205 4
 f04c_texte 1-277 4 8
@@ -28,35 +30,55 @@ f06b_table 1-73 4 8
 f12a 45-49 1 8
 f12b 41-107 2 8
 bord f12b 1-25 8 @2 .03,.03,.22,.10
+# 06:10 : au début de f03, l'épaule sombre qui sort à gauche découvre le décor ; bord dédoublé dans les images recomposées : on calcule cette bande de gauche sur toutes les images (« fenetre » : x0,y0,x1,y1)
+bord f03_salle 13-53 8 fenetre 0,0,.215,.86
 bord f03_salle 181-219 8 @1 .04,.04,.45,.30
 bord f17_table 117-151 8 @1 .03,.03,.40,.04
+f08_mur 31-59 4 8
 bord f08_mur 61-97 8 @1 .03,.06,.11,.04
 bord f11_salles 90-157 12 @1,2,3,4 .02,.02,.04,.04,0,0,1,.82
-bord f11_salles 1-31 12 @1,2,3,4 .02,.02,.04,.04,0,0,1,.60
-bord f11_salles 36-83 12 @1,2,3,4 .02,.02,.04,.04,0,0,1,.60
-f18_charles 143-189 1
+f18_charles 181-189 2 12
 f18_charles 189-205 2
-bord f02b_perce 1-49 8 @1 .14,.02,.04,.38
-f02b_perce 49-109 1 8
-bord f14_lampe 1-49 8 homme .02,.25,.02,.02,.62,.0,.88,.66
-bord f14_lampe 65-97 8 homme .02,.25,.02,.02,.60,.0,.92,1.
-bord f02_nuit 57-154 8 chapeau_ancien .03,.20,.15,.36,.0,.27,.215,.78
-f19_place 137-143 1 8
-bord f04_charniere 21-25 12 @1,2 .12,.03,.04,.06
-bord f04_charniere 43-49 12 @1,2 .12,.03,.04,.06
-bord f04_charniere 65-89 12 @1,2,3,4,5 .30,.03,.05,.14
-f04c_texte 37-41 1 8
-f04c_texte 81-89 1 8
-bord f04c_texte 141-225 8 @3 .03,.02,.50,.65,0,0,1,.80
-f04c_texte 225-241 1 8
-f04c_texte 241-253 2 8
-bord f05_prise 1-21 12 @1 .03,.05,.06,.08
-f05b_table 27-39 1 8
-bord f06_cale 1-25 12 @1,2 .06,.05,.05,.04
-bord f06b_table 9-41 8 @2 .03,.03,.10,.12
-bord f07_points 32-70 12 meche .02,.03,.03,.24
-bord f07_points 108-146 12 meche .02,.03,.03,.24
-bord f07_points 185-223 12 meche .02,.03,.03,.24
-bord f07_points 271-345 12 meche .02,.03,.03,.24
-refait f07_points 1-381
-refait f15_gabon 1-354 --sautees
+f05b_table 1-37 4 8
+# 07:20 : le balayage des phares, toutes les images (en une sur 4, les ombres avançaient par à-coups) ; AVANT la fenêtre du chapeau, qui saute les images déjà entières
+# 08:46 : la dame de gauche sort du champ, son visage se dédoublait dans les images recomposées
+# refait f15_gabon 1-354 --sautees : fait à part à 05:42 (battement du mur, flou de bougé)
+# --- 29 déc. 11:20 : ordre du plus visible au moins visible
+bord f18_charles 1-25 12 fenetre .655,0,.905,.10
+bord f18_charles 189-205 12 fenetre .90,.80,1,.97
+refait f18_charles 1-205
+f14_lampe 1-57 2 12
+f02_nuit 1-157 4 8
+# (passé dans rendus3.txt) f02_nuit 113-145 2 8
+# (passé dans rendus3.txt) refait f15_gabon 1-76
+# (passé dans rendus3.txt) bord f10_cv 46-101 12 fenetre 0,0,.40,.66
+# (passé dans rendus3.txt) refait f10_cv 1-117
+# (passé dans rendus3.txt) f09_guide 1-121 4 12
+# (passé dans rendus3.txt) bord f11_salles 36-83 12 @1,2,3,4 .02,.02,.04,.04,0,0,1,.60
+# (passé dans rendus3.txt) refait f11_salles 81-89
+# (passé dans rendus3.txt) bord f07_points 32-70 12 meche .02,.03,.03,.24
+# (passé dans rendus3.txt) bord f07_points 108-146 12 meche .02,.03,.03,.24
+# (passé dans rendus3.txt) bord f07_points 185-223 12 meche .02,.03,.03,.24
+# (passé dans rendus3.txt) bord f07_points 271-345 12 meche .02,.03,.03,.24
+# (passé dans rendus3.txt) refait f07_points 1-381
+# (passé dans rendus3.txt) f04c_texte 241-257 1 8
+# (passé dans rendus3.txt) f04c_texte 225-241 1 8
+# (passé dans rendus3.txt) f19_place 89-121 1 8
+# (passé dans rendus3.txt) bord f02b_perce 1-49 8 @1 .14,.02,.04,.38
+# (passé dans rendus3.txt) f02b_perce 49-109 1 8
+# (passé dans rendus3.txt) f14_lampe 59-71 2 8
+# (passé dans rendus3.txt) bord f14_lampe 1-57 8 homme .02,.25,.02,.02,.62,.0,.88,.66
+# (passé dans rendus3.txt) bord f14_lampe 65-97 8 homme .02,.25,.02,.02,.60,.0,.92,1.
+# (passé dans rendus3.txt) bord f02_nuit 57-154 8 chapeau_ancien .03,.20,.15,.36,.0,.27,.215,.78
+# (passé dans rendus3.txt) f04c_texte 81-89 1 8
+# (passé dans rendus3.txt) f04c_texte 37-41 1 8
+# (passé dans rendus3.txt) bord f06b_table 9-41 8 @2 .03,.03,.10,.12
+# (passé dans rendus3.txt) bord f05_prise 1-21 12 @1 .03,.05,.06,.08
+# (passé dans rendus3.txt) bord f06_cale 1-25 12 @1,2 .06,.05,.05,.04
+# (passé dans rendus3.txt) bord f04_charniere 21-25 12 @1,2 .12,.03,.04,.06
+# (passé dans rendus3.txt) bord f04_charniere 43-49 12 @1,2 .12,.03,.04,.06
+# (passé dans rendus3.txt) bord f04_charniere 65-89 12 @1,2,3,4,5 .30,.03,.05,.14
+# (passé dans rendus3.txt) f19_place 137-143 1 8
+# (passé dans rendus3.txt) bord f04b_mer 33-63 8 @1 .01,.02,.01,.02
+# (passé dans rendus3.txt) bord f04c_texte 141-225 8 @3 .03,.02,.50,.65,0,0,1,.80
+# (passé dans rendus3.txt) bord f11_salles 1-31 12 @1,2,3,4 .02,.02,.04,.04,0,0,1,.60

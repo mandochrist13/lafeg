@@ -1,6 +1,7 @@
 """finition : air léger du matin, halo des voyants, étalonnage clair"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from f03_air import *
+import milieu as _mil; _mil.BANDE = dict(pres=1.25) if os.environ.get("BANDE", "1") == "1" else False      # images sautées : les lattes n'ondulent plus autour des têtes (tools/milieu_bande.py)
 GRAIN = .009
 h, a = math.radians(20.), math.radians(25.); SD = (-math.cos(h) * math.cos(a), math.cos(h) * math.sin(a), math.sin(h))
 def fini(E, cam, f, d):

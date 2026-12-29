@@ -527,6 +527,7 @@ def lignee(o, motif):
 
 def zone_mobile(motif, marges):
     """rectangle (x0, y0, x1, y1), de 0 à 1 et y vers le bas, qui contient à l'écran les objets dont le nom répond au motif ; None s'ils sont hors champ ou réduits à rien"""
+    if motif == "fenetre": return list(marges[-4:])          # fenêtre fixe donnée à la main : x0,y0,x1,y1 (là où un premier plan flou découvre le décor)
     import re, numpy as np
     s = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); cam = s.camera; M = np.array(cam.matrix_world.inverted(), np.float64); w, h = s.render.resolution_x, s.render.resolution_y; fx = cam.data.lens / cam.data.sensor_width; X = []
     for o in s.objects:

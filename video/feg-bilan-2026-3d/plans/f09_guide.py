@@ -13,6 +13,14 @@ ra = math.radians(-90 - 12); chute(X + .052, Y + .186, H0, ra); ar = ardoise("gu
 sciure_eclats((X - .02, Y + .04), .38, [(X, Y, .052), (X + .03, Y + .14, .03), (X + .04, Y + .19, .03), (X + .04, Y + .24, .03)], 5, bornes=(-2.90, -2.13, -1., 1.2))
 for i, (x, y, cap, r0, r1, tours, queue, lg) in enumerate(((.045, -.098, 122, .0235, .0140, 1.45, .080, .0200), (.112, -.200, 62, .0200, .0125, 1.30, .070, .0180), (.108, .070, -66, .0160, .0105, 1.35, .060, .0150), (.138, -.105, 80, .0150, .0100, 1.20, .055, .0140))): ruban_pose(X + x, Y + y, cap, 40 + i, r0=r0, r1=r1, tours=tours, queue=queue, larg=lg)      # quelques copeaux de rabot, fins, en boucle
 HX, HA = (1.62, .56), -math.pi / 2 - .72; h = personne("menuisier_rabot", (*HX, 0), HA, 0, "2k"); tablier(h, large=.205); au_rabot(h); treteaux((2.16, .16), .80 - math.pi / 2 + .05, L=1.7, l=.50)      # de trois quarts dos, il rabote un panneau sur ses tréteaux
+PM, PD = (bpy.data.collections.new(n_) for n_ in ("menuisier_sans_ampoule", "menuisier_lampe_douce"))      # l'ampoule est à 40 cm de sa tête : crâne, col et épaule, brûlés en blanc, se confondaient avec le mur éclairé ; peau, cheveux et chemise ne reçoivent plus que 12 % de l'ampoule (même remède que le jeune de f10_cv) : tête sombre sur corps sombre, comme dans f10. Le mur, les outils, l'établi et l'ampoule elle-même ne changent pas
+for o_ in h["vide"].instance_collection.all_objects:
+    if o_.data and (o_.data.name.split(".")[0] in ("corps", "chemise", "col") or o_.name.startswith("cheveux")): PM.objects.link(o_); PD.objects.link(o_)
+for o_ in bpy.data.objects:
+    if o_.name.startswith("ciseau3_lame"): PM.objects.link(o_); PD.objects.link(o_)      # le reflet de l'ampoule dans cette lame, collé à sa tête, faisait un rond crème
+A["ampoule"].light_linking.receiver_collection = PM
+for q_ in PM.collection_objects: q_.light_linking.link_state = "EXCLUDE"
+ad = A["ampoule"].copy(); ad.data = ad.data.copy(); ad.name = "ampoule_visage"; ad.data.energy = 58 * float(os.environ.get("PV", .12)); link(ad); ad.light_linking.receiver_collection = PD; ad.visible_camera = False; print("INFO peau, cheveux et chemise du menuisier", [o_.name for o_ in PM.objects], flush=True)
 l1 = area(tuple(M @ Vector((0, -.012, 0))), tuple(M @ Vector((0, -1, 0))), .06, .30, (.93, .97, 1.), "lueur", 170, .13); l1.visible_camera = False
 k1 = area((X + 1.05, Y + .10, 1.62), (X, Y + .03, .95), .10, 9., (1., .66, .34), "contre", 60); k1.visible_camera = False; k1.visible_glossy = False      # même direction que l'ampoule, plus près : liseré sur la cale, l'ardoise et les copeaux
 cam = camera(40, 2.8)

@@ -9,3 +9,6 @@ La tablette, appuyée contre l'étau, montre « Aperçu des CV déposés » ; à
 - Visage du jeune : à 40 cm de l'ampoule, sa peau brûlait et paraissait blanche ; elle ne reçoit plus que 30 % de l'ampoule (`PV`, collections « peau_sans_ampoule » et « peau_lampe_douce »).
 
 **Calcul final (29/12, prêt).** Images 1-114, une sur 4, 12 échantillons, aucune zone dense (vérifié sur 54, 66 pendant la marche du jeune, et 100) : 44,9 s par image (1600x670, machine chargée), 3,3 Go. Au pas de 8, le jeune se dédouble.
+
+- Corrections du 29/12, après le visionnage du film entier : l'ampoule floue du fond est redessinée en finition (`ampoule_ronde`), en disque rond et stable, à la place d'une tache qui changeait de forme toutes les quatre images. La scène ne change pas.
+- Fenêtres vérifiées pour le calcul image par image (parts de l'image utile) : le jeune, images 46 à 82, 0,0,.215,.66 ; le menuisier, images 2 à 114, .16,0,.40,.495 (facultatif) ; les deux ensemble, 0,0,.40,.66. L'ombre et le reflet du jeune, au-delà de la fenêtre, sont doux et faibles (11 sur 255 au plus).

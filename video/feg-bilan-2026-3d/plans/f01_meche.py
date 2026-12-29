@@ -25,19 +25,41 @@ def latte(x0, x1, sens, zs, jag):
 b = np.linspace(-RT, RT, 8) + np.r_[0, g.normal(0, .0005, 6), 0]; L = []
 for a, c in zip(b, b[1:]):
     zs = g.normal(0, .0022); jag = g.normal(0, .0011, 5) + .0009 * np.sin(np.arange(5) * 2.4 + g.uniform(0, 6))
-    for sens in (-1, 1): o, piv = latte(a, c, sens, zs, jag); L.append(dict(o=o, piv=piv, s=sens, x=(a + c) / 2, part=g.random() < .62, t=T0 + 4 + abs((a + c) / 2) / RT * 9 + g.uniform(-2, 3), v=Vector((g.normal(0, .03) + (a + c) * 4, g.uniform(.10, .24), sens * g.uniform(.01, .08) - .02)), w=Vector((g.normal(0, 5), g.normal(0, 3), g.normal(0, 5))), am=g.uniform(1.0, 1.9)))
+    for sens in (-1, 1): o, piv = latte(a, c, sens, zs, jag); L.append(dict(o=o, piv=piv, s=sens, x=(a + c) / 2, part=g.random() < .62, t=T0 + 4 + abs((a + c) / 2) / RT * 6 + g.uniform(-2, 3) * .8, v=Vector((g.normal(0, .03) + (a + c) * 4, g.uniform(.10, .24), sens * g.uniform(.01, .08) - .02)), w=Vector((g.normal(0, 5), g.normal(0, 3), g.normal(0, 5))), am=g.uniform(1.0, 1.9)))
 
-# ---- la peau intacte : elle se bombe sous la poussée, puis cède (image TC)
-TC = T0 - 7
+# ---- la peau intacte : elle se bombe sous la poussée, se fend le long du fil, puis cède (image TC)
+TC = T0 + 5
 def peau():
     n = 96; a = np.arange(n) * TAU / n; R = RT + .0030; V, U, H = [], [], []
     for k in np.linspace(0, 1, 15): V.append(np.stack([np.cos(a) * R * k, np.zeros(n), np.sin(a) * R * k], 1)); H.append(np.full(n, .00125 * math.cos(math.pi / 2 * min(1., k * R / RT)) ** 2)); U.append(np.stack([C0.z + np.sin(a) * R * k, C0.x + np.cos(a) * R * k], 1) + AL * 3.1)
     V, U = np.concatenate(V), np.concatenate(U); F = [tuple(int(k) for k in q[::-1]) for q in grille(15, n)]; o = npmesh("peau", V, np.array(F), mb, None, U)
     for q, v in (("bord", 0.), ("bout", 0.), ("al", AL)): attribut(o, q, np.full(len(V), v))
-    o.shape_key_add(name="plat"); k = o.shape_key_add(name="bombe"); H = np.concatenate(H)
+    o.shape_key_add(name="plat"); k = o.shape_key_add(name="bombe"); k.slider_max = 1.5; H = np.concatenate(H)
     for i, d in enumerate(k.data): d.co.y = float(H[i])
     return o, k
 pe, bombe = peau(); pe.visible_shadow = False
+
+# ---- les fentes de la peau, aux futures jointures des lattes : deux lèvres de bois qui se relèvent, le noir entre elles
+h2 = np.random.default_rng(21); FE = []; noir = material("fente", (.010, .005, .003), 1.)
+def fente(x0, zc, demi, large, nom):
+    n = 49; s = np.linspace(-1, 1, n); z = zc + demi * s; x = x0 + np.interp(s, np.linspace(-1, 1, 13), np.cumsum(h2.normal(0, .00007, 13))); w = large * (1 - np.abs(s) ** 1.7) * (1 + np.interp(s, np.linspace(-1, 1, 17), h2.uniform(-.45, .45, 17))) / 2
+    lv = .00034 * (1 - np.abs(s) ** 1.5) * (1 + np.interp(s, np.linspace(-1, 1, 11), h2.uniform(-.4, .4, 11))); co = .00062 * (.30 + .70 * (1 - s ** 2)); p0 = np.clip((.80 - np.abs(s)) / .35, 0, 1); p0 = p0 * p0 * (3 - 2 * p0); R = []
+    for part, rangs in (("levres", ((-1., 0., 0.), (-.5, .45, .5), (0., 1., 1.), None, (0., 1., 1.), (.5, .45, .5), (1., 0., 0.))), ("noir", ((0., 0., 1.), (0., 0., 1.)))):
+        V, U, D, F, k = [], [], [], [], 0
+        for j, q in enumerate(rangs):
+            if q is None: continue
+            sg = (-1. if j < 3 else 1.) if part == "levres" else (-1. if j == 0 else 1.); X = x + q[0] * co; V.append(np.stack([X, np.full(n, .00002 if part == "levres" else .00003), z], 1)); U.append(np.stack([C0.z + z, C0.x + X], 1) + AL * 3.1); D.append(np.stack([sg * w * q[2], lv * q[1], np.zeros(n)], 1))
+            if k and rangs[j - 1] is not None: F += [((k - 1) * n + i, (k - 1) * n + i + 1, k * n + i + 1, k * n + i) for i in range(n - 1)]
+            k += 1
+        V, U, D = np.concatenate(V), np.concatenate(U), np.concatenate(D); o = npmesh(nom + "_" + part, V, np.array(F), mb if part == "levres" else noir, None, U)
+        for a_, v in (("bord", 0.), ("bout", 0.), ("al", AL)): attribut(o, a_, np.full(len(V), v))
+        o.shape_key_add(name="plat"); H = .00125 * np.cos(np.pi / 2 * np.minimum(1., np.hypot(V[:, 0], V[:, 2]) / RT)) ** 2; W = np.tile(p0, len(V) // n); cles = []
+        for nk, dep in (("bombe", np.stack([np.zeros(len(V)), H, np.zeros(len(V))], 1)), ("coeur", D * W[:, None]), ("bouts", D * (1 - W[:, None]))):
+            q = o.shape_key_add(name=nk); q.slider_max = 1.5; q.data.foreach_set("co", (V + dep).astype(np.float32).ravel()); cles.append(q)
+        R.append((o, cles))
+    return R
+for x0 in b[1:-1]:
+    d = abs(x0) / RT; FE.append(dict(x=x0, f=18.4 + 5.5 * d + h2.uniform(0, 1.6), m=fente(x0, h2.normal(0, .0007), RT * (1.02 - .55 * d) * h2.uniform(.80, 1.0), .00062 - .00030 * d, "fente%d" % len(FE))))
 
 # ---- éclats, sciure et copeaux
 mc = mat_copeau(); E = []
@@ -69,10 +91,15 @@ w = bpy.data.worlds.new("nuit"); bpy.context.scene.world = w; w.use_nodes = True
 cam = camera(70, 6.)
 
 def animate(f):
-    a = ease(f, T0 - 6, T1, "smooth"); z = ease(f, T2, T3 + 2, "smooth"); y = -.016 + .0165 * ease(f, 2, T0) + .030 * ease(f, T0, T1 + 4) - .075 * z; mv.location = C0 + Vector((0, y, 0)); mv.rotation_euler = (0, -f * TAU / 17., 0)
-    pe.location = C0 + Vector((0, .000015, 0)) if f < TC else Vector((0, -5, 0)); bombe.value = min(1., max(0., (f - 3) / (TC - 3.))) ** 1.7; bombe.keyframe_insert("value", frame=f)
+    a = ease(f, T0 - 6, T1, "smooth"); z = ease(f, T2, T3 + 2, "smooth"); y = -.016 + .0165 * ease(f, 2, T0) + .030 * ease(f, T0, T1 + 4) - .075 * z; mv.location = C0 + Vector((0, y, 0)); mv.rotation_euler = (0, f * TAU / 17., 0)
+    pe.location = C0 + Vector((0, .000015, 0)) if f < TC else Vector((0, -5, 0)); bo_ = min(1., max(0., (f - 3) / 16.)) ** 1.7 + .35 * min(1., max(0., (f - 19) / 11.)) ** 1.1; bombe.value = bo_; bombe.keyframe_insert("value", frame=f)
+    for c in FE:
+        k0 = .55 * ease(f, c["f"], c["f"] + 4, "out") + .45 * ease(f, c["f"] + 3, TC); k1_ = ease(f, c["f"] + 2.5, TC)
+        for o, (ka, kb, kc) in c["m"]:
+            o.location = C0 + Vector((0, .000015, 0)) if c["f"] < f < TC else Vector((0, -5, 0))
+            for q, v in ((ka, bo_), (kb, k0), (kc, k1_)): q.value = v; q.keyframe_insert("value", frame=f)
     for l in L:
-        o = l["o"]; u = min(1., max(0., .62 + (f - TC) / 14.)); bo = .0011 * u ** 2 * (1 - (l["x"] / RT) ** 2); th = .10 * u ** 2; p = max(0., (f - l["t"]) / 24.); ouvre = l["am"] * (1 - math.exp(-p * 9)); base = C0 + l["piv"]
+        o = l["o"]; u = min(1., max(0., .62 + (f - 19) / 14.)); bo = .0011 * u ** 2 * (1 - (l["x"] / RT) ** 2); th = .10 * u ** 2; p = max(0., (f - l["t"]) / 24.); ouvre = l["am"] * (1 - math.exp(-p * 9)); th += .10 * math.exp(-p * 9); base = C0 + l["piv"]
         if f < TC: o.location = Vector((0, -5, 0)); o.rotation_euler = (0, 0, 0)
         elif l["part"] and p > .16: q = p - .16; o.location = base + l["v"] * (1 - math.exp(-3 * q)) / 3 * 1.8 + G * q * q * .5; o.rotation_euler = (l["s"] * (th + ouvre) + l["w"].x * q, l["w"].y * q, l["w"].z * q)
         else: o.location = base; o.rotation_euler = (l["s"] * (th + ouvre), 0, 0)
@@ -80,4 +107,4 @@ def animate(f):
         p, r = vole(e, f); e["o"].location = p; e["o"].rotation_euler = tuple(r); e["o"].scale = (1e-4,) * 3 if f < e["f"] else (1, 1, 1)
     li = ease(f, T2 + 8, T3 + 6); so.data.energy = 13. * li; cle(rai.k, .62 * li, f); cle(rai.t, f / 24., f); cle(force, 14. * ease(f, T2 + 4, T3), f); m = 1 - .55 * li; k1.data.energy = 1.55 * m; k2.data.energy = .10 * m; k3.data.energy = .30 * m
     v = ease(f, 1, LAST, "smooth"); aim(cam, C0 + Vector((-.085 - .010 * v, .205 + .045 * v, -.075 - .012 * v)), C0 + Vector((.006 + .010 * v, .004, -.004 - .006 * v)), lens=70, focus=C0 + Vector((0, .004, 0)), shake=.15, f=f)
-run(P, LAST, animate, [cam, mv, so, k1, k2, k3, pe] + [l["o"] for l in L] + [e["o"] for e in E], bounces=(5, 3, 3, 3, 12))
+run(P, LAST, animate, [cam, mv, so, k1, k2, k3, pe] + [l["o"] for l in L] + [e["o"] for e in E] + [o for c in FE for o, _ in c["m"]], bounces=(5, 3, 3, 3, 12))
