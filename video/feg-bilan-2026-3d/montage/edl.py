@@ -1,7 +1,8 @@
 """edl.py : le montage du film. PLANS (nom, durée en s) dans l'ordre ; VOIX (plan, instant dans le plan, début et fin dans la prise, texte). Une image = 1/24 s ; toutes les coupes tombent sur une image."""
 IPS = 24
+JUIN = (131, 182, 98); JA, JB = JUIN[0] / 24, (JUIN[0] + JUIN[1]) / 24                                                      # le plan de juin : images de f12a3 (les deux fauteuils), f12b3 (le rapport, trois nuits), f12c3 (quarante éclats)
 PLANS = [("f01_meche", 5.0), ("f02_nuit", 6.5), ("f02b_perce", 4.5), ("f03_salle", 10.0), ("f04_charniere", 3.625), ("f04b_mer", 2.625), ("f04c_texte", 11.5), ("f05_prise", 1.625), ("f05b_table", 3.0), ("f06_cale", 1.625), ("f06b_table", 3.0),
-         ("f07_points", 15.625), ("f08_mur", 4.5), ("f09_guide", 5.0), ("f10_cv", 4.75), ("f11_salles", 6.5), ("f12_juin", 316 / 24), ("f12d_route", 160 / 24), ("f12e_bateau", 95 / 24), ("f12f_feuille", 124 / 24), ("f13_dernier", 7.5), ("f14_lampe", 4.0), ("f15_gabon", 14.5), ("f17_table", 7.5), ("f18_charles", 8.5), ("f19_place", 10.0), ("f20_president", 20.0), ("f21_voeux", 372 / 24)]
+         ("f07_points", 15.625), ("f08_mur", 4.5), ("f09_guide", 5.0), ("f10_cv", 4.75), ("f11_salles", 6.5), ("f12_juin", sum(JUIN) / 24), ("f12d_route", 160 / 24), ("f12e_bateau", 95 / 24), ("f12f_feuille", 124 / 24), ("f13_dernier", 7.5), ("f14_lampe", 4.0), ("f15_gabon", 14.5), ("f17_table", 7.5), ("f18_charles", 8.5), ("f19_place", 10.0), ("f20_president", 20.0), ("f21_voeux", 528 / 24)]
 VOIX = [
     ("f02_nuit", .55, 0.00, 2.13, "Toute l’année 2026, à Libreville,"), ("f02_nuit", 2.82, 2.42, 3.91, "mes voisins se sont posé la question."), ("f02_nuit", 4.95, 4.80, 5.80, "Le jour, les commandes."),
     ("f02b_perce", .15, 6.33, 6.80, "Le soir,"), ("f02b_perce", .95, 7.25, 8.39, "toujours la même planche."), ("f02b_perce", 2.75, 9.09, 10.20, "Un point après l’autre."),
@@ -14,7 +15,10 @@ VOIX = [
     ("f09_guide", .35, 65.42, 66.20, "Un Guide numérique :"), ("f09_guide", 2.10, 66.97, 67.76, "une loi à vérifier,"), ("f09_guide", 3.50, 68.47, 69.11, "une banque à trouver."),
     ("f10_cv", .30, 69.81, 70.46, "Une CVthèque,"), ("f10_cv", 1.20, 70.97, 71.71, "réservée aux membres :"), ("f10_cv", 2.55, 72.24, 73.88, "du stagiaire à l’ingénieur."),
     ("f11_salles", .30, 74.69, 75.17, "Des salles,"), ("f11_salles", 1.05, 75.82, 76.66, "à réserver en ligne."), ("f11_salles", 2.75, 77.47, 79.06, "Le tout sans quitter l’établi."), ("f11_salles", 4.75, 79.72, 80.94, "Du temps rendu au métier."),
-    ("f12_juin", .30, 81.63, 83.11, "En juin, avec l’État,"), ("f12_juin", 1.95, 83.39, 86.16, "elle a coprésidé les travaux du Haut Conseil pour l’Investissement."), ("f12_juin", 5.15, 86.27, 87.47, "Son président a remis le rapport ;"), ("f12_juin", 6.95, 87.69, 90.51, "trois jours après, le Conseil des ministres approuvait la feuille de route."), ("f12_juin", 10.40, 91.15, 91.90, "Puis son forum :"), ("f12_juin", 11.50, 92.40, 93.29, "quarante recommandations."),
+    # ---- version 3 (30 décembre) : le passage du Haut Conseil et du rapport, redit d'une seule traite, plus posé ; la FEG et le Gouvernement y sont nommés
+    ("f12_juin", .30, 0.360, 1.860, "En juin, avec l’État,"), ("f12_juin", 2.10, 2.660, 5.670, "la FEG a coprésidé les travaux du Haut Conseil pour l’Investissement."),
+    ("f12_juin", JA + .80, 6.475, 8.451, "Son président a remis le rapport au Gouvernement."), ("f12_juin", JA + 3.25, 9.267, 9.937, "Trois jours après,"), ("f12_juin", JA + 4.55, 10.753, 12.924, "le Conseil des ministres approuvait la feuille de route."),
+    ("f12_juin", JB + .30, 13.735, 14.545, "Puis son forum,"), ("f12_juin", JB + 1.34, 15.345, 16.705, "et ses quarante recommandations."),
     # ---- version 2 : début et fin dans la prise indiquée par PRISE
     ("f12d_route", 1.05, 2.21, 4.01, "Et la feuille de route a pris la route."), ("f12d_route", 3.50, 4.95, 7.33, "Pour mon bois, une compagnie nationale de transport."),
     ("f12e_bateau", .45, 8.05, 8.76, "Pour mes charnières,"), ("f12e_bateau", 1.50, 9.42, 10.58, "une compagnie de navigation."),
@@ -26,14 +30,16 @@ VOIX = [
     ("f18_charles", .50, 116.45, 116.99, "Moi, c’est Charles."), ("f18_charles", 2.60, 1.96, 3.62, "On m’a inventé pour donner l’exemple."), ("f18_charles", 6.55, 121.49, 122.84, "Les rendez-vous, eux, sont vrais."),
     ("f19_place", .50, 123.42, 124.77, "Alors, suivez l’exemple."), ("f19_place", 2.70, 125.33, 126.21, "En 2027,"), ("f19_place", 3.80, 126.52, 127.46, "on parlera encore de vous."), ("f19_place", 5.25, 128.32, 129.11, "Autant que ce soit avec vous."), ("f19_place", 8.00, 129.63, 130.48, "Apportez votre chaise."),
     ("f20_president", .75, 131.48, 132.38, "Alain-Claude Kouakoua,"), ("f20_president", 1.85, 132.75, 133.60, "président de la FEG :"), ("f20_president", 4.15, 135.01, 136.30, "« Vous pouvez avoir des artisans,"), ("f20_president", 5.70, 136.94, 138.33, "des petites et moyennes entreprises."), ("f20_president", 7.65, 139.12, 140.89, "L’adhésion est ouverte à tout le monde. »"), ("f20_president", 10.45, 141.74, 142.48, "« Venez à la FEG."), ("f20_president", 11.85, 143.21, 143.90, "Ne restez pas seuls. »"),
-    ("f20_president", 14.15, .03, 1.07, "La vision de la FEG :"), ("f20_president", 15.60, 1.54, 5.62, "bâtir ensemble une économie forte pour garantir la souveraineté nationale."),
-    ("f21_voeux", 2.05, .01, 1.14, "De notre table à la vôtre :"), ("f21_voeux", 3.55, 1.72, 2.47, "joyeuses fêtes,"), ("f21_voeux", 4.60, 2.92, 3.54, "et bonne année !"), ("f21_voeux", 7.95, 8.54, 10.03, "Rendez-vous en 2027.")]
+    # ---- la nuit du réveillon, une seule prise : Charles répond à sa voisine (« Mais qu'est-ce qu'il fabrique encore ? ») ; les mots de la FEG viennent dans sa réponse, sans être annoncés ni écrits
+    ("f21_voeux", 2.05, 0.360, 1.480, "De notre table à la vôtre :"), ("f21_voeux", 3.55, 2.240, 2.980, "joyeuses fêtes,"), ("f21_voeux", 4.60, 3.780, 4.260, "et bonne année !"), ("f21_voeux", 7.90, 5.060, 5.900, "Une chaise de plus."),
+    ("f21_voeux", 9.85, 6.700, 8.790, "Pour bâtir ensemble une économie forte,"), ("f21_voeux", 12.32, 9.590, 11.650, "pour garantir la souveraineté nationale."), ("f21_voeux", 15.90, 12.455, 13.633, "Rendez-vous en 2027.")]
 # la voisine : (plan, instant, prise, fin de la réplique dans la prise, texte des sous-titres). La première, derrière le mur, déborde sur le plan 2 ; la seconde, à la fenêtre, la nuit du réveillon
 VOISINE = [("f01_meche", 3.55, "voix/essais/voisine-Gacrux.wav", 1.80, "« Mais qu’est-ce qu’il fabrique ? »"), ("f21_voeux", 5.60, "voix/v2/voisine-Gacrux-1.wav", 1.95, "« Mais qu’est-ce qu’il fabrique encore ? »")]
 # phrases enregistrées dans une autre prise que film-Algenib-1.wav : texte exact → fichier de voix/ ; leurs début et fin (dans VOIX) sont ceux de cette prise
-_R, _C, _T, _V = ("v2/%s.wav" % n for n in ("route-monte", "invente-Algenib-1", "table-Algenib-1", "voeux-Algenib-2"))
+_R, _C, _J, _F = "v2/route-monte.wav", "v2/invente-Algenib-1.wav", "v3/juin-2-pose.wav", "v3/fin-2-pose.wav"
 PRISE = {x: _R for x in ("Et la feuille de route a pris la route.", "Pour mon bois, une compagnie nationale de transport.", "Pour mes charnières,", "une compagnie de navigation.", "Pour mon atelier, des contrôles groupés.", "Pour les salaires : une seule déclaration, au lieu de trois.")}
-PRISE.update({"On m’a inventé pour donner l’exemple.": _C, "De notre table à la vôtre :": _T, "joyeuses fêtes,": _T, "et bonne année !": _T, "La vision de la FEG :": _V, "bâtir ensemble une économie forte pour garantir la souveraineté nationale.": _V, "Rendez-vous en 2027.": _V})
+PRISE["On m’a inventé pour donner l’exemple."] = _C
+PRISE.update({x[4]: _J for x in VOIX if x[0] == "f12_juin"}); PRISE.update({x[4]: _F for x in VOIX if x[0] == "f21_voeux"})      # version 3 : une seule prise pour chacun des deux passages
 
 
 def debuts():

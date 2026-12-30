@@ -1,11 +1,13 @@
 """controle_livraison.py [dossier] [--prepare] : contrôle les trois vidéos livrées, dans les fichiers eux-mêmes : format, couleurs, nombre d'images, durée, lecture immédiate, poids, sonie, crête vraie ;
 puis compare CHAQUE image de chaque fichier à l'image finie du plan (480 x 200, bandes noires exclues) : une image d'un autre instant, d'un autre plan ou d'une ancienne version ressort aussitôt. Écrit <dossier>/controle.txt. --prepare : réduit d'avance les images finies des plans complets, sans rien contrôler."""
 import glob, json, os, re, struct, subprocess, sys
-import numpy as np
+import cv2, hashlib, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-S = "/tmp/claude-0/s/484716051818/scratchpad"; F, B = S + "/feg26", S + "/b3d"; sys.path.insert(0, F + "/montage"); from edl import PLANS
-A_ = [x for x in sys.argv[1:] if not x.startswith("--")]; D = A_[0] if A_ else F + "/livraison"; M = {"f12_juin": [("f12a", 117), ("f12b", 124), ("f12c", 75)]}; L = []; faute = 0; O = []
+S = "/tmp/claude-0/s/484716051818/scratchpad"; F, B = S + "/feg26", S + "/b3d"; sys.path.insert(0, F + "/montage"); from edl import PLANS, JUIN, debuts; import etiquettes
+DEB, _ = debuts(); RANG = {}      # (plan calculé, image) → instant du film : les dates et les repères posés sur les images font partie de la référence
+A_ = [x for x in sys.argv[1:] if not x.startswith("--")]; D = A_[0] if A_ else F + "/livraison"; M = {"f12_juin": [("f12a3", JUIN[0]), ("f12b3", JUIN[1]), ("f12c3", JUIN[2])]}; L = []; faute = 0; O = []
 for p, d in PLANS: L += [(q, k) for q, n in M.get(p, [(p, round(d * 24))]) for k in range(1, n + 1)]
+for i_, x_ in enumerate(L): RANG[x_] = i_ / 24
 ESSAI = int(os.environ.get("ESSAI", 0)); L = L[:ESSAI] if ESSAI else L; n0 = len(L)      # ESSAI=240 : essai du contrôle lui-même sur les premières images
 def dit(s, bon=True):
     global faute; faute += not bon; O.append(("   " if bon else "!! ") + s); print(O[-1], flush=True)
@@ -21,12 +23,15 @@ def atomes(p):
             if t == 0: break
     return o
 REF = B + ("/out/ref_essai" if ESSAI else "/out/ref_ctl"); os.makedirs(REF, exist_ok=True); VF = "scale=480:270:flags=area%s,format=yuv420p,crop=480:200:0:34,extractplanes=y"; TI = 480 * 200      # chaque image réduite à 480 x 200, luminance seule
+ETQ = hashlib.md5(b"".join(open(F + "/montage/" + x, "rb").read() for x in ("edl.py", "etiquettes.py"))).hexdigest()      # les références sont refaites si un texte posé change
 def png(p, k): return "%s/fini/%s/fini_%04d.png" % (B, p, k)
 def reference(x):
     """les images finies d'un plan, réduites une seule fois et gardées ; refaites dès qu'une image a changé (date ou taille)"""
-    p, n = x; o = "%s/%s.y" % (REF, p); e = json.dumps([[os.path.getmtime(png(p, k)), os.path.getsize(png(p, k))] for k in range(1, n + 1)])
+    p, n = x; o = "%s/%s.y" % (REF, p); e = json.dumps([[os.path.getmtime(png(p, k)), os.path.getsize(png(p, k))] for k in range(1, n + 1)] + [ETQ])
     if os.path.exists(o) and os.path.exists(o + ".json") and open(o + ".json").read() == e and os.path.getsize(o) == n * TI: return "gardé"
-    subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-y", "-threads", "1", "-framerate", "24", "-start_number", "1", "-i", B + "/fini/%s/fini_%%04d.png" % p, "-frames:v", str(n), "-vf", VF % ":out_color_matrix=bt709:out_range=tv", "-f", "rawvideo", "-pix_fmt", "gray", o], check=True)
+    q = subprocess.Popen(["ffmpeg", "-v", "error", "-xerror", "-y", "-threads", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1920x1080", "-framerate", "24", "-i", "-", "-frames:v", str(n), "-vf", VF % ":out_color_matrix=bt709:out_range=tv", "-f", "rawvideo", "-pix_fmt", "gray", o], stdin=subprocess.PIPE)
+    for k in range(1, n + 1): im = cv2.imread(png(p, k)); t = RANG[(p, k)]; q.stdin.write((etiquettes.pose(im, t) if etiquettes.actives(t) else im).tobytes())
+    q.stdin.close(); assert q.wait() == 0, p
     assert os.path.getsize(o) == n * TI, (p, "images en trop ou en moins"); open(o + ".json", "w").write(e); return "refait"
 PL = {}
 for p, k in L: PL[p] = max(PL.get(p, 0), k)

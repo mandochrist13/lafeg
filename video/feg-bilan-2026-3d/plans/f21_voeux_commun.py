@@ -2,7 +2,8 @@
 TOUT ce qui peut être décalé après l'enregistrement de la voix est ici, en tête."""
 import math, os
 import numpy as np
-IPS, LAST = 24, 376                                                      # 372 images (15,5 s) + 4 de marge
+IPS, LAST = 24, 376                                                      # images calculées (version 2 : 372 images, 15,5 s, + 4 de marge) ; après la 376, la caméra est arrêtée : le décor de la 376 sert jusqu'à la fin
+FILM = 532                                                               # version 3 : 528 images (22 s) + 4 de marge
 s_ = lambda t: int(round(t * IPS)) + 1                                    # secondes → image
 
 # ------------------------------------------------------------------ LES INSTANTS (images)
@@ -11,15 +12,18 @@ PENCHE = (130, 148)                                                      # la vo
 PARLE = (134, 174)                                                       # elle parle : « Mais qu'est-ce qu'il fabrique encore ? » (5,6 à 7,2 s)
 HAUSSE = 164                                                             # l'ancien hausse les épaules (6,8 s, en haut à 7,05 s, sur « encore ? ») puis secoue la tête
 REDRESSE = (180, 210)                                                    # elle se redresse (7,45 à 8,7 s) et revient exactement à sa place (la lueur du feu d'artifice sur ses épaules est une couche où elle ne bouge pas)
-ACCORD = 219                                                             # « vingt-sept » sur le dernier accord (9,1 s) : les points de 2027 gonflent un peu, le plus beau bouquet part
+REPONSE = 219                                                            # le grand accord revient (9,07 s) : Charles vient de répondre « Une chaise de plus. » ; un bouquet part
+ACCORD = 406                                                             # « vingt-sept » sur le dernier accord (16,87 s) : les points de 2027 gonflent un peu, le plus beau bouquet part
 FEUX = [                                                                 # bouquets lointains : image du départ, (y, z) dans le ciel (plan x = -7,15), rayon (m), couleur du coeur, couleur des braises, force, graine
     (8, (2.86, 2.47), .38, (1., .54, .12), (1., .43, .07), .55, 1),
     (84, (4.78, 2.36), .42, (1., .60, .17), (1., .45, .08), .9, 2),
+    (REPONSE - 1, (4.80, 2.40), .44, (1., .50, .15), (1., .41, .08), .9, 7),
+    (336, (2.98, 2.46), .44, (1., .54, .12), (1., .45, .08), .85, 5),      # dans le silence entre les deux phrases
     (ACCORD - 1, (2.76, 2.44), .54, (1., .54, .11), (1., .46, .08), 1., 3),
-    (ACCORD + 27, (4.82, 2.40), .40, (1., .46, .16), (1., .38, .08), .8, 4),
-    (306, (2.98, 2.46), .46, (1., .54, .12), (1., .45, .08), .9, 5),
-    (346, (2.90, 2.47), .46, (1., .54, .12), (1., .45, .08), .9, 6)]     # le sixième, ouvert sur la dernière image (celle qui reste à l'écran) ; pas de coup dans le son : il arriverait après la fin
-FEN_NETTE = (345, 353)      # entre ces deux images, la poussière devant la fenêtre et le petit éclat de ciel sous le toit s'effacent en fondu ; mettre (0, 1) si l'on refinit tout le plan
+    (436, (4.82, 2.40), .42, (1., .46, .16), (1., .38, .08), .8, 4),
+    (468, (2.98, 2.46), .46, (1., .54, .12), (1., .45, .08), .9, 8),
+    (502, (2.90, 2.47), .46, (1., .54, .12), (1., .45, .08), .9, 6)]     # le dernier, ouvert sur la dernière image (celle qui reste à l'écran) ; pas de coup dans le son : il arriverait après la fin
+FEN_NETTE = (0, 1)      # entre ces deux images, la poussière devant la fenêtre et le petit éclat de ciel sous le toit s'effacent en fondu ; mettre (0, 1) si l'on refinit tout le plan
 #    # couleurs saturées : le bleu du ciel s'y ajoute ; assez de jaune pour que les braises restent or, jamais rouge sang
 
 # ------------------------------------------------------------------ LES TEXTES (sur le mur du fond) : texte, début (s), hauteur de la ligne z (m, bas des capitales), hauteur des capitales (m), graisse
@@ -27,9 +31,11 @@ FEN_NETTE = (345, 353)      # entre ces deux images, la poussière devant la fen
 TEXTES = [
     ("De notre table à la vôtre", 2.05, 2.538, .096, "Regular"),
     ("Joyeuses fêtes et bonne année", 3.5, 2.308, .130, "Medium"),
-    ("Rendez-vous en", 7.9, 2.035, .108, "Medium"),
-    ("Fédération des Entreprises du Gabon", 9.4, 1.029, .096, "Medium"),
-    ("+241 65 81 57 38   ·   www.lafeg.ga", 9.8, .843, .096, "Regular")]
+    ("Rendez-vous en", 15.85, 2.035, .108, "Medium"),
+    ("Fédération des Entreprises du Gabon", 14.2, 1.029, .096, "Medium"),
+    ("+241 65 81 57 38   ·   www.lafeg.ga", 17.4, .843, .096, "Regular"),
+    ("À nos membres, à nos partenaires : merci.", 18.35, 2.538, .096, "Regular")]
+FIN_TEXTE = {0: 17.95}                                                    # la première ligne, déjà lue et déjà dite, s'efface en une demi-seconde : le merci prend sa place (il était dans la bande noire du haut, où personne ne le voyait) ; il ouvre la dernière image, qui sert de carte
 FONDU_TEXTE = .75                                                        # durée de l'apparition (s)
 POLICE = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"
 
@@ -97,7 +103,7 @@ def bouquet(f, k):
     t = (f - FEUX[k][0]) / IPS
     return 0. if t < 0 else FEUX[k][5] * min(1., t / .07) * (.75 * math.exp(-t / .16) + .55 * math.exp(-(t / .95) ** 2))
 def feu(f): return sum(bouquet(f, k) for k in range(len(FEUX)))
-REPRISES = ((8, 26), (84, 112), (218, 276), (306, 400))      # plages refinies avec le liseré simple ; il se fond dans l'ancien rendu sur les 6 dernières images de chaque plage (la lueur y est déjà presque éteinte)
+REPRISES = ((1, 600),)      # plages refinies avec le liseré simple ; il se fond dans l'ancien rendu sur les 6 dernières images de chaque plage (la lueur y est déjà presque éteinte)
 def lisere(f): return max((min(1., (b + 1 - f) / 7.) for a, b in REPRISES if a <= f <= b), default=0.)
 def nette(f): return min(1., max(0., (f - FEN_NETTE[0]) / (FEN_NETTE[1] - FEN_NETTE[0])))
 def avance(f): u = (f - 1) / (LAST - 5.); u = min(1., u); return AVANCE * (1.5 * u - .5 * u ** 3 - .12)

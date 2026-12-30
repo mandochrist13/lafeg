@@ -18,6 +18,7 @@ i, n = (int(x) for x in A.part.split("/")); k = -(-len(fr) // n); fr = fr[(i - 1
 D = lambda c: os.path.join(A.src, "f21_voeux_" + c); num = lambda d: sorted(int(os.path.basename(x)[:4]) for x in glob.glob(d + "/[0-9][0-9][0-9][0-9].exr"))
 CAMS = {}
 for c in DECOR + ("voisins",): CAMS.update(json.load(open(D(c) + "/cams.json")))
+CAMS.update({str(f): CAMS[str(K.LAST)] for f in range(K.LAST + 1, K.FILM + 1)})      # la caméra s'est arrêtée : même cadre jusqu'à la fin
 CLES = sorted(set.intersection(*(set(num(D(c))) for c in DECOR))); VOIS = num(D("voisins")); assert CLES and VOIS, "couches manquantes"; print("images clés", CLES, "| voisins", len(VOIS), flush=True)
 _k, _v = {}, {}
 
@@ -45,16 +46,17 @@ def recale(u, f):
 def entre(L, f): u = max([x for x in L if x <= f] or [L[0]]); v = min([x for x in L if x >= f] or [L[-1]]); return u, v, (0. if u == v else (f - u) / (v - u))
 def compose(f):
     """toutes les couches à l'image f, dosées → dictionnaire comme read_exr"""
-    u, v, t = entre(CLES, f); ct = CAMS[str(f)]
+    ct = CAMS[str(f)]; F0, f = f, min(f, K.LAST); u, v, t = entre(CLES, f)
     E = dict(cle(u)) if u == v else M.net(cle(u), CAMS[str(u)], cle(v), CAMS[str(v)], ct, t)
-    rgb = E["rgb"] + E["guirA"] * K.souffle(f, 0) + E["guirB"] * K.souffle(f, 1); a, b, s = entre(VOIS, f); (ra, pa), (rb, pb) = recale(a, f), recale(b, f); fen = ra * (1 - s) + rb * s if a != b else ra; pf = pa if s < .5 else pb
+    rgb = E["rgb"] + E["guirA"] * K.souffle(F0, 0) + E["guirB"] * K.souffle(F0, 1); a, b, s = entre(VOIS, f); (ra, pa), (rb, pb) = recale(a, f), recale(b, f); fen = ra * (1 - s) + rb * s if a != b else ra; pf = pa if s < .5 else pb
     calc = cv2.erode((np.abs(pa).sum(-1) > 0).astype(np.uint8), np.ones((5, 5), np.uint8)); h, w = rgb.shape[:2]; r = max(3, int(w / 130)) | 1; ouv = cv2.morphologyEx((E["pos"][..., 0] < K.GAU - .175).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((r, r), np.uint8)); ouv[int(h * .8):] = 0
     m = cv2.GaussianBlur((cv2.dilate(ouv, np.ones((r, r), np.uint8)) & calc).astype(np.float32), (0, 0), w / 700.) * calc; rgb = rgb * (1 - m[..., None]) + fen * m[..., None]; P = np.where(m[..., None] > .5, pf, E["pos"])
     ciel = (P[..., 0] < -7.02).astype(np.uint8)
+    f = F0      # au-delà de la dernière image calculée, seules les lumières, la poussière et les textes continuent
     if K.nette(f) > 0:      # le petit éclat de ciel sous le toit du voisin, pris dans la couleur du toit
         nb, et, st, ce = cv2.connectedComponentsWithStats(ciel, connectivity=4)
         for q in range(1, nb):
-            if st[q][4] < .0008 * h * w and .128 * w < ce[q][0] < .175 * w and ce[q][1] > .55 * h: t_ = K.nette(f) * cv2.GaussianBlur(cv2.dilate((et == q).astype(np.float32), np.ones((5, 5), np.uint8)), (0, 0), .7)[..., None]; rgb = rgb * (1 - t_) + np.float32([.0035, .0045, .007]) * t_
+            if st[q][4] < .0008 * h * w and .128 * w < ce[q][0] < .175 * w and ce[q][1] > .55 * h: t_ = K.nette(f) * cv2.GaussianBlur(cv2.dilate((et == q).astype(np.float32), np.ones((5, 5), np.uint8)) * (P[..., 0] < -3.2), (0, 0), .7)[..., None]; rgb = rgb * (1 - t_) + np.float32([.0035, .0045, .007]) * t_
     feu = E["feu"] * (1 - K.lisere(f) * cv2.GaussianBlur(ciel.astype(np.float32), (0, 0), .6))[..., None]      # la lueur du feu ne se pose que sur les corps : sans cela, un second liseré pointillé flottait à 3 px des silhouettes
     return {"rgb": (rgb + E["lampe"] * K.lampe(f) + feu * K.feu(f)).astype(np.float32), "pos": P.astype(np.float32), "alpha": np.maximum(E["alpha"], (m > .5).astype(np.float32))}, ct
 

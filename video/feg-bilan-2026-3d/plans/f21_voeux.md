@@ -1,4 +1,6 @@
-# f21_voeux : la dernière image du film (15,5 s = 372 images, + 4 de marge = 376)
+# f21_voeux : la dernière image du film (version 2 : 15,5 s = 372 images, + 4 de marge = 376)
+
+> Fiche de la version 2. En version 3, le plan dure 22 s (528 images) : après la voisine, Charles répond. Les textes du mur et leurs instants sont dans `f21_voeux_commun.py`.
 
 La nuit de la Saint-Sylvestre dans l'atelier de f14 et f15. La guirlande et la fenêtre bleue d'abord ; à 1,30 s la petite lampe du téléphone s'allume : **2027** s'écrit en 55 points de lumière sur le mur ; les vœux de la FEG s'écrivent autour, à la lumière. La voisine se penche vers l'ancien (« Mais qu'est-ce qu'il fabrique encore ? »), il hausse les épaules ; « Rendez-vous en » 2027 ; le plus beau bouquet du feu d'artifice part sur le dernier accord ; l'image tient.
 
@@ -69,4 +71,4 @@ Les 372 images regardées par un relecteur extérieur, puis corrigées à la fin
 - Chaque bouquet naît d'une étincelle et s'ouvre en trois images (il naissait en disque flou, comme une lune).
 - La lueur du feu ne se pose plus que sur les corps : un second liseré pointillé flottait à 3 pixels des silhouettes. Images refaites : `REPRISES` (8 à 26, 84 à 112, 218 à 276, 306 à 372).
 - De 345 à 353, la poussière devant la fenêtre et un petit éclat de ciel sous le toit du voisin s'effacent en fondu (`FEN_NETTE`). Si l'on refinit tout le plan : `FEN_NETTE = (0, 1)` et `REPRISES = ((1, 400),)`.
-- « À nos membres, à nos partenaires : merci. » (bande du haut, `montage/etiquettes.py`) reste jusqu'à la dernière image.
+- « À nos membres, à nos partenaires : merci. » (sur le mur, `TEXTES` de `f21_voeux_commun.py`) reste jusqu'à la dernière image.

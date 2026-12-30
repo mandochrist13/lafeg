@@ -27,10 +27,11 @@ def pose_mur(a, cam, H, W, S=2):
 def voeux(cam, f, H, W):
     """lumière des textes (0 à 1) : chaque ligne s'allume de gauche à droite, un peu floue d'abord, puis nette"""
     t = (f - 1) / K.IPS; L = lignes(); a = None
-    for (m, x0, x1), (_, t0, _, _, _) in zip(L, K.TEXTES):
-        u = (t - t0) / K.FONDU_TEXTE
-        if u <= 0: continue
+    for i, ((m, x0, x1), (_, t0, _, _, _)) in enumerate(zip(L, K.TEXTES)):
+        u = (t - t0) / K.FONDU_TEXTE; s = min(1., max(0., 1 - (t - K.FIN_TEXTE.get(i, 1e9)) / .5)); s = s * s * (3 - 2 * s)
+        if u <= 0 or s <= 0: continue
         if u < 1.6: x = np.arange(m.shape[1], dtype=np.float32); q = np.clip((u * 1.55 - .55 * (x - x0) / (x1 - x0)) / 1., 0, 1); m = m * (q * q * (3 - 2 * q))[None]
+        if s < 1: m = m * s
         a = m.copy() if a is None else np.maximum(a, m)
     return None if a is None else cv2.GaussianBlur(pose_mur(a, cam, H, W), (0, 0), W / 2600.)
 
@@ -78,14 +79,14 @@ def fini(E, cam, f, d, lum=None):
         ch = cv2.GaussianBlur(ch, (0, 0), max(.6, W / 1600.)); im = im * (1 - X("OMBRE", .58) * (1 - k) * ch)[..., None]
     if f >= K.FEUX[0][0]:
         ciel = cv2.GaussianBlur((P[..., 0] < -7.02).astype(np.float32), (0, 0), max(.5, W / 2400.))[..., None]; im = im + bouquets(cam, f, H, W) * ciel
-    im = pose_ecran(dict(E, rgb=im), cam, f, d, "tel", page, .28 * (.42 + .58 * min(1., k)))      # l'écran veille déjà, faible, avant que la lampe ne s'allume
+    im = pose_ecran(dict(E, rgb=im), cam, min(f, K.LAST), d, "tel", page, .28 * (.42 + .58 * min(1., k)))      # l'écran veille déjà, faible, avant que la lampe ne s'allume
     mur = (P[..., 1] > 2.30).astype(np.float32); mur1 = cv2.GaussianBlur(mur, (0, 0), 1.)[..., None]; b27 = mur * (np.abs(P[..., 0] - K.X27) < K.L27 / 2 + .10) * (np.abs(P[..., 2] - K.Z27) < 3.7 * K.PAS)
     a = voeux(cam, f, H, W); r = max(3, round(W / 90)) | 1; net = 1. if a is None else (1 - np.clip(cv2.GaussianBlur(cv2.dilate((a > .02).astype(np.float32), np.ones((r, r), np.uint8)), (0, 0), W / 400.), 0, 1))[..., None]      # aucun grain de poussière près des lettres : il ferait un faux point dans le numéro
     # ---- les points du mur : la chose la plus lumineuse du plan ; l'air un peu poussiéreux entre la lampe et eux
+    net = net * (1 - K.nette(f) * cv2.GaussianBlur(cv2.dilate((P[..., 0] < -3.02).astype(np.float32), np.ones((9, 9), np.uint8)), (0, 0), 1.5))[..., None]      # pas de grain blanc posé sur les silhouettes, lampe allumée ou non
     if k > 0:
         s = .16 * min(1., k); pts = np.clip((E["rgb"].max(-1) - s) / .3, 0, 1)[..., None] * b27[..., None]; eg = egalise(P)[..., None]; im = im * (1 + pts * (eg * (1 + X("POINTS", .95)) - 1))
         q, z = vers_image(cam, LAMPE[None], H, W); c = ((q[0, 0] + .5) / W, (q[0, 1] + .5) / H); dev = cv2.GaussianBlur((P[..., 1] > K.YC + .37).astype(np.float32), (0, 0), 1.)[..., None]; im = im + fils(pts * im, c) * np.float32([1., .95, .88]) * X("RAIS", .58) * dev
-        net = net * (1 - K.nette(f) * cv2.GaussianBlur(cv2.dilate((P[..., 0] < -3.02).astype(np.float32), np.ones((9, 9), np.uint8)), (0, 0), 1.5))[..., None]      # pas de grain blanc posé sur les silhouettes à la dernière image
         im = im + net * (1 - .7 * cv2.GaussianBlur(b27, (0, 0), W / 300.))[..., None] * poussieres(E, cam, f, [(LAMPE, (1., .84, .66), k)], ((K.X27 - 1.2, 1.30, .75), (K.X27 + 1.2, 2.38, 1.95)), 1500, (K.XC, 1.9, 1.3), 2.0, .0008, X("POUSL", 3.), graine=23, derive=(.0004, .0003, -.0005), tourb=.04, rmax=.02, A=A, eclaire=dans_rayon)
     # ---- les vœux
     if a is not None:

@@ -46,7 +46,7 @@ représente une personne réelle ; on les voit de dos, de loin ou d'en haut.
 
 | Police | Où | Droits |
 |---|---|---|
-| Hyundai Sans Head Office | Textes de la bande du haut, sous-titres, carton « FEG » sur la table, page du président, page des vœux, image de couverture | Fournie par la FEG (`public/Police Feg/`), comme dans les films précédents. Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG** |
+| Hyundai Sans Head Office | Dates et repères posés sur les images, sous-titres, carton « FEG » sur la table, page du président, page des vœux, image de couverture | Fournie par la FEG (`public/Police Feg/`), comme dans les films précédents. Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG** |
 | Caveat (The Caveat Project Authors) | Écriture à la main : notes sur la planche, ardoises, feuille de route, panneaux de bois, formulaires | Libre (SIL Open Font License 1.1) |
 | Inter (The Inter Project Authors) | Faux texte imprimé, volontairement illisible, des trois formulaires (plan 20) | Libre (SIL Open Font License 1.1) |
 

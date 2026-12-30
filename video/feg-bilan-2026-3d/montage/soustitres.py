@@ -2,11 +2,12 @@
 import os, sys
 from PIL import ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from edl import *
-JOINT = {"avec les créateurs d’avenir,": 1, "mes voisins se sont posé la question.": 0, "toujours la même planche.": 1, "avec la nouvelle Fiche unique.": 1, "apprendre à investir.": 1, "ça ne dit rien.": 1, "réservée aux membres :": 1, "à réserver en ligne.": 1, "elle a coprésidé les travaux du Haut Conseil pour l’Investissement.": 0, "on parlera encore de vous.": 1, "président de la FEG :": 1, "des outils.": 0, "quarante recommandations.": 1, "allait d’une table à l’autre.": 1, "une compagnie de navigation.": 1, "joyeuses fêtes,": 1, "et bonne année !": 1}
-COUPE = {"bâtir ensemble une économie forte pour garantir la souveraineté nationale.": [(3.80, "bâtir ensemble une économie forte"), (None, "pour garantir la souveraineté nationale.")],
-         "Autour du Guichet unique, des gens du métier ont dit comment on importe vraiment.": [(26.70, "Autour du Guichet unique,"), (None, "des gens du métier ont dit comment on importe vraiment.")]}
+JOINT = {"avec les créateurs d’avenir,": 1, "mes voisins se sont posé la question.": 0, "toujours la même planche.": 1, "avec la nouvelle Fiche unique.": 1, "apprendre à investir.": 1, "ça ne dit rien.": 1, "réservée aux membres :": 1, "à réserver en ligne.": 1, "la FEG a coprésidé les travaux du Haut Conseil pour l’Investissement.": 0, "le Conseil des ministres approuvait la feuille de route.": 1, "on parlera encore de vous.": 1, "président de la FEG :": 1, "des outils.": 0, "et ses quarante recommandations.": 1, "allait d’une table à l’autre.": 1, "une compagnie de navigation.": 1, "joyeuses fêtes,": 1, "et bonne année !": 1}
+COUPE = {"Autour du Guichet unique, des gens du métier ont dit comment on importe vraiment.": [(26.70, "Autour du Guichet unique,"), (None, "des gens du métier ont dit comment on importe vraiment.")]}
+CT = 4.18                                                                  # dans la prise de juin : la fin de « les travaux »
+MUR = ("Une chaise de plus.", "Pour bâtir ensemble une économie forte,", "pour garantir la souveraineté nationale.")      # dites sur le dernier plan et écrites nulle part sur le mur : elles restent dans les sous-titres
 GRAND = "--grand" in sys.argv                                             # copie WhatsApp : lettres plus grandes, les trois phrases trop larges sont coupées en deux
-if GRAND: JOINT["allait d’une table à l’autre."] = 0; COUPE.update({"elle a coprésidé les travaux du Haut Conseil pour l’Investissement.": [(84.67, "elle a coprésidé les travaux"), (None, "du Haut Conseil pour l’Investissement.")], "trois jours après, le Conseil des ministres approuvait la feuille de route.": [(89.46, "trois jours après, le Conseil des ministres"), (None, "approuvait la feuille de route.")]})
+if GRAND: JOINT["allait d’une table à l’autre."] = 0; JOINT["le Conseil des ministres approuvait la feuille de route."] = 0; COUPE.update({"la FEG a coprésidé les travaux du Haut Conseil pour l’Investissement.": [(CT, "la FEG a coprésidé les travaux"), (None, "du Haut Conseil pour l’Investissement.")]})
 D, T = debuts(); S = []; tc = [d for d, _ in D.values() if d > 0]
 VO = [[D[p][0] + r + .05, D[p][0] + r + fin_, x, 1] for p, r, _, fin_, x in VOISINE]
 for p, r, a, b, x in VOIX:
@@ -42,7 +43,7 @@ Style: V,%s,%d,&H00F4F6F8,&H00F4F6F8,&H00000000,&H00000000,0,0,0,0,100,100,0.2,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 if __name__ == "__main__":
-    k = (asc + desc) / 1000; open(H + "/soustitres%s.ass" % ("_grand" if GRAND else ""), "w").write(TETE % (NOM, round(CORPS * 1.236)) + "".join("Dialogue: 0,%s,%s,V,,0,0,0,,{\\pos(960,1011)\\fad(100,100)}%s%s\n" % (t(a, "ass"), t(b, "ass"), "{\\i1}" if v else "", x) for a, b, x, v in R if a < D["f20_president"][0] - .01 or v))      # incrustés : rien sur les deux derniers plans, où les phrases s'écrivent déjà sur le mur, sauf la voisine ; le fichier .srt garde tout
+    k = (asc + desc) / 1000; open(H + "/soustitres%s.ass" % ("_grand" if GRAND else ""), "w").write(TETE % (NOM, round(CORPS * 1.236)) + "".join("Dialogue: 0,%s,%s,V,,0,0,0,,{\\pos(960,1011)\\fad(100,100)}%s%s\n" % (t(a, "ass"), t(b, "ass"), "{\\i1}" if v else "", x) for a, b, x, v in R if a < D["f20_president"][0] - .01 or v or x in MUR))      # incrustés : sur les deux derniers plans, seulement ce qui ne s'écrit pas déjà sur le mur : la voisine et la réponse de Charles ; le fichier .srt garde tout
     if not GRAND: open(H + "/soustitres.srt", "w").write("".join("%d\n%s --> %s\n%s\n\n" % (i + 1, t(a, "srt"), t(b, "srt"), x) for i, (a, b, x, v) in enumerate(R)))
     for p, q in zip(R, R[1:]): assert p[1] < q[0], (p, q)
     print(NOM, "métriques", asc, desc)

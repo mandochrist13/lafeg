@@ -29,7 +29,8 @@ met("f03_voyants", "f03_salle", lambda c: [s(i) for i in c["VOY"]]); met("f03_co
 G["f04_choc"] = s(79); met("f04c_trait", "f04c_temps", lambda c: s(c["TB0"])); met("f04c_trait_fin", "f04c_temps", lambda c: s(c["TB1"])); met("f04c_ecrit", "f04c_temps", lambda c: s(c["TC0"])); met("f04c_marge", "f04c_temps", lambda c: s(c["TM0"])); met("f04c_feuilles", "f04c_temps", lambda c: [s(c["GL1"][0]), s(c["GL2"][0])])
 G.update(f04_coups=[s(22), s(44), s(66)], f04c_tombe=[s(220), s(223), s(225)], f05_pose=.10, f06_pose=s(17), f06_bac=[s(23.5), s(32)], f06b_touche=s(19), f06b_pose=s(39));      # relevés par les relecteurs dans les essais de mouvement du 29 décembre
 met("f08_clac", "f08_temps", lambda c: s(c["TC"]))
-met("f12a_voyants", "f12a", lambda c: s(c["TV"])); met("f12b_rapport", "f12b", lambda c: s(c["TR"])); met("f12b_jours", "f12b", lambda c: [s(c["J0"] + (c["J1"] - c["J0"]) * (k + .5) / 3) for k in range(3)])
+met("f12a_voyants", "f12a3", lambda c: s(c["TV"])); met("f12b_rapport", "f12b3", lambda c: s(c["TR"])); met("f12b_nuits", "f12b3", lambda c: [s(c["J0"] + (c["J1"] - c["J0"]) * k / c["NJ"]) for k in range(c["NJ"] + 1)])      # les trois nuits : 22 juin | 23 | 24 | 25
+met("f12b_jours", "f12b3", lambda c: [s(c["J0"] + (c["J1"] - c["J0"]) * (k + .5) / c["NJ"]) for k in range(c["NJ"])] + [s(c["J1"] + .34 * (c["TP"] - c["J1"]))])      # midi du 23, midi du 24, la lumière du 25
 met("f14_clic", "f14_commun", lambda c: s(c["TC"])); met("f17_arrivee", "f17_table", lambda c: s(c["TC1"])); met("f19_voyant", "f19_place", lambda c: s(c["TV"])); met("f19_assis", "f19_place", lambda c: s(c["TA"]))
 met("f11_rabot", "f11_salles", lambda c: s(c["BELLE"])); G.update(f11_bouton=s(56), f11_passe=s(36), f10_arrive=s(58), f09_touches=[1.25, 3.54])
 A = H + "gestes_main.json"                                                  # instants relevés à l'œil dans les images : ils passent devant

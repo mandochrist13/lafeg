@@ -5,9 +5,9 @@ F = "/tmp/claude-0/s/484716051818/scratchpad/feg26"; B = "/tmp/claude-0/s/484716
 import outils; ANCIENS = outils.SONS; outils.SONS = F + "/son/sons"
 from outils import *
 import pyloudnorm as pyln
-from edl import PLANS, VOIX, VOISINE, debuts
+from edl import PLANS, VOIX, VOISINE, JA, JB, debuts
 T0 = time.time(); ap = argparse.ArgumentParser(); ap.add_argument("--sortie", default=HM + "/mix.wav"); ap.add_argument("--lufs", type=float, default=-16.); ap.add_argument("--sans-musique", action="store_true"); ap.add_argument("--voix", default=HM); ap.add_argument("--pistes", default=HM + "/pistes"); A = ap.parse_args()
-D, DUR = debuts(); AJOUT = D["f13_dernier"][0] - D["f12_juin"][0] - D["f12_juin"][1]; V1 = lambda t: t if t < 102.54 else t + AJOUT      # version 2 : quatre mesures ajoutées après f12_juin ; V1(t) = où tombe maintenant l'instant t de la version 1
+D, DUR = debuts(); AJOUT = D["f13_dernier"][0] - 102.542; V1 = lambda t: t if t < 102.54 else t + AJOUT      # quatre mesures ajoutées après f12_juin (version 2), une dans f12_juin (version 3) ; V1(t) = où tombe maintenant l'instant t de la version 1, qui avait f13 à 102,542 s
 M = Table(DUR); g = np.random.default_rng(7); P = lambda p, t: D[p][0] + t; FIN = lambda p: D[p][0] + D[p][1]; SR = outils.SR
 G = dict(json.load(open(HM + "/gestes.json"))) if os.path.exists(HM + "/gestes.json") else {}
 def phrase(debut):
@@ -85,11 +85,11 @@ M.pose(sn("tablier", 0, None, "pas-couloir"), P("f10_cv", ge("f10_arrive", 2.6))
 r1, r2 = sn("rabot", 0, 1.78, "papier-envol"), sn("rabot-2", .55, 1.42, "papier-envol"); r2 = r2 * db(niveau(r1[-SR:], .4) - niveau(r2[:SR], .4)); c_ = int(.28 * SR); w_ = np.linspace(0, 1, c_)[:, None]; r1[-c_:] = r1[-c_:] * np.cos(w_ * np.pi / 2) + r2[:c_] * np.sin(w_ * np.pi / 2)
 M.pose(filt(np.concatenate([r1, r2[c_:]]), None, 5200, 1), P("f11_salles", ge("f11_rabot", 3.8)), -27, marque("rabot", "debut_coupe", .257), "un seul long coup de rabot", fen=.3)      # la belle passe dure 2,7 s à l'image : deux vrais coups raccordés
 M.pose(filt(sn("rabot-2", 0, None, "papier-envol"), None, 2600, 1), P("f11_salles", ge("f11_passe", 1.46)), -37, marque("rabot-2", "debut_coupe", .328), "derrière, il rabote", fen=.3)
-t = P("f12_juin", 0); T2, T3 = t + 117 / 24, t + 241 / 24; M.lit(sn("salle-jour", 0, None, "salle-rumeur"), t, FIN("f12_juin"), -33, .03, .03, [(t, 0), (T2, 0), (T2 + .02, -5), (T3, -5), (T3 + .02, 0)], "le Haut Conseil : beaucoup de monde"); M.lit(sn("mer-salle", 2, None, "mer-loin"), t, FIN("f12_juin"), -42, .03, .03, None, "")
+t = P("f12_juin", 0); T2, T3 = t + JA, t + JB; M.lit(sn("salle-jour", 0, None, "salle-rumeur"), t, FIN("f12_juin"), -33, .03, .03, [(t, 0), (T2, 0), (T2 + .02, -5), (T3, -5), (T3 + .02, 0)], "le Haut Conseil : beaucoup de monde"); M.lit(sn("mer-salle", 2, None, "mer-loin"), t, FIN("f12_juin"), -42, .03, .03, None, "")
 for x_ in (-.12, .12): M.pose(pan(sn("voyant", 0, None, "micro-touche"), x_), t + ge("f12a_voyants", 1.95) + .02 * (x_ > 0), -30, None, "deux voyants ensemble")
 q = cale(t + ge("f12a_voyants", 1.95)); lame(q, 62, -24, -.1, .3, 2.4, "deux notes ensemble", "marimba"); lame(q, 69, -24, .1, .3, 2.4, "", "marimba")
 M.pose(sn("rapport-glisse", 0, None, "papier-pile"), T2 + ge("f12b_rapport", 1.0), -24, marque("rapport-glisse", "arret", .69), "le rapport glisse et s'arrête")
-for i, q in enumerate(ge("f12b_jours", [2.05, 2.45, 2.85])): M.pose(sn("jour-passe"), T2 + q, -31, .42, "un jour passe", fen=.2); lame(cale(T2 + q), [66, 69, 71][i], -29, -.4 + .4 * i, .35, 2., "", "marimba", .7)
+for i, q in enumerate(ge("f12b_nuits", [3.04, 3.63, 4.21])): M.pose(sn("jour-passe"), T2 + q, -31, .42, "une nuit passe", fen=.2); lame(cale(T2 + q, .10), [66, 69, 71][i], -27, -.4 + .4 * i, .35, 2., "la date change : 23, 24, 25 juin" if i == 0 else "", "marimba", .7)
 E = json.load(open(B + "/plans/f12_eclats.json")) if os.path.exists(B + "/plans/f12_eclats.json") else None
 def eclats():
     """les 40 éclats des voyants (5 vagues de 8 micros, de gauche à droite) : [(seconde dans f12c, vague 0-4, micro 0-7)]"""
@@ -130,12 +130,12 @@ if os.path.exists(outils.SONS + "/feux-loin.wav"):
     else: M.lit(x_, t, DUR, -37, .1, 2.5, None, "un feu d'artifice, très loin")
     if B_ and os.path.exists(outils.SONS + "/feux-clairs.wav"):            # la même chose par la fenêtre : le claquement et la pluie d'or, ce qu'un téléphone laisse passer
         y_, K_ = sn("feux-clairs"), marque("feux-clairs", "bouquets", [])
-        for i, (q, c_) in enumerate(zip(B_, K_)): suiv = min([v_ for v_ in K_ if v_ > c_ + .4] or [len(y_) / SR]); M.pose(fade(y_[int(max(0, c_ - .05) * SR):int(min(suiv - .05, c_ + 3.) * SR)], .02, .6), t + q + .55, -29 if q < 12 else -37, .05, "sa pluie d'or" if i == 0 else "", fen=.4)
+        for i, (q, c_) in enumerate(zip(B_, K_)): suiv = min([v_ for v_ in K_ if v_ > c_ + .4] or [len(y_) / SR]); M.pose(fade(y_[int(max(0, c_ - .05) * SR):int(min(suiv - .05, c_ + 3.) * SR)], .02, .6), t + q + .55, -32 if 9 < q < 9.1 else -29, .05, "sa pluie d'or" if i == 0 else "", fen=.4)      # celui du grand accord : plus doux, Charles reprend la parole juste après
 for m_, q, n_ in ((50, 0, -23), (57, .03, -25), (62, .06, -24), (66, .09, -26), (69, .12, -27), (74, .15, -27)): lame(MUS["accord_2027"] + q, m_, n_, -.2 + .08 * (q / .03), .42, 3.6, "2027 s'allume : tous les points d'un coup" if q == 0 else "", "marimba")
-for i, q in enumerate(ge("f21_textes", [2.4, 7.9, 9.4])): lame(cale(t + q), (69, 71, 74)[i % 3], -30, .1, .4, 2.6, "les mots s'écrivent" if i == 0 else "", "marimba", .7)
+for i, q in enumerate(ge("f21_textes", [2.4, 7.9, 9.4])): lame(cale(t + q), (69, 71, 74, 69, 71, 74)[i % 6], -30, .1, .4, 2.6, "les mots s'écrivent" if i == 0 else "", "marimba", .7)
 # deux joueurs sur le même balafon, comme dans les orchestres de xylophones du pays : la main grave en trois-trois-deux, la main aiguë dans les trous ; un accord du morceau par temps ; ils s'effacent pour la voisine et s'éteignent avant la dernière seconde
-AC_ = [(62, 69, 66), (62, 66, 71), (64, 69, 71), (57, 69, 71), (57, 64, 69), (62, 66, 69), (62, 66, 69), (57, 61, 64), (62, 66, 69), (62, 66, 69), (62, 64, 69), (62, 66, 69)]; TF = [x for x in TB if x > MUS["accord_2027"] - .1]
-DOS = ([0, 1.0, 1.7, 1.9, 3.3, 3.5, 4.4, 5.3, 5.5, 7.0, 7.3, 7.7, 7.9, 9.0, 9.2, 10.6, 12.7], [-29, -28, -28, -32, -32, -29, -28.5, -29, -35, -35, -28, -27, -30.5, -30, -26, -27, -35])      # niveau selon l'instant du plan : plus bas sous chaque phrase, plus présent dans les trous
+AC_ = [(62, 69, 66), (62, 66, 69), (57, 64, 69), (57, 69, 71), (62, 66, 69), (62, 66, 69), (62, 66, 71), (57, 62, 66)] + [(62, 69, 66), (62, 66, 71), (64, 69, 71), (57, 69, 71), (57, 64, 69), (62, 66, 69), (62, 66, 69), (57, 61, 64), (62, 66, 69), (62, 66, 69), (62, 64, 69), (62, 66, 69)]; TF = [x for x in TB if x > MUS["accord_2027"] - .1]
+DOS = ([0, 1.0, 1.7, 1.9, 3.3, 3.5, 4.4, 5.3, 5.5, 7.4, 7.7, 8.8, 9.0, 9.5, 9.75, 14.3, 14.6, 15.6, 15.9, 16.8, 17.1, 18.6, 20.6], [-29, -28, -28, -32, -32, -29, -28.5, -29, -35, -35, -31, -30, -26, -27, -33, -33, -27.5, -27, -31, -30, -25.5, -27, -35])      # niveau selon l'instant du plan : plus bas sous chaque phrase, plus présent dans les trous
 for k, (b_, e_) in enumerate(zip(TF, TF[1:])):
     if k >= len(AC_): break
     for s_ in range(4):
@@ -143,8 +143,13 @@ for k, (b_, e_) in enumerate(zip(TF, TF[1:])):
         if q in (0, 3, 6): lame(t_, c_[{0: 0, 3: 1, 6: 2}[q]], n_ + .5, -.22, .34, 2.4, "le balafon de fête, à deux" if k == 0 and s_ == 0 else "", "balafon_soft", .9)
         else: lame(t_, {1: c_[1] + 12, 2: c_[2] + 12, 4: c_[1] + 12, 5: c_[0] + 24, 7: c_[2] + 12}[q], n_ - 1.5, .24, .34, 2.2, "", "balafon_soft", .9)
 lame(TF[len(AC_)], 74, -31, 0., .42, 3.2, "", "marimba", .8)
-for t0_, notes_, n_ in ((MUS["accord_2027"], (74, 81, 86, 90), -29.5), (MUS["accord_final"], (74, 78, 81, 86, 90), -28.5), (TF[len(AC_)] + .02, (86,), -37)):      # un éclat de petites cloches quand 2027 s'allume, et au dernier accord
+for t0_, notes_, n_ in ((MUS["accord_2027"], (74, 81, 86, 90), -29.5), (MUS["accord_reponse"], (74, 81, 86), -33), (MUS["accord_final"], (74, 78, 81, 86, 90), -28.5), (TF[len(AC_)] + .02, (86,), -37)):      # un éclat de petites cloches quand 2027 s'allume, et au dernier accord
     for i, m_ in enumerate(notes_): lame(t0_ + .05 * i, m_, n_ - .6 * i, .1 + .08 * i, .45, 3.4, "des petites cloches" if i == 0 and t0_ == MUS["accord_2027"] else "", "handchimes", .9)
+# ================================================================ les dates posées sur les images (version 3) : quand le point d'or s'arrête, une petite note, celle que la musique joue à cet instant (ré, mi ou fa dièse) ; rien là où un geste a déjà la sienne
+import etiquettes as ETQ
+NOTE_ = {"2": 78, "3": 76, "4": 76, "5a": 74, "5b": 76, "6": 76, "7": 74, "9": 76, "11": 74, "13": 76, "14": 76, "16": 76, "17": 74}
+for i_, e_ in enumerate(getattr(ETQ, "plan_de", None) and ETQ.ETI or []):
+    if e_["n"] in NOTE_: lame(cale(ETQ.plan_de(i_)["t0"] + .42, .10), NOTE_[e_["n"]], -31, {"g": -.35, "d": .35}.get(e_["cale"][0], 0.), .36, 2.4, "une date se pose sur l'image" if e_["n"] == "2" else "", "marimba", .7)
 # ================================================================ voix
 mt = pyln.Meter(SR); w = lit(A.voix + "/voix.wav")[:M.n]; w = np.pad(w, ((0, M.n - len(w)), (0, 0))); w *= db(-17. - mt.integrated_loudness(w)); v = lit(A.voix + "/voisine.wav")[:M.n]; v = np.pad(v, ((0, M.n - len(v)), (0, 0)))
 i_ = int((P("f21_voeux", 0) - .5) * SR); v1, v2 = v.copy(), v.copy(); v1[i_:] = 0; v2[:i_] = 0; v1 = salle(filt(filt(v1, 180, 3000, 2), None, 3600, 1), .7, .18, 1800, .006, 9)[:M.n]; v1 *= db(-19.5 - niveau(v1, .4)); v2 = salle(filt(filt(v2, 170, 5200, 1), None, 6500, 1), .6, .14, 2400, .006, 9)[:M.n]; v2 = v2 * db(-16.5 - niveau(v2, .4)) if np.abs(v2).max() > 0 else v2; v = v1 + v2; cle = w + v * db(5); cle2 = w + v1 * db(5) + v2      # cle2 : la réplique du dernier soir compte pour ce qu'elle est (comptée plus forte, la musique lui laissait trop peu de place)
@@ -154,11 +159,11 @@ mu = np.zeros((M.n, 2))
 if not A.sans_musique and os.path.exists(HM + "/musique.flac"): mu = lit(HM + "/musique.flac")[:M.n]; mu = np.pad(mu, ((0, M.n - len(mu)), (0, 0)))
 niv = lambda y, d: -.691 + 10 * np.log10(signal.fftconvolve((pondere(y) ** 2).sum(1), np.ones(int(d * SR)) / int(d * SR), "same").clip(0)[::480] + 1e-12)
 if np.abs(mu).max() > 0:                                                    # le morceau va de −43 à −10 LUFS : on le ramène vers la courbe voulue (niveau sans voix), lentement, en gardant ses élans
-    AV, A7, AF = MUS["accord_vision"], MUS["accord_2027"], MUS["accord_final"]
-    CIBLE = [(V1(t_), v_) for t_, v_ in [(0, -28.5), (4.6, -28.5), (5.4, -31), (15.5, -30), (18, -27.5), (32, -27), (47, -26.5), (68, -26), (83, -25.5), (85.5, -23.5), (89.5, -23.5), (91, -24.7), (102, -24.5)]] + [(104, -23.5), (V1(102.6) - 1.5, -23.5)] + [(V1(t_), v_) for t_, v_ in [(103.5, -24.5), (109, -24), (112.1, -21), (116.8, -26), (119.0, -21), (120.6, -17), (121.0, -14.5), (122.4, -15.5), (124.0, -18.5), (128.3, -19), (128.8, -16), (132, -18), (134.5, -20.5), (137, -22), (141, -24), (144.5, -25), (154, -24), (167, -24)]] + [(AV, -18), (AV + 3.5, -20.5), (A7 - 1.6, -23), (A7 - .4, -21), (A7, -15), (A7 + 1.6, -16.5), (A7 + 4., -20), (AF - .4, -20.5), (AF, -18), (DUR, -20)]
+    AV, A7, AR, AF = MUS["accord_mur"], MUS["accord_2027"], MUS["accord_reponse"], MUS["accord_final"]
+    CIBLE = [(V1(t_), v_) for t_, v_ in [(0, -28.5), (4.6, -28.5), (5.4, -31), (15.5, -30), (18, -27.5), (32, -27), (47, -26.5), (68, -26), (83, -25.5), (85.5, -23.5), (89.5, -23.5), (91, -24.7), (102, -24.5)]] + [(106, -24.5), (108, -23.5), (V1(102.6) - 1.5, -23.5)] + [(V1(t_), v_) for t_, v_ in [(103.5, -24.5), (109, -24), (112.1, -21), (116.8, -26), (119.0, -21), (120.6, -17), (121.0, -14.5), (122.4, -15.5), (124.0, -18.5), (128.3, -19), (128.8, -16), (132, -18), (134.5, -20.5), (137, -22), (141, -24), (144.5, -25), (154, -24), (167, -24)]] + [(AV, -17.5), (AV + 4.5, -19), (A7 - 1.6, -21.5), (A7 - .4, -21), (A7, -15), (A7 + 1.6, -16.5), (A7 + 4., -20), (AR - .4, -20.5), (AR, -17.5), (AR + 2.5, -20.5), (AF - .6, -20.5), (AF, -17), (DUR, -20)]      # rien n'est dit entre AV et A7 : la musique porte le logo et l'invitation
     tt = np.arange(M.n // 480 + 1) * .01; src = niv(mu, 4.)[:len(tt)]; src = np.pad(src, (0, len(tt) - len(src)), "edge"); q_ = np.interp(tt, *zip(*CIBLE)) - src; z_ = src > -60; q_ = np.interp(tt, tt[z_], q_[z_]).clip(-9, 15)
     k_ = np.exp(-.5 * (np.arange(-300, 301) / 110.) ** 2); q_ = np.convolve(np.pad(q_, 300, "edge"), k_ / k_.sum(), "valid"); mu = mu * db(np.interp(np.arange(M.n) / SR, tt, q_))[:, None]
-    for a_ in (MUS["grand_accord"], MUS["accord_table"], AV, A7): i_, j_ = int((a_ - .05) * SR), int((a_ + 1.1) * SR); lo = filt(mu[i_ - SR:j_ + SR], None, 90)[SR:SR + j_ - i_]; mu[i_:j_] -= lo * (.40 * np.hanning(j_ - i_) ** .3)[:, None]      # les coups graves : adoucis
+    for a_ in (MUS["grand_accord"], MUS["accord_table"], AV, A7, AR): i_, j_ = int((a_ - .05) * SR), int((a_ + 1.1) * SR); lo = filt(mu[i_ - SR:j_ + SR], None, 90)[SR:SR + j_ - i_]; mu[i_:j_] -= lo * (.40 * np.hanning(j_ - i_) ** .3)[:, None]      # les coups graves : adoucis
     sous_ = np.interp(np.arange(len(niv(mu, 1.2))) * .01, [0, V1(118.5), V1(119.5), V1(123.5), V1(125), V1(134), V1(137), AV - 1., AV, A7 - 1., A7, DUR], [-26, -26, -22.5, -22.5, -24, -24, -26, -26, -24.5, -24.5, -23.5, -23.5])      # sous la voix, la musique vise -26 LUFS ; moins bas au grand accord et devant la table, où elle porte l'image
     red = np.clip(niv(mu, 1.2) - sous_, 1., 11.) * np.maximum(parle(cle, avance=.22), 0); red = suiveur(red, .16, .80); mu = mu * db(-np.interp(np.arange(M.n), np.arange(len(red)) * 480, red))[:, None]
 def creux(pts, r):
@@ -168,7 +173,10 @@ def creux(pts, r):
     return db(e)[:, None]
 ph = lambda x, av, ap_, d: (phrase(x)[0] - av, phrase(x)[1] + ap_, d)
 if np.abs(mu).max() > 0: mu = mu * creux([ph("Tous les points", .19, .16, -3.5), ph("c’est un pays", .29, .25, -5), (phrase("à réserver")[0] - .17, phrase("Du temps rendu")[1] + .16, -3), ph("des outils", .18, .15, -2), ph("Plus de mille", .14, .11, -3), ph("et chacune", .19, .15, -3)], .15)
-BRUITS = [ph("Tous les points", .19, .16, -4), (phrase("Le tout sans")[0] - .06, phrase("Du temps rendu")[1] + .16, -4)]
+if np.abs(mu).max() > 0:                                                    # juin et la fin (version 3) : la musique s'écarte davantage, d'un seul geste par groupe de phrases
+    mu = mu * creux([(phrase("En juin, avec")[0] - .30, phrase("le Conseil des ministres approuvait")[1] + .25, -3), (phrase("Son président")[0] - .30, phrase("Son président")[1] + .25, -1.5), (phrase("Puis son forum")[0] - .30, phrase("et ses quarante")[1] + .25, -2.5), (phrase("pour garantir")[0] - .35, phrase("pour garantir")[1] + .25, -3), (phrase("De notre table")[0] - .30, phrase("et bonne année")[1] + .25, -3), (phrase("Une chaise de plus")[0] - .35, phrase("pour garantir")[1] + .30, -4.5),
+                     (phrase("Une chaise de plus")[0] - .35, phrase("Une chaise de plus")[1] + .25, -3), (phrase("Rendez-vous en 2027")[0] - .35, phrase("Rendez-vous en 2027")[1] + .25, -4)], .28)
+BRUITS = [ph("Puis son forum", .10, .04, -3), ph("et ses quarante", .10, .10, -5.5), ph("pour garantir", .15, .15, -3), ph("Tous les points", .19, .16, -4), (phrase("Le tout sans")[0] - .06, phrase("Du temps rendu")[1] + .16, -4)]
 if np.abs(mu).max() > 0:                                                    # le dernier accord s'éteint un peu plus lentement que dans le morceau (la salle le prolonge)
     F0 = AF + 2.5; i_ = int(F0 * SR); d_ = mu[i_:].copy(); v_ = salle(np.concatenate([d_, np.zeros((SR, 2))]), 5.5, 1., 3000, .012, 12)[:len(d_)]; n_i = lambda y, a, b: np.sqrt((y[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9
     v_ *= n_i(d_, 1., 1.5) / n_i(v_, 1.6, 2.) * db(-3.5); mu[i_:] += v_ * np.interp(np.arange(len(v_)) / SR, [0, .6, 1.7], [0, 0, 1])[:, None]

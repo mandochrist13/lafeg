@@ -2,7 +2,7 @@
 import ast, os, sys, glob, shutil, filecmp
 S = "/tmp/claude-0/s/484716051818/scratchpad"; B, F = S + "/b3d", S + "/feg26"; D = "/home/user/lafeg/video/feg-bilan-2026-3d"; sys.path.insert(0, F + "/montage"); from edl import PLANS
 loc = {os.path.splitext(os.path.basename(p))[0]: p for d in ("plans", "tools", "") for p in glob.glob(os.path.join(B, d, "*.py"))}
-N = [p for p, _ in PLANS if p != "f12_juin"] + ["f12a", "f12b", "f12c"]; vu, pile = {}, [B + "/plans/%s%s.py" % (n, e) for n in N for e in ("", "_fini")] + [B + "/tools/%s.py" % n for n in "calme_eclats flou_copeau efface_trainee lisse_contours suivi milieu milieu_flou fini pur planche suite vue clignotements regul bords filets zone_bouge ph finish b3d reproj ecrans".split()]
+N = [p for p, _ in PLANS if p != "f12_juin"] + ["f12a", "f12b", "f12c", "f12a3", "f12b3", "f12c3"]; vu, pile = {}, [B + "/plans/%s%s.py" % (n, e) for n in N for e in ("", "_fini")] + [B + "/tools/%s.py" % n for n in "calme_eclats flou_copeau efface_trainee lisse_contours suivi milieu milieu_flou fini pur planche suite vue clignotements regul bords filets zone_bouge ph finish b3d reproj ecrans".split()]
 pile += [q for m in ("f21_voeux*", "jouet_*", "f12d_route*", "f12e_bateau*", "f12f_feuille*") for q in glob.glob(B + "/plans/%s.py" % m) if "_avant" not in q and "_essai" not in q]
 while pile:
     p = pile.pop()
@@ -14,7 +14,7 @@ C = {os.path.relpath(p, B): p for p in vu}
 for n in N:
     for p in glob.glob(B + "/plans/%s*.md" % n) + glob.glob(B + "/plans/%s*.json" % n): C["plans/" + os.path.basename(p)] = p
 for p in glob.glob(B + "/plans/f12_eclats.json") + glob.glob(B + "/plans/f15_lampe.json") + glob.glob(B + "/plans/ch_*.md"): C["plans/" + os.path.basename(p)] = p
-for p in glob.glob(B + "/plans/f21_voeux*.sh") + glob.glob(B + "/plans/f12f_feuille*.sh"): C["plans/" + os.path.basename(p)] = p
+for p in glob.glob(B + "/plans/f21_voeux*.sh") + glob.glob(B + "/plans/f12f_feuille*.sh") + glob.glob(B + "/plans/f12_v3*"): C["plans/" + os.path.basename(p)] = p
 for n in "f02_gens_fab.sh f02b_crayon.py f04c_image.py f09_ardoises.py f09_gens_fab.sh f17_objets.py bl_gens_fab.py".split(): C["plans/" + n] = B + "/plans/" + n      # cités dans les notes des plans
 for n in "ep.sh place.sh bout.sh rendu.sh rendu_suivi.sh rendu_doux.sh rendu_bord.sh controle_final.sh".split():
     if os.path.exists(B + "/" + n): C[n] = B + "/" + n

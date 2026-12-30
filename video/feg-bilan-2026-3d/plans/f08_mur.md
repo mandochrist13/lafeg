@@ -19,7 +19,7 @@ Panneau vert écaillé, chaque outil a sa silhouette jaune peinte ; une silhouet
 
 ## Réglages (variables d'essai)
 WATT 150 (ampoule hors champ, en haut à gauche, à 72 cm du panneau : LEC, LU, LV sa place), NUIT 16, RFROID .40 (carte bleue vue par l'acier). Finition : ECRAN .38, EXPO 1.45, HALO .010, POUS .8.
-La page est la capture platform_tel_long.png à partir du pixel 266 (sous l'en-tête au logo : Y0, HP dans f08_temps.py). Étiquette du haut (platform.lafeg.ga) : posée au montage dans la bande noire, pas ici.
+La page est la capture platform_tel_long.png à partir du pixel 266 (sous l'en-tête au logo : Y0, HP dans f08_temps.py). L'adresse platform.lafeg.ga est posée sur l'image au montage (`montage/etiquettes.py`), pas ici.
 Attention : telephone() de ch_outils.py rend la pastille sous la clé "ecran" ; l'écran s'appelle "tel_ecran" dans la scène.
 
 ## Reprendre

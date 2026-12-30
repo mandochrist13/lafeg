@@ -12,13 +12,11 @@ def lit(p):
 
 def ecrit(p, x):
     import soundfile as sf; sf.write(p, np.clip(x, -1, 1), SR, subtype="PCM_24")
-# deux phrases reprises (la première prise avalait « quarante re… ») : même voix, autre prise, ramenée au timbre et au niveau de la première
-REPRISE = {"Puis son forum :": ("juin-Algenib-1.wav", 16.74, 17.48), "quarante recommandations.": ("juin-Algenib-1.wav", 14.86, 15.96),
-           "En juin, avec l’État,": ("travaux-monte.wav", .03, 1.56), "elle a coprésidé les travaux du Haut Conseil pour l’Investissement.": ("travaux-monte.wav", 1.975, 4.76),      # « les travaux du » : plus exact que « coprésidé le Haut Conseil » (voix/monte_travaux.py)
-           "Alain-Claude Kouakoua,": ("nom-lite-2.wav", 5.90, 6.765)}      # la première prise disait « Kouakou » : le « a » final manquait (relecture du son, S01)
+# phrases reprises : même voix, autre prise, ramenée au timbre et au niveau de la première. Le passage de juin, qui mélangeait trois prises, est redit d'une seule traite (version 3, edl.PRISE)
+REPRISE = {"Alain-Claude Kouakoua,": ("nom-lite-2.wav", 5.90, 6.765)}      # la première prise disait « Kouakou » : le « a » final manquait (relecture du son, S01)
 
 
-REPRISE.update({v_[4]: ("../" + PRISE[v_[4]], v_[2], v_[3]) for v_ in VOIX if v_[4] in PRISE})      # phrases de la version 2
+REPRISE.update({v_[4]: ("../" + PRISE[v_[4]], v_[2], v_[3]) for v_ in VOIX if v_[4] in PRISE})      # phrases des versions 2 et 3
 
 
 def accorde(r, ref):
@@ -34,12 +32,6 @@ for i, (p, r, a, b, _) in enumerate(VOIX):
     a0 = max(a - av, (av_[-1][3] + .02) if av_ else 0); b0 = min(b + ap, (ap_[0][2] - .02) if ap_ else len(x) / SR); s = x[int(a0 * SR):int(b0 * SR)].copy()
     if _ in REPRISE:
         q, a, b = REPRISE[_]; a0, b0 = max(0., a - av), b + ap; s = NEUF[q][int(a0 * SR):int(b0 * SR)].copy()
-        if _.startswith("quarante"):                                        # l'attaque du « qua » dépasse le reste de 10 dB : on l'égalise (rapport 2,5) puis on remonte la phrase
-            m_ = int(.008 * SR); env = np.sqrt(np.convolve(s ** 2, np.ones(m_) / m_, "same") + 1e-9); r_ = np.zeros(len(s)); v_ = 0.; cib = np.maximum(20 * np.log10(env) + 21., 0) * .6; ka, kr = np.exp(-1 / (.004 * SR)), np.exp(-1 / (.09 * SR))
-            for j_ in range(len(s)): v_ = cib[j_] + (v_ - cib[j_]) * (ka if cib[j_] > v_ else kr); r_[j_] = v_
-            s = (s * 10 ** (-r_ / 20)).astype(np.float32); k_ = np.where(np.abs(s) > .02)[0]; s *= 10 ** ((-20.3 - 20 * np.log10(np.sqrt((s[k_[0]:k_[-1]] ** 2).mean()))) / 20)
-            from scipy.ndimage import maximum_filter1d, uniform_filter1d
-            w_ = int(.006 * SR); g_ = np.minimum(1, .72 / (maximum_filter1d(np.abs(s), 2 * w_ + 1) + 1e-9)); s = (s * uniform_filter1d(g_, w_)).astype(np.float32)      # la consonne d'attaque : jamais au-dessus de −3 dB
     n = int(.020 * SR); s[:n] *= np.linspace(0, 1, n) ** 2; m = int(min(.07, b0 - b + .01) * SR); s[-m:] *= np.linspace(1, 0, m) ** 1.5
     t = D[p][0] + r - (a - a0); k = int(round(t * SR)); y[k:k + len(s)] += s
 # ---- les « s » et les « ch » : la bande 4,5–11 kHz ramenée à 6 dB sous les voyelles de la phrase, 10 dB au plus, attaque 1 ms, relâchement 40 ms (relecture du son, S05)
