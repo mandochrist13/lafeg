@@ -10,15 +10,15 @@ VU = dict(
     f04_charniere="L'établi : une charnière de laiton se referme", f04b_mer="La même charnière, à la même place dans l'image, sur la table de réunion ; au large, un porte-conteneurs", f04c_texte="Un texte imprimé, volontairement illisible. Un crayon rouge barre une ligne et en ajoute une ; on découvre les gens autour",
     f05_prise="L'établi : la fiche électrique de la perceuse", f05b_table="La même fiche sur la table de réunion", f06_cale="L'établi : une cale trop courte sous une caisse à outils", f06b_table="La même cale sur la table ; une seconde vient la compléter",
     f07_points="La planche, au ras du bois : cinq trous percés, chacun sous sa note au crayon ; d'autres petites dates autour", f08_mur="Le mur d'outils ; un téléphone vient se caler dans le contour vide", f09_guide="Le téléphone sur l'établi : les pages du Guide numérique", f10_cv="La tablette contre l'étau : l'aperçu des CV déposés, sans aucun nom ; derrière, un second menuisier arrive",
-    f11_salles="Une salle de réunion et son bouton « Réserver cet espace » ; puis le rabot reprend, un long copeau s'enroule", f12_juin="Deux micros s'allument ensemble ; un rapport vert glisse sur la table, trois jours passent en une seconde ; les huit micros du forum battent quarante fois", f12d_route="L'établi, la nuit : un petit camion de bois, chargé de planches, roule sur une route dessinée au crayon, « Feuille de route » ; il quitte la feuille, et la route continue pour de vrai dans la sciure, jusqu'au panneau « Libreville »",
+    f11_salles="Une salle de réunion et son bouton « Réserver cet espace » ; puis le rabot reprend, un long copeau s'enroule", f12_juin="Deux micros s'allument ensemble ; le rapport du Haut Conseil, sous sa couverture (refaite d'après l'image fournie), glisse sur la table, trois jours passent en une seconde ; les huit micros du forum battent quarante fois", f12g_declaration="La table du forum : le rapport général du Gabon Economic Forum, sous sa vraie couverture ; la Déclaration de Libreville sort de dessous et s'arrête au soleil", f12d_route="L'établi, la nuit : un petit camion de bois, chargé de planches, roule sur une route dessinée au crayon, « Feuille de route » ; il quitte la feuille, et la route continue pour de vrai dans la sciure, jusqu'au panneau « Libreville »",
     f12e_bateau="Un petit cargo de bois traverse une mer de copeaux ; sur le pont, la charnière de laiton du début. Il accoste", f12f_feuille="Trois formulaires, chacun avec son petit contrôleur de bois ; ils se rejoignent, et les trois feuilles n'en font plus qu'une",
     f13_dernier="Le dernier trou de l'année, à côté de sa date",
     f14_lampe="Le menuisier tire la chaînette : l'ampoule meurt, il ne reste que le bleu de la nuit", f15_gabon="Un point de lumière sur un mur noir, puis tous : c'est le Gabon. La planche tourne : c'est le dossier d'une chaise", f17_table="Vue d'en haut : la grande table, et autour, des sièges tous différents. La chaise percée prend la place vide",
-    f18_charles="Le formulaire de l'Espace Membres : « Ex: Charles », en gris ; derrière, les dates écrites sur la chaise", f19_place="Le matin. On avance jusqu'à une place libre ; le micro s'allume", f20_president="La photo officielle du président ; ses deux phrases s'écrivent sur le mur ; puis le logo et l'invitation, seuls avec la musique",
-    f21_voeux="La nuit de la Saint-Sylvestre, dans l'atelier : la guirlande, le sapin de menuisier, les deux jouets et leur ruban ; à la fenêtre, les voisins et un feu d'artifice lointain. Une nouvelle planche est posée sur la chaise ; la lampe s'allume, et 2027 s'écrit en points de lumière sur le mur")
-OBJ = dict(f07_points="29 septembre, Fiche unique, ANPI ; CAF INVEST ; 18 août, NL-CONSULTING ; Forum de l'ANPI ; Kimba Connect (au crayon, sur la planche)", f13_dernier="24 décembre, accord Gouvernement - FEG (au crayon)", f09_guide="Guide numérique (craie) ; pages réelles du guide", f10_cv="CVthèque (craie) ; page réelle", f11_salles="Salles (craie) ; page réelle",
-    f03_salle="FEG (carton de table)", f18_charles="Page réelle de l'Espace Membres ; les dates de l'année", f20_president="Alain-Claude Kouakoua, président de la FEG ; les deux citations, avec « Gabon Economic Forum, 27 juin 2026 » et « Aux entrepreneurs, 4 décembre 2026 » ; Rejoignez la FEG en 2027 ; +241 65 81 57 38 ; www.lafeg.ga",
-    f12d_route="Feuille de route, corridor logistique (au crayon, sur le papier) ; Mouila ; Libreville (panneaux de bois)", f21_voeux="De notre table à la vôtre ; Joyeuses fêtes et bonne année ; À nos membres, à nos partenaires : merci ; Rendez-vous en 2027 ; Fédération des Entreprises du Gabon ; +241 65 81 57 38 ; www.lafeg.ga")
+    f18_charles="Le formulaire de l'Espace Membres : « Ex: Charles », en gris ; derrière, les dates écrites sur la chaise", f19_place="Le matin. On avance jusqu'à une place libre ; le micro s'allume", f20_president="Le jour se lève sur la photo officielle du président ; ses deux phrases s'écrivent sur le mur ; puis le logo et l'invitation, seuls avec la musique. Le film finit là",
+    f21_voeux="La nuit de la Saint-Sylvestre, dans l'atelier : la guirlande, le sapin de menuisier, les deux jouets et leur ruban ; à la fenêtre, les deux voisins et un feu d'artifice lointain. Une nouvelle planche est posée sur la chaise ; la lampe s'allume, et 2027 s'écrit en points de lumière sur le mur")
+OBJ = dict(f12_juin="Haut Conseil pour l'Investissement, rapport général des travaux des huit groupes thématiques, période du 4 au 11 juin 2026 (la couverture du rapport)", f12g_declaration="Rapport général 2026, Gabon Economic Forum ; Déclaration de Libreville du secteur privé (les documents eux-mêmes)", f07_points="29 septembre, Fiche unique, ANPI ; CAF INVEST ; 18 août, NL-CONSULTING ; Forum de l'ANPI ; Kimba Connect (au crayon, sur la planche)", f13_dernier="24 décembre, accord Gouvernement - FEG (au crayon)", f09_guide="Guide numérique (craie) ; pages réelles du guide", f10_cv="CVthèque (craie) ; page réelle", f11_salles="Salles (craie) ; page réelle",
+    f03_salle="FEG (carton de table)", f18_charles="Page réelle de l'Espace Membres ; les dates de l'année", f20_president="Alain-Claude Kouakoua, président de la FEG ; les deux citations, avec « Gabon Economic Forum, 27 juin 2026 » et « Aux entrepreneurs, 4 décembre 2026 » ; Rejoignez la FEG en 2027 ; +241 11 77 55 95 ; www.lafeg.ga",
+    f12d_route="Feuille de route, corridor logistique (au crayon, sur le papier) ; Mouila ; Libreville (panneaux de bois)", f21_voeux="De notre table à la vôtre ; Joyeuses fêtes et bonne année ; À nos membres, à nos partenaires : merci ; Rendez-vous en 2027 ; Fédération des Entreprises du Gabon ; +241 11 77 55 95 ; www.lafeg.ga")
 def colle(L):      # une ligne qui commence par une minuscule continue la précédente
     o = L[0]
     for x in L[1:]: o += (" " if x[0].islower() else " · ") + x
@@ -34,7 +34,7 @@ def texte(p): o = [etiquette(e) for e in ETI if MORCEAUX.get(e["de"][0], (e["de"
 def voix(p):
     L = [(r, x) for q, r, a, b, x in VOIX if q == p] + [(r, "(une voisine) " + x.strip("« »")) for q, r, _, _, x in VOISINE if q == p]; return " ".join(x for _, x in sorted(L)).replace("|", "/")
 N = {p: "%02d" % (i + 1) for i, (p, _) in enumerate(PLANS)}
-SPEC = """# « Apportez votre chaise » : le découpage
+SPEC = ("""# « Apportez votre chaise » : le découpage
 
 Film de fin d'année de la Fédération des Entreprises du Gabon, en 3D réaliste. %s s, %d images à 24 images/s, image 2,39:1
 (1920 × 804 dans 1920 × 1080), %d plans.
@@ -48,34 +48,40 @@ qu'elle fabrique.
 Le dernier soir, il éteint sa lampe. La lumière passe par les trous et se pose sur le mur : un point, puis tous les points. C'est le Gabon.
 La planche était le dossier d'une chaise. Lui a fabriqué une chaise ; la FEG, une table. Chacun y vient avec sa chaise.
 
-Il s'appelle Charles : un artisan, une petite entreprise. Le personnage est inventé, et il le dit lui-même : « On m'a inventé pour donner l'exemple.
-Les rendez-vous, eux, sont vrais. » D'où l'invitation : suivez l'exemple.
+Il s'appelle Charles : un artisan, une petite entreprise. Le personnage est inventé, et il le dit lui-même : « Je suis l'exemple, dans le formulaire
+de la FEG. Les rendez-vous, eux, sont vrais. » D'où l'invitation : suivez l'exemple.
 
 La version 2 a ajouté quatre plans. Dans les plans de la version 1, quatre détails seulement ont changé : la phrase où Charles se présente, la page du
-président (le merci et les vœux sont passés au dernier plan), la date des travaux du Haut Conseil (4 au 11 juin), et
+président (le merci et les vœux ont leur propre plan, la nuit), la date des travaux du Haut Conseil (4 au 11 juin), et
 « Vœux 2027 » sur la première image. Après le forum de juin, la feuille de route **prend la route** : le menuisier rejoue sur son
-établi, avec des jouets de bois, ce que le Conseil des ministres a adopté, puis la Déclaration unique des salaires, lancée par le Gouvernement avec la FEG. Et après l'invitation du président, le film revient dans l'atelier, la nuit de
+établi, avec des jouets de bois, ce que le Conseil des ministres a adopté, puis la Déclaration unique des salaires, lancée par le Gouvernement avec la FEG. Et le film revient dans l'atelier, la nuit de
 la Saint-Sylvestre : la lampe se rallume, une nouvelle planche écrit 2027 sur le mur, et la FEG présente ses vœux.
 
 La version 3 répond à trois remarques de la FEG. Le passage du Haut Conseil est redit d'une seule traite, plus posément, sur un plan plus long de
 quatre secondes. Les mots de la FEG, « bâtir ensemble une économie forte », ne sont plus annoncés ni écrits : à la voisine qui demande encore ce qu'il
 fabrique, Charles répond « Une chaise de plus », puis pour quoi. Et les dates, qui étaient dans la bande noire du haut, sont posées sur les images.
 
+La version 4 répond aux remarques suivantes. Le rapport remis au Gouvernement porte sa couverture, refaite d'après l'image fournie. Un plan nouveau montre la **Déclaration de Libreville**,
+issue du forum : elle glisse de dessous son rapport. La date du 24 décembre s'écrit en grand, comme les autres, avec l'accord-cadre dessous. Charles redit qu'il est l'exemple. Le numéro de téléphone est
+corrigé. À la fenêtre, le voisin n'a plus de chapeau. Et la fin est inversée : les vœux d'abord, la nuit ; puis le jour se lève sur le président, et le film finit sur lui.
+
 ## Les règles
 
-1. **On cache la fin.** Ni dossier de chaise, ni carte du Gabon, ni logo avant le plan %s : on ne montre que du bois et des trous.
+1. **On cache la fin.** Ni dossier de chaise, ni carte du Gabon avant le plan %s : on ne montre que du bois et des trous. Seuls les papiers
+   de juin portent un logo : ce sont les vrais documents.
 2. **La voix dit le sujet avec des mots simples, l'écran écrit le nom exact, ou son sigle, et la date.** Aucun sigle dans la voix, sauf « FEG ».
 3. **Le même objet, à la même place.** Ce qui est sur l'établi la nuit se retrouve sur la table le jour, sans bouger dans l'image : c'est
    la preuve de « elle parlait de moi ».
 4. **Deux lumières.** Orange et basse dans l'atelier, blanche et large dans la salle. Elles ne se rejoignent qu'à la fin.
 5. **Des gens, jamais des visages.** De dos, de loin, flous ou vus d'en haut ; tous sont des personnages de synthèse. Les seuls vrais
    visages sont celui du président, sur sa photo officielle, sans retouche, à peine recadrée en bas, et, un court instant, celui de la femme en
-   photo sur l'accueil de `platform.lafeg.ga`, dans le téléphone (plan 13).
+   photo sur l'accueil de `platform.lafeg.ga`, dans le téléphone (plan 13) ; s'y ajoutent les ouvriers dessinés sur la couverture du rapport du
+   forum (plan 18).
 6. **Une réunion n'est pas une victoire.** Le film dit « a parlé de », « a écouté », « a remis », jamais « a obtenu ». Un projet de loi reste écrit
    « projet de loi », et ce qui n'est pas décidé reste au crayon, sur le papier.
 7. **Aucun reproche** : pas de panne de courant (il éteint lui-même), pas de taux de crédit, pas de file d'attente au port.
 8. **De vrais écrans.** Les pages montrées sont celles de `platform.lafeg.ga` et de l'Espace Membres, prises le 28 décembre 2026, cadrées pour ne
-   montrer ni nom de banque ni nom de vraie personne ; on y lit seulement les exemples du formulaire, « KOUMBA » et « Charles » (plan 25).
+   montrer ni nom de banque ni nom de vraie personne ; on y lit seulement les exemples du formulaire, « KOUMBA » et « Charles » (plan @@F18@@).
 9. **Les dates sont dans l'image.** En grand, à côté de ce que l'on regarde, au moment où la voix en parle : un point d'or s'allume, la date
    sort de sa lumière, et dessous, en une ou deux lignes courtes, ce que c'est. Une seule façon de faire du début à la fin ; rien dans les
    bandes noires.
@@ -112,15 +118,15 @@ fabrique, Charles répond « Une chaise de plus », puis pour quoi. Et les dates
 - **Voix** : une seule voix de synthèse, celle du menuisier, et deux phrases de voisine, derrière le mur puis à la fenêtre. Les phrases du président sont
   **citées** par le menuisier et écrites sur le mur ; la voix du président n'est jamais imitée.
 - **Musique** : elle naît avec le premier rai de lumière. Elle s'arrête net au clic de la lampe, au moment où elle allait s'ouvrir. Il ne reste que la nuit.
-  Elle revient avec le grand accord quand la carte est complète, puis une dernière fois quand 2027 s'allume.
+  Elle revient avec le grand accord quand la carte est complète, puis quand 2027 s'allume, et finit sur le président.
 - **Balafon** : une note pour chaque trou de la planche ; les mêmes notes tombent en pluie quand les points s'allument. Le forum de juin
   a ses quarante notes, une par recommandation. Pour les vœux, deux mains se répondent sur le même balafon, comme
   dans un orchestre de xylophones, et de petites cloches sonnent quand 2027 s'allume.
 - **La nuit du réveillon** : la fête d'un quartier et des feux d'artifice, au loin. Les feux viennent de deux
   vraies nuits du nouvel an, en Afrique du Sud (2017) et au Portugal (2019). La rumeur de la fête mêle la prise d'Afrique du Sud et une prise de sonothèque.
-"""
+""").replace("@@F18@@", N["f18_charles"])
 # ------------------------------------------------------------------ README
-J = {p: [p] for p, _ in PLANS}; J["f12_juin"] = ["f12a", "f12b", "f12c", "f12a3", "f12b3", "f12c3"]
+J = {p: [p] for p, _ in PLANS}; J["f12_juin"] = ["f12a", "f12b", "f12c", "f12a3", "f12b4", "f12c3"]
 def compte(p):
     """images calculées (en entier, ou dans la seule zone qui bouge) : les copies légères quand elles existent encore, sinon les journaux ; temps : tous les journaux de rendu du plan"""
     n, s, D = 0, 0., dict(PLANS)[p]
@@ -130,7 +136,7 @@ def compte(p):
             for l in open(j, errors="ignore"):
                 m = re.match(r"(?:\w+ )?IMAGE (\S+) (\d+)(?:, couche \S+(?: \S+)*?)? : ([\d.]+) s", l)
                 if m and m.group(1) == q: s += float(m.group(3)); vus.add(int(m.group(2)))
-        c = {int(x[:4]) for x in os.listdir("%s/final/%s_c" % (B, q)) if x.endswith(".npz")} if os.path.isdir("%s/final/%s_c" % (B, q)) else set()
+        c = {int(x[:4]) for x in os.listdir("%s/final/%s_c" % (B, q)) if x.endswith(".npz") and x[:4].isdigit()} if os.path.isdir("%s/final/%s_c" % (B, q)) else set()
         n += len(c or vus)
     return min(n, round(D * 24)), s
 h = lambda s: "%d h %02d" % divmod(round(s / 60), 60) if s >= 3570 else "%d min" % max(1, round(s / 60))
@@ -142,8 +148,12 @@ Le film de fin d'année de la Fédération des Entreprises du Gabon : ce qu'elle
 invitation à la rejoindre en 2027. %s, 1920 × 1080, 24 images/s, %d plans calculés dans Blender 5.3 (moteur Cycles, sur processeur),
 finis et étalonnés en Python, avec voix, musique, bruitages et sous-titres.
 
-**Version 3, après les remarques du 30 décembre.** Le passage du Haut Conseil et du rapport est redit d'une seule traite, plus posément. La vision de
-la FEG n'est plus annoncée ni écrite : ses mots sont dans la réponse du menuisier à sa voisine, au dernier plan. Les dates et les repères, qui étaient
+**Version 4, après les remarques du 30 décembre, l'après-midi.** La couverture du rapport du Haut Conseil, refaite d'après l'image fournie, un plan nouveau avec la Déclaration de Libreville, la date
+du 24 décembre en grand, la phrase de Charles (« Je suis l'exemple »), le bon numéro de téléphone, un voisin sans chapeau, et la fin inversée : les vœux, puis le président.
+La version 3 reste dans l'historique du dépôt (commit `23c2e09`).
+
+**Version 3, après les remarques du 30 décembre au matin.** Le passage du Haut Conseil et du rapport est redit d'une seule traite, plus posément. La vision de
+la FEG n'est plus annoncée ni écrite : ses mots sont dans la réponse du menuisier à sa voisine, la nuit des vœux. Les dates et les repères, qui étaient
 dans la bande noire du haut, sont posés sur les images. La version 2 reste dans l'historique du dépôt (commit `9f9f796`).
 
 **Version 2, les vœux 2027.** Au film de la version 1 s'ajoutent les mesures passées en Conseil des ministres (la route, la mer, les contrôles) et la
@@ -164,7 +174,7 @@ première image. La version 1 reste dans l'historique du dépôt (commit `327f73
 | `FEG-voeux-2027-apportez-votre-chaise-sous-titres.mp4` | Le même, sous-titré dans la bande noire du bas : pour un écran sans le son |
 | `FEG-voeux-2027-apportez-votre-chaise-whatsapp.mp4` | Copie sous-titrée légère (@@POIDS@@), pour l'envoi par téléphone |
 | `FEG-voeux-2027-apportez-votre-chaise-couverture.jpg` | Image de couverture pour une publication ; sur WhatsApp, l'envoyer juste avant la vidéo |
-| `FEG-voeux-2027-carte.jpg` | Carte de vœux fixe : la dernière image du film |
+| `FEG-voeux-2027-carte.jpg` | Carte de vœux fixe : le mur des vœux, quand tout est écrit |
 | `FEG-voeux-2027-apportez-votre-chaise.srt` | Les sous-titres seuls, à joindre sur une plateforme qui les accepte |
 | `FEG-voeux-2027-message-a-coller.txt` | Le message d'accompagnement et les crédits obligatoires, sans mise en forme : à copier dans WhatsApp ou sous la vidéo |
 
@@ -196,7 +206,7 @@ fournis ici, et les scripts gardent des chemins de la machine de fabrication. Un
 posé sur l'image se change en quelques minutes (`montage/etiquettes.py`), sans recalcul 3D. Les textes de la page du président (nom, phrases du
 président, invitation, téléphone, adresse) et ceux du plan des vœux sont écrits à la finition : `plans/f20_president_fini.py`, `plans/f20_commun.py` (`FIN`, instants `T`) et `plans/f21_voeux_commun.py` (`TEXTES`),
 sans recalcul 3D non plus.
-Après une nouvelle finition des plans 04, 16, 22, 24 ou 25, repasser les petites retouches sans 3D, dans l'ordre donné en tête de `scripts/retouches_fin.py`.
+Après une nouvelle finition des plans @@RET@@, repasser les petites retouches sans 3D, dans l'ordre donné en tête de `scripts/retouches_fin.py`.
 """ % (round(DUR * 24), tn, h(ts))
 # ------------------------------------------------------------------ CREDITS
 def elements():
@@ -254,8 +264,9 @@ def mentions():
     pages = {u.rstrip(".,") for n, t, a, l, p in SO for u in re.findall(r"https?://[^\s;+]+", p)}; seuls = [x for x in PARS if not any(u in PHRASES for u in re.findall(r"https?://[^\s;+]+", x[4]))]
     if seuls: raise SystemExit("source CC BY sans phrase de crédit : %s" % seuls)
     return ["> " + PHRASES[u] % u for u in PHRASES if u in pages]
+README = README.replace("@@RET@@", "%s, %s, %s, %s ou %s" % tuple(N[p] for p in ("f03_salle", "f11_salles", "f14_lampe", "f17_table", "f18_charles")))
 if __name__ == "__main__":
     E = elements(); print("éléments 3D :", len(E), "| sons :", len(SO), "dont CC BY", len(PARS), "| licences :", sorted(set(x[3] for x in SO))); print("images calculées", tn, h(ts))
     if "--ecrire" in sys.argv:
         open(D + "/SPEC.md", "w").write(SPEC); w = D + "/renders/FEG-voeux-2027-apportez-votre-chaise-whatsapp.mp4"; open(D + "/README.md", "w").write(README.replace("@@POIDS@@", ("%.1f Mo" % (os.path.getsize(w) / 1e6)).replace(".", ",") if os.path.exists(w) else "@@POIDS@@")); print("SPEC.md et README.md écrits")
-        open(D + "/CREDITS.md", "w").write(open(F + "/scripts/credits_modele.md").read().replace("@@ELEMENTS@@", "\n".join(E)).replace("@@SONS@@", "\n".join(lignes_sons())).replace("@@MENTIONS@@", "\n>\n".join(mentions()))); print("CREDITS.md écrit")
+        open(D + "/CREDITS.md", "w").write(re.sub(r"@@N:(\w+)@@", lambda m: N[m.group(1)], open(F + "/scripts/credits_modele.md").read()).replace("@@ELEMENTS@@", "\n".join(E)).replace("@@SONS@@", "\n".join(lignes_sons())).replace("@@MENTIONS@@", "\n>\n".join(mentions()))); print("CREDITS.md écrit")

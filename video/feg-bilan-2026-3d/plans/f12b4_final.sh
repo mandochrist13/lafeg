@@ -1,0 +1,15 @@
+#!/bin/bash
+# f12b4_final.sh : calcul final de f12b4, passe par passe, et finition au fil de l'eau (plans/f12b4_suite.py). Se relance sans refaire ce qui est fait.
+cd "$(dirname "$0")/.." || exit 1
+L=out/f12b4_passes.log; echo "DEBUT $(date -u +%T)" >> $L; export NICE=0 SANS_FILE=1; T=1600x670; MO=2600
+mkdir -p final/f12b4 final/f12b4_vide final/f12b4_glisse
+for i in 0075 0087 0089 0101 0103; do [ -e final/f12b4/$i.exr ] || : > final/f12b4/$i.exr; done      # nuits : même lumière que 74, 88 et 102, recomposées
+if ! pgrep -f "plans/f12b4_suite.py" > /dev/null; then nohup venv/bin/python plans/f12b4_suite.py >> out/f12b4_suite.log 2>&1 & fi
+p() { ./rendu.sh "$@"; echo "$1 $2 pas $3 : $(date -u +%T)" >> $L; }
+p f12b4 26-66 8 $T 12 $MO
+p f12b4_vide 1-25 12 $T 12 $MO
+p f12b4_glisse 4-25 1 $T 10 $MO
+p f12b4 131-179 8 $T 12 $MO; p f12b4 184-184 1 $T 12 $MO
+p f12b4 68-130 2 $T 8 $MO
+p f12b4 67-129 2 $T 8 $MO
+echo "TOUT CALCULE $(date -u +%T)" >> $L

@@ -60,7 +60,7 @@ print("INFO antenne retirée", sum(abs(q.co.x + 6.89) < .003 for q in bpy.data.o
 R["monde"].inputs[1].default_value = .16 * on("nuit"); R["fenetre"].data.energy = E_("NUIT", 34.) * on("nuit"); R["fenetre"].data.color = (.36, .57, 1.); LU = sun([-x for x in (.80, -.13, -.265)], E_("LUNE", .85) * on("nuit"), (.50, .70, 1.), 1.1, "lune")
 FE = area((GAU - 3.2, 3.1, 3.1), (GAU + .3, .1, 1.35), 1.1, 0., (1., .52, .20), "feu", 60, 1.1); FE.visible_camera = False
 # ---- les voisins
-VI1, VI2 = Vector((-3.38, E_("V1Y", .80), .10)), Vector((-3.45, E_("V2Y", .16), .02)); V1 = voisin("maman", VI1, -math.pi / 2 + .22); V2 = voisin("ancien", VI2, -math.pi / 2 + .10, coiffe=True); [bpy.data.collections["noir_ancien"].objects.unlink(o) for o in list(bpy.data.collections["noir_ancien"].objects) if o.name.startswith("toque")]; CHA = bpy.data.objects["chapeau_ancien"]; CH0, CP0 = CHA.rotation_euler.copy(), CHA.location.copy(); GE = gestes_ancien(); GV = gestes_voisine()
+VI1, VI2 = Vector((-3.38, E_("V1Y", .80), .10)), Vector((-3.45, E_("V2Y", .16), .02)); from voisins_v4 import deux_voisins; V1, V2, CHA = deux_voisins(VI1, VI2); CH0, CP0 = CHA.rotation_euler.copy(), CHA.location.copy(); GE = gestes_ancien(); GV = gestes_voisine()
 m_ = principled(bpy.data.materials["contrejour"]); m_.inputs["Base Color"].default_value = (.0014, .0017, .0026, 1); m_.inputs["Sheen Weight"].default_value = E_("BORDV", .05); m_.inputs["Specular IOR Level"].default_value = .05      # la guirlande est tout près d'eux : l'étoffe est encore plus noire que dans f02_nuit
 if "voisins" in SANS:
     for n in ("noir_maman", "noir_ancien"): [setattr(o, "hide_render", True) for o in bpy.data.collections[n].objects]

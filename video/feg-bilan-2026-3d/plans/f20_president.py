@@ -55,4 +55,4 @@ def animate(f):
     for o, p, r, j in PAL: o.location = p; o.rotation_mode = "XYZ"; o.rotation_euler = (0, -(r + .030 * math.sin(t * .9 + j * 1.7) + .014 * math.sin(t * 2.3 + j)), 0)
     q = ease(f, I(T["balaie"][0]), I(T["balaie"][1]), "smooth"); cle(mi.inputs[0], q, f)
     k = (f - 1) / (LAST - 1.); e = ease(k, 0, 1, "smooth"); aim(cam, (.055 - .055 * e, -(1.985 - .115 * e), .012 - .008 * e), (.004, 0, 0), lens=50, focus=(PX, YP, PZ), shake=.05, f=f)
-if __name__ == "__main__": run("f20_president", LAST, animate, [cam] + [q[0] for q in PAL], bounces=(4, 3, 2, 2, 4))
+if __name__ == "__main__": run("f20_president", FILM, animate, [cam] + [q[0] for q in PAL], bounces=(4, 3, 2, 2, 4))

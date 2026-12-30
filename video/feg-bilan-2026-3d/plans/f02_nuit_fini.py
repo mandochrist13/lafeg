@@ -10,6 +10,12 @@ def recompose_lent(E, V, f, lit):      # pas branchée : 17 s de processeur par 
     from milieu_flou import milieu; (u, A, ca), (v, B, cb), ct = V; w = E["rgb"].shape[1]; s = ct.get("shift", (0, 0)); S = 0
     for x, y in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25)): S = S + milieu(A, ca, B, cb, dict(ct, shift=[s[0] + x / w, s[1] + y / w]), (f - u) / (v - u))["rgb"] / 4
     E["rgb"] = S.astype(np.float32); return E
+def recompose(E, V, f, lit):
+    """version 4 : pendant les gestes des voisins, la fenêtre est calculée à toutes les images (final/f02_fenetre) : on la pose sur l'image reconstruite, au lieu de mélanger deux silhouettes qui ont bougé"""
+    from finish import read_exr
+    from f02_fenetre import pose_image
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "final", "f02_fenetre", "%04d.exr" % f)
+    return pose_image(E, read_exr(p), V[2]) if os.path.exists(p) and os.path.getsize(p) > 1000 else E
 def fini(E, cam, f, d):
     L = [(AMP, (1., .56, .22), 1.)]; A = air(E, cam, 9.); im = boule(E["rgb"].copy(), cam, (-1.06, .22, 2.036), X("BOULE", 38) * lampe(f) * np.array((1., .66, .34))) + halo(E, cam, f, L, .5, .9, (.002, .001, .003), r0=.05, A=A) * X("HALO", .010) + poussieres(E, cam, f, L, ((-2.6, -2.2, .5), (1.4, 1.9, 2.7)), 500, (-.72, -.05, 1.2), 2.2, .0006, X("POUS", .8), derive=(.0009, .0003, -.0006), tourb=.05, rmax=.02, A=A)
     im = im + poussieres(E, cam, f, L, ((-1.75, -.10, .80), (-.95, .60, 1.40)), 150, (-.72, -.05, 1.2), 2.2, .0007, X("SCIURE", .9), graine=9, derive=(-.0006, -.0010, -.0050), tourb=.03, rmax=.02, A=A)                 # la sciure qui tombe de la perceuse

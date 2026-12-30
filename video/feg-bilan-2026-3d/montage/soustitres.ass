@@ -53,32 +53,33 @@ Dialogue: 0,0:01:31.39,0:01:35.45,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}la FEG 
 Dialogue: 0,0:01:35.49,0:01:37.96,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Son président a remis le rapport au Gouvernement.
 Dialogue: 0,0:01:38.00,0:01:42.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Trois jours après, le Conseil des ministres approuvait la feuille de route.
 Dialogue: 0,0:01:42.64,0:01:45.56,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Puis son forum, et ses quarante recommandations.
-Dialogue: 0,0:01:47.47,0:01:49.80,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et la feuille de route a pris la route.
-Dialogue: 0,0:01:49.92,0:01:52.97,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mon bois, une compagnie nationale de transport.
-Dialogue: 0,0:01:53.54,0:01:56.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mes charnières, une compagnie de navigation.
-Dialogue: 0,0:01:57.12,0:01:59.08,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mon atelier, des contrôles groupés.
-Dialogue: 0,0:01:59.12,0:02:02.29,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour les salaires : une seule déclaration, au lieu de trois.
-Dialogue: 0,0:02:02.76,0:02:04.07,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et le 24 décembre,
-Dialogue: 0,0:02:04.11,0:02:07.31,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}le Gouvernement et la FEG ont signé un accord-cadre,
-Dialogue: 0,0:02:07.61,0:02:09.66,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}ouvert à toutes les entreprises.
-Dialogue: 0,0:02:10.66,0:02:12.60,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Ce soir-là, j’ai éteint la lampe.
-Dialogue: 0,0:02:14.76,0:02:16.91,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un point, tout seul, ça ne dit rien.
-Dialogue: 0,0:02:19.21,0:02:20.69,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Tous les points ensemble,
-Dialogue: 0,0:02:21.51,0:02:22.60,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}c’est un pays.
-Dialogue: 0,0:02:23.89,0:02:25.35,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Voilà ce que je fabriquais :
-Dialogue: 0,0:02:25.39,0:02:26.36,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}une chaise.
-Dialogue: 0,0:02:27.21,0:02:28.19,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et la FEG ?
-Dialogue: 0,0:02:28.56,0:02:29.66,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une table.
-Dialogue: 0,0:02:29.76,0:02:32.04,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Plus de mille entreprises autour,
-Dialogue: 0,0:02:32.66,0:02:34.90,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}et chacune a apporté sa chaise.
-Dialogue: 0,0:02:36.21,0:02:37.32,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Moi, c’est Charles.
-Dialogue: 0,0:02:38.31,0:02:40.50,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}On m’a inventé pour donner l’exemple.
-Dialogue: 0,0:02:42.26,0:02:44.20,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Les rendez-vous, eux, sont vrais.
-Dialogue: 0,0:02:44.71,0:02:46.59,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Alors, suivez l’exemple.
-Dialogue: 0,0:02:46.91,0:02:49.42,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}En 2027, on parlera encore de vous.
-Dialogue: 0,0:02:49.46,0:02:51.16,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Autant que ce soit avec vous.
-Dialogue: 0,0:02:52.21,0:02:53.59,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Apportez votre chaise.
-Dialogue: 0,0:03:19.86,0:03:22.07,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}{\i1}« Mais qu’est-ce qu’il fabrique encore ? »
-Dialogue: 0,0:03:22.11,0:03:23.48,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une chaise de plus.
-Dialogue: 0,0:03:24.06,0:03:26.49,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour bâtir ensemble une économie forte,
-Dialogue: 0,0:03:26.53,0:03:29.12,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}pour garantir la souveraineté nationale.
+Dialogue: 0,0:01:46.62,0:01:50.45,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Il en est sorti un texte : la Déclaration de Libreville.
+Dialogue: 0,0:01:51.43,0:01:53.75,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et la feuille de route a pris la route.
+Dialogue: 0,0:01:53.88,0:01:56.93,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mon bois, une compagnie nationale de transport.
+Dialogue: 0,0:01:57.50,0:02:00.37,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mes charnières, une compagnie de navigation.
+Dialogue: 0,0:02:01.08,0:02:03.04,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour mon atelier, des contrôles groupés.
+Dialogue: 0,0:02:03.08,0:02:06.25,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour les salaires : une seule déclaration, au lieu de trois.
+Dialogue: 0,0:02:06.72,0:02:08.03,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et le 24 décembre,
+Dialogue: 0,0:02:08.07,0:02:11.26,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}le Gouvernement et la FEG ont signé un accord-cadre,
+Dialogue: 0,0:02:11.57,0:02:13.62,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}ouvert à toutes les entreprises.
+Dialogue: 0,0:02:14.62,0:02:16.56,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Ce soir-là, j’ai éteint la lampe.
+Dialogue: 0,0:02:18.72,0:02:20.87,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Un point, tout seul, ça ne dit rien.
+Dialogue: 0,0:02:23.17,0:02:24.64,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Tous les points ensemble,
+Dialogue: 0,0:02:25.47,0:02:26.56,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}c’est un pays.
+Dialogue: 0,0:02:27.85,0:02:29.31,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Voilà ce que je fabriquais :
+Dialogue: 0,0:02:29.35,0:02:30.31,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}une chaise.
+Dialogue: 0,0:02:31.17,0:02:32.15,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Et la FEG ?
+Dialogue: 0,0:02:32.52,0:02:33.62,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une table.
+Dialogue: 0,0:02:33.72,0:02:36.00,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Plus de mille entreprises autour,
+Dialogue: 0,0:02:36.62,0:02:38.85,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}et chacune a apporté sa chaise.
+Dialogue: 0,0:02:40.17,0:02:41.28,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Moi, c’est Charles.
+Dialogue: 0,0:02:41.47,0:02:44.29,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Je suis l’exemple, dans le formulaire de la FEG.
+Dialogue: 0,0:02:46.22,0:02:48.16,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Les rendez-vous, eux, sont vrais.
+Dialogue: 0,0:02:48.67,0:02:50.54,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Alors, suivez l’exemple.
+Dialogue: 0,0:02:50.87,0:02:53.38,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}En 2027, on parlera encore de vous.
+Dialogue: 0,0:02:53.42,0:02:55.12,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Autant que ce soit avec vous.
+Dialogue: 0,0:02:56.17,0:02:57.55,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Apportez votre chaise.
+Dialogue: 0,0:03:04.14,0:03:06.35,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}{\i1}« Mais qu’est-ce qu’il fabrique encore ? »
+Dialogue: 0,0:03:06.40,0:03:07.76,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Une chaise de plus.
+Dialogue: 0,0:03:08.35,0:03:10.78,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}Pour bâtir ensemble une économie forte,
+Dialogue: 0,0:03:10.82,0:03:13.41,V,,0,0,0,,{\pos(960,1011)\fad(100,100)}pour garantir la souveraineté nationale.

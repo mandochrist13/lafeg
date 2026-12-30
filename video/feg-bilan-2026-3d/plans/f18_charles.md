@@ -1,5 +1,5 @@
 # f18_charles (8,5 s = 204 images, + 10 → 214)
-« Moi, c'est Charles. On m'a inventé pour donner l'exemple. (silence) Les rendez-vous, eux, sont vrais. »
+« Moi, c'est Charles. Je suis l'exemple, dans le formulaire de la FEG. Les rendez-vous, eux, sont vrais. » (version 4 ; l'image n'a pas changé)
 Le soir, dans la salle de réunion : sur la grande table, le téléphone dans sa cale montre le formulaire « Espace Membres FEG » ; à côté, un carton de nom vierge, à demi dans l'ombre du téléphone, et un crayon couché sur sa cale ; derrière, la chaise d'okoumé percée, poussée sous la table, dans le soleil bas.
 La caméra part de près (0,41 m) et avance sur « Prénom * / Ex: Charles » (lisible dès l'image 1, grand quand la voix dit « Charles », images 19 à 26, tenu jusqu'à l'image 146), puis glisse à gauche du téléphone : la mise au point passe sur le dossier (images 146 à 163), où se lisent « 24 décembre accord Gouvernement - FEG », « 27 octobre Kimba Connect », « 7 oct. SEEG », « 15 oct. budget 2027 » entre les trous.
 - On regarde vers +x (le mur de bois) ; la mer et le soleil sont à gauche. u = vers la droite de l'image.

@@ -26,7 +26,7 @@ XR, WR = pose_main(); PR = (XR - T0) @ M0
 def bras(f): M = mat3(balance(f)); Y = PR @ M.T + T0; V = V0.copy(); V[BG] = (Y + WR * (XR - Y) - T0) @ M; return V
 v_ = Vivant.__new__(Vivant); v_.o, v_.forme, v_.normales, v_.f = COR, bras, None, None; Vivant.tous.append(v_)
 # ---- les voisins
-VI1, VI2 = Vector((-3.36, .47, .10)), Vector((-3.42, -.14, .02)); V1 = voisin("maman", VI1, -math.pi / 2 + .22); V2 = voisin("ancien", VI2, -math.pi / 2 + .10, coiffe=True); [bpy.data.collections["noir_ancien"].objects.unlink(o) for o in list(bpy.data.collections["noir_ancien"].objects) if o.name.startswith("toque")]; CHA = bpy.data.objects["chapeau_ancien"]; CH0 = CHA.rotation_euler.copy(); dehors(E_("CIEL", 1.))
+VI1, VI2 = Vector((-3.36, .47, .10)), Vector((-3.42, -.14, .02)); [os.environ.setdefault(*q) for q in (("K1", ".10"), ("K2", ".10"), ("KP", ".16"))]; from voisins_v4 import deux_voisins; V1, V2, CHA = deux_voisins(VI1, VI2); CH0 = CHA.rotation_euler.copy(); dehors(E_("CIEL", 1.))
 # ---- les commandes finies, dans le noir à droite : deux portes l'une sur l'autre, un meuble bas emballé, des pieds de table
 hu = okoume("okoume_huile"); D1 = porte("porte1", mat=hu, graine=1); D1.location = (-.04, FOND - .19, 0); D1.rotation_euler = (RAD(-4.4), 0, RAD(1)); D2 = porte("porte2", mat=hu, graine=2, l=.76, h=1.93); D2.location = (.60, FOND - .43, 0); D2.rotation_euler = (RAD(-9.), RAD(-2.6), RAD(-13))
 PK = paquet("meuble"); PK.location = (.66, FOND - 1.02, .17); PK.rotation_euler = (0, 0, RAD(-11)); FG = fagot("fagot"); FG.location = (-.36, FOND - .60, .004); FG.rotation_euler = (RAD(9), RAD(-5), .3)

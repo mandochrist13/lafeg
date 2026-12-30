@@ -1,4 +1,4 @@
-"""f18_charles (images 1-204, + 10 → 214) : « Moi, c'est Charles. On m'a inventé pour donner l'exemple. (silence) Les rendez-vous, eux, sont vrais. »
+"""f18_charles (images 1-204, + 10 → 214) : « Moi, c'est Charles. Je suis l'exemple, dans le formulaire de la FEG. (silence) Les rendez-vous, eux, sont vrais. »
 Le soir, sur la grande table : le téléphone dans sa cale, un carton de nom vierge, un crayon ; derrière, poussée sous la table, la chaise percée. La caméra avance jusqu'à « Prénom / Ex: Charles » (image 73), tient, puis glisse à gauche du téléphone :
 la mise au point passe sur le dossier (image 164), où les dates au crayon se lisent entre les trous.
 Repères : on regarde vers +x (le mur de bois), la mer et le soleil sont à gauche (+y). u = vers la droite de l'image = Y0 - y."""

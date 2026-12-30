@@ -1,5 +1,7 @@
 # f02_nuit — « Toute l'année 2026, à Libreville, mes voisins se sont posé la question. Le jour, les commandes. » (6,5 s, images 1-156 + 8 = 1-164)
 
+> **Version 4** : l'ancien n'a plus de chapeau, et les deux silhouettes se devinent un peu mieux. La fenêtre a été recalculée à part (`f02_fenetre.py`, `voisins_v4.py`), puis reposée dans les images de la version 3 ; le passage des phares a été recalculé en entier. La fiche qui suit est celle de la version 1.
+
 État (29/12, 2 h 35) : mouvement revu (1-111 de 5 en 5, 113-147 de 2 en 2), la caméra ne tremble pas (0,07 pixel au plus), ampoule et réverbère stabilisés, prêt pour le calcul final.
 Calcul conseillé (lignes de feg26/rendus2.txt), 1600x670, 8 échantillons (aucune différence visible avec 12) :
     f02_nuit 1-156 4 8

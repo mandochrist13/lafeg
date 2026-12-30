@@ -1,12 +1,12 @@
 # Crédits et sources
 
-Les plans sont numérotés de `01` à `28`, dans l'ordre du film (voir [`SPEC.md`](SPEC.md)).
+Les plans sont numérotés de `01` à `29`, dans l'ordre du film (voir [`SPEC.md`](SPEC.md)).
 
 ## À recopier dans la description de la vidéo
 
 > Musique : « Clothe the Fields With Plenty », Axletree, via Free Music Archive
 > (https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/), licence Creative Commons Attribution 4.0
-> (https://creativecommons.org/licenses/by/4.0/). Musique modifiée pour ce film : coupée, mixée, un balafon ajouté.
+> (https://creativecommons.org/licenses/by/4.0/). Musique modifiée pour ce film : coupée, mixée, dernier accord prolongé, un balafon ajouté.
 >
 > « WWS Planinglutherie.ogg » (rabot de luthier), par Work With Sounds / La Fonderie, prise de son de Gaëlle Courtois, licence Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), https://commons.wikimedia.org/wiki/File:WWS_Planinglutherie.ogg. Son modifié pour ce film : extraits coupés et assemblés, souffle retiré, timbre corrigé, mixés.
 >
@@ -14,23 +14,25 @@ Les plans sont numérotés de `01` à `28`, dans l'ordre du film (voir [`SPEC.md
 >
 > « TOOLS PLACED ON WOODEN SURFACE », par BathroomCrooner (Freesound), licence Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/BathroomCrooner/sounds/242548/. Son modifié pour ce film : extraits coupés, filtrés, hauteur changée, mélangés à d'autres sons.
 >
-> Images et voix de synthèse, sauf la photo officielle du président et les pages des plateformes de la FEG.
+> Images et voix de synthèse, sauf la photo officielle du président et les pages des plateformes de la FEG. Les documents posés sur la table sont montrés d'après les originaux : rapport du Haut Conseil pour l'Investissement, rapport du Gabon Economic Forum, Déclaration de Libreville.
 
-La mention de la musique et celles des sons sont **obligatoires** (licences CC BY). La dernière phrase évite toute confusion : l'atelier, la salle et les
+La mention de la musique et celles des sons sont **obligatoires** (licences CC BY). Les deux dernières phrases évitent toute confusion : l'atelier, la salle et les
 personnages du film n'existent pas.
 
 ## Éléments de la FEG
 
 | Élément | Source |
 |---|---|
-| Photo du président (plan 27) | `public/images/président2.png`, photo officielle, montrée comme un tirage, avec son fond d'origine. Aucune retouche ; son visage n'est jamais recréé en 3D. |
-| Logo (plan 27) | `video/feg-portrait-kit/assets/img/feg-logo.png`, le logo de la FEG, en relief, sans déformation. |
+| Photo du président (plan 29) | `public/images/président2.png`, photo officielle, montrée comme un tirage, avec son fond d'origine. Aucune retouche ; son visage n'est jamais recréé en 3D. |
+| Logo (plan 29) | `video/feg-portrait-kit/assets/img/feg-logo.png`, le logo de la FEG, en relief, sans déformation. |
 | Pages montrées (plans 13 à 16) | `platform.lafeg.ga` et les sites qu'elle ouvre (Guide numérique, CVthèque, salles), capturés le 28 décembre 2026. Pages allégées pour le film : logo, publicités, nom de la société et prix de la salle masqués ; aucun mot n'y est ajouté. |
-| Formulaire « Ex: Charles » (plan 25) | L'Espace Membres FEG, page publique de demande d'accès, capturée le 28 décembre 2026. |
+| Rapport du Haut Conseil pour l'Investissement (plan 17) | Couverture refaite d'après l'image fournie par la FEG le 30 décembre 2026 : mêmes titres, même orthographe, même logo ; lettres un peu plus grandes pour se lire à l'écran, sans les deux lignes du bas. Le rapport est modélisé. |
+| Rapport général 2026 du Gabon Economic Forum et Déclaration de Libreville (plan 18) | Image de la couverture et PDF de la Déclaration fournis par la FEG, reproduits tels quels sur du papier modélisé. |
+| Formulaire « Ex: Charles » (plan 26) | L'Espace Membres FEG, page publique de demande d'accès, capturée le 28 décembre 2026. |
 | Textes et dates | Les documents remis par la FEG (deux suivis d'activités, la synthèse du Haut Conseil pour l'Investissement, la Déclaration de Libreville), les communiqués officiels et la presse, vérifiés dans [`recit/faits.md`](recit/faits.md). |
-| Contour du Gabon (planche, plans 23 à 25) | [Natural Earth](https://www.naturalearthdata.com/), domaine public ; percé en points pour ce film. |
+| Contour du Gabon (planche, plans 24 à 26) | [Natural Earth](https://www.naturalearthdata.com/), domaine public ; percé en points pour ce film. |
 
-Les institutions sont seulement nommées, en toutes lettres ou par leur sigle : aucun de leurs logos, aucun bâtiment officiel, aucune personne réelle recréée.
+En dehors de ces documents, les institutions sont seulement nommées, en toutes lettres ou par leur sigle : aucun de leurs logos, aucun bâtiment officiel, aucune personne réelle recréée.
 
 ## Décors, matières et objets
 
@@ -39,86 +41,86 @@ La colonne « Plans » donne les plans dont la scène peut utiliser l'élément 
 | Plans | Type | Élément | Auteur | Licence |
 |---|---|---|---|---|
 | tous | Matière | [Fingerprints002](https://ambientcg.com/a/Fingerprints002) | ambientCG (Lennart Demes) | CC0 1.0 |
-| 05, 06, 07, 08, 09, 10, 11, 18, 19, 20, 28 | Matière | [Scratches005](https://ambientcg.com/a/Scratches005) | ambientCG (Lennart Demes) | CC0 1.0 |
-| 05, 06, 07, 08, 09, 10, 11, 18, 19, 20, 28 | Matière | [SurfaceImperfections003](https://ambientcg.com/a/SurfaceImperfections003) | ambientCG (Lennart Demes) | CC0 1.0 |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Ciel | [Belfast sunset puresky](https://polyhaven.com/a/belfast_sunset_puresky) | Greg Zaal, Dimitrios Savva, Jarod Guest | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Ciel | [Kloofendal 48d partly cloudy puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Ciel | [Qwantani mid morning puresky](https://polyhaven.com/a/qwantani_mid_morning_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Ciel | [Rustig koppie puresky](https://polyhaven.com/a/rustig_koppie_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
+| 05, 06, 07, 08, 09, 10, 11, 19, 20, 21, 28 | Matière | [Scratches005](https://ambientcg.com/a/Scratches005) | ambientCG (Lennart Demes) | CC0 1.0 |
+| 05, 06, 07, 08, 09, 10, 11, 19, 20, 21, 28 | Matière | [SurfaceImperfections003](https://ambientcg.com/a/SurfaceImperfections003) | ambientCG (Lennart Demes) | CC0 1.0 |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Ciel | [Belfast sunset puresky](https://polyhaven.com/a/belfast_sunset_puresky) | Greg Zaal, Dimitrios Savva, Jarod Guest | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Ciel | [Kloofendal 48d partly cloudy puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Ciel | [Qwantani mid morning puresky](https://polyhaven.com/a/qwantani_mid_morning_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Ciel | [Rustig koppie puresky](https://polyhaven.com/a/rustig_koppie_puresky) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
 | tous | Ciel | [Warm bar](https://polyhaven.com/a/warm_bar) | Greg Zaal, Jarod Guest | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Armchair 01](https://polyhaven.com/a/ArmChair_01) | Kirill Sannikov | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Barbershopchair 01](https://polyhaven.com/a/BarberShopChair_01) | Fernando Quinn | CC0 (Poly Haven) |
-| 08, 24 | Objet | [Drill 01](https://polyhaven.com/a/Drill_01) | Fernando Quinn | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Greenchair 01](https://polyhaven.com/a/GreenChair_01) | Kirill Sannikov | CC0 (Poly Haven) |
-| 02, 04, 05, 06, 07, 08, 09, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28 | Objet | [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Schoolchair 01](https://polyhaven.com/a/SchoolChair_01) | Ethan Place | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Armchair 01](https://polyhaven.com/a/ArmChair_01) | Kirill Sannikov | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Barbershopchair 01](https://polyhaven.com/a/BarberShopChair_01) | Fernando Quinn | CC0 (Poly Haven) |
+| 08, 25 | Objet | [Drill 01](https://polyhaven.com/a/Drill_01) | Fernando Quinn | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Greenchair 01](https://polyhaven.com/a/GreenChair_01) | Kirill Sannikov | CC0 (Poly Haven) |
+| 02, 04, 05, 06, 07, 08, 09, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 25, 26, 27, 28 | Objet | [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Schoolchair 01](https://polyhaven.com/a/SchoolChair_01) | Ethan Place | CC0 (Poly Haven) |
 | tous | Objet | [Adjustable wrench](https://polyhaven.com/a/adjustable_wrench) | Mateusz Sadek | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Bar chair round 01](https://polyhaven.com/a/bar_chair_round_01) | Dairon Sanchez | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Bar chair round 01](https://polyhaven.com/a/bar_chair_round_01) | Dairon Sanchez | CC0 (Poly Haven) |
 | tous | Objet | [Bench vice 01](https://polyhaven.com/a/bench_vice_01) | Yann Kervran, Antanas Kep | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Binder notebook](https://polyhaven.com/a/binder_notebook) | DaDrood | CC0 (Poly Haven) |
-| 24 | Objet | [Brass vase 03](https://polyhaven.com/a/brass_vase_03) | Rico Cilliers | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Calathea orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01) | Rob Tuytel, Rico Cilliers | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Binder notebook](https://polyhaven.com/a/binder_notebook) | DaDrood | CC0 (Poly Haven) |
+| 25 | Objet | [Brass vase 03](https://polyhaven.com/a/brass_vase_03) | Rico Cilliers | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Calathea orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01) | Rob Tuytel, Rico Cilliers | CC0 (Poly Haven) |
 | tous | Objet | [Can rusted](https://polyhaven.com/a/can_rusted) | Rahul Chaudhary | CC0 (Poly Haven) |
-| 02, 13, 22, 28 | Objet | [Cardboard box 01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary | CC0 (Poly Haven) |
-| 24 | Objet | [Carved wooden elephant](https://polyhaven.com/a/carved_wooden_elephant) | Greg Zaal | CC0 (Poly Haven) |
-| 24 | Objet | [Classic laptop](https://polyhaven.com/a/classic_laptop) | Arrangemonk | CC0 (Poly Haven) |
+| 02, 13, 23, 28 | Objet | [Cardboard box 01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary | CC0 (Poly Haven) |
+| 25 | Objet | [Carved wooden elephant](https://polyhaven.com/a/carved_wooden_elephant) | Greg Zaal | CC0 (Poly Haven) |
+| 25 | Objet | [Classic laptop](https://polyhaven.com/a/classic_laptop) | Arrangemonk | CC0 (Poly Haven) |
 | tous | Objet | [Clipboard](https://polyhaven.com/a/clipboard) | ProgrammerOnCoffee | CC0 (Poly Haven) |
 | tous | Objet | [Combination wrench](https://polyhaven.com/a/combination_wrench) | BKS | CC0 (Poly Haven) |
 | tous | Objet | [Cross pein hammer](https://polyhaven.com/a/cross_pein_hammer) | Tics | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Dining chair 02](https://polyhaven.com/a/dining_chair_02) | James Ray Cock | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Folding wooden stool](https://polyhaven.com/a/folding_wooden_stool) | Ulan Cabanilla | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Gallinera chair](https://polyhaven.com/a/gallinera_chair) | Ulan Cabanilla | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Dining chair 02](https://polyhaven.com/a/dining_chair_02) | James Ray Cock | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Folding wooden stool](https://polyhaven.com/a/folding_wooden_stool) | Ulan Cabanilla | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Gallinera chair](https://polyhaven.com/a/gallinera_chair) | Ulan Cabanilla | CC0 (Poly Haven) |
 | tous | Objet | [Hand plane no4](https://polyhaven.com/a/hand_plane_no4) | Satyaki Mandal | CC0 (Poly Haven) |
 | tous | Objet | [Handsaw wood](https://polyhaven.com/a/handsaw_wood) | Konrad Szałankiewicz | CC0 (Poly Haven) |
 | tous | Objet | [Hatchet](https://polyhaven.com/a/hatchet) | James Ray Cock, Ulan Cabanilla | CC0 (Poly Haven) |
 | tous | Objet | [Lightbulb 01](https://polyhaven.com/a/lightbulb_01) | Josh Dean | CC0 (Poly Haven) |
 | tous | Objet | [Measuring tape 01](https://polyhaven.com/a/measuring_tape_01) | Kuutti Siitonen | CC0 (Poly Haven) |
 | tous | Objet | [Metal jerrycan](https://polyhaven.com/a/metal_jerrycan) | Sean Buckley | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Metal stool 01](https://polyhaven.com/a/metal_stool_01) | Ulan Cabanilla | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Metal stool 02](https://polyhaven.com/a/metal_stool_02) | Ulan Cabanilla | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Metal stool 03](https://polyhaven.com/a/metal_stool_03) | Flo Tasser | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Metal stool 01](https://polyhaven.com/a/metal_stool_01) | Ulan Cabanilla | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Metal stool 02](https://polyhaven.com/a/metal_stool_02) | Ulan Cabanilla | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Metal stool 03](https://polyhaven.com/a/metal_stool_03) | Flo Tasser | CC0 (Poly Haven) |
 | tous | Objet | [Metal toolbox](https://polyhaven.com/a/metal_toolbox) | Mateusz Sadek | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Mid century lounge chair](https://polyhaven.com/a/mid_century_lounge_chair) | Kuutti Siitonen | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Modern arm chair 01](https://polyhaven.com/a/modern_arm_chair_01) | Vibrant Nordic | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Mid century lounge chair](https://polyhaven.com/a/mid_century_lounge_chair) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Modern arm chair 01](https://polyhaven.com/a/modern_arm_chair_01) | Vibrant Nordic | CC0 (Poly Haven) |
 | tous | Objet | [Oil tin](https://polyhaven.com/a/oil_tin) | Niklas | CC0 (Poly Haven) |
-| 02, 03, 13, 22, 28 | Objet | [Old drill press](https://polyhaven.com/a/old_drill_press) | Harsh Vardhan Singh | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Pachira aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) | Rob Tuytel, Rico Cilliers | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Painted wooden chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Painted wooden chair 02](https://polyhaven.com/a/painted_wooden_chair_02) | Kirill Sannikov | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Painted wooden stool](https://polyhaven.com/a/painted_wooden_stool) | Kirill Sannikov | CC0 (Poly Haven) |
+| 02, 03, 13, 23, 28 | Objet | [Old drill press](https://polyhaven.com/a/old_drill_press) | Harsh Vardhan Singh | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Pachira aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) | Rob Tuytel, Rico Cilliers | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Painted wooden chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Painted wooden chair 02](https://polyhaven.com/a/painted_wooden_chair_02) | Kirill Sannikov | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Painted wooden stool](https://polyhaven.com/a/painted_wooden_stool) | Kirill Sannikov | CC0 (Poly Haven) |
 | tous | Objet | [Pipe wrench](https://polyhaven.com/a/pipe_wrench) | Will Evarts | CC0 (Poly Haven) |
-| 02, 13, 22, 28 | Objet | [Plastic crate 01](https://polyhaven.com/a/plastic_crate_01) | PierreB3D | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Plastic monobloc chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 02, 13, 23, 28 | Objet | [Plastic crate 01](https://polyhaven.com/a/plastic_crate_01) | PierreB3D | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Plastic monobloc chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen | CC0 (Poly Haven) |
 | tous | Objet | [Pliers](https://polyhaven.com/a/pliers) | PierreB3D | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Potted plant 02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Round spectacles](https://polyhaven.com/a/round_spectacles) | Sean Buckley | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Potted plant 02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Round spectacles](https://polyhaven.com/a/round_spectacles) | Sean Buckley | CC0 (Poly Haven) |
 | tous | Objet | [Rusted hacksaw](https://polyhaven.com/a/rusted_hacksaw) | Dabou Master | CC0 (Poly Haven) |
 | tous | Objet | [Screwdrivers 02](https://polyhaven.com/a/screwdrivers_02) | BKS | CC0 (Poly Haven) |
-| 02, 05, 13, 18, 19, 22, 28 | Objet | [Small oil can 01](https://polyhaven.com/a/small_oil_can_01) | Raven van de Werken | CC0 (Poly Haven) |
-| 24 | Objet | [Standing picture frame 01](https://polyhaven.com/a/standing_picture_frame_01) | James Ray Cock | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Stationery supplies](https://polyhaven.com/a/stationery_supplies) | Mateusz Sadek | CC0 (Poly Haven) |
+| 02, 05, 13, 19, 20, 23, 28 | Objet | [Small oil can 01](https://polyhaven.com/a/small_oil_can_01) | Raven van de Werken | CC0 (Poly Haven) |
+| 25 | Objet | [Standing picture frame 01](https://polyhaven.com/a/standing_picture_frame_01) | James Ray Cock | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Stationery supplies](https://polyhaven.com/a/stationery_supplies) | Mateusz Sadek | CC0 (Poly Haven) |
 | tous | Objet | [Trowel 01](https://polyhaven.com/a/trowel_01) | Satyaki Mandal | CC0 (Poly Haven) |
 | tous | Objet | [Vintage hand drill](https://polyhaven.com/a/vintage_hand_drill) | Yann Kervran, Benjamin McDonnell | CC0 (Poly Haven) |
-| 02, 13, 22, 28 | Objet | [Vintage oil lamp](https://polyhaven.com/a/vintage_oil_lamp) | Monsta3D | CC0 (Poly Haven) |
-| 24 | Objet | [Vintage pocket watch](https://polyhaven.com/a/vintage_pocket_watch) | Tal Swicegood | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Objet | [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean | CC0 (Poly Haven) |
-| 02, 13, 22, 28 | Objet | [Wicker basket 01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 02, 13, 23, 28 | Objet | [Vintage oil lamp](https://polyhaven.com/a/vintage_oil_lamp) | Monsta3D | CC0 (Poly Haven) |
+| 25 | Objet | [Vintage pocket watch](https://polyhaven.com/a/vintage_pocket_watch) | Tal Swicegood | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Objet | [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean | CC0 (Poly Haven) |
+| 02, 13, 23, 28 | Objet | [Wicker basket 01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen | CC0 (Poly Haven) |
 | tous | Objet | [Wooden broom](https://polyhaven.com/a/wooden_broom) | Balen | CC0 (Poly Haven) |
 | tous | Objet | [Wooden crate 01](https://polyhaven.com/a/wooden_crate_01) | James Ray Cock | CC0 (Poly Haven) |
-| 24 | Objet | [Wooden cutting board](https://polyhaven.com/a/wooden_cutting_board) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 25 | Objet | [Wooden cutting board](https://polyhaven.com/a/wooden_cutting_board) | Kuutti Siitonen | CC0 (Poly Haven) |
 | tous | Objet | [Wooden hammer 01](https://polyhaven.com/a/wooden_hammer_01) | James Ray Cock | CC0 (Poly Haven) |
-| 02, 13, 22, 28 | Objet | [Wooden ladder](https://polyhaven.com/a/wooden_ladder) | Miroslav Turura | CC0 (Poly Haven) |
-| 02, 04, 05, 06, 07, 08, 09, 10, 11, 13, 17, 18, 19, 20, 22, 24, 25, 26, 28 | Objet | [Wooden stool 01](https://polyhaven.com/a/wooden_stool_01) | Kuutti Siitonen | CC0 (Poly Haven) |
-| 05, 06, 07, 08, 09, 10, 11, 18, 19, 20, 28 | Matière | [American walnut veneer](https://polyhaven.com/a/american_walnut_veneer) | Jenelle van Heerden | CC0 (Poly Haven) |
+| 02, 13, 23, 28 | Objet | [Wooden ladder](https://polyhaven.com/a/wooden_ladder) | Miroslav Turura | CC0 (Poly Haven) |
+| 02, 04, 05, 06, 07, 08, 09, 10, 11, 13, 17, 18, 19, 20, 21, 23, 25, 26, 27, 28 | Objet | [Wooden stool 01](https://polyhaven.com/a/wooden_stool_01) | Kuutti Siitonen | CC0 (Poly Haven) |
+| 05, 06, 07, 08, 09, 10, 11, 19, 20, 21, 28 | Matière | [American walnut veneer](https://polyhaven.com/a/american_walnut_veneer) | Jenelle van Heerden | CC0 (Poly Haven) |
 | tous | Matière | [Black walnut veneer 01](https://polyhaven.com/a/black_walnut_veneer_01) | Jenelle van Heerden | CC0 (Poly Haven) |
 | tous | Matière | [Cherry veneer](https://polyhaven.com/a/cherry_veneer) | Jenelle van Heerden | CC0 (Poly Haven) |
-| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 24, 25, 26, 28 | Matière | [Concrete floor worn 001](https://polyhaven.com/a/concrete_floor_worn_001) | Dimitrios Savva, Rico Cilliers | CC0 (Poly Haven) |
+| 04, 05, 06, 07, 08, 09, 10, 11, 17, 18, 19, 20, 21, 25, 26, 27, 28 | Matière | [Concrete floor worn 001](https://polyhaven.com/a/concrete_floor_worn_001) | Dimitrios Savva, Rico Cilliers | CC0 (Poly Haven) |
 | tous | Matière | [Garage floor](https://polyhaven.com/a/garage_floor) | Jenelle van Heerden | CC0 (Poly Haven) |
 | tous | Matière | [Okoume veneer](https://polyhaven.com/a/okoume_veneer) | Jenelle van Heerden | CC0 (Poly Haven) |
 | tous | Matière | [Painted plaster wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar | CC0 (Poly Haven) |
 | tous | Matière | [Smoked walnut veneer](https://polyhaven.com/a/smoked_walnut_veneer) | Jenelle van Heerden | CC0 (Poly Haven) |
-| 27 | Matière | [White plaster 02](https://polyhaven.com/a/white_plaster_02) | Rob Tuytel | CC0 (Poly Haven) |
-| 05, 06, 07, 08, 09, 10, 11, 18, 19, 20, 28 | Matière | [Wood table worn](https://polyhaven.com/a/wood_table_worn) | Dimitrios Savva, Rico Cilliers | CC0 (Poly Haven) |
+| 29 | Matière | [White plaster 02](https://polyhaven.com/a/white_plaster_02) | Rob Tuytel | CC0 (Poly Haven) |
+| 05, 06, 07, 08, 09, 10, 11, 19, 20, 21, 28 | Matière | [Wood table worn](https://polyhaven.com/a/wood_table_worn) | Dimitrios Savva, Rico Cilliers | CC0 (Poly Haven) |
 | tous | Matière | [Worn corrugated iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva | CC0 (Poly Haven) |
 
 La planche, la chaise percée, la table, la salle, l'atelier, le mur d'outils, les copeaux, les papiers et la photo encadrée sont modélisés pour ce film, comme les jouets
@@ -132,14 +134,15 @@ représente une personne réelle ; on les voit de dos, de loin ou d'en haut.
 | Police | Où | Droits |
 |---|---|---|
 | Hyundai Sans Head Office | Dates et repères posés sur les images, sous-titres, carton « FEG » sur la table, page du président, page des vœux, image de couverture | Fournie par la FEG (`public/Police Feg/`), comme dans les films précédents. Le fichier la dit réservée à Hyundai Motor Company : **autorisation à confirmer par la FEG** |
+| EB Garamond (The EB Garamond Project Authors) | Titres de la couverture du rapport du Haut Conseil (plan 17) | Libre (SIL Open Font License 1.1) |
 | Caveat (The Caveat Project Authors) | Écriture à la main : notes sur la planche, ardoises, feuille de route, panneaux de bois, formulaires | Libre (SIL Open Font License 1.1) |
-| Inter (The Inter Project Authors) | Faux texte imprimé, volontairement illisible, des trois formulaires (plan 20) | Libre (SIL Open Font License 1.1) |
+| Inter (The Inter Project Authors) | Faux texte imprimé, volontairement illisible, des trois formulaires (plan 21) | Libre (SIL Open Font License 1.1) |
 
 ## Musique
 
 | Titre | Auteur | Licence | Page | Ce qui a été changé |
 |---|---|---|---|---|
-| Clothe the Fields With Plenty | Axletree (album *Music From A Hampshire Farm*) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/> | Passages coupés et montés sur le film, arrêt net au clic de la lampe ; le niveau baisse quand la voix parle ; un balafon ajouté |
+| Clothe the Fields With Plenty | Axletree (album *Music From A Hampshire Farm*) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://freemusicarchive.org/music/Axletree/music-from-a-hampshire-farm/clothe-the-fields-with-plenty/> | Passages coupés et montés sur le film, arrêt net au clic de la lampe ; le niveau baisse quand la voix parle ; le dernier accord prolongé avec ses propres notes ; un balafon ajouté |
 
 **Balafon, marimba, kalimba et cloches à main** : Versilian Community Sample Library, Versilian Studios, CC0 1.0, <https://github.com/sgossner/VCSL>, accordés sur la musique (ré majeur).
 

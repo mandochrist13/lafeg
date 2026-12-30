@@ -7,7 +7,7 @@ import glob, json, os, re, subprocess, sys
 F = "/tmp/claude-0/s/484716051818/scratchpad/feg26"; B = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; T = F + "/troncons"; PY = B + "/venv/bin/python"; N = "FEG-voeux-2027-apportez-votre-chaise"
 sys.path.insert(0, F + "/montage"); os.chdir(F + "/montage")
 from edl import PLANS, debuts
-MORCEAUX = {"a": ("f01_meche", "f06b_table"), "b": ("f07_points", "f11_salles"), "c": ("f12_juin", "f12f_feuille"), "d": ("f13_dernier", "f19_place"), "e": ("f20_president", "f21_voeux")}      # cinq morceaux de 33 à 53 s (version 3 : les dates sont posées sur les images, tout est réencodé)
+MORCEAUX = {"a": ("f01_meche", "f06b_table"), "b": ("f07_points", "f11_salles"), "c": ("f12_juin", "f12f_feuille"), "d": ("f13_dernier", "f19_place"), "e": ("f21_voeux", "f20_president")}      # cinq morceaux de 33 à 53 s (version 3 : les dates sont posées sur les images, tout est réencodé)
 if os.environ.get("ESSAI"): MORCEAUX = json.loads(os.environ["ESSAI"]); T += "_essai"      # {"a": ["f05_prise","f05_prise"], "b": [...]}
 PROV = bool(os.environ.get("BROUILLON"))      # copie provisoire pour la relecture : une image pas encore calculée est remplacée par sa voisine, dans un dossier à part
 if PROV: T += "_prov"
@@ -18,7 +18,7 @@ def images(m):
     x, y, *z = MORCEAUX[m]; q = []
     if z: return [B + "/fini/%s/fini_%04d.png" % (x, i) for i in range(z[0], z[1] + 1)]
     for p in NOMS[NOMS.index(x):NOMS.index(y) + 1]:
-        for r in (("f12a3", "f12b3", "f12c3") if p == "f12_juin" else (p,)): q += glob.glob(B + "/fini/%s/fini_*.png" % r)
+        for r in (("f12a3", "f12b4", "f12c3") if p == "f12_juin" else (p,)): q += glob.glob(B + "/fini/%s/fini_*.png" % r)
     return q
 def va(c):
     r = subprocess.run(c, capture_output=True, text=True)
@@ -52,9 +52,11 @@ def colle(S):
     os.makedirs(S, exist_ok=True); H = {}
     for k in ("ref", "st", "wa"): H[k] = {m: re.search(r"extradata_hash=(\S+)", va(["ffprobe", "-v", "error", "-select_streams", "v", "-show_streams", "-show_data_hash", "md5", "%s/%s_%s.mp4" % (T, k, m)])).group(1) for m in MORCEAUX}; assert len(set(H[k].values())) == 1, ("en-têtes différents", k, H[k])
     dur = sum(bornes(m)[1] for m in MORCEAUX); s0 = bornes(next(iter(MORCEAUX)))[0]
+    # à 96 kbit/s, l'encodage fait remonter quelques crêtes (−0,3 dBTP mesuré) : un limiteur léger sur la seule copie WhatsApp les ramène vers −1,4, sonie −16,2 au lieu de −16,0
+    doux = "alimiter=limit=0.741:attack=2:release=60:level=disabled:latency=1,"
     for k, suf, br in (("ref", "", "256k"), ("st", "-sous-titres", "256k"), ("wa", "-whatsapp", "96k")):
         l = "%s/%s.txt" % (T, k); open(l, "w").write("".join("file '%s/%s_%s.mp4'\nduration %.6f\n" % (T, k, m, bornes(m)[1]) for m in MORCEAUX))
-        va(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", l, "-ss", "%.6f" % s0, "-i", F + "/montage/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "apad", "-c:a", "aac", "-b:a", br, "-ar", "48000", "-video_track_timescale", "12288", "-movflags", "+faststart", "-t", "%.6f" % dur, "%s/%s%s.mp4" % (S, N, suf)])
+        va(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", l, "-ss", "%.6f" % s0, "-i", F + "/montage/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", (doux if k == "wa" else "") + "apad", "-c:a", "aac", "-b:a", br, "-ar", "48000", "-video_track_timescale", "12288", "-movflags", "+faststart", "-t", "%.6f" % dur, "%s/%s%s.mp4" % (S, N, suf)])
     if not os.environ.get("ESSAI"):
         va([PY, "soustitres.py"]); va(["cp", "soustitres.srt", "%s/%s.srt" % (S, N)]); va([PY, "-I", F + "/scripts/couverture.py", "%s/%s-couverture.jpg" % (S, N)]); va([PY, F + "/scripts/carte.py", "%s/FEG-voeux-2027-carte.jpg" % S])
     for x in sorted(os.listdir(S)): print("%10d  %s" % (os.path.getsize(S + "/" + x), x))

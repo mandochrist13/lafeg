@@ -51,12 +51,13 @@ ETI = [
     E("11", ("f12b", .20), ("f12b", None), G, B, "gb", [("22 juin", "f12b", .20), ("23 juin", "f12b", 73 / 24), ("24 juin", "f12b", 87 / 24), ("25 juin", "f12b", 101 / 24)],
       [("Rapport remis", 1, None, ("f12b", 73 / 24)), ("au Gouvernement", 2, None, ("f12b", 73 / 24)), ("Feuille de route approuvée", 1, ("f12b", 102 / 24), None), ("en Conseil des ministres", 2, ("f12b", 103 / 24), None)], cible=68, relief=.22, marge=(130, 60), flou=(190, 140)),
     E("12", ("f12c", .10), ("f12c", None), D, B, "db", "27 juin", ["Gabon Economic Forum : 40 recommandations"], compte=("40", "f12c", 19 / 24)),      # un de plus à chaque éclat de voyant (images 20 à 59)
+    E("12b", ("f12g_declaration", 0), ("f12g_declaration", None), D, B, "db", "27 juin", [("Déclaration de Libreville", 1, ("f12g_declaration", 1.05), None)], reste=True),      # la date du forum reste, la Déclaration en sort
     E("13", ("f12d_route", .80), ("f12d_route", None), D, B, "db", "18 septembre",
       [("Projets de loi", 1, ("f12d_route", 1.30), None), ("Fer à béton de Nkok : droit réduit à 2 %", 2, ("f12d_route", 1.45), ("f12d_route", 4.50)), ("Compagnie nationale de transport", 2, ("f12d_route", 4.56), None)]),
     E("14", ("f12e_bateau", .15), ("f12e_bateau", None), G, B, "gb", "25 juin", ["Conseil des ministres", "Compagnie de navigation CNNII : projet de loi"]),
     E("15a", ("f12f_feuille", 0), ("f12f_feuille", 1.95), 1070, H, "gh", "25 juin", [("Brigades mixtes de contrôle", 1, ("f12f_feuille", .04), None)], reste=True),
     E("15b", ("f12f_feuille", 1.95), ("f12f_feuille", None), G, H, "gh", "22 octobre", ["Déclaration unique", "des salaires, avec la FEG"]),
-    E("16", ("f13_dernier", 1.90), ("f13_dernier", None), G, B, "gb", "Plan national", ["de croissance et de développement 2026-2030"], point="fin", cadre=(80, 746, 1840, 891), flou=(150, 110), marge=20, trous=(690, 34)),
+    E("16", ("f13_dernier", .50), ("f13_dernier", None), G, B, "gb", "24 décembre", [("Accord-cadre entre le Gouvernement et la FEG", 1, None, ("f13_dernier", 4.40)), ("Pour le Plan national de croissance et de développement 2026-2030", 1, ("f13_dernier", 4.46), None)], cadre=(80, 746, 1840, 891), flou=(150, 110), marge=20, trous=(690, 34), trous_des="f13_dernier", braise=(27, 90, 166)),      # version 4 : la date en grand, comme les autres ; les trous du bas sont en braise dès la première image du plan (sinon ils viraient du blanc au brun en un quart de seconde quand la date arrive)
     E("17", ("f17_table", 4.45), ("f17_table", None), 948, 452, "ch", "Plus de mille", ["entreprises membres de la FEG"], point="fin"),
 ]
 
@@ -189,9 +190,11 @@ def eclaire(img, i, k, encre, t):
         if v: z = v[0] if v[1] is None else v[0] * np.clip((v[1] + .2 * v[2] - X) / (1.4 * v[2]), 0, 1); g = g * (1 - abords(i, j) * z * (k if "retour" in e else 1) * (1 - np.minimum((92. if u[1] == GRAND else 78.) / F, 1)))
     lg = np.log(g)[..., None]; c = np.array(e["teinte"], np.float32) if "teinte" in e else np.array((1.18, 1.02, .90), np.float32) + np.clip(-lg / 1.1, 0, 1) * np.array((.62, .10, -.18), np.float32)      # le bleu descend plus vite que le rouge : une lumière qu'on retient prend la couleur du bois, jamais le gris
     K = cv2.resize(np.exp(lg * c), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
-    if "trous" in e:                                    # les trous éclairés qui passent derrière le texte baissent en braise (ils restent allumés) : la lumière blanche va aux lettres
+    if "trous" in e:
+        if "trous_des" in e: k = 1.
+        # les trous éclairés qui passent derrière le texte baissent en braise (ils restent allumés) : la lumière blanche va aux lettres
         yh, s = e["trous"]; ya = max(y0, int(yh - 2.4 * s)); Rf = cv2.GaussianBlur(R[ya - y0:], (0, 0), 1.2).astype(np.float32) + 1; z = np.clip((Rf @ LUM - 128) / 77, 0, 1); z = (z * z * (3 - 2 * z) * (.5 * k * (1 + _erf((np.arange(ya, y1) - yh) / s)))[:, None])[..., None]
-        Q = K[ya - y0:]; np.copyto(Q, np.exp(np.log(Q) * (1 - z) + np.log(np.array((20, 78, 150), np.float32) / Rf) * z))
+        Q = K[ya - y0:]; np.copyto(Q, np.exp(np.log(Q) * (1 - z) + np.log(np.array(e.get("braise", (20, 78, 150)), np.float32) / Rf) * z))
     np.copyto(R, cv2.multiply(R, K, dtype=cv2.CV_8U))
 
 
@@ -225,13 +228,15 @@ def encre_de(e, t):
     c = e["encre"]; return [v for p, v in c.items() if instant((p, 0)) - 1e-6 <= t][-1] if isinstance(c, dict) else c
 
 
-def actives(t): return [i for i in range(len(ETI)) if plan_de(i)["t0"] - 1e-6 <= t < plan_de(i)["t1"] - .001]
+def debut(i): return bornes(ETI[i]["trous_des"])[0] if "trous_des" in ETI[i] else plan_de(i)["t0"]      # avant son texte, une étiquette peut déjà tenir la lumière de son plan (trous_des)
+def actives(t): return [i for i in range(len(ETI)) if debut(i) - 1e-6 <= t < plan_de(i)["t1"] - .001]
 
 
 def pose(img, t):
     A = actives(t)
-    for i in A: p = plan_de(i); eclaire(img, i, (1. if p["deja"] else lisse((t - p["t0"] + .04) / .30)) * (1. if p["coupe"] else lisse((p["t1"] - t) / ETI[i].get("retour", .26))), encre_de(ETI[i], t), t)      # d'abord la lumière derrière tous les textes, ensuite les textes
+    for i in A: p = plan_de(i); eclaire(img, i, (0. if t < p["t0"] - 1e-6 else 1. if p["deja"] else lisse((t - p["t0"] + .04) / .30)) * (1. if p["coupe"] else lisse((p["t1"] - t) / ETI[i].get("retour", .26))), encre_de(ETI[i], t), t)      # d'abord la lumière derrière tous les textes, ensuite les textes
     for i in A:
+        if t < plan_de(i)["t0"] - 1e-6: continue
         e, p = ETI[i], plan_de(i); T = t - p["t0"]; encre = encre_de(e, t); fin = 1. if p["coupe"] else lisse((p["t1"] - t) / .20)
         for j, q in enumerate(p["pieces"]):
             v = etat(i, j, t); ors = ()

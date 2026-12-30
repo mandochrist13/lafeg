@@ -44,6 +44,13 @@ def monte(t, a, b=1e9, d=.6): return float(np.clip((t - a) / d, 0, 1) * np.clip(
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x <= .0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - .055)
 
 
+def aube(im, f):
+    """version 4 : on vient de la nuit des vœux (f21_voeux). Le jour se lève sur le portrait en AUBE images : gain en lumière linéaire, un peu chaud au début ; ce qui est au soleil s'éclaire d'abord, l'ombre ensuite. Pas de fondu : les lettres de 2027 passeraient sur le visage"""
+    if f >= AUBE: return im
+    l = lin(np.clip(im, 0, 1)); y = cv2.GaussianBlur(l.mean(-1), (0, 0), im.shape[1] / 300.); u = np.clip((f - 1) / (AUBE - 1.) + .22 * (np.clip(y / .45, 0, 1) - 1) * (1 - (f - 1) / (AUBE - 1.)), 0, 1)[..., None]
+    return srgb(l * 10 ** (-1.55 * (1 - u) ** 1.5) * (1 - (1 - np.float32([1.04, .84, .60])) * (1 - u) ** 1.2))
+
+
 def fini(E, cam, f, d):
     if not _C: _C.update(couches())
     rgb = E["rgb"].copy(); H, W = rgb.shape[:2]; t = (f - 1) / 24.
@@ -62,4 +69,4 @@ def fini(E, cam, f, d):
     for n, al in [("logo", monte(t, T["logo"], d=.8))] + [(q[0], monte(t, T[q[0]], d=.6)) for q in FIN]:
         if al <= 0: continue
         r = warp(_C[n], cam, M, H, W); im = im * (1 - r[..., 3:] * al) + r[..., :3] * g * al
-    return np.clip(im, 0, 1)
+    return np.clip(aube(im, f), 0, 1)

@@ -1,6 +1,6 @@
 # « Apportez votre chaise » — récit de la version 1 (28 décembre 2026)
 
-> Document de travail de la **version 1**, écrit avant la fabrication. La version 2 a changé la phrase où Charles se présente, et ajouté la vision de la FEG et quatre plans. Les textes définitifs sont dans `SPEC.md`, `montage/edl.py` (la voix) et `montage/etiquettes.py` (l'écran).
+> Document de travail de la **version 1**, écrit avant la fabrication. Les versions suivantes ont ajouté des plans (les mesures, la Déclaration de Libreville, les vœux) et changé quelques phrases. Les textes définitifs sont dans `SPEC.md`, `montage/edl.py` (la voix) et `montage/etiquettes.py` (l'écran).
 
 ## En une phrase
 Un menuisier de Libreville raconte son année : chaque soir, il a percé la même planche, pendant que la Fédération des Entreprises du Gabon allait d'une table à l'autre. Ses voisins se demandaient ce qu'il fabriquait ; lui se demandait ce qu'elle fabriquait. Lui, une chaise. Elle, une table. Chacun y vient avec sa chaise. Et lui, c'est Charles, l'exemple écrit en gris dans le formulaire de la FEG : alors, suivez l'exemple.
@@ -46,7 +46,7 @@ Un menuisier de Libreville raconte son année : chaque soir, il a percé la mêm
 - 12 : « 4 au 11 juin · Haut Conseil pour l'Investissement » ; « 25 juin · feuille de route approuvée en Conseil des ministres » ; « 27 juin · Gabon Economic Forum · 40 recommandations »
 - 13 (au crayon) : « 24 décembre · accord Gouvernement - FEG »
 - 17 : « Plus de mille entreprises »
-- 20 : « Alain-Claude Kouakoua, président de la FEG » ; dates des deux citations, 27 juin et 4 décembre 2026 ; puis « Rejoignez la FEG en 2027 », « www.lafeg.ga », « (+241) 065 81 57 38 », et en petit « À nos membres, à nos partenaires : merci. »
+- 20 : « Alain-Claude Kouakoua, président de la FEG » ; dates des deux citations, 27 juin et 4 décembre 2026 ; puis « Rejoignez la FEG en 2027 », « www.lafeg.ga », le numéro de téléphone, et en petit « À nos membres, à nos partenaires : merci. »
 
 ## À valider par la FEG avant diffusion
 Citations de presse (27 juin, 4 décembre), « plus de mille entreprises », CAF INVEST (date et état du partenariat), « coprésidé », suite du 22 et du 25 juin, numéro de téléphone, prononciation de « FEG », ton du plan 3 (« je me demandais ce qu'elle fabriquait » ; version sage enregistrée : « Elle aussi, elle fabriquait quelque chose. »).

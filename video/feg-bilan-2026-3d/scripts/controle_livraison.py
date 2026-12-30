@@ -5,7 +5,7 @@ import cv2, hashlib, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 S = "/tmp/claude-0/s/484716051818/scratchpad"; F, B = S + "/feg26", S + "/b3d"; sys.path.insert(0, F + "/montage"); from edl import PLANS, JUIN, debuts; import etiquettes
 DEB, _ = debuts(); RANG = {}      # (plan calculé, image) → instant du film : les dates et les repères posés sur les images font partie de la référence
-A_ = [x for x in sys.argv[1:] if not x.startswith("--")]; D = A_[0] if A_ else F + "/livraison"; M = {"f12_juin": [("f12a3", JUIN[0]), ("f12b3", JUIN[1]), ("f12c3", JUIN[2])]}; L = []; faute = 0; O = []
+A_ = [x for x in sys.argv[1:] if not x.startswith("--")]; D = A_[0] if A_ else F + "/livraison"; M = {"f12_juin": [("f12a3", JUIN[0]), ("f12b4", JUIN[1]), ("f12c3", JUIN[2])]}; L = []; faute = 0; O = []
 for p, d in PLANS: L += [(q, k) for q, n in M.get(p, [(p, round(d * 24))]) for k in range(1, n + 1)]
 for i_, x_ in enumerate(L): RANG[x_] = i_ / 24
 ESSAI = int(os.environ.get("ESSAI", 0)); L = L[:ESSAI] if ESSAI else L; n0 = len(L)      # ESSAI=240 : essai du contrôle lui-même sur les premières images

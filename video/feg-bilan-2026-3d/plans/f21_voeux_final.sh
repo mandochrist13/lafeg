@@ -19,7 +19,7 @@ if [ $Q = voisins ] || [ $Q = tout ]; then export BORD=.005,.13,.25,.78; blend v
 if [ $Q = decor ] || [ $Q = tout ]; then for c in nuit guirA guirB lampe feu; do SANS_CAMS=1 blend $c 1-376 $PD $SD; [ -f "$D/f21_voeux_$c/0376.exr" ] || SANS_CAMS=1 blend $c 376-376 1 $SD; done; fi
 if [ $Q = film ] || [ $Q = tout ]; then
   S=fini/f21_voeux; [ "$D" = final ] || S=$D/fini
-  for i in 1 2 3; do nice -n ${NICE:-5} venv/bin/python plans/f21_voeux_film.py ${IMAGES:-1-376} --src "$PWD/$D" --out "$PWD/$S" --part $i/3 $REFAIT >> out/f21_voeux_film_$i.log 2>&1 & done; wait
+  for i in 1 2 3; do nice -n ${NICE:-5} venv/bin/python plans/f21_voeux_film.py ${IMAGES:-1-514} --src "$PWD/$D" --out "$PWD/$S" --part $i/3 $REFAIT >> out/f21_voeux_film_$i.log 2>&1 & done; wait
   echo "IMAGES FINIES $(ls $S/fini_*.png | wc -l)" >> $LOG
 fi
 echo "TERMINE $Q" >> $LOG

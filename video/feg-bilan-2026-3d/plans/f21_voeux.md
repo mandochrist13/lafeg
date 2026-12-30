@@ -1,6 +1,6 @@
-# f21_voeux : la dernière image du film (version 2 : 15,5 s = 372 images, + 4 de marge = 376)
+# f21_voeux : la nuit des vœux (version 2 : 15,5 s = 372 images, + 4 de marge = 376)
 
-> Fiche de la version 2. En version 3, le plan dure 22 s (528 images) : après la voisine, Charles répond. Les textes du mur et leurs instants sont dans `f21_voeux_commun.py`.
+> **Version 4** : avant-dernier plan du film (le président vient après), 514 images. Le voisin n'a plus de chapeau, le numéro est le +241 11 77 55 95, et tout commence un tiers de seconde plus tard. La fiche qui suit est celle de la version 2. En version 3, le plan durait 22 s (528 images) : après la voisine, Charles répond. Les textes du mur et leurs instants sont dans `f21_voeux_commun.py`.
 
 La nuit de la Saint-Sylvestre dans l'atelier de f14 et f15. La guirlande et la fenêtre bleue d'abord ; à 1,30 s la petite lampe du téléphone s'allume : **2027** s'écrit en 55 points de lumière sur le mur ; les vœux de la FEG s'écrivent autour, à la lumière. La voisine se penche vers l'ancien (« Mais qu'est-ce qu'il fabrique encore ? »), il hausse les épaules ; « Rendez-vous en » 2027 ; le plus beau bouquet du feu d'artifice part sur le dernier accord ; l'image tient.
 
@@ -72,3 +72,8 @@ Les 372 images regardées par un relecteur extérieur, puis corrigées à la fin
 - La lueur du feu ne se pose plus que sur les corps : un second liseré pointillé flottait à 3 pixels des silhouettes. Images refaites : `REPRISES` (8 à 26, 84 à 112, 218 à 276, 306 à 372).
 - De 345 à 353, la poussière devant la fenêtre et un petit éclat de ciel sous le toit du voisin s'effacent en fondu (`FEN_NETTE`). Si l'on refinit tout le plan : `FEN_NETTE = (0, 1)` et `REPRISES = ((1, 400),)`.
 - « À nos membres, à nos partenaires : merci. » (sur le mur, `TEXTES` de `f21_voeux_commun.py`) reste jusqu'à la dernière image.
+
+## Version 4, corrigé après la relecture des images (30 décembre)
+- **Le visage de la voisine** : sous les bandes du foulard, une calotte lisse descend devant le front et les yeux. Quand elle se tournait, cette calotte avait la couleur claire du foulard : un visage en deux tons, comme un masque. Elle prend maintenant la matière de la peau (`calotte()` dans `voisins_v4.py` ; `VISAGE=foulard` redonne l'ancienne image).
+- **Le contour de la tête du voisin** clignotait quand il fait non : ses cheveux ne sont pas un maillage, ils restaient immobiles pendant que le crâne tournait. Ils suivent maintenant la même loi (`gestes_ancien()` dans `f21_voeux_objets.py`).
+- Images recalculées : 121 à 217 de la fenêtre ; images refinies : 122 à 232 du plan. Au repos, rien ne change.

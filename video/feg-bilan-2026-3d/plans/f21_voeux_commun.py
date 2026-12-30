@@ -3,7 +3,10 @@ TOUT ce qui peut être décalé après l'enregistrement de la voix est ici, en t
 import math, os
 import numpy as np
 IPS, LAST = 24, 376                                                      # images calculées (version 2 : 372 images, 15,5 s, + 4 de marge) ; après la 376, la caméra est arrêtée : le décor de la 376 sert jusqu'à la fin
-FILM = 532                                                               # version 3 : 528 images (22 s) + 4 de marge
+FILM = 530                                                               # version 4 : 514 images dans le film (21,42 s) ; la marge sert à un fondu si l'on en veut un
+RETARD = 8                                                               # version 4 (la scène vient avant le président) : tout commence un tiers de seconde plus tard, le temps que l'image s'installe après la coupe. TOUS les instants ci-dessous sont ceux de la scène ; image du film = image de la scène + RETARD
+def temps(n): return n - RETARD                                          # image n du plan dans le film → image de la scène (négative ou nulle au tout début) : lumières, textes, feu d'artifice, poussière
+def geste(n): return max(1, min(LAST, int(round(1 + (n - 1) ** 2 / (4. * RETARD))) if n <= 2 * RETARD + 1 else n - RETARD))      # image n du film → image calculée (caméra, voisins) : le mouvement part de zéro et rattrape son pas en 17 images
 s_ = lambda t: int(round(t * IPS)) + 1                                    # secondes → image
 
 # ------------------------------------------------------------------ LES INSTANTS (images)
@@ -21,8 +24,7 @@ FEUX = [                                                                 # bouqu
     (336, (2.98, 2.46), .44, (1., .54, .12), (1., .45, .08), .85, 5),      # dans le silence entre les deux phrases
     (ACCORD - 1, (2.76, 2.44), .54, (1., .54, .11), (1., .46, .08), 1., 3),
     (436, (4.82, 2.40), .42, (1., .46, .16), (1., .38, .08), .8, 4),
-    (468, (2.98, 2.46), .46, (1., .54, .12), (1., .45, .08), .9, 8),
-    (502, (2.90, 2.47), .46, (1., .54, .12), (1., .45, .08), .9, 6)]     # le dernier, ouvert sur la dernière image (celle qui reste à l'écran) ; pas de coup dans le son : il arriverait après la fin
+    (468, (2.98, 2.46), .46, (1., .54, .12), (1., .45, .08), .9, 8)]     # version 4 : le film ne finit plus ici, le tout dernier bouquet (image 502) est retiré : la nuit s'éteint avant que le jour se lève
 FEN_NETTE = (0, 1)      # entre ces deux images, la poussière devant la fenêtre et le petit éclat de ciel sous le toit s'effacent en fondu ; mettre (0, 1) si l'on refinit tout le plan
 #    # couleurs saturées : le bleu du ciel s'y ajoute ; assez de jaune pour que les braises restent or, jamais rouge sang
 
@@ -33,9 +35,9 @@ TEXTES = [
     ("Joyeuses fêtes et bonne année", 3.5, 2.308, .130, "Medium"),
     ("Rendez-vous en", 15.85, 2.035, .108, "Medium"),
     ("Fédération des Entreprises du Gabon", 14.2, 1.029, .096, "Medium"),
-    ("+241 65 81 57 38   ·   www.lafeg.ga", 17.4, .843, .096, "Regular"),
-    ("À nos membres, à nos partenaires : merci.", 18.35, 2.538, .096, "Regular")]
-FIN_TEXTE = {0: 17.95}                                                    # la première ligne, déjà lue et déjà dite, s'efface en une demi-seconde : le merci prend sa place (il était dans la bande noire du haut, où personne ne le voyait) ; il ouvre la dernière image, qui sert de carte
+    ("+241 11 77 55 95   ·   www.lafeg.ga", 17.22, .843, .096, "Regular"),
+    ("À nos membres, à nos partenaires : merci.", 17.87, 2.538, .096, "Regular")]
+FIN_TEXTE = {0: 17.47}                                                    # la première ligne, déjà lue et déjà dite, s'efface en une demi-seconde : le merci prend sa place (il était dans la bande noire du haut, où personne ne le voyait) ; il ouvre la dernière image, qui sert de carte
 FONDU_TEXTE = .75                                                        # durée de l'apparition (s)
 POLICE = "/home/user/lafeg/public/Police Feg/Police Feg/HyundaiSansHeadOffice-%s.ttf"
 

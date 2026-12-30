@@ -44,15 +44,15 @@ def recale(u, f):
     d, o = cam_rays(ct, h, w); t = np.where(d[..., 0] < -.05, (-3.40 - o[0]) / np.minimum(d[..., 0], -.05), 1.); Q = (o + d * t[..., None]).astype(np.float32); x0, y0, _ = project(Q, ct, h, w); x1, y1, _ = project(Q, CAMS[str(u)], h, w); gx, gy = grid(h, w)
     mx, my = (gx + x1 - x0).astype(np.float32), (gy + y1 - y0).astype(np.float32); return np.maximum(cv2.remap(c, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0), cv2.remap(P, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
 def entre(L, f): u = max([x for x in L if x <= f] or [L[0]]); v = min([x for x in L if x >= f] or [L[-1]]); return u, v, (0. if u == v else (f - u) / (v - u))
-def compose(f):
-    """toutes les couches à l'image f, dosées → dictionnaire comme read_exr"""
-    ct = CAMS[str(f)]; F0, f = f, min(f, K.LAST); u, v, t = entre(CLES, f)
+def compose(n):
+    """toutes les couches à l'image n du film, dosées → dictionnaire comme read_exr"""
+    f, F0 = K.geste(n), max(1, K.temps(n)); ct = CAMS[str(f)]; u, v, t = entre(CLES, f)
     E = dict(cle(u)) if u == v else M.net(cle(u), CAMS[str(u)], cle(v), CAMS[str(v)], ct, t)
     rgb = E["rgb"] + E["guirA"] * K.souffle(F0, 0) + E["guirB"] * K.souffle(F0, 1); a, b, s = entre(VOIS, f); (ra, pa), (rb, pb) = recale(a, f), recale(b, f); fen = ra * (1 - s) + rb * s if a != b else ra; pf = pa if s < .5 else pb
     calc = cv2.erode((np.abs(pa).sum(-1) > 0).astype(np.uint8), np.ones((5, 5), np.uint8)); h, w = rgb.shape[:2]; r = max(3, int(w / 130)) | 1; ouv = cv2.morphologyEx((E["pos"][..., 0] < K.GAU - .175).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((r, r), np.uint8)); ouv[int(h * .8):] = 0
     m = cv2.GaussianBlur((cv2.dilate(ouv, np.ones((r, r), np.uint8)) & calc).astype(np.float32), (0, 0), w / 700.) * calc; rgb = rgb * (1 - m[..., None]) + fen * m[..., None]; P = np.where(m[..., None] > .5, pf, E["pos"])
     ciel = (P[..., 0] < -7.02).astype(np.uint8)
-    f = F0      # au-delà de la dernière image calculée, seules les lumières, la poussière et les textes continuent
+    f = F0      # les lumières, la poussière et les textes suivent le temps de la scène ; la caméra et les voisins, l'image calculée
     if K.nette(f) > 0:      # le petit éclat de ciel sous le toit du voisin, pris dans la couleur du toit
         nb, et, st, ce = cv2.connectedComponentsWithStats(ciel, connectivity=4)
         for q in range(1, nb):
@@ -64,4 +64,4 @@ def compose(f):
 for f in fr:
     p = "%s/fini_%04d.png" % (A.out, f)
     if os.path.exists(p) and not A.refait: continue
-    t = time.time(); E, cam = compose(f); t1 = time.time(); im = F.fini(E, cam, f, D("voisins")); save_png(p + ".part.png", frame_1080(im, f, F.GRAIN)); os.replace(p + ".part.png", p); print("FINI", f, "%.1f s de couches, %.1f s de finition" % (t1 - t, time.time() - t1), flush=True)
+    t = time.time(); E, cam = compose(f); t1 = time.time(); im = F.fini(E, cam, K.temps(f), D("voisins"), g=K.geste(f)); save_png(p + ".part.png", frame_1080(im, f, F.GRAIN)); os.replace(p + ".part.png", p); print("FINI", f, "%.1f s de couches, %.1f s de finition" % (t1 - t, time.time() - t1), flush=True)

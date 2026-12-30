@@ -70,8 +70,8 @@ def bouquets(cam, f, H, W):
     return out
 
 
-def fini(E, cam, f, d, lum=None):
-    """E : image calculée (COUCHE=tout), ou somme dosée des couches ; lum : gain de la lampe à cette image"""
+def fini(E, cam, f, d, lum=None, g=None):
+    """E : image calculée (COUCHE=tout), ou somme dosée des couches ; lum : gain de la lampe à cette image ; f : image de la scène (peut être nulle ou négative au tout début) ; g : image calculée"""
     im = E["rgb"].copy(); H, W = im.shape[:2]; P = E["pos"]; k = K.lampe(f) if lum is None else lum; A = air(E, cam, 9.); bleu = (.30, .52, 1.)
     if k < 1:      # avant la lampe, la chaise et la planche restent dans l'ombre, et les trous se fondent dans le bois : on ne lit pas « 2027 » trop tôt
         ch = ((P[..., 1] > .55) & (P[..., 1] < 1.36) & (np.abs(P[..., 0] - K.XC) < .42) & (P[..., 2] > .03)).astype(np.float32); bo = K.PLANCHE[0] / 2 - .012; u, v = np.abs(P[..., 0] - K.XC), P[..., 2]; pl = cv2.morphologyEx(((np.abs(P[..., 1] - K.YB) < .03) & (u < bo) & (v > .60) & (v < K.TROUS[:, 1].max() + .022)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((max(3, round(W / 130)) | 1,) * 2, np.uint8)).astype(np.float32)
@@ -79,11 +79,11 @@ def fini(E, cam, f, d, lum=None):
         ch = cv2.GaussianBlur(ch, (0, 0), max(.6, W / 1600.)); im = im * (1 - X("OMBRE", .58) * (1 - k) * ch)[..., None]
     if f >= K.FEUX[0][0]:
         ciel = cv2.GaussianBlur((P[..., 0] < -7.02).astype(np.float32), (0, 0), max(.5, W / 2400.))[..., None]; im = im + bouquets(cam, f, H, W) * ciel
-    im = pose_ecran(dict(E, rgb=im), cam, min(f, K.LAST), d, "tel", page, .28 * (.42 + .58 * min(1., k)))      # l'écran veille déjà, faible, avant que la lampe ne s'allume
+    im = pose_ecran(dict(E, rgb=im), cam, g or max(1, min(f, K.LAST)), d, "tel", page, .28 * (.42 + .58 * min(1., k)))      # l'écran veille déjà, faible, avant que la lampe ne s'allume
     mur = (P[..., 1] > 2.30).astype(np.float32); mur1 = cv2.GaussianBlur(mur, (0, 0), 1.)[..., None]; b27 = mur * (np.abs(P[..., 0] - K.X27) < K.L27 / 2 + .10) * (np.abs(P[..., 2] - K.Z27) < 3.7 * K.PAS)
     a = voeux(cam, f, H, W); r = max(3, round(W / 90)) | 1; net = 1. if a is None else (1 - np.clip(cv2.GaussianBlur(cv2.dilate((a > .02).astype(np.float32), np.ones((r, r), np.uint8)), (0, 0), W / 400.), 0, 1))[..., None]      # aucun grain de poussière près des lettres : il ferait un faux point dans le numéro
     # ---- les points du mur : la chose la plus lumineuse du plan ; l'air un peu poussiéreux entre la lampe et eux
-    net = net * (1 - K.nette(f) * cv2.GaussianBlur(cv2.dilate((P[..., 0] < -3.02).astype(np.float32), np.ones((9, 9), np.uint8)), (0, 0), 1.5))[..., None]      # pas de grain blanc posé sur les silhouettes, lampe allumée ou non
+    net = net * (1 - K.nette(max(1, f)) * cv2.GaussianBlur(cv2.dilate((P[..., 0] < -3.02).astype(np.float32), np.ones((9, 9), np.uint8)), (0, 0), 1.5))[..., None]      # pas de grain blanc posé sur les silhouettes, lampe allumée ou non
     if k > 0:
         s = .16 * min(1., k); pts = np.clip((E["rgb"].max(-1) - s) / .3, 0, 1)[..., None] * b27[..., None]; eg = egalise(P)[..., None]; im = im * (1 + pts * (eg * (1 + X("POINTS", .95)) - 1))
         q, z = vers_image(cam, LAMPE[None], H, W); c = ((q[0, 0] + .5) / W, (q[0, 1] + .5) / H); dev = cv2.GaussianBlur((P[..., 1] > K.YC + .37).astype(np.float32), (0, 0), 1.)[..., None]; im = im + fils(pts * im, c) * np.float32([1., .95, .88]) * X("RAIS", .58) * dev

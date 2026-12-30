@@ -1,5 +1,5 @@
 """film.py [--brouillon] [--son montage/mix.wav] [--st] --sortie x.mp4 [--taille 1920|1280|960] [--crf 18] [--cible Mo] [--de plan --a plan] [--noms] : assemble « Apportez votre chaise » (24 images/s) d'après montage/edl.py.
-Images : ../b3d/fini/<plan>/fini_%04d.png. En brouillon, une image absente est remplacée par l'épreuve la plus proche du même plan (../b3d/epreuves/<plan>, <plan>_mvt), ou par un carton. f12_juin = f12a3 + f12b3 + f12c3 mis bout à bout (MORCEAUX)."""
+Images : ../b3d/fini/<plan>/fini_%04d.png. En brouillon, une image absente est remplacée par l'épreuve la plus proche du même plan (../b3d/epreuves/<plan>, <plan>_mvt), ou par un carton. f12_juin = f12a3 + f12b4 + f12c3 mis bout à bout (MORCEAUX)."""
 import argparse, collections, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = "/tmp/claude-0/s/484716051818/scratchpad/b3d"; sys.path.insert(0, H)
@@ -9,7 +9,7 @@ import etiquettes
 ap = argparse.ArgumentParser(); A = ap.add_argument
 A("--brouillon", action="store_true"); A("--son", default=H + "/mix.wav"); A("--st", action="store_true"); A("--ass", default=H + "/soustitres.ass"); A("--sortie", required=True); A("--taille", type=int, default=1920); A("--crf", type=float, default=18); A("--audio", default="256k"); A("--de"); A("--a"); A("--cible", type=float); A("--maxrate"); A("--preset"); A("--images", type=int); A("--saute", type=int, default=0); A("--noms", action="store_true"); A("--mention"); A("--sans", action="store_true", help="sans les repères écrits"); A("--aussi", help="seconde sortie, sous-titrée, faite du même passage : les images ne sont lues et légendées qu'une fois"); A("--collable", action="store_true", help="en-têtes identiques d'un morceau à l'autre : scripts/troncons.py les colle sans réencoder")
 a = ap.parse_args(); D, TOT = debuts(); N = [p for p, _ in PLANS]; i0 = N.index(a.de) if a.de else 0; i1 = N.index(a.a) + 1 if a.a else len(N); debut = D[N[i0]][0]
-MORCEAUX = {"f12_juin": [("f12%s3" % x, n / 24) for x, n in zip("abc", JUIN)]}           # plan du montage → plans calculés et leur durée (s)
+MORCEAUX = {"f12_juin": [(x, n / 24) for x, n in zip(("f12a3", "f12b4", "f12c3"), JUIN)]}           # plan du montage → plans calculés et leur durée (s)
 T = tempfile.mkdtemp(dir=B + "/out"); n = 0; manque = {}; SUITE = []      # SUITE : (image, instant) dans l'ordre ; les images partent directement vers ffmpeg, sans copie sur le disque
 def carton(p):
     q = "%s/%s.png" % (T, p)

@@ -92,9 +92,15 @@ def gestes_ancien():
         o.shape_key_add(name="base", from_mix=False); z = v[:, 2]; r = np.abs(v[:, 0] - cx); s1 = lambda a, b, q: np.clip((q - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((q - a) / (b - a), 0, 1))
         w = s1(.055, .15, r) * s1(cou - .62, cou - .22, z) * (1 - s1(cou + .02, cou + .10, z) * (r < .11)); k = o.shape_key_add(name="hausse", from_mix=False); q = v.copy(); q[:, 2] += .046 * w; q[:, 0] -= np.sign(v[:, 0] - cx) * .010 * w; k.data.foreach_set("co", q.ravel()); KH.append(k)
         w = s1(cou - .02, cou + .07, z); a = RAD_(13.) * w; k = o.shape_key_add(name="non", from_mix=False); q = v.copy(); dx, dy = v[:, 0] - cx, v[:, 1] - cy; q[:, 0] = cx + dx * np.cos(a) - dy * np.sin(a); q[:, 1] = cy + dx * np.sin(a) + dy * np.cos(a); k.slider_min = -1; k.data.foreach_set("co", q.ravel()); KN.append(k)
+    CV = [o for o in bpy.data.collections["noir_ancien"].objects if o.type != "MESH"]; print("INFO cheveux qui suivent la tête", [(o.name, o.type, [round(q, 3) for q in o.location], [round(q, 3) for q in o.rotation_euler]) for o in CV], flush=True)      # les cheveux ne sont pas un maillage : sans cela ils restaient immobiles pendant qu'il faisait non, et le trait sombre autour du crâne clignotait
+    for o in CV: o.rotation_mode = "XYZ"
     def regle(h, n, f):
         for k in KH: k.value = h; k.keyframe_insert("value", frame=f)
         for k in KN: k.value = n; k.keyframe_insert("value", frame=f)
+        a = RAD_(13.); u, v = 1 + n * (math.cos(a) - 1), n * math.sin(a); t, e = math.atan2(v, u), math.hypot(u, v)      # exactement ce que la forme clé « non » fait au crâne : un tour t autour de l'axe de la tête, et un très léger agrandissement e
+        for o in CV:
+            o.rotation_euler, o.scale, o.location = (0, 0, t), (e, e, 1), (cx - (u * cx - v * cy), cy - (v * cx + u * cy), 0)
+            for q in ("rotation_euler", "scale", "location"): o.keyframe_insert(q, frame=f)
     return regle
 
 
