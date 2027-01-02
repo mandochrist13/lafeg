@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PublicationCover3D from "@/components/publication-cover-3d";
+import Decale from "./decale";
 
 const publications = [
   {
@@ -39,18 +40,20 @@ export default function Publications() {
           </Link>
         </div>
         <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-          {publications.map((p) => (
+          {publications.map((p, i) => (
             <li key={p.href}>
-              <a href={p.href} target="_blank" rel="noopener noreferrer" className="group block">
-                <div aria-hidden="true">
-                  <PublicationCover3D title={p.title} category={p.category} date={p.mention} />
-                </div>
-                <h3 className="mt-6 text-xl font-bold leading-snug text-primary-950 group-hover:underline group-hover:decoration-bronze group-hover:underline-offset-4">
-                  {p.title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-gray-700">{p.text}</p>
-                <p className="mt-2 text-sm text-gray-600">{p.detail}</p>
-              </a>
+              <Decale y={30 + i * 55}>
+                <a href={p.href} target="_blank" rel="noopener noreferrer" className="group block">
+                  <div aria-hidden="true">
+                    <PublicationCover3D title={p.title} category={p.category} date={p.mention} />
+                  </div>
+                  <h3 className="mt-6 text-xl font-bold leading-snug text-primary-950 group-hover:underline group-hover:decoration-bronze group-hover:underline-offset-4">
+                    {p.title}
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-gray-700">{p.text}</p>
+                  <p className="mt-2 text-sm text-gray-600">{p.detail}</p>
+                </a>
+              </Decale>
             </li>
           ))}
         </ul>

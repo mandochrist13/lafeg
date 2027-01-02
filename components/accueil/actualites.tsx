@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Decale from "./decale";
 
 const survol = "group-hover:underline group-hover:decoration-bronze group-hover:underline-offset-4";
 
@@ -50,7 +51,7 @@ const agenda = [
 
 export default function Actualites() {
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="overflow-x-clip bg-white py-16 lg:py-24">
       <div className="container mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="titre">Actualités</h2>
@@ -67,10 +68,16 @@ export default function Actualites() {
               width={1200}
               height={676}
               sizes="(min-width: 1024px) 66vw, 100vw"
-              className="h-auto w-full rounded-xl"
+              className="h-auto w-full rounded-2xl"
             />
-            <h3 className={`mt-6 text-2xl font-bold leading-snug text-primary-950 lg:text-3xl ${survol}`}>{lead.title}</h3>
-            <p className="mt-2 max-w-2xl text-lg leading-relaxed text-gray-700">{lead.text}</p>
+            <Decale
+              x={50}
+              y={70}
+              className="relative -mt-2 ml-8 rounded-xl bg-white p-6 shadow-[0_24px_48px_-16px_rgba(6,61,33,0.35)] sm:-mt-14 sm:ml-[38%] sm:p-8 lg:-mr-6"
+            >
+              <h3 className={`text-2xl font-bold leading-snug text-primary-950 lg:text-[1.75rem] ${survol}`}>{lead.title}</h3>
+              <p className="mt-2 leading-relaxed text-gray-700">{lead.text}</p>
+            </Decale>
           </Link>
 
           <div className="lg:col-span-4">
@@ -103,13 +110,17 @@ export default function Actualites() {
           </div>
         </div>
 
-        <ul className="mt-14 grid gap-10 border-t border-gray-200 pt-12 md:grid-cols-2 lg:gap-12">
-          {news.map((n) => (
-            <li key={n.href}>
+        <ul className="mt-14 grid gap-10 md:grid-cols-2 lg:mt-16 lg:gap-12">
+          {news.map((n, i) => (
+            <li key={n.href} className={i % 2 ? "md:translate-y-10" : ""}>
               <Link href={n.href} className="group flex items-center gap-5 sm:gap-7">
-                <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-xl bg-primary-950 sm:h-40 sm:w-52 md:h-36 md:w-36 lg:h-40 lg:w-52">
+                <Decale
+                  x={-36}
+                  y={24}
+                  className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl sm:h-40 sm:w-52 md:h-36 md:w-36 lg:h-40 lg:w-52"
+                >
                   <Image src={n.image} alt={n.alt} fill sizes="208px" className={`object-cover ${n.position}`} />
-                </div>
+                </Decale>
                 <div>
                   <h3 className={`text-lg font-bold leading-snug text-primary-950 lg:text-xl ${survol}`}>{n.title}</h3>
                   <p className="mt-2 leading-relaxed text-gray-700">{n.text}</p>

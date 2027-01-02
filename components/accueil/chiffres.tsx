@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Compteur from "./compteur";
+import Decale from "./decale";
 
 const cartes = [
   { value: 1100, prefix: "+", label: "Membres actifs", image: "/images/Team5.jpg", position: "object-[50%_60%]", large: true },
@@ -10,16 +11,18 @@ const cartes = [
 
 export default function Chiffres() {
   return (
-    <section className="relative overflow-hidden bg-primary-950 py-16 lg:py-28">
-      <Image
-        src="/images/accueil/siege-odyssee.webp"
-        alt=""
-        fill
-        sizes="100vw"
-        className="object-cover object-[50%_27%] opacity-35"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-primary-950/80 to-primary-950/10" />
-      <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-2 lg:gap-20">
+    <section className="relative overflow-x-clip bg-white lg:py-16">
+      <div className="absolute inset-0 overflow-hidden bg-primary-950 lg:inset-y-28">
+        <Image
+          src="/images/accueil/siege-odyssee.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-[50%_27%] opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-950/85 to-primary-950/5" />
+      </div>
+      <div className="container relative mx-auto grid items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:gap-20 lg:py-0">
         <div className="text-white">
           <h2 className="text-5xl font-bold leading-none tracking-tight lg:text-7xl">
             La FEG <span className="block text-bronze-light">en chiffres</span>
@@ -34,11 +37,13 @@ export default function Chiffres() {
           </ul>
         </div>
         <dl className="grid grid-cols-2 gap-4">
-          {cartes.map((c) => (
-            <div
+          {cartes.map((c, i) => (
+            <Decale
               key={c.label}
-              className={`relative flex flex-col-reverse justify-end overflow-hidden rounded-2xl bg-white ${
-                c.large ? "col-span-2 p-8 lg:px-10 lg:py-12" : c.wide ? "col-span-2 p-6 lg:p-8" : "p-6 lg:p-8"
+              x={[0, -50, 50, 0][i]}
+              y={[30, 60, 90, 110][i]}
+              className={`relative flex flex-col-reverse justify-end overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)] ${
+                c.large ? "col-span-2 p-8 lg:mr-14 lg:px-10 lg:py-12" : c.wide ? "col-span-2 p-6 lg:ml-14 lg:p-8" : "p-6 lg:p-8"
               }`}
             >
               {c.image && (
@@ -52,7 +57,7 @@ export default function Chiffres() {
               >
                 <Compteur value={c.value} prefix={c.prefix} />
               </dd>
-            </div>
+            </Decale>
           ))}
         </dl>
       </div>

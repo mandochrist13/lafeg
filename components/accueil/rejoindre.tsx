@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Decale from "./decale";
 
 const etapes = [
   { title: "Remplissez le formulaire", text: "Présentez votre entreprise et la personne à contacter, directement en ligne." },
@@ -9,10 +10,10 @@ const etapes = [
 
 export default function Rejoindre() {
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="overflow-x-clip bg-white py-16 lg:pb-32 lg:pt-24">
       <div className="container mx-auto px-4">
-        <div className="grid overflow-hidden rounded-2xl bg-primary-950 text-white lg:grid-cols-2">
-          <div className="p-8 sm:p-12 lg:p-14">
+        <div className="relative grid text-white lg:grid-cols-12">
+          <div className="rounded-2xl bg-primary-950 p-8 pb-24 sm:p-12 sm:pb-28 lg:col-span-8 lg:py-14 lg:pl-14 lg:pr-40">
             <h2 className="titre !text-white">Devenez membre en trois étapes</h2>
             <ol className="mt-8 space-y-6">
               {etapes.map((e, i) => (
@@ -39,7 +40,11 @@ export default function Rejoindre() {
               </Link>
             </div>
           </div>
-          <div className="relative min-h-[280px]">
+          <Decale
+            x={60}
+            y={90}
+            className="relative mx-4 -mt-14 aspect-[4/3] overflow-hidden rounded-2xl shadow-[0_32px_64px_-24px_rgba(0,0,0,0.5)] sm:mx-10 lg:absolute lg:-bottom-12 lg:right-0 lg:top-12 lg:mx-0 lg:mt-0 lg:aspect-auto lg:w-[43%]"
+          >
             <Image
               src="/images/marbre.jpg"
               alt="Une carte du Gabon encadrée, posée dans un salon"
@@ -47,7 +52,7 @@ export default function Rejoindre() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover object-[50%_60%]"
             />
-          </div>
+          </Decale>
         </div>
       </div>
     </section>

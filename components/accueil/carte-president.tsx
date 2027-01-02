@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useRef, type PointerEvent } from "react";
 
@@ -10,7 +10,6 @@ const RESSORT = { stiffness: 120, damping: 20, mass: 0.6 };
 // cadre, puis la plaque du nom. Ils se décalent avec la souris et au défilement.
 export default function CartePresident() {
   const scene = useRef<HTMLDivElement>(null);
-  const calme = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: scene, offset: ["start end", "end start"] });
 
   // Position de la souris sur la carte, de -1 à 1.
@@ -37,7 +36,7 @@ export default function CartePresident() {
   const lumiere = useMotionTemplate`radial-gradient(circle at ${lumiereX}% ${lumiereY}%, rgb(220 218 164 / 0.38), transparent 58%)`;
 
   const suivre = (ev: PointerEvent<HTMLDivElement>) => {
-    if (ev.pointerType !== "mouse" || calme) return;
+    if (ev.pointerType !== "mouse") return;
     const r = ev.currentTarget.getBoundingClientRect();
     sourisX.set(((ev.clientX - r.left) / r.width) * 2 - 1);
     sourisY.set(((ev.clientY - r.top) / r.height) * 2 - 1);
@@ -49,23 +48,23 @@ export default function CartePresident() {
 
   return (
     <div ref={scene} className="mx-auto w-full max-w-[560px] pb-8 pt-[13%] [perspective:1100px]" onPointerMove={suivre} onPointerLeave={lacher}>
-      <motion.figure className="relative aspect-[1/0.9] [transform-style:preserve-3d]" style={calme ? undefined : { rotateX, rotateY }}>
+      <motion.figure className="relative motion-reduce:!transform-none aspect-[1/0.9] [transform-style:preserve-3d]" style={{ rotateX, rotateY }}>
         <motion.div
           aria-hidden="true"
           className="absolute inset-x-[8%] bottom-[-5%] top-[30%] rounded-full bg-primary-950/35 blur-2xl [transform:translateZ(-60px)]"
-          style={calme ? undefined : { x: ombreX, z: -60 }}
+          style={{ x: ombreX, z: -60 }}
         />
 
         <div className="absolute inset-0 overflow-hidden rounded-2xl bg-primary-950">
-          <motion.div className="absolute -inset-[6%]" style={calme ? undefined : { x: motifX, y: motifY }}>
+          <motion.div className="absolute -inset-[6%] motion-reduce:!transform-none" style={{ x: motifX, y: motifY }}>
             <Image src="/images/accueil/gabon-points.svg" alt="" fill className="object-contain opacity-40" />
           </motion.div>
-          <motion.div className="absolute inset-0" style={calme ? undefined : { background: lumiere }} />
+          <motion.div className="absolute inset-0" style={{ background: lumiere }} />
         </div>
 
         {/* Découpé sur les côtés et en bas, libre en haut : la tête sort du cadre. */}
         <div className="absolute inset-0 [clip-path:inset(-30%_0_0_0_round_0_0_16px_16px)]">
-          <motion.div className="absolute -bottom-[3%] left-[-10%] w-[122%]" style={calme ? undefined : { x: portraitX, y: portraitY }}>
+          <motion.div className="absolute -bottom-[3%] left-[-10%] w-[122%] motion-reduce:!transform-none" style={{ x: portraitX, y: portraitY }}>
             <Image
               src="/images/accueil/president-detoure.webp"
               alt="Portrait d’Alain-Claude Kouakoua, président de la FEG"
