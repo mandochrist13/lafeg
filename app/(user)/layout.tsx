@@ -1,14 +1,12 @@
 import Header from "@/components/header"
-import EnhancedFooter from "@/components/enhanced-footer"
-import StickyCTA from "@/components/sticky-cta"
+import Footer from "@/components/enhanced-footer"
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <body className="">
-        <Header />
-        <StickyCTA />
-      {children}
-        <EnhancedFooter />
-    </body>
+    <>
+      <Header />
+      <main id="contenu">{children}</main>
+      <Footer />
+    </>
   );
 }

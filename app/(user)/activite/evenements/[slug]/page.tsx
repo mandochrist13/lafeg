@@ -1,5 +1,6 @@
 "use client";
 
+import { use } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Calendar, Clock, MapPin, ArrowLeft, User, Users } from "lucide-react"
@@ -20,8 +21,8 @@ interface EventData {
   [key: string]: EventItem
 }
 
-export default function EventDetail({ params }: { params: { slug: string } }) {
-  const { slug } = params
+export default function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params)
 
   // Simulated event database
   const eventData: EventData = {

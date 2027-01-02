@@ -7,17 +7,50 @@ interface NewsItem {
   date: string
   content: string[]
   imageUrl: string
+  /** Affiche à montrer en entier plutôt que recadrée. */
+  poster?: boolean
 }
 
 interface NewsData {
   [key: string]: NewsItem
 }
 
-export default function NewsDetail({ params }: { params: { slug: string } }) {
-  const { slug } = params
+export default async function NewsDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
 
   // Simulated news database
   const newsData: NewsData = {
+    "gabon-economic-forum-2026": {
+      title: "Gabon Economic Forum 2026",
+      date: "27 juin 2026",
+      content: [
+        "Le Gabon Economic Forum s'est donné rendez-vous à Libreville, au Palais des congrès, le 27 juin 2026.",
+        "Thème de cette édition : « Des entreprises fortes pour une croissance durable et prospérité partagées ».",
+      ],
+      imageUrl: "/images/accueil/gef-2026.webp",
+      poster: true,
+    },
+    "nomination-secretaire-generale": {
+      title: "Gina Eyama Ondo nommée au poste de Secrétaire Général",
+      date: "",
+      content: [
+        "Le Président de la FEG a le plaisir de vous annoncer la nomination de Madame Gina EYAMA ONDO au poste de Secrétaire Général.",
+        "Cette nomination marque la reconnaissance de son engagement, de sa compétence et de sa contribution au rayonnement de notre Fédération.",
+        "Madame le Secrétaire Général, nous vous souhaitons plein succès dans l'accomplissement de cette haute mission.",
+      ],
+      imageUrl: "/images/nomitation.jpg",
+      poster: true,
+    },
+    "forum-libreville-2026": {
+      title: "Forum International de Libreville pour l'Innovation et le Développement",
+      date: "3 mai 2026",
+      content: [
+        "Le Forum International de Libreville pour l'Innovation et le Développement est annoncé pour le 3 mai 2026.",
+        "Thème du forum : « Stabilité politique, climat des affaires et intelligence artificielle : catalyseurs de croissance ».",
+      ],
+      imageUrl: "/images/forum-libreville-2026.jpeg",
+      poster: true,
+    },
     "appel-manifestation-interet": {
       title: "Appel à manifestation d'intérêt (FEG)",
       date: "28 mars 2025",
@@ -111,8 +144,8 @@ export default function NewsDetail({ params }: { params: { slug: string } }) {
       <div className="relative bg-gradient-to-br from-primary-900 to-primary-800 text-white py-16">
         <div className="absolute inset-0 z-0">
           <Image
-            src={newsItem.imageUrl || "/images/banière.jpg"}
-            alt={newsItem.title}
+            src={newsItem.poster ? "/images/banière.jpg" : newsItem.imageUrl || "/images/banière.jpg"}
+            alt=""
             fill
             className="object-cover opacity-20"
           />
@@ -127,10 +160,12 @@ export default function NewsDetail({ params }: { params: { slug: string } }) {
           </Link>
 
           <div className="max-w-4xl">
-            <div className="flex items-center gap-2 text-bronze-base mb-4">
-              <Calendar size={18} />
-              <span className="text-sm font-semibold">{newsItem.date}</span>
-            </div>
+            {newsItem.date && (
+              <div className="flex items-center gap-2 text-bronze-base mb-4">
+                <Calendar size={18} />
+                <span className="text-sm font-semibold">{newsItem.date}</span>
+              </div>
+            )}
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight">
               {newsItem.title}
             </h1>
@@ -143,12 +178,12 @@ export default function NewsDetail({ params }: { params: { slug: string } }) {
         <div className="container mx-auto px-4">
           <article className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-              <div className="relative h-96">
+              <div className={newsItem.poster ? "relative h-[28rem] bg-olive-100" : "relative h-96"}>
                 <Image
                   src={newsItem.imageUrl || "/placeholder.svg"}
                   alt={newsItem.title}
                   fill
-                  className="object-cover"
+                  className={newsItem.poster ? "object-contain" : "object-cover"}
                 />
               </div>
 

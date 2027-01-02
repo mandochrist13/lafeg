@@ -92,7 +92,7 @@ export default function Contact() {
                 <Phone size={24} className="mr-4 text-bronze-base flex-shrink-0" />
                 <div>
                   <h3 className="font-bold mb-1">Téléphone</h3>
-                  <p>+241 011 77 55 57</p>
+                  <p>+241 11 77 55 95</p>
                 </div>
               </div>
 
@@ -100,7 +100,7 @@ export default function Contact() {
                 <Mail size={24} className="mr-4 text-bronze-base flex-shrink-0" />
                 <div>
                   <h3 className="font-bold mb-1">Email</h3>
-                  <p>info@feg.ga</p>
+                  <p>info@lafeg.ga</p>
                 </div>
               </div>
             </div>

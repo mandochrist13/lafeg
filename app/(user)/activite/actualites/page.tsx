@@ -34,12 +34,14 @@ function NewsItem({ title, excerpt, date, imageUrl, slug }: NewsItemProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
           {/* Badge date */}
-          <div className="absolute bottom-4 left-4">
-            <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
-              <Calendar size={14} className="text-primary-900" />
-              <span className="text-xs font-semibold text-gray-700">{date}</span>
+          {date && (
+            <div className="absolute bottom-4 left-4">
+              <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
+                <Calendar size={14} className="text-primary-900" />
+                <span className="text-xs font-semibold text-gray-700">{date}</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Contenu */}
@@ -73,6 +75,27 @@ function NewsItem({ title, excerpt, date, imageUrl, slug }: NewsItemProps) {
 
 export default function Actualites() {
   const newsItems = [
+    {
+      title: "Gabon Economic Forum 2026",
+      excerpt: "« Des entreprises fortes pour une croissance durable », au Palais des congrès de Libreville.",
+      date: "27 juin 2026",
+      imageUrl: "/images/accueil/gef-2026.webp",
+      slug: "gabon-economic-forum-2026",
+    },
+    {
+      title: "Forum International de Libreville",
+      excerpt: "Stabilité politique, climat des affaires et intelligence artificielle : catalyseurs de croissance.",
+      date: "3 mai 2026",
+      imageUrl: "/images/forum-libreville-2026.jpeg",
+      slug: "forum-libreville-2026",
+    },
+    {
+      title: "Nomination au Secrétariat Général",
+      excerpt: "Gina Eyama Ondo est nommée au poste de Secrétaire Général de la FEG.",
+      date: "",
+      imageUrl: "/images/nomitation.jpg",
+      slug: "nomination-secretaire-generale",
+    },
     {
       title: "Appel à manifestation d'intérêt",
       excerpt:

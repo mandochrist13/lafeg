@@ -8,7 +8,6 @@ import { Toaster } from "sonner";
 export const metadata: Metadata = {
   title: "Fédération des Entreprises du Gabon (FEG)",
   description: "Site officiel de la Fédération des Entreprises du Gabon",
-  generator: 'v0.dev',
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
@@ -22,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <body className="font-hyundai">
       
          <ThemeProvider

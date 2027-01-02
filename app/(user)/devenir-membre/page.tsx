@@ -98,7 +98,7 @@ export default function DevenirMembre() {
               étudier votre dossier et vous contactera dans les plus brefs délais.
             </p>
             <p className="text-gray-700">
-              Pour toute question, n'hésitez pas à nous contacter au +241 011 77 55 57 ou par email à info@feg.ga.
+              Pour toute question, n'hésitez pas à nous contacter au +241 11 77 55 95 ou par email à info@lafeg.ga.
             </p>
           </div>
         ) : (
@@ -347,8 +347,8 @@ export default function DevenirMembre() {
                     l'entreprise.
                   </p>
                   <p>
-                    Pour plus d'informations sur les cotisations, veuillez nous contacter au +241 011 77 55 57 ou par
-                    email à info@feg.ga.
+                    Pour plus d'informations sur les cotisations, veuillez nous contacter au +241 11 77 55 95 ou par
+                    email à info@lafeg.ga.
                   </p>
                 </div>
               </div>

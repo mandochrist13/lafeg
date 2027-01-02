@@ -78,6 +78,62 @@ body {
   }
 }
 
+@layer components {
+  .titre {
+    @apply font-hyundai-head text-[clamp(2.25rem,4.6vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.03em];
+    text-wrap: balance;
+  }
+
+  .bouton-clair {
+    @apply inline-block bg-white px-7 py-4 font-bold text-primary-950 transition-colors duration-300 hover:bg-bronze-light;
+  }
+
+  /* Lien souligné : le trait se retire puis se redessine au survol. */
+  .lien {
+    @apply inline-block pb-1 font-bold;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  }
+  .lien:hover {
+    animation: trait 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lien-discret,
+  .souligne {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lien-discret:hover,
+  .group:hover .souligne,
+  .group:focus-visible .souligne {
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes trait {
+  0% { background-size: 100% 2px; background-position: 100% 100%; }
+  45% { background-size: 0 2px; background-position: 100% 100%; }
+  46% { background-size: 0 2px; background-position: 0 100%; }
+  100% { background-size: 100% 2px; background-position: 0 100%; }
+}
+
+:focus-visible {
+  outline: 2px solid #b0b08b;
+  outline-offset: 3px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .lien:hover {
+    animation: none;
+  }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }

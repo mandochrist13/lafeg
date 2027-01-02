@@ -1,502 +1,306 @@
 "use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+interface NavItem {
+  label: string;
+  /** Préfixes d'URL pour lesquels la rubrique est marquée comme active. */
+  match: string[];
+  href?: string;
+  children?: { label: string; href: string }[];
+}
+
+const nav: NavItem[] = [
+  {
+    label: "La FEG",
+    match: ["/la-feg"],
+    children: [
+      { label: "À propos", href: "/la-feg?tab=a-propos" },
+      { label: "Le président", href: "/la-feg?tab=presidence" },
+      { label: "La gouvernance", href: "/la-feg?tab=gouvernance" },
+      { label: "Notre histoire", href: "/la-feg?tab=histoire" },
+      { label: "Nos valeurs", href: "/la-feg?tab=valeurs" },
+      { label: "Notre mission", href: "/la-feg?tab=mission" },
+      { label: "Nos services", href: "/la-feg?tab=services" },
+    ],
+  },
+  { label: "Membres", match: ["/membre"], href: "/membre" },
+  {
+    label: "Activités",
+    match: ["/activite"],
+    children: [
+      { label: "Actualités", href: "/activite/actualites" },
+      { label: "Agenda", href: "/activite/agenda" },
+      { label: "Communiqués", href: "/activite/communiques" },
+      { label: "Événements", href: "/activite/evenements" },
+    ],
+  },
+  {
+    label: "Publications",
+    match: ["/documentation", "/presse-media", "/publications"],
+    children: [
+      { label: "Documentation", href: "/documentation" },
+      { label: "Nos publications", href: "/publications" },
+      { label: "Presse et médias", href: "/presse-media" },
+    ],
+  },
+  { label: "Contact", match: ["/contact"], href: "/contact" },
+];
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
+  const home = pathname === "/";
+  const [overDark, setOverDark] = useState(home);
+  const [hidden, setHidden] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  // Détecter le scroll pour changer l'apparence de la nav
+  // Transparent sur l'ouverture verte, blanc ensuite ; s'efface quand on descend.
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dark = document.querySelector('[data-entete="sombre"]');
+      setOverDark(!!dark && dark.getBoundingClientRect().bottom > 72);
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 200);
+        last = y;
       }
     };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  useEffect(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        setMobileOpen(false);
+      }
+    };
+    const onClick = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onClick);
+    };
   }, []);
 
-  // Helper function to check if a path is active
-  const isActive = (path: string) => {
-    if (path === "/") return pathname === "/";
-    return pathname?.startsWith(path);
-  };
+  const light = overDark || mobileOpen;
+  const isActive = (item: NavItem) => item.match.some((m) => pathname.startsWith(m));
+  const shown = !hidden || !!openMenu || mobileOpen;
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out">
-        {/* Navigation avec effet au scroll */}
-        <nav className={`transition-all duration-500 ease-out ${
-          isScrolled
-            ? 'backdrop-blur-lg bg-white/90 shadow-lg'
-            : 'bg-white shadow-sm'
-        }`}>
-          <div className="container mx-auto px-4 md:px-8 py-3 flex items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="flex items-center transform transition-transform duration-300 hover:scale-105">
-              <Image
-                src="/logo (1).png"
-                alt="FEG Logo"
-                width={120}
-                height={50}
-                className="object-contain h-12 w-auto"
-                priority
-              />
-            </Link>
+      <a
+        href="#contenu"
+        className="fixed left-4 top-3 z-[60] -translate-y-20 bg-white px-4 py-2 text-primary-950 focus:translate-y-0"
+      >
+        Aller au contenu
+      </a>
 
-            {/* Burger menu button - mobile only */}
-            <button
-              className="md:hidden text-primary-900 p-2 hover:bg-primary-50 rounded-lg transition-all duration-300"
-              onClick={toggleMenu}
-              aria-label="Toggle menu"
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-500 ease-sortie ${
+          shown ? "translate-y-0" : "-translate-y-full"
+        } ${light ? "text-white" : "bg-white text-primary-950 shadow-[0_1px_0_rgba(6,61,33,0.12)]"}`}
+      >
+        <div className="relative z-10 mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-6 lg:px-10">
+          <Link href="/" aria-label="FEG, retour à l’accueil" className="relative block h-9 w-[199px]">
+            <Image
+              src="/logo (1).png"
+              alt=""
+              width={398}
+              height={72}
+              priority
+              className={`absolute inset-0 h-9 w-auto transition-opacity duration-300 ${light ? "opacity-0" : "opacity-100"}`}
+            />
+            <span className={`absolute inset-0 flex items-center gap-3 transition-opacity duration-300 ${light ? "opacity-100" : "opacity-0"}`}>
+              <Image src="/images/logo.png" alt="" width={188} height={169} priority className="h-11 w-auto" />
+              <span className="whitespace-nowrap text-sm font-bold leading-[1.15] text-white">
+                Fédération des
+                <br />
+                Entreprises du Gabon
+              </span>
+            </span>
+          </Link>
+
+          <nav ref={navRef} aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
+            {nav.map((item) => {
+              const open = openMenu === item.label;
+              const mark = (
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-bronze transition-transform duration-300 ease-sortie ${
+                    isActive(item) ? "scale-100" : "scale-0 group-hover:scale-100"
+                  }`}
+                />
+              );
+              const cls = "group relative flex items-center gap-1.5 px-4 py-3 font-medium";
+              if (!item.children) {
+                return (
+                  <Link key={item.label} href={item.href!} className={cls} aria-current={isActive(item) ? "page" : undefined}>
+                    {item.label}
+                    {mark}
+                  </Link>
+                );
+              }
+              return (
+                <div
+                  key={item.label}
+                  className="relative"
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpenMenu(item.label)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setOpenMenu(null)}
+                >
+                  <button
+                    type="button"
+                    className={cls}
+                    aria-expanded={open}
+                    onClick={(e) => setOpenMenu(open && e.detail === 0 ? null : item.label)}
+                  >
+                    {item.label}
+                    <svg aria-hidden="true" viewBox="0 0 10 6" className={`h-1.5 w-2.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+                      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                    {mark}
+                  </button>
+                  <AnimatePresence>
+                    {open && (
+                      <motion.ul
+                        initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                        animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                        exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                        transition={{ duration: 0.32, ease }}
+                        className="absolute left-0 top-full min-w-[232px] bg-white py-3 text-primary-950"
+                      >
+                        {item.children.map((c) => (
+                          <li key={c.href}>
+                            <Link
+                              href={c.href}
+                              onClick={() => setOpenMenu(null)}
+                              className="block px-5 py-2.5 transition-colors duration-200 hover:bg-olive-100 focus-visible:bg-olive-100"
+                            >
+                              {c.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </motion.ul>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+            <Link
+              href="/devenir-membre"
+              className={`ml-4 px-5 py-2.5 font-bold transition-colors duration-300 ${
+                light ? "bg-white text-primary-950 hover:bg-bronze-light" : "bg-primary-950 text-white hover:bg-primary-700"
+              }`}
             >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+              Adhérer
+            </Link>
+          </nav>
 
-            {/* Desktop Menu */}
-            <div className="hidden md:flex items-center gap-1">
-              <Link
-                href="/"
-                className={`px-4 py-2 font-semibold text-sm uppercase transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  isActive("/")
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}
-              >
-                Accueil
-              </Link>
-
-              {/* La FEG - Dropdown */}
-              <div className="group relative">
-                <button className={`px-4 py-2 font-semibold text-sm uppercase flex items-center gap-1 transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  isActive("/la-feg")
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}>
-                  La FEG
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <div className="absolute invisible opacity-0 group-hover:visible group-hover:opacity-100 bg-white min-w-[220px] shadow-2xl rounded-xl overflow-hidden top-full mt-2 border border-gray-100 transition-all duration-300 ease-in-out transform translate-y-2 group-hover:translate-y-0">
-                  <Link href="/la-feg?tab=a-propos" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    À propos de nous
-                  </Link>
-                  <Link href="/la-feg?tab=presidence" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Le président
-                  </Link>
-                  <Link href="/la-feg?tab=gouvernance" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    La gouvernance
-                  </Link>
-                  <Link href="/la-feg?tab=histoire" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Notre histoire
-                  </Link>
-                  <Link href="/la-feg?tab=valeurs" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Nos valeurs
-                  </Link>
-                  <Link href="/la-feg?tab=mission" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Notre mission
-                  </Link>
-                  <Link href="/la-feg?tab=services" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Nos services
-                  </Link>
-                </div>
-              </div>
-
-              <Link
-                href="/membre"
-                className={`px-4 py-2 font-semibold text-sm uppercase transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  isActive("/membre")
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}
-              >
-                Nos Membres
-              </Link>
-
-              {/* Nos Activités - Dropdown */}
-              <div className="group relative">
-                <button className={`px-4 py-2 font-semibold text-sm uppercase flex items-center gap-1 transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  isActive("/activite")
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}>
-                  Nos Activités
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <div className="absolute invisible opacity-0 group-hover:visible group-hover:opacity-100 bg-white min-w-[200px] shadow-2xl rounded-xl overflow-hidden top-full mt-2 border border-gray-100 transition-all duration-300 ease-in-out transform translate-y-2 group-hover:translate-y-0">
-                  <Link href="/activite/actualites" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Actualités
-                  </Link>
-                  <Link href="/activite/agenda" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Agenda
-                  </Link>
-                  <Link href="/activite/communiques" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Communiqués
-                  </Link>
-                  <Link href="/activite/evenements" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Événements
-                  </Link>
-                </div>
-              </div>
-
-              {/* Nos Publications - Dropdown */}
-              <div className="group relative">
-                <button className={`px-4 py-2 font-semibold text-sm uppercase flex items-center gap-1 transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  (isActive("/documentation") || isActive("/presse-media") || isActive("/publications"))
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}>
-                  Nos Publications
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <div className="absolute invisible opacity-0 group-hover:visible group-hover:opacity-100 bg-white min-w-[200px] shadow-2xl rounded-xl overflow-hidden top-full mt-2 border border-gray-100 transition-all duration-300 ease-in-out transform translate-y-2 group-hover:translate-y-0">
-                  <Link href="/documentation" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Documentation
-                  </Link>
-                  <Link href="/presse-media" className="block px-4 py-3 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-900 transition-all duration-200 hover:pl-6">
-                    Presse & Média
-                  </Link>
-                </div>
-              </div>
-
-              {/* Contact */}
-              <Link
-                href="/contact"
-                className={`px-4 py-2 font-semibold text-sm uppercase transition-all duration-300 ease-out rounded-lg transform hover:scale-105 ${
-                  isActive("/contact")
-                    ? "text-white bg-primary-900 shadow-md"
-                    : "text-gray-700 hover:text-primary-900 hover:bg-primary-50"
-                }`}
-              >
-                Contact
-              </Link>
-
-              {/* Bouton Devenir Membre - Style original avec effet shimmer */}
-              <Link
-                href="/devenir-membre"
-                className="ml-1 px-5 py-2.5 bg-[linear-gradient(110deg,#b0b08b,45%,#dcdaa4,55%,#b0b08b)] bg-[length:200%_100%] text-primary-900 shimmer-ultra-slow font-bold text-sm uppercase hover:from-bronze-lighter hover:to-bronze-medium transition-all duration-300 ease-out shadow-md hover:shadow-xl rounded-lg flex items-center gap-2 transform hover:scale-105"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
-                  ></path>
-                </svg>
-                Devenir Membre
-              </Link>
-            </div>
-          </div>
-
-          {/* Mobile Menu - full screen overlay */}
-          <div
-            className={`md:hidden fixed inset-0 bg-[#063d21] z-40 overflow-y-auto transition-all duration-500 ease-out ${
-              isMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-full"
-            } pt-20 px-4`}
+          <button
+            type="button"
+            className="relative -mr-2 h-11 w-11 lg:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="menu-mobile"
+            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            onClick={() => setMobileOpen((o) => !o)}
           >
-            <div className="flex flex-col space-y-4">
-              <Link
-                href="/"
-                className={`px-4 py-3 font-bold text-sm flex items-center transition-all duration-300 ease-out relative transform hover:scale-105 ${
-                  isActive("/")
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "bg-primary-100 text-primary-900 hover:bg-primary-700 hover:text-white hover:pl-6"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="mr-2"
-                >
-                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                </svg>
-                ACCUEIL
-              </Link>
-
-              {/* Mobile Dropdown - La FEG */}
-              <div className="group">
-                <button className={`w-full px-4 py-3 font-semibold text-sm flex justify-between items-center transition-all duration-300 ease-out ${
-                  isActive("/la-feg")
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "hover:bg-[#005528] hover:pl-6 text-white"
-                }`}>
-                  LA FEG
-                  <svg
-                    className="ml-1 h-4 w-4 transition-transform duration-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </button>
-                <div className="pl-4">
-                  <Link
-                    href="/la-feg?tab=a-propos"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    À propos de nous
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=presidence"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Le président
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=gouvernance"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    La gouvernance
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=histoire"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Notre histoire
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=valeurs"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Nos valeurs
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=mission"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Notre mission
-                  </Link>
-                  <Link
-                    href="/la-feg?tab=services"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Nos services
-                  </Link>
-                </div>
-              </div>
-
-              <Link
-                href="/membre"
-                className={`px-4 py-3 font-semibold text-sm transition-all duration-300 ease-out block transform hover:scale-105 ${
-                  isActive("/membre")
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "hover:bg-[#005528] hover:pl-6 text-white"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                NOS MEMBRES
-              </Link>
-
-              {/* Mobile Dropdown - Nos Activités */}
-              <div className="group">
-                <button className={`w-full px-4 py-3 font-semibold text-sm flex justify-between items-center transition-all duration-300 ease-out ${
-                  isActive("/activite")
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "hover:bg-[#005528] hover:pl-6 text-white"
-                }`}>
-                  NOS ACTIVITÉS
-                  <svg
-                    className="ml-1 h-4 w-4 transition-transform duration-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </button>
-                <div className="pl-4">
-                  <Link
-                    href="/activite/actualites"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Actualités
-                  </Link>
-                  <Link
-                    href="/activite/agenda"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Agenda
-                  </Link>
-                  <Link
-                    href="/activite/communiques"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Communiqués
-                  </Link>
-                  <Link
-                    href="/activite/evenements"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Événements
-                  </Link>
-                </div>
-              </div>
-
-              {/* Mobile Dropdown - Nos Publications */}
-              <div className="group">
-                <button className={`w-full px-4 py-3 font-semibold text-sm flex justify-between items-center transition-all duration-300 ease-out ${
-                  (isActive("/documentation") || isActive("/presse-media") || isActive("/publications"))
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "hover:bg-[#005528] hover:pl-6 text-white"
-                }`}>
-                  NOS PUBLICATIONS
-                  <svg
-                    className="ml-1 h-4 w-4 transition-transform duration-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </button>
-                <div className="pl-4">
-                  <Link
-                    href="/documentation"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Documentation
-                  </Link>
-                  <Link
-                    href="/presse-media"
-                    className="block px-4 py-2 text-white hover:bg-[#005528] transition-all duration-300 hover:pl-6"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Presse & Média
-                  </Link>
-                </div>
-              </div>
-
-              <Link
-                href="/contact"
-                className={`px-4 py-3 font-semibold text-sm transition-all duration-300 ease-out block transform hover:scale-105 ${
-                  isActive("/contact")
-                    ? "bg-gradient-to-r from-bronze-base to-bronze-light text-primary-900 border-l-4 border-bronze-lighter shadow-lg"
-                    : "hover:bg-[#005528] hover:pl-6 text-white"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                CONTACT
-              </Link>
-
-              <Link
-                href="/devenir-membre"
-                className="px-4 py-3 bg-[linear-gradient(110deg,#b0b08b,45%,#dcdaa4,55%,#b0b08b)] bg-[length:200%_100%] text-primary-900 shimmer-ultra-slow font-bold text-sm hover:from-bronze-lighter hover:to-bronze-medium inline-block transition-all duration-300 ease-out mt-2 rounded-md transform hover:scale-105"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <svg
-                  className="w-4 h-4 inline mr-2 -mt-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
-                  ></path>
-                </svg>
-                DEVENIR MEMBRE
-              </Link>
-            </div>
-          </div>
-        </nav>
+            <span className={`absolute left-2 right-2 top-1/2 h-0.5 bg-current transition-transform duration-300 ease-sortie ${mobileOpen ? "rotate-45" : "-translate-y-1"}`} />
+            <span className={`absolute left-2 right-2 top-1/2 h-0.5 bg-current transition-transform duration-300 ease-sortie ${mobileOpen ? "-rotate-45" : "translate-y-1"}`} />
+          </button>
+        </div>
       </header>
 
-      {/* Spacer pour compenser le header fixe */}
-      <div className="h-24"></div>
+      {/* Hors du <header> : sa transformation ferait de lui le repère des éléments fixes. */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="menu-mobile"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.5, ease }}
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-primary-950 px-6 pb-10 pt-[88px] text-white lg:hidden"
+          >
+            <nav aria-label="Navigation mobile">
+              <ul>
+                {nav.map((item) => {
+                  const open = mobileSection === item.label;
+                  const cls = "flex w-full items-center justify-between py-3.5 text-left font-hyundai-head text-3xl font-medium tracking-[-0.02em]";
+                  return (
+                    <li key={item.label} className="border-b border-white/15">
+                      {item.children ? (
+                        <>
+                          <button type="button" className={cls} aria-expanded={open} onClick={() => setMobileSection(open ? null : item.label)}>
+                            {item.label}
+                            <svg aria-hidden="true" viewBox="0 0 10 6" className={`h-2 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+                              <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                            </svg>
+                          </button>
+                          <AnimatePresence initial={false}>
+                            {open && (
+                              <motion.ul
+                                initial={{ height: 0 }}
+                                animate={{ height: "auto" }}
+                                exit={{ height: 0 }}
+                                transition={{ duration: 0.35, ease }}
+                                className="overflow-hidden"
+                              >
+                                {item.children.map((c) => (
+                                  <li key={c.href} className="last:pb-4">
+                                    <Link href={c.href} onClick={() => setMobileOpen(false)} className="block py-2.5 text-lg text-white/85">
+                                      {c.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </motion.ul>
+                            )}
+                          </AnimatePresence>
+                        </>
+                      ) : (
+                        <Link href={item.href!} onClick={() => setMobileOpen(false)} className={cls}>
+                          {item.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <Link href="/devenir-membre" onClick={() => setMobileOpen(false)} className="bouton-clair mt-8 self-start">
+              Adhérer à la FEG
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Styles CSS personnalisés pour shimmer ultra-lent */}
-      <style jsx global>{`
-        @keyframes shimmer-ultra-slow {
-          0% {
-            background-position: 200% 0;
-          }
-          100% {
-            background-position: -200% 0;
-          }
-        }
-
-        .shimmer-ultra-slow {
-          animation: shimmer-ultra-slow 15s linear infinite;
-          background-size: 200% 100%;
-        }
-      `}</style>
+      {!home && <div className="h-[72px]" />}
     </>
   );
 }
