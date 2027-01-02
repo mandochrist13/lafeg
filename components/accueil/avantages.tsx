@@ -23,7 +23,7 @@ const avantages = [
 
 export default function Avantages() {
   return (
-    <section className="bg-olive-50 py-16 lg:py-24">
+    <section className="bg-white py-16 lg:py-24">
       <div className="container mx-auto px-4">
         <h2 className="titre">Pourquoi nous rejoindre</h2>
         <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">

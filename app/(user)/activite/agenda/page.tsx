@@ -9,14 +9,43 @@ interface AgendaEvent {
   id: number;
   title: string;
   date: string;
-  time: string;
+  time?: string;
   location: string;
   category: string;
   imageUrl: string;
+  /** Page de l’événement ; sinon le lien mène au contact pour s’inscrire. */
+  href?: string;
 }
 
 export default function AgendaPage() {
   const agendaEvents: AgendaEvent[] = [
+    {
+      id: 7,
+      title: "SIFFP et Cuisine Bain Expo",
+      date: "20 au 23 septembre 2026",
+      location: "Palais des expositions, Alger",
+      category: "Salon",
+      imageUrl: "/images/siffp-2026.png",
+      href: "https://www.siffp.com",
+    },
+    {
+      id: 6,
+      title: "Gabon Economic Forum 2026",
+      date: "27 juin 2026",
+      location: "Palais des congrès, Libreville",
+      category: "Forum",
+      imageUrl: "/images/accueil/gef-2026.webp",
+      href: "/activite/actualites/gabon-economic-forum-2026",
+    },
+    {
+      id: 5,
+      title: "Forum international de Libreville pour l’innovation et le développement",
+      date: "3 mai 2026",
+      location: "Libreville",
+      category: "Forum",
+      imageUrl: "/images/forum-libreville-2026.jpeg",
+      href: "/activite/actualites/forum-libreville-2026",
+    },
     {
       id: 1,
       title: "Assemblée Générale Annuelle de la FEG",
@@ -130,12 +159,14 @@ export default function AgendaPage() {
                               </div>
                               <span className="font-medium">{event.date}</span>
                             </div>
-                            <div className="flex items-center gap-3 text-gray-600">
-                              <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-                                <Clock size={18} className="text-primary-900" />
+                            {event.time && (
+                              <div className="flex items-center gap-3 text-gray-600">
+                                <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                                  <Clock size={18} className="text-primary-900" />
+                                </div>
+                                <span className="font-medium">{event.time}</span>
                               </div>
-                              <span className="font-medium">{event.time}</span>
-                            </div>
+                            )}
                             <div className="flex items-center gap-3 text-gray-600">
                               <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
                                 <MapPin size={18} className="text-primary-900" />
@@ -147,10 +178,10 @@ export default function AgendaPage() {
 
                         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                           <Link
-                            href="/contact"
+                            href={event.href ?? "/contact"}
                             className="inline-flex items-center gap-2 text-primary-900 hover:text-bronze-base font-semibold transition-colors"
                           >
-                            S'inscrire
+                            {event.href ? "En savoir plus" : "S'inscrire"}
                             <ChevronRight size={18} />
                           </Link>
                         </div>

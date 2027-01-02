@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -103,6 +103,23 @@ export default function Header() {
       >
         Aller au contenu
       </a>
+
+      <div className="hidden bg-primary-950 text-sm text-white/90 lg:block">
+        <div className="container mx-auto flex h-10 items-center gap-8 px-4">
+          <a href="tel:+24111775595" className="flex items-center gap-2 hover:text-white hover:underline">
+            <Phone aria-hidden="true" size={15} className="text-bronze" />
+            +241 11 77 55 95
+          </a>
+          <a href="mailto:info@lafeg.ga" className="flex items-center gap-2 hover:text-white hover:underline">
+            <Mail aria-hidden="true" size={15} className="text-bronze" />
+            info@lafeg.ga
+          </a>
+          <p className="ml-auto flex items-center gap-2">
+            <MapPin aria-hidden="true" size={15} className="text-bronze" />
+            Immeuble Odyssée, boulevard de l’Indépendance, Libreville
+          </p>
+        </div>
+      </div>
 
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
         <div className="container mx-auto flex h-20 items-center justify-between px-4">
