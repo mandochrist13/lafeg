@@ -30,17 +30,6 @@ export default async function NewsDetail({ params }: { params: Promise<{ slug: s
       imageUrl: "/images/accueil/gef-2026.webp",
       poster: true,
     },
-    "nomination-secretaire-generale": {
-      title: "Gina Eyama Ondo nommée au poste de Secrétaire Général",
-      date: "",
-      content: [
-        "Le Président de la FEG a le plaisir de vous annoncer la nomination de Madame Gina EYAMA ONDO au poste de Secrétaire Général.",
-        "Cette nomination marque la reconnaissance de son engagement, de sa compétence et de sa contribution au rayonnement de notre Fédération.",
-        "Madame le Secrétaire Général, nous vous souhaitons plein succès dans l'accomplissement de cette haute mission.",
-      ],
-      imageUrl: "/images/nomitation.jpg",
-      poster: true,
-    },
     "forum-libreville-2026": {
       title: "Forum International de Libreville pour l'Innovation et le Développement",
       date: "3 mai 2026",

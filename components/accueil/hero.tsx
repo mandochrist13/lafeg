@@ -8,7 +8,7 @@ const slides = [
   {
     short: "La FEG",
     title: "Ensemble, faisons grandir les entreprises du Gabon",
-    text: "La FEG représente, informe et accompagne plus de 1 100 entreprises gabonaises, de la PME au grand groupe.",
+    text: "La FEG représente, informe et accompagne plus de 1 100 entreprises gabonaises, de la PME au grand groupe.",
     image: "/images/hero-formation.jpg",
     position: "object-[60%_30%]",
     href: "/la-feg?tab=a-propos",

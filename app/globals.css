@@ -99,6 +99,19 @@ body {
   }
 }
 
+/* Avantages de l'adhésion : livre animé sur grand écran, fiches ailleurs. */
+.livre {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .livre {
+    display: block;
+  }
+  .livre-a-plat {
+    display: none;
+  }
+}
+
 :focus-visible {
   outline: 2px solid #b0b08b;
   outline-offset: 3px;

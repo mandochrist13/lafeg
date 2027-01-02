@@ -90,13 +90,6 @@ export default function Actualites() {
       slug: "forum-libreville-2026",
     },
     {
-      title: "Nomination au Secrétariat Général",
-      excerpt: "Gina Eyama Ondo est nommée au poste de Secrétaire Général de la FEG.",
-      date: "",
-      imageUrl: "/images/nomitation.jpg",
-      slug: "nomination-secretaire-generale",
-    },
-    {
       title: "Appel à manifestation d'intérêt",
       excerpt:
         "La FEG lance un appel pour des projets innovants dans le secteur privé gabonais.",

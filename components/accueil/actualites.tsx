@@ -13,20 +13,20 @@ const lead = {
 
 const news = [
   {
-    href: "/activite/actualites/nomination-secretaire-generale",
-    title: "Gina Eyama Ondo nommée au poste de Secrétaire Général",
-    text: "Le président de la FEG annonce sa nomination.",
-    image: "/images/accueil/secretaire-generale.webp",
-    alt: "Portrait de Gina Eyama Ondo",
-    position: "object-[50%_10%]",
-  },
-  {
     href: "https://guide-numerique.lafeg.ga",
     title: "Un guide numérique pour accompagner les PME",
     text: "Textes juridiques et institutions financières, réunis en ligne.",
     image: "/images/accueil/guide-numerique-pme.webp",
     alt: "Une entrepreneure consulte le guide numérique des PME",
     position: "object-[50%_20%]",
+  },
+  {
+    href: "/activite/actualites/forum-libreville-2026",
+    title: "Forum international de Libreville",
+    text: "Un rendez-vous consacré à l’innovation et au développement.",
+    image: "/images/accueil/forum-palais.webp",
+    alt: "Le Palais des congrès de Libreville, de nuit",
+    position: "object-center",
   },
 ];
 
