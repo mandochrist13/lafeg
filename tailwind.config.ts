@@ -56,8 +56,9 @@ const config: Config = {
           lighter: "#e6e4b4",
           medium: "#c7c7a0",
         },
-        // Olive pâle des affiches FEG (fonds de section)
+        // Fond clair légèrement olive, pour séparer les sections
         olive: {
+          50: "#f5f6ef",
           100: "#e6e7d9",
         },
         // Neutres
@@ -102,9 +103,6 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-      },
-      transitionTimingFunction: {
-        sortie: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
       borderRadius: {
         lg: "var(--radius)",

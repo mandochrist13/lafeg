@@ -1,23 +1,27 @@
-import Ouverture from "@/components/accueil/ouverture"
-import ServicesAccueil from "@/components/accueil/services"
-import PresidentAccueil from "@/components/accueil/president"
-import HistoireAccueil from "@/components/accueil/histoire"
-import ActualitesAccueil from "@/components/accueil/actualites"
-import DocumentsAccueil from "@/components/accueil/documents"
-import PartenairesAccueil from "@/components/accueil/partenaires"
-import AdhesionAccueil from "@/components/accueil/adhesion"
+import AnnonceModal from "@/components/holiday-modal"
+import Hero from "@/components/accueil/hero"
+import Actualites from "@/components/accueil/actualites"
+import Avantages from "@/components/accueil/avantages"
+import President from "@/components/accueil/president"
+import Chiffres from "@/components/accueil/chiffres"
+import Missions from "@/components/accueil/missions"
+import Publications from "@/components/accueil/publications"
+import Rejoindre from "@/components/accueil/rejoindre"
+import Partenaires from "@/components/accueil/partenaires"
 
 export default function Home() {
   return (
     <>
-      <Ouverture />
-      <ServicesAccueil />
-      <PresidentAccueil />
-      <HistoireAccueil />
-      <ActualitesAccueil />
-      <DocumentsAccueil />
-      <PartenairesAccueil />
-      <AdhesionAccueil />
+      <AnnonceModal />
+      <Hero />
+      <Actualites />
+      <Avantages />
+      <President />
+      <Chiffres />
+      <Missions />
+      <Publications />
+      <Rejoindre />
+      <Partenaires />
     </>
   )
 }

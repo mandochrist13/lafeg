@@ -1,45 +1,54 @@
 "use client";
-import Image from "next/image";
 
-import { useState, useEffect } from "react";
+import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
+const KEY = "feg-annonce-nomination";
+
+/** Annonce affichée une seule fois par visite. */
 export default function HolidayModal() {
-  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem(KEY)) return;
+    } catch {
+      // Stockage indisponible : on affiche simplement l'annonce.
+    }
     const timer = setTimeout(() => {
-      setIsOpen(true);
+      ref.current?.showModal();
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
-  if (!isOpen) return null;
+  const close = () => ref.current?.close();
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#000]/60 backdrop-blur-sm p-4">
-      {/* Conteneur de l'image avec ratio 16/9 */}
-      <div className="relative flex justify-center items-center w-full max-w-5xl aspect-[16/12] lg:aspect-[16/9]">
-        <Image
-        width={800}
-        height={450}
-          src="/images/nomitation.jpg"
-          alt="1er Mai - Fête du Travail"
-          className="object-center object-cover w-auto h-[100%] rounded-sm"
-        />
-        
-        {/* Bouton fermer stylisé */}
-        <button
-          onClick={() => setIsOpen(false)}
-          className="absolute flex justify-center items-center -top-3 -right-3 z-10 p-2 bg-white rounded-full shadow-lg hover:scale-110 transition-transform"
-          aria-label="Fermer"
-        >
-          <X size={24} className="text-gray-800" />
-        </button>
-        
-        {/* Effet de bordure moderne */}
-        <div className="absolute inset-0 w-[70%] h-[100%] rounded-sm pointer-events-none"></div>
-      </div>
-    </div>
+    <dialog
+      ref={ref}
+      aria-label="Nomination de Gina Eyama Ondo au poste de Secrétaire Général"
+      onClick={(e) => e.target === e.currentTarget && close()}
+      className="m-auto w-[min(92vw,80svh,560px)] overflow-visible rounded-xl bg-transparent p-0 backdrop:bg-black/60"
+    >
+      <Image
+        src="/images/nomitation.jpg"
+        alt="Le Président de la FEG annonce la nomination de Madame Gina Eyama Ondo au poste de Secrétaire Général."
+        width={1080}
+        height={1080}
+        className="h-auto w-full rounded-xl"
+      />
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Fermer"
+        className="absolute right-3 top-3 rounded-full bg-white p-2 text-primary-950 shadow-md hover:bg-olive-50"
+      >
+        <X size={22} />
+      </button>
+    </dialog>
   );
 }

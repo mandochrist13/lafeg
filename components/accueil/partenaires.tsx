@@ -10,17 +10,15 @@ const partners = [
   { name: "Conseil français des investisseurs en Afrique", logo: "/partners/cian.png", w: 182, h: 56 },
 ];
 
-export default function PartenairesAccueil() {
+export default function Partenaires() {
   return (
-    <section className="bg-white py-16 lg:py-24">
-      <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
-        <h2 className="font-hyundai-head text-2xl font-medium tracking-[-0.015em] text-primary-950 lg:text-[2rem]">
-          Nos partenaires internationaux
-        </h2>
-        <ul className="mt-10 grid grid-cols-2 items-center gap-x-8 gap-y-10 sm:grid-cols-4 lg:flex lg:justify-between lg:gap-8">
+    <section className="bg-white pb-16 lg:pb-24">
+      <div className="container mx-auto px-4">
+        <h2 className="titre">Nos partenaires</h2>
+        <ul className="mt-10 grid grid-cols-2 items-center gap-x-8 gap-y-10 sm:grid-cols-4 lg:flex lg:justify-between">
           {partners.map((p) => (
-            <li key={p.name} className="flex justify-center sm:justify-start">
-              <Image src={p.logo} alt={p.name} width={p.w} height={p.h} className="h-auto max-h-16 w-auto max-w-[138px] object-contain" />
+            <li key={p.name}>
+              <Image src={p.logo} alt={p.name} width={p.w} height={p.h} className="h-auto max-h-16 w-auto max-w-[138px] object-contain opacity-75 grayscale" />
             </li>
           ))}
         </ul>
