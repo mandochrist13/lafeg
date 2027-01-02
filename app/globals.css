@@ -99,6 +99,54 @@ body {
   }
 }
 
+/* Bannière d'accueil. */
+.hero {
+  height: clamp(660px, 100svh - 80px, 780px);
+}
+@media (min-width: 1024px) {
+  /* Laisse voir la barre d'accès rapides sous la bannière. */
+  .hero {
+    height: clamp(560px, 100svh - 220px, 780px);
+  }
+}
+.hero-voile {
+  background: linear-gradient(to top, rgb(6 61 33 / 0.96) 25%, rgb(6 61 33 / 0.82) 48%, rgb(6 61 33 / 0.35) 70%, rgb(6 61 33 / 0.05) 95%);
+}
+@media (min-width: 768px) {
+  .hero-voile {
+    background:
+      linear-gradient(to top, rgb(6 61 33 / 0.9) 15%, transparent 70%),
+      linear-gradient(to right, rgb(6 61 33 / 0.9), rgb(6 61 33 / 0.7) 45%, rgb(6 61 33 / 0.1) 90%);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-voile {
+    background:
+      linear-gradient(to top, rgb(6 61 33 / 0.85), transparent 32%),
+      linear-gradient(to right, rgb(6 61 33 / 0.94), rgb(6 61 33 / 0.74) 38%, rgb(6 61 33 / 0.05) 78%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mot {
+    animation: hero-mot 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero-suite {
+    animation: hero-suite 0.7s ease-out 0.65s both;
+  }
+  .hero-temps {
+    animation: hero-temps 7s linear both;
+  }
+}
+@keyframes hero-mot {
+  from { transform: translateY(110%); }
+}
+@keyframes hero-suite {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes hero-temps {
+  from { transform: scaleX(0); }
+}
+
 /* Avantages de l'adhésion : livre animé sur grand écran, fiches ailleurs. */
 .livre {
   display: none;
